@@ -153,3 +153,11 @@ Pedido de Juan: seguir sumando ofertas con datos estructurados de empresas colom
 Se probó `https://<nombre>.buk.co/trabaja-con-nosotros` (una petición por nombre, 1 por segundo, identidad acordada con Buk) para **377 nombres** de empresas colombianas (neobancos, fintech, tecnología, startups, banca, seguros, retail, universidades). Aparecieron **5 tableros nuevos**: **Wompi** (22 vacantes de noviembre, casi todas de tecnología), **Lulo Bank** (7, pero de 2025: la caducidad de 60 días las cerrará), Cobre (0), Coltefinanciera (0) e Inter Rapidísimo (subdominio `tuya`, 2 de 2024–2025). Con los 7 anteriores, `BUK_TENANTS` tiene **12** empresas.
 
 **Por qué solo 5 de 377:** muchas empresas usan otro sistema (Bancolombia, Davivienda, Rappi, Nequi-productos…) o el nombre de su subdominio no coincide con el de la empresa (Nequi es `lapipolnequi`). Adivinar subdominios tiene un techo; lo que de verdad ampliaría la lista es que **Buk comparta qué clientes tienen tablero público**. Aviso: «Wompi», «Cobre», «Lulo» coincidieron con el nombre simple, así que probar variantes (`<nombre>co`, `<nombre>colombia`, `lapipol<nombre>`) puede encontrar algunas más.
+
+## 14. Empresas de México y España por tablero de ATS (29-nov-2026)
+
+Mismo método que la §10 (≈ 250 nombres de empresas de MX y ES y multinacionales que contratan allí, probados en 6 sistemas, y los tableros hallados pasados por los adaptadores reales): **24 tableros nuevos**, 13 registrados. Datos: `docs/fuentes-empresas-mx-es-2026-11-29.json`.
+
+Registradas (ofertas atendibles): **Plata Card** (MX 93, CO 31), **Ebury** (ES 49), **TravelPerk** (ES 55), **Jobandtalent** (ES 15, CO 3), Mirakl (ES 14), Dropbox (MX 15), Sequra (ES 12), Femsa (MX 6), Holded (ES 7), Wallapop (ES 3), Baubap (MX 2), Typeform (ES 2), Fotocasa (ES 1). Descartadas: Adyen (casi todo Brasil) y las que no tienen ninguna oferta atendible (Spotify, LinkedIn, HP, GoDaddy, Squarespace, Sonatype, Disney, Empathy, Personio).
+
+**Lectura**: los neobancos y startups de México y España **sí** usan Greenhouse, Lever, Ashby y Recruitee (a diferencia de la banca colombiana, §10), así que este camino rinde mucho más allí. Bancos grandes (BBVA, Santander, CaixaBank, Sabadell, Banorte…) y las grandes de consumo no aparecieron: usan Workday, SuccessFactors u otro.
