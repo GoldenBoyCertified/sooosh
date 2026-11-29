@@ -53,14 +53,14 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
 /** Portal sin API (Fase L4): lee solo ofertas nuevas de tecnología, hasta `maxPages` por corrida. */
 export async function syncPortal(db: Db, cfg: PortalConfig, maxPages = 100, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, `portal:${cfg.key}`))).map((r) => r.u))
-  const report = await run(db, cfg.name, `portal:${cfg.key}`, () => fetchPortal(cfg, { known, maxPages, onlyTech: true }))
+  const report = await run(db, cfg.name, `portal:${cfg.key}`, () => fetchPortal(cfg, { known, maxPages, onlyTech: cfg.scope !== "all", techFirst: cfg.scope === "all" }))
   return report
 }
 
-/** Tableros de empleo de empresas que usan Buk (Nequi, Cotrafa…): lee solo ofertas nuevas de tecnología. Ver `portals/buk.ts` (identidad acordada con Buk). */
+/** Tableros de empleo de empresas que usan Buk (Nequi, Cotrafa…): lee solo ofertas nuevas, todos los cargos (tecnología primero). Ver `portals/buk.ts` (identidad acordada con Buk). */
 export async function syncBuk(db: Db, maxPages = 100, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, "portal:buk"))).map((r) => r.u))
-  return run(db, "Buk (tableros de empresas)", "portal:buk", () => fetchBuk({ known, maxPages, onlyTech: true }))
+  return run(db, "Buk (tableros de empresas)", "portal:buk", () => fetchBuk({ known, maxPages, onlyTech: false, techFirst: true }))
 }
 export { PORTALS }
 

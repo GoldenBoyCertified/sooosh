@@ -49,7 +49,7 @@ export function bukJobLinks(html: string, slug: string): string[] {
 /** «Banco de Talentos» no es una vacante: es un formulario para dejar la hoja de vida. */
 const isTalentPool = (title: string) => /^banco de talentos?\b/i.test(title.trim())
 
-export async function fetchBuk(opts: { known?: Set<string>; maxPages?: number; onlyTech?: boolean; pauseMs?: number; fetchImpl?: typeof fetch; tenants?: typeof BUK_TENANTS } = {}): Promise<FetchResult> {
+export async function fetchBuk(opts: { known?: Set<string>; maxPages?: number; onlyTech?: boolean; techFirst?: boolean; pauseMs?: number; fetchImpl?: typeof fetch; tenants?: typeof BUK_TENANTS } = {}): Promise<FetchResult> {
   const f = opts.fetchImpl ?? fetch
   const notes: string[] = []
   const jobs: ExternalJob[] = []
@@ -88,6 +88,7 @@ export async function fetchBuk(opts: { known?: Set<string>; maxPages?: number; o
       jobs.push(j)
     }
   }
+  if (opts.techFirst) jobs.sort((a, b) => Number(classifyRole({ title: b.title }).tech) - Number(classifyRole({ title: a.title }).tech))
   // Solo se leen las ofertas nuevas de cada tablero: no se cierra nada por «no aparecer» (la caducidad de 60 días se encarga de lo viejo).
   return { jobs, complete: false, notes }
 }

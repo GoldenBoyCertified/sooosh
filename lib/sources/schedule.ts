@@ -98,7 +98,7 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
   const log = opts.log ?? (() => {})
   const now = opts.now ?? (() => new Date())
   const phases = opts.phases?.length ? opts.phases : ALL_PHASES
-  const summary: DailySummary = { targets: [], expired: { vencidas: 0, remotas: 0, portales: 0 }, enriched: 0, embedded: 0, purgedEvents: 0, ms: 0 }
+  const summary: DailySummary = { targets: [], expired: { vencidas: 0, remotas: 0, portales: 0, fuentes: 0 }, enriched: 0, embedded: 0, purgedEvents: 0, ms: 0 }
 
   // Una sola corrida de lectura a la vez (GitHub Actions y el Mac comparten la base): si otra está en curso, esta se retira sin error.
   // La IA que estructura ofertas tiene su PROPIO candado: una tanda larga en el Mac no frena la lectura de fuentes en la nube.
@@ -143,7 +143,7 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       await dropClosedFromQueue(db).then((n) => n > 0 && log(`Cola de IA: ${n} ofertas cerradas sacadas de la cola`)).catch(() => {})
       // Las que se pueden estructurar por reglas (títulos y viñetas) se resuelven aquí, sin modelo: así la IA del Mac atiende solo lo difícil.
       await drainByRules(db).then((r) => r.resolved > 0 && log(`Cola de IA: ${r.resolved} de ${r.checked} resueltas por reglas, sin modelo`)).catch(() => {})
-      log(`Vencimiento: ${summary.expired.vencidas} por vigencia, ${summary.expired.remotas} remotas sin verse, ${summary.expired.portales} de portales muy antiguas`)
+      log(`Vencimiento: ${summary.expired.vencidas} por vigencia, ${summary.expired.remotas} remotas sin verse, ${summary.expired.portales} de portales muy antiguas, ${summary.expired.fuentes} de fuentes sin leerse en ${10} días`)
       summary.purgedEvents = await purgeOld(db, true).catch(() => 0)
       // Foto diaria por fuente (idempotente: la última lectura del día queda como la foto); se conserva 400 días.
       const snap = await snapshotSourceStats(db).catch(() => 0)

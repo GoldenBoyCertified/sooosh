@@ -2,6 +2,13 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Portales con todos los cargos, lo más reciente primero y caducidad de fuentes caídas (29-nov-2026)
+
+Decisiones de producto tomadas por delegación de Juan («decide lo que más aporte valor»):
+- **Magneto365, Luk, Infoempleo, Gallito y los tableros de Buk traen TODOS los cargos, los de tecnología primero** (`PortalConfig.scope = "all"`; Chiletrabajos y Trabajando.cl siguen solo con tecnología). Razón: el buscador abre en «Tecnología» y ofrece «Todas las áreas», y ya hay 2.048 ofertas no tecnológicas; quien busca otra cosa gana, y quien busca tecnología no ve ruido. El volumen lo limita el tope de 100 páginas por portal y ciclo. Riesgo: más ofertas pobres para la cola de IA (capacidad ≈ 330/día en GitHub + las reglas).
+- **Orden de lectura**: tecnología → fecha del sitemap → número del aviso (`urlNumericId`), así Infoempleo (sin fechas) lee primero lo reciente en vez de avisos de 2024.
+- **Caducidad de fuentes caídas** (`expireStale`): las ofertas de fuentes completas (Get on Board, empresas por tablero) no vistas en 10 días se cierran. Hoy cerraría 0.
+
 ## Sin ofertas en portugués (29-nov-2026)
 
 Decisión de Juan: no queremos ofertas en portugués. **Hecho**: `looksPortuguese` (`lib/jobs/portuguese.ts`) las descarta al importar (`externalToDraft`). **No se usó `detectLanguage`** porque en producción marcaba el portugués como «es» (144 ofertas) o «en» (368), nunca «otro». La señal: ≥ 4 letras «ã/õ», ningún «ñ» y ≥ 2 palabras típicas del portugués («não», «você», «vagas», «-ção»…); una oferta en inglés que solo dice «São Paulo» no se toca. **Limpieza única en producción**: 126 ofertas activas cerradas (Experian 103, Despegar 14, Clara 3, Himalayas 4, Simetrik 1, Nubank 1; reabribles, no se borraron). Brasil pasó de 512 a 391 activas, todas en inglés.

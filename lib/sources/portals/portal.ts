@@ -26,6 +26,8 @@ export type PortalConfig = {
   origin: string
   /** país del portal (ISO; omitido si el portal es de varios países): lugar por defecto cuando la oferta no declara uno, para que el detector no lo adivine del texto («empresa mexicana» en una oferta de España) */
   country?: string
+  /** `all` = todos los cargos (los de tecnología se leen primero); `tech` (por defecto) = solo tecnología. Decisión del 29-nov-2026: el buscador ya abre en «Tecnología» y ofrece «Todas las áreas». */
+  scope?: "tech" | "all"
   /** sitemaps de las ofertas (si el robots.txt lista otros, se ignoran: aquí se elige cuáles) */
   sitemaps: string[]
   /** índice de sitemaps: solo se siguen los hijos cuyo nombre cumpla esto */
@@ -66,6 +68,7 @@ export const MAGNETO: PortalConfig = {
   key: "magneto",
   name: "Magneto365",
   origin: "https://www.magneto365.com",
+  scope: "all",
   country: "CO",
   sitemaps: ["https://sitemaps.magneto365.com/sitemap-jobs.xml"],
   jobUrl: /\/co\/empleos\/[^/?]+-\d+$/,
@@ -77,6 +80,7 @@ export const GALLITO: PortalConfig = {
   key: "gallito",
   name: "Gallito Trabajo",
   origin: "https://trabajo.gallito.com.uy",
+  scope: "all",
   country: "UY",
   sitemaps: ["https://trabajo.gallito.com.uy/sitemap.xml"],
   jobUrl: /\/anuncio\/[^/?]+$/,
@@ -92,6 +96,7 @@ export const INFOEMPLEO: PortalConfig = {
   key: "infoempleo",
   name: "Infoempleo",
   origin: "https://www.infoempleo.com",
+  scope: "all",
   country: "ES",
   sitemaps: ["https://www.infoempleo.com/sitemap-index.xml"],
   childFilter: /sitemap-ofertas-activas/i,
@@ -108,6 +113,7 @@ export const LUK: PortalConfig = {
   key: "luk",
   name: "Luk (Buk)",
   origin: "https://www.takealuk.com",
+  scope: "all",
   sitemaps: ["https://www.takealuk.com/sitemap.xml"],
   jobUrl: /\/job_offers\/[^/?]+$/,
   titleFromUrl: (u) => decodeURIComponent(u.split("/").pop() ?? "").replace(/-/g, " "),
@@ -125,9 +131,14 @@ export type PortalOptions = {
   maxPages?: number
   /** solo cargos de tecnología según el título de la dirección (la mayoría de los avisos no lo son) */
   onlyTech?: boolean
+  /** con todos los cargos: los de tecnología van primero dentro del tope de páginas */
+  techFirst?: boolean
   pauseMs?: number
   fetchImpl?: typeof fetch
 }
+
+/** Número del aviso en la dirección (los portales los asignan en orden): sirve para leer lo más reciente primero cuando el sitemap no trae fechas (Infoempleo). */
+export const urlNumericId = (u: string): number => Number(u.match(/(\d{5,})\/?$/)?.[1] ?? u.match(/\/(\d{5,})-/)?.[1] ?? 0)
 
 const norm = (u: string) => {
   try {
@@ -202,7 +213,8 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
     .filter((u) => !opts.known?.has(norm(u.loc)))
     .filter((u) => isAllowed(robots, new URL(u.loc).pathname + new URL(u.loc).search))
     .filter((u) => !opts.onlyTech || classifyRole({ title: cfg.titleFromUrl(u.loc) }).tech)
-    .sort((a, b) => (b.lastmod ?? "").localeCompare(a.lastmod ?? ""))
+    .map((u) => ({ ...u, tech: opts.techFirst ? classifyRole({ title: cfg.titleFromUrl(u.loc) }).tech : false }))
+    .sort((a, b) => Number(b.tech) - Number(a.tech) || (b.lastmod ?? "").localeCompare(a.lastmod ?? "") || urlNumericId(b.loc) - urlNumericId(a.loc))
     .slice(0, opts.maxPages ?? 100)
   notes.push(`${urls.length} avisos en el sitemap; ${candidates.length} candidatos nuevos${opts.onlyTech ? " de tecnología" : ""}`)
 
