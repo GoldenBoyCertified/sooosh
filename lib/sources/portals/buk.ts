@@ -27,6 +27,12 @@ export const BUK_TENANTS: { slug: string; name: string; country: string }[] = [
   { slug: "riopailacastilla", name: "Riopaila Castilla", country: "CO" },
   { slug: "mayaguez", name: "Ingenio Mayagüez", country: "CO" },
   { slug: "softersplace", name: "Softer's Place", country: "CO" },
+  // Hallados el 29-nov-2026 probando ~370 nombres de empresas colombianas (docs/FUENTES-DE-EMPLEO.md §13).
+  { slug: "wompi", name: "Wompi", country: "CO" },
+  { slug: "lulobank", name: "Lulo Bank", country: "CO" },
+  { slug: "cobre", name: "Cobre", country: "CO" },
+  { slug: "coltefinanciera", name: "Coltefinanciera", country: "CO" },
+  { slug: "tuya", name: "Inter Rapidísimo", country: "CO" },
 ]
 
 const get = async (url: string, f: typeof fetch) => {
