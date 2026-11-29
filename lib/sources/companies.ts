@@ -45,6 +45,20 @@ export async function listCompanies(db: Db) {
   return db.select().from(sourceCompanies).orderBy(desc(sourceCompanies.createdAt))
 }
 
+/** Umbral de una falla «de sistema»: si tantas empresas (o esta fracción) fallan a la vez, no es una empresa suelta sino el proveedor, la red o nosotros. */
+export const COMPANY_FAILURE_ALERT = { count: 5, share: 0.2 } as const
+
+/**
+ * Empresas activas cuya última lectura terminó en error (el estado `Error: …` que deja `recordCompanySync`). Una sola no tumba la sincronización (es normal
+ * que una empresa cierre su tablero), pero 12 a la vez pasaron 9 días sin que nadie lo notara (Ashby y Workable, 20–28-nov-2026): ver docs/INCIDENTES.md.
+ */
+export async function failingCompanies(db: Db): Promise<{ failing: { ats: string; token: string; status: string }[]; total: number; alert: boolean }> {
+  const rows = await db.select({ ats: sourceCompanies.ats, token: sourceCompanies.token, status: sourceCompanies.lastStatus, active: sourceCompanies.active }).from(sourceCompanies)
+  const active = rows.filter((r) => r.active)
+  const failing = active.filter((r) => (r.status ?? "").startsWith("Error")).map((r) => ({ ats: r.ats, token: r.token, status: r.status ?? "" }))
+  return { failing, total: active.length, alert: failing.length >= COMPANY_FAILURE_ALERT.count || (active.length > 0 && failing.length / active.length >= COMPANY_FAILURE_ALERT.share) }
+}
+
 /** Agrega una empresa al directorio (si ya estaba, no hace nada). `created` indica si era nueva. */
 export async function addCompany(db: Db, c: { ats: Ats; token: string; name?: string; note?: string }): Promise<{ id: string; created: boolean }> {
   const existing = (await db.select({ id: sourceCompanies.id }).from(sourceCompanies).where(and(eq(sourceCompanies.ats, c.ats), eq(sourceCompanies.token, c.token))).limit(1))[0]

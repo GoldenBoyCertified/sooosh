@@ -54,14 +54,14 @@ export async function enrichStats(db: Db): Promise<EnrichStats> {
 /** Profundidad de la cola: cuántas esperan y cuántas horas lleva la más antigua. Aviso si pasan de 500 pendientes o 48 h. */
 export const QUEUE_ALERT = { pending: 500, hours: 48 } as const
 export async function queueDepth(db: Db): Promise<{ pending: number; oldestHours: number | null; alert: boolean }> {
-  const r = (await db.select({ n: sql<number>`count(*)::int`, oldest: sql<number | null>`extract(epoch from now() - min(${jobEnrichment.queuedAt})) / 3600` }).from(jobEnrichment).where(and(eq(jobEnrichment.status, "pendiente"), lt(jobEnrichment.attempts, 3))))[0]
+  const r = (await db.select({ n: sql<number>`count(*)::int`, oldest: sql<number | null>`extract(epoch from now() - min(${jobEnrichment.queuedAt})) / 3600` }).from(jobEnrichment).innerJoin(jobs, eq(jobs.id, jobEnrichment.jobId)).where(and(eq(jobEnrichment.status, "pendiente"), lt(jobEnrichment.attempts, 3), eq(jobs.status, "activa"))))[0]
   const pending = Number(r?.n ?? 0)
   const oldestHours = r?.oldest === null || r?.oldest === undefined ? null : Math.round(Number(r.oldest))
   return { pending, oldestHours, alert: pending > QUEUE_ALERT.pending || (oldestHours ?? 0) > QUEUE_ALERT.hours }
 }
 
 /**
- * Las siguientes en la cola, por prioridad: primero tecnología, luego Colombia y Argentina, luego lo más reciente (las que ya fallaron 3 veces no se
+ * Las siguientes en la cola, por prioridad: solo ofertas ACTIVAS (una cerrada ya no se muestra), primero tecnología, luego Colombia, México y España (el foco desde el 28-nov-2026), luego lo más reciente (las que ya fallaron 3 veces no se
  * reintentan). Así lo que más valor da a quien busca se estructura antes.
  */
 export async function nextPending(db: Db, limit: number) {
@@ -69,7 +69,20 @@ export async function nextPending(db: Db, limit: number) {
     .select({ jobId: jobEnrichment.jobId, text: jobEnrichment.text, attempts: jobEnrichment.attempts })
     .from(jobEnrichment)
     .innerJoin(jobs, eq(jobs.id, jobEnrichment.jobId))
-    .where(and(eq(jobEnrichment.status, "pendiente"), lt(jobEnrichment.attempts, 3)))
-    .orderBy(sql`${jobs.isTech} desc`, sql`case when ${jobs.country} in ('CO', 'AR') then 0 else 1 end`, sql`${jobEnrichment.queuedAt} desc`)
+    .where(and(eq(jobEnrichment.status, "pendiente"), lt(jobEnrichment.attempts, 3), eq(jobs.status, "activa")))
+    .orderBy(sql`${jobs.isTech} desc`, sql`case when ${jobs.country} in ('CO', 'MX', 'ES') then 0 else 1 end`, sql`${jobEnrichment.queuedAt} desc`)
     .limit(limit)
+}
+
+/**
+ * Saca de la cola las ofertas que se cerraron mientras esperaban (caducaron, la fuente las retiró o se ocultaron): estructurarlas es trabajo perdido.
+ * Se marcan «omitido» y se borra su texto. El 28-nov-2026 había 100 de 880.
+ */
+export async function dropClosedFromQueue(db: Db): Promise<number> {
+  const rows = await db
+    .update(jobEnrichment)
+    .set({ status: "omitido", text: null, processedAt: sql`now()` })
+    .where(and(eq(jobEnrichment.status, "pendiente"), sql`${jobEnrichment.jobId} in (select id from public.jobs where status <> 'activa')`))
+    .returning({ id: jobEnrichment.jobId })
+  return rows.length
 }

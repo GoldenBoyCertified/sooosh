@@ -22,6 +22,7 @@ const log = (line) => {
 const { getDb } = await import("../lib/db/index.ts")
 const { runDaily, syncHealth, pendingVectors } = await import("../lib/sources/schedule.ts")
 const { queueDepth } = await import("../lib/enrich/queue.ts")
+const { failingCompanies } = await import("../lib/sources/companies.ts")
 try {
   if (process.argv.includes("--pending")) {
     // Para el workflow: imprime cuántas ofertas activas no tienen vector (0 = no hace falta instalar Ollama).
@@ -33,8 +34,12 @@ try {
     for (const x of h) log(`${x.stale ? "✗ ATRASADA" : "✓"} ${x.label}: último éxito ${x.lastOkAt ?? "nunca"}${x.lastError ? ` · error: ${x.lastError}` : ""}`)
     const q = await queueDepth(getDb())
     log(`${q.alert ? "✗ AVISO" : "✓"} Cola de IA: ${q.pending} pendientes${q.oldestHours !== null ? `, la más antigua hace ${q.oldestHours} h` : ""}`)
+    // Empresas con error: una suelta se anota; muchas a la vez (≥ 5 o ≥ 20 %) son una falla de sistema y SÍ hacen fallar la revisión.
+    const c = await failingCompanies(getDb())
+    for (const x of c.failing) log(`  ✗ EMPRESA CON ERROR ${x.ats}:${x.token} — ${x.status.slice(0, 120)}`)
+    log(`${c.alert ? "✗ ALERTA" : "✓"} Empresas con error: ${c.failing.length} de ${c.total}`)
     // Solo las fuentes clave hacen fallar la revisión (y con ello el aviso de GitHub): una remota caída no es una emergencia.
-    process.exit(h.some((x) => x.stale && ["getonboard", "companies"].includes(x.id)) ? 1 : 0)
+    process.exit(h.some((x) => x.stale && ["getonboard", "companies"].includes(x.id)) || c.alert ? 1 : 0)
   }
   const s = await runDaily(getDb(), { runner: arg("runner") === "cloud" ? "cloud" : "home", phases: arg("phase")?.split(","), force: process.argv.includes("--force"), only: arg("only")?.split(","), enrichMinutes: arg("minutes") ? Number(arg("minutes")) : undefined, log })
   log(`Listo en ${Math.round(s.ms / 1000)} s`)

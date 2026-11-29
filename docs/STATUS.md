@@ -2,6 +2,12 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Cola de IA: solo ofertas activas y foco CO, MX, ES (29-nov-2026)
+
+- **Medición** (28-nov, producción): 880 pendientes (la más antigua de hace 8 días), 1.758 hechas a ≈ 13 s cada una, **84 en las últimas 24 h**; 100 de las 880 eran de ofertas **ya cerradas**. El enriquecimiento corre **solo en el Mac** (el workflow de GitHub no tiene modelo de lenguaje): la entrada (más fuentes) supera la capacidad.
+- **Cambios**: `nextPending` solo toma ofertas **activas** y prioriza tecnología, luego **CO, MX y ES** (antes CO y AR), luego lo más reciente; `queueDepth` cuenta solo las activas (el aviso de 500 pendientes o 48 h ya no se infla con cerradas); `dropClosedFromQueue` saca de la cola, tras vencer lo viejo, lo que se cerró esperando.
+- **Pendiente del plan**: encolar menos (probar `splitSections` antes de mandar a la IA) y medir si un modelo pequeño cabe en GitHub Actions (revisar antes los minutos de Actions del plan). Para vaciar la cola desde el Mac: `pnpm sync --phase=enrich` (opcional `--minutes=30`).
+
 ## Lecciones de ai-job-search: clave de duplicados, codificación e integridad de ofertas (28-nov-2026)
 
 Origen: Juan pidió investigar `ai-job-search-dev/ai-job-search` (MIT, ~73 mil estrellas). No es un motor de extracción: es un flujo de Claude Code con herramientas en Python. No se copió código; se tomaron tres ideas y se reescribieron para nuestro flujo (Ollama local, español, Supabase). Descartado a propósito: los scrapers de LinkedIn (viola sus términos) y la API de freehire (solo uso personal no comercial).
