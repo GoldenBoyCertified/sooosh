@@ -6,6 +6,7 @@
 //   pnpm sync --minutes=30         → presupuesto de tiempo para la IA local (por defecto 20)
 //   pnpm sync --runner=cloud       → omite las fuentes que solo se pueden leer desde casa (lo usa GitHub Actions)
 //   pnpm sync --pending            → imprime cuántas ofertas activas no tienen vector
+//   pnpm sync --pending-enrich     → imprime cuántas ofertas activas esperan a la IA que estructura
 //   pnpm sync --check              → solo revisa la salud: sale con error si una fuente lleva demasiado sin sincronizar
 // No necesita el servidor de desarrollo: habla directo con Supabase y con Ollama usando .env.local.
 import "./ts-alias.mjs"
@@ -24,6 +25,11 @@ const { runDaily, syncHealth, pendingVectors } = await import("../lib/sources/sc
 const { queueDepth } = await import("../lib/enrich/queue.ts")
 const { failingCompanies } = await import("../lib/sources/companies.ts")
 try {
+  if (process.argv.includes("--pending-enrich")) {
+    // Para el workflow: cuántas ofertas activas esperan a la IA que estructura (0 = no hace falta instalar el modelo de 4,7 GB).
+    console.log((await queueDepth(getDb())).pending)
+    process.exit(0)
+  }
   if (process.argv.includes("--pending")) {
     // Para el workflow: imprime cuántas ofertas activas no tienen vector (0 = no hace falta instalar Ollama).
     console.log(await pendingVectors(getDb()))

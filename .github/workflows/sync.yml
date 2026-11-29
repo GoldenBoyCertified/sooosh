@@ -69,3 +69,44 @@ jobs:
       # Si Get on Board o las empresas llevan demasiado sin sincronizar, este paso falla y GitHub avisa por correo.
       - name: Revisar salud
         run: pnpm sync --check
+
+  # Fase 3: la IA que estructura ofertas pobres (qwen2.5:7b-instruct de Ollama) también corre en GitHub, tras la lectura. Medido el 29-nov-2026 (docs/BENCHMARKS.md): un runner de
+  # 4 CPU sin GPU tarda ≈ 56 s por oferta, así que en 35 min caben ≈ 40 por ciclo (≈ 330 al día). Decisión de Juan (29-nov-2026): Ollama en el runner sigue siendo
+  # «Ollama» (sin API de pago ni nube de IA). Corre aunque la lectura falle (la cola es independiente) y solo instala el modelo si hay ofertas esperando.
+  enrich:
+    needs: sync
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OLLAMA_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: qwen2.5:7b-instruct
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ¿Hay ofertas esperando a la IA?
+        id: pending
+        run: echo "n=$(pnpm --silent sync --pending-enrich)" >> "$GITHUB_OUTPUT"
+      - name: Cache de los modelos
+        if: steps.pending.outputs.n != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama
+          key: ollama-qwen25-7b-bge-m3-v1
+      - name: Instalar Ollama y los modelos
+        if: steps.pending.outputs.n != '0'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          ollama pull qwen2.5:7b-instruct
+          ollama pull bge-m3
+      - name: Estructurar ofertas con IA
+        if: steps.pending.outputs.n != '0'
+        run: pnpm sync --phase=enrich --minutes=35 --runner=cloud

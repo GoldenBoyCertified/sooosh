@@ -42,3 +42,15 @@ GitHub no disparó su cron programado en este repositorio (sondas de 28 min y la
 - Si GitHub vuelve a disparar su propio cron, no pasa nada: cada fuente tiene su cadencia y el candado impide corridas simultáneas.
 - Para quitarlo: `select cron.unschedule('sooosh-sync-dispatch');` y revocar el token en GitHub.
 - Pendiente recomendado: el token se creó sin fecha de caducidad; conviene reemplazarlo por uno con caducidad (y actualizar el secreto en el Vault).
+
+
+## La IA que estructura ofertas también corre en GitHub (29-nov-2026)
+
+El workflow `sync.yml` tiene un segundo trabajo, `enrich`, que corre **después** de la lectura (`needs: sync`) y aunque esta falle (`if: !cancelled()`):
+
+1. `pnpm sync --pending-enrich` cuenta las ofertas activas que esperan a la IA. **Si es 0 no instala nada.**
+2. Si hay: restaura del caché `~/.ollama` (`qwen2.5:7b-instruct` ≈ 4,7 GB + `bge-m3` ≈ 1,2 GB), instala Ollama y corre `pnpm sync --phase=enrich --minutes=35 --runner=cloud` (rondas de 5 ofertas hasta agotar los 35 min; después recalcula los vectores de lo cambiado).
+3. Rendimiento medido (docs/BENCHMARKS.md): ≈ 56 s por oferta en un runner de 4 CPU sin GPU → ≈ 40 ofertas por ciclo, ≈ 330 al día (el ciclo es cada 3 h). Antes de la IA, las reglas (`drainByRules`, en el trabajo `sync`) resuelven la parte estructurada sin modelo.
+4. Decisión de Juan (29-nov-2026): Ollama en el runner cuenta como «Ollama local» de la regla de costo cero (sin API de pago ni nube de IA). Los minutos de Actions no cuestan (repositorio público).
+5. El candado propio `sync-enrich` impide que el Mac y GitHub procesen la cola a la vez; el Mac sigue pudiendo vaciarla con `pnpm sync --phase=enrich`.
+6. Si el 7B no cabe o la calidad baja, se apaga borrando el trabajo `enrich` del workflow (no toca nada más).
