@@ -1,0 +1,44 @@
+# Banco de pruebas MANUAL de la IA que estructura ofertas: ¿cabe un modelo pequeño en GitHub Actions? Solo lectura (no escribe en la base).
+# Uso: Actions → «Banco de pruebas de la IA» → Run workflow (elige el modelo). Resultados a docs/BENCHMARKS.md.
+name: Banco de pruebas de la IA
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Modelo de Ollama (p. ej. qwen2.5:3b-instruct, qwen2.5:1.5b-instruct, qwen2.5:7b-instruct)"
+        default: "qwen2.5:3b-instruct"
+      n:
+        description: "Ofertas a medir"
+        default: "8"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OLLAMA_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Máquina
+        run: |
+          nproc; free -g | head -2; lscpu | grep -E "Model name|^CPU\(s\)"
+      - name: Instalar Ollama y el modelo
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          time ollama pull "${{ inputs.model }}"
+      - name: Medir
+        run: node scripts/enrich-bench.mjs "${{ inputs.n }}"
