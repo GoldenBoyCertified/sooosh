@@ -5,6 +5,7 @@ import { enrichPending } from "@/lib/enrich/worker"
 import { purgeOld } from "@/lib/events/server"
 import { embedMissing } from "@/lib/jobs/embed"
 import { dropClosedFromQueue } from "@/lib/enrich/queue"
+import { drainByRules } from "@/lib/enrich/rules"
 import { expireStale } from "./expire"
 import { effective, listCatalog, type CatalogRow } from "./catalog"
 import { acquireLock, releaseLock } from "./lock"
@@ -140,6 +141,8 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       summary.expired = await expireStale(db).catch(() => summary.expired)
       // Lo que se cerró mientras esperaba en la cola de IA ya no se estructura.
       await dropClosedFromQueue(db).then((n) => n > 0 && log(`Cola de IA: ${n} ofertas cerradas sacadas de la cola`)).catch(() => {})
+      // Las que se pueden estructurar por reglas (títulos y viñetas) se resuelven aquí, sin modelo: así la IA del Mac atiende solo lo difícil.
+      await drainByRules(db).then((r) => r.resolved > 0 && log(`Cola de IA: ${r.resolved} de ${r.checked} resueltas por reglas, sin modelo`)).catch(() => {})
       log(`Vencimiento: ${summary.expired.vencidas} por vigencia, ${summary.expired.remotas} remotas sin verse, ${summary.expired.portales} de portales muy antiguas`)
       summary.purgedEvents = await purgeOld(db, true).catch(() => 0)
       // Foto diaria por fuente (idempotente: la última lectura del día queda como la foto); se conserva 400 días.

@@ -10,24 +10,43 @@ const NICE = /^(deseable|se valora|valoramos|qu[eé] valoramos|nice to have|bonu
 const OTHER = /^(beneficios|benefits|qu[eé] ofrecemos|what we offer|perks|sobre nosotros|about us|acerca de|about the company|nuestra empresa|proceso de selecci[oó]n|our hiring process)/i
 
 type Kind = "req" | "resp" | "nice" | "other"
+
+/** Títulos de más de un estilo («Principales responsabilidades», «¿Cuáles serán tus funciones?», «Requisitos excluyentes:», «Requisitos deseables»). */
+const NICE_ANY = /(deseable|se valora|valoramos|nice to have|plus\b)/i
+const REQ_ANY = /\b(requisitos?|requirements?|qualifications?|perfil)\b/i
+const RESP_ANY = /\b(responsabilidades|funciones|tareas|actividades|responsibilities)\b/i
+const OTHER_ANY = /\b(ofrecemos|ofrece|beneficios|benefits|jornada|horario|condiciones|salario|sueldo|remuneraci[oó]n|sobre nosotros|about us|proceso|postula|c[oó]mo aplicar)\b/i
+
 const kindOf = (line: string): Kind | null => {
-  const t = line.replace(/[:：*#_]+/g, "").trim()
+  const t = line.replace(/[:：*#_¿?]+/g, "").trim()
   if (t.length > 70 || /[.;]$/.test(line.trim()) || t.length < 4) return null
   if (NICE.test(t)) return "nice"
   if (REQ.test(t)) return "req"
   if (RESP.test(t)) return "resp"
   if (OTHER.test(t)) return "other"
-  return null
+  // Título con palabras clave en cualquier posición: solo si TIENE FORMA de título (termina en «:» o «?», o es corto), no una frase suelta.
+  const shaped = /[:：?]\s*$/.test(line.trim()) || t.split(/\s+/).length <= 5
+  if (!shaped) return null
+  if (NICE_ANY.test(t)) return "nice"
+  if (OTHER_ANY.test(t)) return "other"
+  if (RESP_ANY.test(t)) return "resp"
+  if (REQ_ANY.test(t)) return "req"
+  // Cualquier otro título con «:» (p. ej. «Condiciones del cargo:») cierra la sección anterior: lo que sigue ya no son sus requisitos.
+  return /[:：]\s*$/.test(line.trim()) ? "other" : null
 }
 
 export type Sections = { requirements: string[]; responsibilities: string[]; niceToHave: string[] }
+
+/** Viñeta: «•», «·», «*», «-», «–», «—» o «1.» / «1)» seguidos de espacio. */
+const BULLET = /^\s*(?:[•·▪●◦*]|[-–—]|\d{1,2}[.)])\s+/
 
 export function splitSections(lines: string[], max = 12): Sections {
   const out: Sections = { requirements: [], responsibilities: [], niceToHave: [] }
   let cur: Kind | null = null
   for (const raw of lines) {
-    const bullet = raw.startsWith("• ")
-    const line = bullet ? raw.slice(2) : raw
+    const m = raw.match(BULLET)
+    const bullet = !!m
+    const line = m ? raw.slice(m[0].length) : raw
     const k = bullet ? null : kindOf(line)
     if (k) {
       cur = k
