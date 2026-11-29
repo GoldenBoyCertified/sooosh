@@ -107,18 +107,35 @@ export function yearsIn(text: string): Offer["yearsExperience"] {
   return one ? { min: +one[1] } : undefined
 }
 
-const HEADING_WORDS = /^(about( the)?( role| us| you| the team)?|qualifications?|requirements?|experience|responsibilities|benefits|what you(?:'|’)ll (?:do|bring)|who you are|sobre (?:el )?(?:cargo|rol|nosotros)|requisitos?|responsabilidades|funciones|beneficios|perfil|experiencia)\b/i
-/** Un título de sección que el modelo marcó como si fuera un requisito («Qualifications», «About the role», «*Programación de Mantenciones:»). Medido el 29-nov-2026 con qwen2.5 3B y 7B. */
+/** Títulos de sección: la línea ENTERA es el título (así «Experience directly managing recruiters» o «Perfil comercial con 3 años» no se descartan). */
+const HEADING_WHOLE = new RegExp(
+  "^(?:about(?: the)?(?: role| us| you| the (?:job|team|company))?|qualifications?|requirements?|experience|responsibilities|key responsibilities|skills|nice to have|must have|benefits|perks" +
+    "|what you(?:'|’)?(?:ll)? (?:will )?(?:be )?(?:do|doing|bring|need|have|get|own|work on)|what we (?:offer|are looking for|look for)|who you are|who we are|why (?:join|you)" +
+    "|the (?:challenge|role|opportunity|position|team|mission|impact)|your (?:role|mission|impact|day|profile|skills|responsibilities)|how you(?:'|’)?ll|in this role" +
+    "|sobre (?:el )?(?:cargo|rol|nosotros|ti)|requisitos?|responsabilidades|funciones|beneficios|perfil|experiencia|el desaf[ií]o|tu misi[oó]n|qu[eé] har[aá]s|qu[eé] ofrecemos)$",
+  "i",
+)
+/** Un título de sección que el modelo marcó como si fuera un requisito o una tarea («Qualifications», «What You Will Be Doing», «THE CHALLENGE», «*Programación:»). Medido el 29-nov-2026 con qwen2.5 3B y 7B. */
 export function isHeadingLine(line: string): boolean {
   const t = line.replace(/^[*#_\-–•\s]+/, "").trim()
   if (/[:：]$/.test(t)) return true
-  return t.split(/\s+/).length <= 3 && HEADING_WORDS.test(t)
+  const bare = t.replace(/[.!?]+$/, "")
+  if (HEADING_WHOLE.test(bare)) return true
+  // Título en MAYÚSCULAS («YOUR IMPACT»): una sigla suelta («SQL») o una sola palabra no cuentan.
+  const words = bare.split(/\s+/)
+  return words.length >= 2 && words.length <= 6 && bare === bare.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(bare) && !/\d/.test(bare)
+}
+
+/** Frase de presentación de la empresa que el modelo marcó como requisito («At Alan, every decision…», «Our health services…»). No dice qué se pide. */
+export function isIntroLine(line: string): boolean {
+  const t = line.trim()
+  return /^[Aa]t [A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*)?,/.test(t) || /^[Oo]ur (?:mission|vision|health|company|team|purpose|story|values)\b/.test(t) || /^[Ww]e(?:'|’)re (?:a|an|the) /.test(t) || /^[Ww]e are (?:a|an|the) /.test(t) || /^[Ss]omos (?:una|un) /.test(t)
 }
 
 /** Arma la oferta a partir de los números de línea. Devuelve null si el resultado no es utilizable (→ respaldo JSON). */
 export function offerFromIndices(lines: string[], ix: LineIndices): Offer | null {
   const valid = (n: number | null | undefined): n is number => n != null && n >= 0 && n < lines.length
-  const take = (xs: number[]) => [...new Set(xs.filter(valid))].sort((a, b) => a - b).map((i) => strip(lines[i])).filter((x) => x.length >= 3 && !isHeadingLine(x))
+  const take = (xs: number[]) => [...new Set(xs.filter(valid))].sort((a, b) => a - b).map((i) => strip(lines[i])).filter((x) => x.length >= 3 && !isHeadingLine(x) && !isIntroLine(x))
   if (!valid(ix.title)) return null
   const { title, company: fromTitle } = splitTitleLine(lines[ix.title])
   const company = valid(ix.company) ? strip(lines[ix.company]) : fromTitle
