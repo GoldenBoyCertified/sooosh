@@ -1,0 +1,461 @@
+[
+ {
+  "token": "tigo.wd103.tigocareers",
+  "leidas": 25,
+  "served": 25,
+  "by": {
+   "GT": 1,
+   "SV": 7,
+   "HN": 1,
+   "PA": 2,
+   "CR": 2,
+   "BO": 6,
+   "UY": 1,
+   "PY": 2,
+   "NI": 1,
+   "CO": 2
+  }
+ },
+ {
+  "token": "bbva.wd3.BBVA",
+  "leidas": 25,
+  "served": 25,
+  "by": {
+   "ES": 3,
+   "MX": 22
+  }
+ },
+ {
+  "token": "santander.wd3.SantanderCareers",
+  "leidas": 7,
+  "served": 6,
+  "by": {
+   "MX": 5,
+   "ES": 1
+  }
+ },
+ {
+  "token": "orange.wd3.Orange_Career",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "iberdrola.wd3.Iberdrola",
+  "leidas": 14,
+  "served": 5,
+  "by": {
+   "ES": 5
+  }
+ },
+ {
+  "token": "repsol.wd3.Repsol",
+  "leidas": 5,
+  "served": 5,
+  "by": {
+   "ES": 5
+  }
+ },
+ {
+  "token": "ferrovial.wd3.Ferrovial_Career_Site",
+  "leidas": 22,
+  "served": 19,
+  "by": {
+   "ES": 18,
+   "CL": 1
+  }
+ },
+ {
+  "token": "acciona.wd3.ACCIONA_Employment_Channel",
+  "leidas": 12,
+  "served": 9,
+  "by": {
+   "ES": 9
+  }
+ },
+ {
+  "token": "accenture.wd103.AccentureCareers",
+  "leidas": 25,
+  "served": 2,
+  "by": {
+   "AR": 2
+  }
+ },
+ {
+  "token": "pwc.wd3.Global_Campus_Careers",
+  "leidas": 25,
+  "served": 13,
+  "by": {
+   "AR": 4,
+   "DO": 2,
+   "ES": 2,
+   "UY": 1,
+   "EC": 4
+  }
+ },
+ {
+  "token": "salesforce.wd12.External_Career_Site",
+  "leidas": 15,
+  "served": 10,
+  "by": {
+   "MX": 5,
+   "BR": 1,
+   "CO": 1,
+   "ES": 1,
+   "PE": 1,
+   "AR": 1
+  }
+ },
+ {
+  "token": "adobe.wd5.external_experienced",
+  "leidas": 15,
+  "served": 1,
+  "by": {
+   "MX": 1
+  }
+ },
+ {
+  "token": "nvidia.wd5.NVIDIAExternalCareerSite",
+  "leidas": 12,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "intel.wd1.External",
+  "leidas": 18,
+  "served": 4,
+  "by": {
+   "MX": 4
+  }
+ },
+ {
+  "token": "cisco.wd5.Cisco_Careers",
+  "leidas": 25,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "hp.wd5.ExternalCareerSite",
+  "leidas": 20,
+  "served": 11,
+  "by": {
+   "BR": 1,
+   "ES": 6,
+   "MX": 3,
+   "CR": 1
+  }
+ },
+ {
+  "token": "mastercard.wd1.CorporateCareers",
+  "leidas": 10,
+  "served": 8,
+  "by": {
+   "BR": 3,
+   "MX": 4,
+   "CO": 1
+  }
+ },
+ {
+  "token": "visa.wd5.Visa",
+  "leidas": 5,
+  "served": 5,
+  "by": {
+   "CO": 2,
+   "BR": 1,
+   "ES": 2
+  }
+ },
+ {
+  "token": "pg.wd5.1000",
+  "leidas": 7,
+  "served": 6,
+  "by": {
+   "DO": 1,
+   "MX": 1,
+   "CO": 1,
+   "PA": 3
+  }
+ },
+ {
+  "token": "unilever.wd3.UK_TemporaryWorkersite",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "3m.wd1.Search",
+  "leidas": 3,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "shell.wd3.ShellCareers",
+  "leidas": 3,
+  "served": 2,
+  "by": {
+   "BR": 1,
+   "VE": 1
+  }
+ },
+ {
+  "token": "chevron.wd5.jobs",
+  "leidas": 25,
+  "served": 19,
+  "by": {
+   "AR": 14,
+   "VE": 2,
+   "SV": 1,
+   "GT": 1,
+   "MX": 1
+  }
+ },
+ {
+  "token": "diageo.wd3.Diageo_Careers",
+  "leidas": 7,
+  "served": 5,
+  "by": {
+   "CO": 1,
+   "ES": 3,
+   "MX": 1
+  }
+ },
+ {
+  "token": "fedex.wd1.FSC_Canada_Career_Site",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "maersk.wd3.APMT_Careers",
+  "leidas": 25,
+  "served": 20,
+  "by": {
+   "PA": 4,
+   "CR": 4,
+   "ES": 4,
+   "AR": 2,
+   "MX": 4,
+   "CO": 2
+  }
+ },
+ {
+  "token": "rappi.wd12.Rappi_jobs",
+  "leidas": 25,
+  "served": 18,
+  "by": {
+   "PE": 10,
+   "CO": 4,
+   "BR": 4
+  }
+ },
+ {
+  "token": "infosys.wd103.BLS_Careers",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "teleperformance.wd1.allianceone",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "kantar.wd3.KANTAR",
+  "leidas": 10,
+  "served": 3,
+  "by": {
+   "BR": 3
+  }
+ },
+ {
+  "token": "gartner.wd5.EXT",
+  "leidas": 9,
+  "served": 2,
+  "by": {
+   "ES": 2
+  }
+ },
+ {
+  "token": "pfizer.wd1.PfizerCareers",
+  "leidas": 10,
+  "served": 8,
+  "by": {
+   "LATAM-remota": 2,
+   "ES": 2,
+   "MX": 1,
+   "CO": 1,
+   "AR": 2
+  }
+ },
+ {
+  "token": "novartis.wd3.Novartis_Careers",
+  "leidas": 6,
+  "served": 3,
+  "by": {
+   "CO": 1,
+   "ES": 2
+  }
+ },
+ {
+  "token": "roche.wd3.roche-ext",
+  "leidas": 25,
+  "served": 5,
+  "by": {
+   "MX": 2,
+   "BR": 2,
+   "ES": 1
+  }
+ },
+ {
+  "token": "bayer.wd103.Bayer_External_Career_Site",
+  "leidas": 8,
+  "served": 6,
+  "by": {
+   "CR": 1,
+   "AR": 1,
+   "MX": 2,
+   "BR": 2
+  }
+ },
+ {
+  "token": "sanofi.wd3.SanofiCareers",
+  "leidas": 2,
+  "served": 2,
+  "by": {
+   "AR": 1,
+   "ES": 1
+  }
+ },
+ {
+  "token": "gsk.wd5.GSKCareers",
+  "leidas": 13,
+  "served": 2,
+  "by": {
+   "BR": 1,
+   "AR": 1
+  }
+ },
+ {
+  "token": "astrazeneca.wd3.Emerging-Talent",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "baxter.wd1.baxter",
+  "leidas": 7,
+  "served": 6,
+  "by": {
+   "MX": 2,
+   "CR": 2,
+   "ES": 1,
+   "PR": 1
+  }
+ },
+ {
+  "token": "medtronic.wd1.MedtronicCareers",
+  "leidas": 13,
+  "served": 11,
+  "by": {
+   "CO": 7,
+   "PA": 1,
+   "ES": 3
+  }
+ },
+ {
+  "token": "abbott.wd5.abbottcareers",
+  "leidas": 11,
+  "served": 4,
+  "by": {
+   "PE": 2,
+   "AR": 1,
+   "MX": 1
+  }
+ },
+ {
+  "token": "philips.wd3.jobs-and-careers",
+  "leidas": 3,
+  "served": 2,
+  "by": {
+   "ES": 2
+  }
+ },
+ {
+  "token": "stellantis.wd3.External_Career_Site_ID01",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "andela.wd1.External",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "circle.wd1.Circle",
+  "leidas": 21,
+  "served": 1,
+  "by": {
+   "MX": 1
+  }
+ },
+ {
+  "token": "transunion.wd5.TransUnion",
+  "leidas": 21,
+  "served": 7,
+  "by": {
+   "CO": 4,
+   "MX": 1,
+   "CR": 2
+  }
+ },
+ {
+  "token": "equifax.wd5.Campus",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "fastly.wd1.Fastly_Careers",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "bigcommerce.wd12.Commerce",
+  "leidas": 11,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "remitly.wd5.Remitly_Careers",
+  "leidas": 1,
+  "served": 0,
+  "by": {}
+ },
+ {
+  "token": "zendesk.wd1.zendesk",
+  "leidas": 14,
+  "served": 6,
+  "by": {
+   "MX": 2,
+   "BR": 4
+  }
+ },
+ {
+  "token": "intive.wd3.Intive",
+  "leidas": 2,
+  "served": 1,
+  "by": {
+   "AR": 1
+  }
+ },
+ {
+  "token": "alchemy.wd1.Alchemy",
+  "leidas": 0,
+  "served": 0,
+  "by": {}
+ }
+]

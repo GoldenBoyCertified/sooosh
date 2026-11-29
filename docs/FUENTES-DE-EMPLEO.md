@@ -171,3 +171,13 @@ Se probaron ≈ 570 nombres de empresas de CO, MX y ES en tres sistemas más con
 **Registradas (ofertas de países atendidos medidas con el adaptador real):** Konfío (MX 39), Klar (MX 15), Zubale (MX 17), Parser (CO 4, ES 10, AR 11), Wallbox (ES 15), Jobandtalent (ES 10), Albo (MX 7), Bold (CO 6), Zinobe (CO 4), Bitso (MX 4), Talent Garden (ES 3), Le Wagon (ES 1). Descartadas por solo tener ofertas de prueba: Clara, Digital House, Justo, PostHog, Zendesk, Capgemini, Sherpa, Jumbo, Liberty.
 
 **Error encontrado por la prueba del adaptador:** `parseAtsUrl` tomaba `www.bamboohr.com` (su sitio comercial) como una empresa llamada «www».
+
+## 16. Qué sistema usa cada gran empleador, y Workday (29-nov-2026)
+
+**Huella de sistemas.** Se abrió la página de empleo de ≈ 100 grandes empleadores de Colombia, México y España (robots respetado) y se buscaron enlaces a cada sistema de reclutamiento. Hallazgos: **Magneto365 ya cubre a muchas colombianas grandes** (Éxito, Sura, Tigo, Homecenter, Scotiabank Colpatria, Coomeva, ISA, Uniandes), que ya leemos; **elempleo** (Alpina, Banco Popular, Drummond) está vedado por su `robots.txt`; **Workday** (Rappi, Tigo, Repsol) y **SuccessFactors** (Alpina, Terpel, Femsa, Naturgy) son los de las grandes; ≈ 30 sitios no respondieron a SoooshBot. **Buk** y **BambooHR** aparecieron en Nequi, Clip y Klar.
+
+**Workday.** Cada tablero tiene una API pública sin clave (`/wday/cxs/{empresa}/{sitio}/jobs`, lista de 20 por página y detalle por vacante); su `robots.txt` solo veda `/refreshFacet/`. El nombre del sitio se descubre en la línea `Sitemap:` del `robots.txt` del tablero. Probando ≈ 400 nombres × 6 servidores se hallaron **53 tableros**. Adaptador `lib/sources/adapters/workday.ts` (token `empresa.wdN.Sitio`; filtra por el país del lugar de la lista antes de pedir cada detalle; tope de 80 detalles; lectura parcial: nada se cierra por no aparecer). Migración `0029_ats_workday.sql`.
+
+**Registrados** (ofertas atendibles medidas con topes de 25 por tablero: son cifras mínimas): BBVA (MX 22, ES 3), Ferrovial (ES 18), Acciona (ES 9), Medtronic (CO 7, ES 3), Rappi (CO 4; PE y BR se descartan o entran como Latinoamérica), TransUnion (CO 4), HP (ES 6, MX 3), Santander (MX 5), Iberdrola (ES 5), Repsol (ES 5), Maersk/APM (ES 4, MX 4, CO 2), Salesforce (MX 5), Mastercard (MX 4), Pfizer, Visa, Diageo, Intel. Datos: `docs/fuentes-workday-2026-11-29.json`. Fuera: los que no tienen ofertas atendibles (Orange, Nvidia, Cisco, Unilever, Teleperformance…) y los dominados por otros países (Chevron: Argentina; Tigo: Centroamérica).
+
+**Pendiente**: SuccessFactors (Alpina, Terpel, Femsa, Naturgy) y los tableros de Workday de empresas que no estaban en mi lista de nombres.

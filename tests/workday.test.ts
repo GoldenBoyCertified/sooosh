@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest"
+import { fetchWorkday, mapWorkdayJob, parseWdToken, wdLocationServed } from "@/lib/sources/adapters/workday"
+import { parseAtsUrl } from "@/lib/sources/companies"
+import { externalToDraft } from "@/lib/sources/normalize"
+
+const res = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status })
+
+describe("adaptador de Workday", () => {
+  it("el token empresa.wdN.Sitio se parte bien, y uno mal escrito se rechaza", () => {
+    expect(parseWdToken("rappi.wd12.Rappi_jobs")).toEqual({ tenant: "rappi", wd: "wd12", site: "Rappi_jobs" })
+    expect(parseWdToken("bbva.wd3.BBVA")).toEqual({ tenant: "bbva", wd: "wd3", site: "BBVA" })
+    expect(parseWdToken("sinformato")).toBeNull()
+    expect(parseWdToken("a.b.c")).toBeNull()
+  })
+
+  it("filtra por el lugar de la lista ANTES de pedir el detalle: países atendidos sí, el resto no", () => {
+    expect(wdLocationServed("COL-Bogotá")).toBe(true)
+    expect(wdLocationServed("MEX-Ciudad de México")).toBe(true)
+    expect(wdLocationServed("ESP-Madrid")).toBe(true)
+    expect(wdLocationServed("DEU-Berlin")).toBe(false)
+    expect(wdLocationServed("USA-Austin")).toBe(false)
+    expect(wdLocationServed("Madrid, Spain")).toBe(true)
+    expect(wdLocationServed("36 Locations")).toBe(true) // varios lugares: se decide con el detalle
+    expect(wdLocationServed("Singapore")).toBe(false)
+    expect(wdLocationServed(undefined)).toBe(true)
+  })
+
+  it("lee la lista paginada (20 por página), pide solo el detalle de lo atendible y arma ofertas con enlace al original", async () => {
+    const calls: string[] = []
+    const page = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `Cargo ${i}`, externalPath: `/job/${i % 2 ? "COL-Bogot" : "DEU-Berlin"}/Cargo_JR${i}`, locationsText: i % 2 ? "COL-Bogotá" : "DEU-Berlin", bulletFields: [`JR${i}`] }))
+    const f = (async (u: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? "GET"} ${u}`)
+      if (init?.method === "POST") {
+        const { offset } = JSON.parse(String(init.body)) as { offset: number }
+        return res({ total: 25, jobPostings: offset === 0 ? page(20) : page(5).map((x, i) => ({ ...x, externalPath: x.externalPath.replace(/JR\d+/, `JR${20 + i}`) })) })
+      }
+      const id = u.split("_").pop()!
+      return res({ jobPostingInfo: { title: `Analista ${id}`, jobDescription: "<p>Texto</p><ul><li>SQL</li><li>Python</li></ul>", location: "COL-Bogotá", startDate: "2026-11-25", timeType: "Full time", jobReqId: id, externalUrl: `https://acme.wd3.myworkdayjobs.com/Sitio/job/COL-Bogot/Analista_${id}`, country: { descriptor: "Colombia" } } })
+    }) as unknown as typeof fetch
+    const r = await fetchWorkday("acme.wd3.Sitio", "Acme", { fetchImpl: f, pauseMs: 0 })
+    expect(calls.filter((c) => c.startsWith("POST"))).toHaveLength(2) // dos páginas de la lista
+    const details = calls.filter((c) => c.startsWith("GET"))
+    expect(details.every((c) => c.includes("COL-Bogot"))).toBe(true) // nunca pidió el detalle de Berlín
+    expect(r.jobs.length).toBe(details.length)
+    expect(r.complete).toBe(false) // lectura parcial y con tope: no cierra lo que no vio
+    expect(r.jobs[0]).toMatchObject({ sourceKey: "workday:acme.wd3.Sitio", sourceName: "workday", company: "Acme", employmentType: "Tiempo completo", postedAt: "2026-11-25", countries: ["Colombia"] })
+    expect(r.jobs[0].url).toMatch(/^https:\/\/acme\.wd3\.myworkdayjobs\.com\//)
+    expect(externalToDraft(r.jobs[0])!.draft).toMatchObject({ country: "CO", apply: { method: "formulario" } })
+  })
+
+  it("respeta el tope de detalles y un tablero que no existe da un error claro", async () => {
+    const f = (async (_u: string, init?: RequestInit) => (init?.method === "POST" ? res({ total: 3, jobPostings: [1, 2, 3].map((i) => ({ title: `C${i}`, externalPath: `/job/x/C_${i}`, locationsText: "COL-Bogotá" })) }) : res({ jobPostingInfo: { title: "T", externalUrl: "https://a.wd3.myworkdayjobs.com/S/job/x/T_1", jobDescription: "x" } }))) as unknown as typeof fetch
+    expect((await fetchWorkday("a.wd3.S", undefined, { fetchImpl: f, pauseMs: 0, maxDetails: 2 })).jobs).toHaveLength(2)
+    await expect(fetchWorkday("a.wd3.S", undefined, { fetchImpl: (async () => res({}, 422)) as unknown as typeof fetch, pauseMs: 0 })).rejects.toThrow(/No existe/)
+    await expect(fetchWorkday("malescrito", undefined, { pauseMs: 0 })).rejects.toThrow(/mal escrito/)
+  })
+
+  it("una vacante sin enlace o sin título no se guarda; remoto se reconoce", () => {
+    expect(mapWorkdayJob({ title: "X" }, {})).toBeNull()
+    expect(mapWorkdayJob({ externalUrl: "https://a/b" }, {})).toBeNull()
+    expect(mapWorkdayJob({ title: "Dev", externalUrl: "https://a/b", remoteType: "Remote" }, {})).toMatchObject({ workMode: "remoto", remote: true })
+  })
+
+  it("la dirección de un tablero de Workday no se confunde con otro sistema", () => {
+    expect(parseAtsUrl("https://rappi.wd12.myworkdayjobs.com/es/Rappi_jobs")).toBeNull() // el directorio guarda el token completo; no se infiere de la dirección
+  })
+})

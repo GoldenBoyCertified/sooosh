@@ -2,10 +2,10 @@ import { and, desc, eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { sourceCompanies } from "@/lib/db/schema"
 
-export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "recruitee" | "smartrecruiters" | "personio" | "bamboohr"
+export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "recruitee" | "smartrecruiters" | "personio" | "bamboohr" | "workday"
 /** Sistemas de selección con API pública de tableros. */
-export const ATS_LIST: Ats[] = ["greenhouse", "lever", "ashby", "workable", "recruitee", "smartrecruiters", "personio", "bamboohr"]
-export const ATS_NAME: Record<Ats, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", personio: "Personio", bamboohr: "BambooHR" }
+export const ATS_LIST: Ats[] = ["greenhouse", "lever", "ashby", "workable", "recruitee", "smartrecruiters", "personio", "bamboohr", "workday"]
+export const ATS_NAME: Record<Ats, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", personio: "Personio", bamboohr: "BambooHR", workday: "Workday" }
 
 export const TOKEN_RE = /^[a-z0-9][a-z0-9_.-]{1,59}$/i
 
