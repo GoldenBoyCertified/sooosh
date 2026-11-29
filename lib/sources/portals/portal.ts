@@ -144,7 +144,7 @@ async function getText(url: string, f: typeof fetch, accept: string): Promise<{ 
 }
 
 /** De la página de una oferta (su JSON-LD) a una oferta común. null si la página no publica una oferta legible. */
-export function jobFromPage(cfg: PortalConfig, url: string, html: string): ExternalJob | null {
+export function jobFromPage(cfg: Pick<PortalConfig, "key" | "country">, url: string, html: string): ExternalJob | null {
   const jp = jobPostingFromJsonLd(html)
   if (!jp?.title) return null
   // «… en Alemania»: aviso de reclutamiento internacional; el trabajo no es en un país que atendemos aunque el portal liste provincias españolas.

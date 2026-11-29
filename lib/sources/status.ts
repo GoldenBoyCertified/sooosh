@@ -89,6 +89,7 @@ const INFO: Record<string, { description: string; home: string | null }> = {
   companies: { description: "Tableros de empleo que las propias empresas publican (Greenhouse, Lever, Ashby y otros): la oferta original, tal como la escribió la empresa.", home: null },
   "portal:chiletrabajos": { description: "Portal chileno de empleo. Traemos solo cargos de tecnología.", home: "https://www.chiletrabajos.cl" },
   "portal:trabajando": { description: "Portal chileno de empleo. Traemos solo cargos de tecnología.", home: "https://www.trabajando.cl" },
+  "portal:buk": { description: "Tableros de empleo de empresas que usan Buk (Nequi, Cotrafa, Ceiba…). Traemos solo cargos de tecnología.", home: "https://www.buk.co" },
   "portal:luk": { description: "Portal de empleos de Buk para Colombia, México, Chile, Perú y Brasil. Traemos solo cargos de tecnología.", home: "https://www.takealuk.com" },
   "portal:infoempleo": { description: "Portal español de empleo. Traemos solo cargos de tecnología.", home: "https://www.infoempleo.com" },
   "portal:gallito": { description: "Portal uruguayo de empleo. Traemos solo cargos de tecnología.", home: "https://trabajo.gallito.com.uy" },

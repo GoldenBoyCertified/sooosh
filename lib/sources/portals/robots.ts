@@ -14,7 +14,7 @@ const escape = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")
 const toRegex = (pattern: string) => new RegExp("^" + escape(pattern).replace(/\\\*/g, ".*").replace(/\*/g, ".*").replace(/\$$/, "$"))
 
 /** Interpreta el texto de un robots.txt para nuestro identificador (o, si no hay grupo propio, para `*`). */
-export function parseRobots(text: string): Robots {
+export function parseRobots(text: string, token: string = BOT_TOKEN): Robots {
   const groups: { agents: string[]; rules: Rule[] }[] = []
   const sitemaps: string[] = []
   let cur: { agents: string[]; rules: Rule[] } | null = null
@@ -42,7 +42,7 @@ export function parseRobots(text: string): Robots {
     if (!cur) continue
     if (key === "allow" || key === "disallow") cur.rules.push({ allow: key === "allow", pattern: val })
   }
-  const own = groups.filter((g) => g.agents.some((a) => a !== "*" && a.startsWith(BOT_TOKEN)))
+  const own = groups.filter((g) => g.agents.some((a) => a !== "*" && a.startsWith(token)))
   const star = groups.filter((g) => g.agents.includes("*"))
   const chosen = own.length ? own : star
   return { rules: chosen.flatMap((g) => g.rules).filter((r) => r.pattern !== ""), sitemaps, blocked: false }
@@ -60,12 +60,12 @@ export function isAllowed(robots: Robots, pathAndQuery: string): boolean {
 }
 
 /** Descarga y entiende el robots.txt de un sitio. 404 = sin restricciones; 401/403/429/5xx o sin respuesta = NO se entra. */
-export async function loadRobots(origin: string, fetchImpl: typeof fetch = fetch): Promise<Robots> {
+export async function loadRobots(origin: string, fetchImpl: typeof fetch = fetch, id?: { userAgent: string; token: string }): Promise<Robots> {
   try {
-    const res = await fetchImpl(`${origin}/robots.txt`, { headers: { ...SOURCE_HEADERS, Accept: "text/plain,*/*;q=0.5" }, signal: AbortSignal.timeout(15_000) })
+    const res = await fetchImpl(`${origin}/robots.txt`, { headers: { ...SOURCE_HEADERS, ...(id ? { "User-Agent": id.userAgent } : {}), Accept: "text/plain,*/*;q=0.5" }, signal: AbortSignal.timeout(15_000) })
     if (res.status === 404 || res.status === 410) return { rules: [], sitemaps: [], blocked: false }
     if (!res.ok) return { rules: [], sitemaps: [], blocked: true, reason: `${origin} no deja leer su robots.txt (HTTP ${res.status}): se interpreta como que no quiere robots` }
-    return parseRobots(await res.text())
+    return parseRobots(await res.text(), id?.token)
   } catch {
     return { rules: [], sitemaps: [], blocked: true, reason: `No se pudo leer el robots.txt de ${origin}` }
   }
