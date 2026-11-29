@@ -2,10 +2,10 @@ import { and, desc, eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { sourceCompanies } from "@/lib/db/schema"
 
-export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "recruitee" | "smartrecruiters" | "personio"
+export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "recruitee" | "smartrecruiters" | "personio" | "bamboohr"
 /** Sistemas de selección con API pública de tableros. */
-export const ATS_LIST: Ats[] = ["greenhouse", "lever", "ashby", "workable", "recruitee", "smartrecruiters", "personio"]
-export const ATS_NAME: Record<Ats, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", personio: "Personio" }
+export const ATS_LIST: Ats[] = ["greenhouse", "lever", "ashby", "workable", "recruitee", "smartrecruiters", "personio", "bamboohr"]
+export const ATS_NAME: Record<Ats, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", personio: "Personio", bamboohr: "BambooHR" }
 
 export const TOKEN_RE = /^[a-z0-9][a-z0-9_.-]{1,59}$/i
 
@@ -38,6 +38,7 @@ export function parseAtsUrl(raw: string): { ats: Ats; token: string } | null {
     const t = host === "api.smartrecruiters.com" ? seg[2] : seg[0] // /v1/companies/{empresa}/… | /{empresa}/{id}
     if (t) hit = { ats: "smartrecruiters", token: t }
   } else if (/\.jobs\.personio\.(de|com)$/.test(host)) hit = { ats: "personio", token: host.split(".")[0] }
+  else if (/\.bamboohr\.com$/.test(host) && host.split(".").length === 3 && host.split(".")[0] !== "www") hit = { ats: "bamboohr", token: host.split(".")[0] }
   return hit && TOKEN_RE.test(hit.token) ? hit : null
 }
 

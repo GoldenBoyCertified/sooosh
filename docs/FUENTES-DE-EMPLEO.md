@@ -161,3 +161,13 @@ Mismo método que la §10 (≈ 250 nombres de empresas de MX y ES y multinaciona
 Registradas (ofertas atendibles): **Plata Card** (MX 93, CO 31), **Ebury** (ES 49), **TravelPerk** (ES 55), **Jobandtalent** (ES 15, CO 3), Mirakl (ES 14), Dropbox (MX 15), Sequra (ES 12), Femsa (MX 6), Holded (ES 7), Wallapop (ES 3), Baubap (MX 2), Typeform (ES 2), Fotocasa (ES 1). Descartadas: Adyen (casi todo Brasil) y las que no tienen ninguna oferta atendible (Spotify, LinkedIn, HP, GoDaddy, Squarespace, Sonatype, Disney, Empathy, Personio).
 
 **Lectura**: los neobancos y startups de México y España **sí** usan Greenhouse, Lever, Ashby y Recruitee (a diferencia de la banca colombiana, §10), así que este camino rinde mucho más allí. Bancos grandes (BBVA, Santander, CaixaBank, Sabadell, Banorte…) y las grandes de consumo no aparecieron: usan Workday, SuccessFactors u otro.
+
+## 15. BambooHR: nuevo sistema de selección con fintech de México y Colombia (29-nov-2026)
+
+Se probaron ≈ 570 nombres de empresas de CO, MX y ES en tres sistemas más con API pública: **BambooHR** (`{empresa}.bamboohr.com/careers/list`), **Breezy** (`/json`) y **Pinpoint** (`/postings.json`): 57 tableros. Contando países sobre la lista cruda, **solo BambooHR rinde para nuestros países**; Pinpoint (inDrive: 11 en México de 158) y Breezy (Tigo: 55, todas de Guatemala) quedaron fuera por ahora.
+
+**Adaptador** `lib/sources/adapters/bamboohr.ts` (lista + detalle de cada vacante, tope de 80 por tablero, 300 ms de pausa; descarta marcadores como «Test», «Demo Job», «Spontaneous Job Application»; no se declara «completa» si hay más vacantes que el tope). Migración `0028_ats_bamboohr.sql` (amplía la restricción de `source_companies.ats`).
+
+**Registradas (ofertas de países atendidos medidas con el adaptador real):** Konfío (MX 39), Klar (MX 15), Zubale (MX 17), Parser (CO 4, ES 10, AR 11), Wallbox (ES 15), Jobandtalent (ES 10), Albo (MX 7), Bold (CO 6), Zinobe (CO 4), Bitso (MX 4), Talent Garden (ES 3), Le Wagon (ES 1). Descartadas por solo tener ofertas de prueba: Clara, Digital House, Justo, PostHog, Zendesk, Capgemini, Sherpa, Jumbo, Liberty.
+
+**Error encontrado por la prueba del adaptador:** `parseAtsUrl` tomaba `www.bamboohr.com` (su sitio comercial) como una empresa llamada «www».

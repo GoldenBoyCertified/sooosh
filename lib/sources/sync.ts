@@ -4,6 +4,7 @@ import { jobs } from "@/lib/db/schema"
 import { queueEnrichment } from "@/lib/enrich/queue"
 import { embedMissing } from "@/lib/jobs/embed"
 import { fetchAshby } from "./adapters/ashby"
+import { fetchBambooHR } from "./adapters/bamboohr"
 import { fetchGetOnBoard } from "./adapters/getonboard"
 import { fetchGreenhouse } from "./adapters/greenhouse"
 import { fetchLever } from "./adapters/lever"
@@ -83,6 +84,7 @@ export async function syncCompany(db: Db, c: { id: string; ats: Ats; token: stri
     recruitee: () => fetchRecruitee(c.token, company ?? c.token),
     smartrecruiters: () => fetchSmartRecruiters(c.token, company ?? c.token),
     personio: () => fetchPersonio(c.token, company ?? c.token),
+    bamboohr: () => fetchBambooHR(c.token, company ?? c.token),
   }
   const r = await run(db, `${c.name ?? c.token} (${c.ats})`, `${c.ats}:${c.token}`, fetchers[c.ats])
   await recordCompanySync(db, c.id, r.error ? `Error: ${r.error}` : `Leídas ${r.fetched}; guardadas ${r.created + r.updated}`, r.created + r.updated).catch(() => {})
