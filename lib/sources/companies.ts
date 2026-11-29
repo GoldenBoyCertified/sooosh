@@ -56,8 +56,11 @@ export async function failingCompanies(db: Db): Promise<{ failing: { ats: string
   const rows = await db.select({ ats: sourceCompanies.ats, token: sourceCompanies.token, status: sourceCompanies.lastStatus, active: sourceCompanies.active }).from(sourceCompanies)
   const active = rows.filter((r) => r.active)
   const failing = active.filter((r) => (r.status ?? "").startsWith("Error")).map((r) => ({ ats: r.ats, token: r.token, status: r.status ?? "" }))
-  return { failing, total: active.length, alert: failing.length >= COMPANY_FAILURE_ALERT.count || (active.length > 0 && failing.length / active.length >= COMPANY_FAILURE_ALERT.share) }
+  return { failing, total: active.length, alert: companyAlert(failing.length, active.length) }
 }
+
+/** ¿Son demasiadas empresas con error a la vez? (≥ 5, o ≥ 20 % de las activas) */
+export const companyAlert = (failing: number, total: number) => failing >= COMPANY_FAILURE_ALERT.count || (total > 0 && failing / total >= COMPANY_FAILURE_ALERT.share)
 
 /** Agrega una empresa al directorio (si ya estaba, no hace nada). `created` indica si era nueva. */
 export async function addCompany(db: Db, c: { ats: Ats; token: string; name?: string; note?: string }): Promise<{ id: string; created: boolean }> {

@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Pruebas de lo construido el 28–29-nov-2026 (29-nov-2026)
+
+Se escribieron las pruebas que Juan dejó para esta etapa: `tests/portugues-y-reglas.test.ts` (filtro de portugués, títulos y presentaciones que la IA marca como requisito, separador de requisitos, estructurar por reglas), `tests/fuentes-nuevas.test.ts` (alerta de empresas con error, redirección a otro sitio, geografía —España, «Guadalajara, ES», alemán, portugués—, lectura de portales, lector de Buk con su identidad acordada) y `tests/cola-ia.test.ts` (cola de IA y caducidad contra una base PGlite). **Verificación por mutación**: se introdujeron 8 errores a propósito (cola con cerradas, separador solo con «•», portugués sin detectar, redirección = viva, identidad de Buk, caducidad, «deseables» como requisito, ciudad sobre país) y las pruebas detectaron los 8. **Un error real encontrado al escribirlas**: «Requisitos deseables» se clasificaba como requisito obligatorio (la palabra inicial «requisitos» ganaba); corregido en `kindOf`. Sin cubrir todavía: el reintento con `curl` ante timeouts (se desactiva bajo `VITEST`) y los trabajos del workflow.
+
 ## Portales con todos los cargos, lo más reciente primero y caducidad de fuentes caídas (29-nov-2026)
 
 Decisiones de producto tomadas por delegación de Juan («decide lo que más aporte valor»):

@@ -21,6 +21,8 @@ const kindOf = (line: string): Kind | null => {
   const t = line.replace(/[:：*#_¿?]+/g, "").trim()
   if (t.length > 70 || /[.;]$/.test(line.trim()) || t.length < 4) return null
   if (NICE.test(t)) return "nice"
+  // «Requisitos deseables» / «Conocimientos deseables»: la palabra «deseable» manda sobre «requisitos» (si no, lo opcional se leería como obligatorio).
+  if (NICE_ANY.test(t) && (/[:：?]\s*$/.test(line.trim()) || t.split(/\s+/).length <= 5)) return "nice"
   if (REQ.test(t)) return "req"
   if (RESP.test(t)) return "resp"
   if (OTHER.test(t)) return "other"
