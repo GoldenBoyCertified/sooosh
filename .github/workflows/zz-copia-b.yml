@@ -1,0 +1,63 @@
+# Sincronización automática de ofertas de Sooosh (ver docs/SINCRONIZACION.md y docs/PLAN-SYNC-AUTOMATICA.md).
+# Cada 3 horas lee las fuentes públicas (cada una con su propia cadencia), vence lo viejo y calcula los vectores que falten.
+# Lee ofertas públicas y los ENLACES de las ofertas que las personas guardaron (para marcar las que cerraron): solo la dirección pública, nunca un CV ni el nombre de nadie.
+name: zz B sin cache
+
+on:
+  workflow_dispatch:
+
+# Una sola corrida a la vez (el candado de la base también lo garantiza).
+concurrency:
+  group: zz-copia-b
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OLLAMA_URL: http://127.0.0.1:11434
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Fase 1: leer fuentes, vencer ofertas y purgar eventos viejos (sin IA). Get on Board responde 403 al cliente de Node desde GitHub:
+      # su adaptador reintenta una vez con curl (autorizado por Juan el 20-nov-2026).
+      - name: Leer fuentes
+        run: pnpm sync --phase=fetch
+
+      # Fase 1b: revisar si siguen abiertas las ofertas que las personas guardaron en su cuenta («Mis ofertas»). Sin IA.
+      - name: Revisar ofertas guardadas
+        run: pnpm sync --phase=track
+
+      # Fase 1c: alertas de las personas (ofertas nuevas que cumplen sus condiciones → avisos dentro de la app). Va después de leer las fuentes. Sin IA.
+      - name: Evaluar alertas
+        run: pnpm sync --phase=alerts
+
+      # Fase 2: vectores. Ollama solo se instala si hay ofertas sin vector (lo normal es que haya pocas).
+      - name: ¿Hay vectores pendientes?
+        id: pending
+        run: echo "n=$(pnpm --silent sync --pending)" >> "$GITHUB_OUTPUT"
+      - name: Instalar Ollama y bge-m3
+        if: steps.pending.outputs.n != '0'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          ollama pull bge-m3
+      - name: Calcular vectores
+        if: steps.pending.outputs.n != '0'
+        run: pnpm sync --phase=vectors
+
+      # Si Get on Board o las empresas llevan demasiado sin sincronizar, este paso falla y GitHub avisa por correo.
+      - name: Revisar salud
+        run: pnpm sync --check

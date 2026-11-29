@@ -1,15 +1,10 @@
 # Sincronización automática de ofertas de Sooosh (ver docs/SINCRONIZACION.md y docs/PLAN-SYNC-AUTOMATICA.md).
 # Cada 3 horas lee las fuentes públicas (cada una con su propia cadencia), vence lo viejo y calcula los vectores que falten.
 # Lee ofertas públicas y los ENLACES de las ofertas que las personas guardaron (para marcar las que cerraron): solo la dirección pública, nunca un CV ni el nombre de nadie.
-name: zz copia de prueba
+name: zz A sin concurrency
 
 on:
   workflow_dispatch:
-
-# Una sola corrida a la vez (el candado de la base también lo garantiza).
-concurrency:
-  group: zz-copia
-  cancel-in-progress: false
 
 permissions:
   contents: read
