@@ -4,7 +4,7 @@ import { detectEmploymentType } from "@/lib/jobs/draft"
 import { namesForeignCountry } from "@/lib/jobs/geo"
 import { normalizeSourceUrl } from "@/lib/jobs/url"
 import { decodePage } from "@/lib/offer/decode"
-import { jobPostingFromJsonLd } from "@/lib/offer/html"
+import { jobPostingFromPage } from "@/lib/offer/html"
 import { htmlToLines } from "../text"
 import { SOURCE_HEADERS, sleep, type ExternalJob, type FetchResult } from "../types"
 import { isAllowed, loadRobots, type Robots } from "./robots"
@@ -156,7 +156,7 @@ async function getText(url: string, f: typeof fetch, accept: string): Promise<{ 
 
 /** De la página de una oferta (su JSON-LD) a una oferta común. null si la página no publica una oferta legible. */
 export function jobFromPage(cfg: Pick<PortalConfig, "key" | "country">, url: string, html: string): ExternalJob | null {
-  const jp = jobPostingFromJsonLd(html)
+  const jp = jobPostingFromPage(html)
   if (!jp?.title) return null
   // «… en Alemania»: aviso de reclutamiento internacional; el trabajo no es en un país que atendemos aunque el portal liste provincias españolas.
   if (namesForeignCountry(jp.title)) return null

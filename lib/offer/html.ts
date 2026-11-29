@@ -171,9 +171,60 @@ export function jobPostingFromJsonLd(html: string): { title?: string; company?: 
   return null
 }
 
+/**
+ * Microdatos `schema.org/JobPosting` (atributos `itemprop`): el formato de los sitios de carreras alojados de SuccessFactors (Terpel…), que no traen JSON-LD. Devuelve la
+ * misma forma que `jobPostingFromJsonLd`. Fechas como «Sat Nov 14 08:00:00 UTC 2026» se pasan a AAAA-MM-DD.
+ */
+export function jobPostingFromMicrodata(html: string): { title?: string; company?: string; description: string; ld: JobLd } | null {
+  const start = html.search(/itemtype=["']https?:\/\/schema\.org\/JobPosting["']/i)
+  if (start < 0) return null
+  const block = html.slice(start)
+  const meta = (prop: string) => block.match(new RegExp(`<meta[^>]+itemprop=["']${prop}["'][^>]*content=["']([^"']*)["']`, "i"))?.[1]?.trim() || undefined
+  const text = (prop: string) => {
+    const m = block.match(new RegExp(`<(\\w+)[^>]+itemprop=["']${prop}["'][^>]*>([\\s\\S]*?)</\\1>`, "i"))
+    return m ? decodeEntities(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim() || undefined : undefined
+  }
+  // La descripción trae etiquetas anidadas del mismo tipo: se corta contando la profundidad.
+  let description = ""
+  const open = block.match(/<(\w+)[^>]+itemprop=["']description["'][^>]*>/i)
+  if (open && open.index !== undefined) {
+    const tag = open[1].toLowerCase()
+    const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, "gi")
+    re.lastIndex = open.index + open[0].length
+    let depth = 1
+    let end = -1
+    for (let t = re.exec(block); t; t = re.exec(block)) {
+      depth += t[1] ? -1 : t[0].endsWith("/>") ? 0 : 1
+      if (depth === 0) {
+        end = t.index
+        break
+      }
+    }
+    if (end > 0) description = block.slice(open.index + open[0].length, end)
+  }
+  const title = meta("title") ?? text("title")
+  if (!title || !description.trim()) return null
+  const iso = (v: string | undefined) => {
+    if (!v) return undefined
+    if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10)
+    const d = new Date(v)
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10)
+  }
+  const place = [meta("addressLocality"), meta("addressRegion"), meta("addressCountry")].filter(Boolean).join(", ")
+  return {
+    title,
+    company: meta("hiringOrganization") ?? text("name"),
+    description,
+    ld: { location: place || undefined, employmentType: meta("employmentType"), datePosted: iso(meta("datePosted")), validThrough: iso(meta("validThrough")) },
+  }
+}
+
+/** Datos estructurados de una oferta, del JSON-LD o, si no hay, de los microdatos. */
+export const jobPostingFromPage = (html: string) => jobPostingFromJsonLd(html) ?? jobPostingFromMicrodata(html)
+
 /** Extrae el texto principal de una página de oferta. Sin servicios externos. */
 export function htmlToText(html: string): string {
-  const job = jobPostingFromJsonLd(html)
+  const job = jobPostingFromPage(html)
   if (job) {
     const body = fragmentToText(decodeEntities(job.description))
     if (body.length >= 200) {

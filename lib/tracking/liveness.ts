@@ -1,6 +1,6 @@
 import { decodePage } from "@/lib/offer/decode"
 import { assertPublic, defaultLookup, looksLikeLoginWall, parseOfferUrl, type Lookup } from "@/lib/offer/fetch-url"
-import { htmlToText, jobPostingFromJsonLd } from "@/lib/offer/html"
+import { htmlToText, jobPostingFromPage } from "@/lib/offer/html"
 import { normalizeSourceUrl } from "@/lib/jobs/url"
 
 /**
@@ -56,7 +56,7 @@ export function judgeResponse(p: { status: number; finalUrl: string; originalUrl
     /* enlaces ya validados al guardarse */
   }
 
-  const ld = jobPostingFromJsonLd(p.html)?.ld
+  const ld = jobPostingFromPage(p.html)?.ld
   if (ld?.validThrough) {
     const until = new Date(ld.validThrough)
     if (!Number.isNaN(until.getTime()) && until.getTime() < now.getTime()) return { state: "dead", declared: true, reason: "La propia oferta declara que su vigencia terminó." }

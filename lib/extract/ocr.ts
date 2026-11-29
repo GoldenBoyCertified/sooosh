@@ -1,8 +1,24 @@
+import os from "node:os"
 import path from "node:path"
 import { mapWithLimit } from "@/lib/util/pool"
 import { ExtractError } from "./errors"
 
-const LANG_CACHE = path.join(process.cwd(), "data", "tessdata")
+/** Carpetas donde guardar los datos de idioma, en orden: la del proyecto (local) y, si no se puede escribir (Vercel: solo `/tmp`), la temporal del sistema. */
+export const LANG_CACHE_CANDIDATES = [path.join(process.cwd(), "data", "tessdata"), path.join(os.tmpdir(), "sooosh-tessdata")]
+
+/** La primera carpeta que se puede crear o ya existe. Vercel despliega el proyecto en un disco de solo lectura (salvo `/tmp`): crear `data/` allí lanza EACCES/EROFS. */
+export async function pickLangCache(mkdir: (dir: string) => Promise<unknown>, candidates = LANG_CACHE_CANDIDATES): Promise<string> {
+  let last: unknown
+  for (const dir of candidates) {
+    try {
+      await mkdir(dir)
+      return dir
+    } catch (e) {
+      last = e
+    }
+  }
+  throw last instanceof Error ? last : new Error("sin carpeta escribible para los datos de idioma")
+}
 
 export type OcrResult = { text: string; ms: number; pages: number; perPageMs: number[]; workers: number }
 
@@ -16,7 +32,12 @@ export const OCR_CONCURRENCY = Number(process.env.OCR_CONCURRENCY ?? 2)
 export async function ocrImagesTimed(images: Uint8Array[], concurrency = OCR_CONCURRENCY, separator = "\n\n"): Promise<OcrResult> {
   const { createWorker } = await import("tesseract.js")
   const { mkdir } = await import("node:fs/promises")
-  await mkdir(LANG_CACHE, { recursive: true })
+  let LANG_CACHE: string
+  try {
+    LANG_CACHE = await pickLangCache((dir) => mkdir(dir, { recursive: true }))
+  } catch (e) {
+    throw new ExtractError("ocr_failed", `No se pudo preparar el OCR (${(e as Error).message}). Prueba con un PDF o DOCX con texto.`)
+  }
   const t0 = Date.now()
   const n = Math.max(1, Math.min(concurrency, images.length))
   const workers = await Promise.all(Array.from({ length: n }, () => createWorker(["spa", "eng"], 1, { cachePath: LANG_CACHE })))
