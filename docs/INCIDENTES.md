@@ -35,6 +35,20 @@ Un hallazgo previo del mismo día: al llegar un CV leído **sin** las listas nue
 
 ---
 
+## 2026-11-29 · El workflow de sincronización dejó de arrancar («workflow file issue») por su bloque `concurrency`
+
+**Síntoma.** Al añadir el trabajo de IA, todas las ejecuciones de `sync.yml` terminaban en «failure» a los ~50 s **sin crear ningún trabajo**, con el aviso «This run likely failed because of a workflow file issue». Las últimas buenas fueron a las 00:17 UTC; las primeras malas a las 03:15, con mi cambio. Quitar mi cambio NO lo arregló (el archivo quedó idéntico al que funcionaba), y la API no entregó ningún mensaje de error (`check-runs` vacío).
+
+**Cómo se aisló.** (1) Otro workflow del mismo repositorio (el banco de pruebas) sí creaba su trabajo → no era GitHub caído ni el repositorio. (2) Una copia exacta de `sync.yml` con otro nombre y otro grupo **también** fallaba → era el contenido. (3) Dos variantes a la vez: una sin los pasos `actions/cache` (seguía fallando) y otra sin el bloque `concurrency:` (**funcionó**). El culpable era `concurrency: { group: sync-ofertas, cancel-in-progress: false }`. No se sabe por qué lo rechazó de pronto; el texto no cambió.
+
+**Arreglo.** Se quitó el bloque. Era redundante: la exclusión mutua real la da el candado de la base de datos (`acquireLock`, con candado propio `sync-enrich` para la IA). Si dos ciclos coincidieran, el segundo se retira solo («Otra sincronización está en curso»).
+
+**Costo.** Entre las 03:15 y la corrección el cron de GitHub no pudo arrancar el workflow (si algún ciclo automático cayó en ese rato, se perdió; las fuentes tienen cadencias de 3 a 12 h y se ponen al día solas).
+
+**Lecciones.** (1) Un fallo sin trabajos ni mensaje se resuelve **aislando por variantes en paralelo**, no leyendo el archivo una y otra vez. (2) Revertir mi cambio y que siguiera fallando fue la pista de que la causa no era mi cambio. (3) No se intentó un validador externo (`npx @action-validator/cli`): descargar y ejecutar un paquete ajeno no estaba autorizado.
+
+---
+
 ## 2026-11-28 (4) · Ashby y Workable llevaban 9 días sin leerse (12 tableros, entre ellos Addi, Nubank y Platzi)
 
 **Síntoma.** Al mirar producción para decidir prioridades: las 12 empresas de Ashby y Workable tenían `last_status = «The operation was aborted due to timeout»` y `last_count = 0`, y su última lectura buena era del 19-nov. Sus ofertas seguían «activas» (Nubank 73, Addi 33, Toku 25…): datos de hace 9 días mostrados como vigentes. La sincronización figuraba como «success» en GitHub, porque un error por empresa no falla el trabajo (`12 con error` en el registro).
