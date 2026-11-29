@@ -75,7 +75,7 @@ jobs:
   # «Ollama» (sin API de pago ni nube de IA). Corre aunque la lectura falle (la cola es independiente) y solo instala el modelo si hay ofertas esperando.
   enrich:
     needs: sync
-    if: ${{ !cancelled() }}
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
