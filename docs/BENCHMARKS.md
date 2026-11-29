@@ -439,3 +439,18 @@ Medido desde el Mac de Juan con `curl`, reutilizando la conexión (como un naveg
 | Ajustes | 521 ms | 803 ms |
 
 Todas respondieron 200 con la sesión (ninguna redirigió al login). Lo que las separa: las vistas con 2 o más consultas seguidas ganan entre 150 y 960 ms; las de casi ninguna consulta (inicio) empatan, porque producción paga el recorrido por el borde de EE. UU. Un arranque en frío de la función tras un rato inactiva suma ~1–1,5 s a la primera petición.
+
+## IA que estructura ofertas: ¿cabe en GitHub Actions? (29-nov-2026)
+
+**Qué se midió.** `labelCompact` (la estructuración de ofertas pobres, `lib/enrich/lines.ts`) con Ollama dentro de un runner de GitHub (`ubuntu-latest`: 4 CPU AMD EPYC 9V74, 15 GB de RAM, **sin GPU**), sobre 8 ofertas reales de la cola que las reglas (`enrichByRules`) NO resuelven. Banco: `.github/workflows/enrich-bench.yml` + `scripts/enrich-bench.mjs` (solo lectura). El repositorio es público: los minutos de Actions no tienen costo.
+
+| Modelo | Tiempo por oferta (promedio) | Cabrían en 40 min | Ofertas con resultado | Calidad observada |
+|---|---|---|---|---|
+| qwen2.5:3b-instruct | **17,6 s** (10–22 s) | ≈ 136 | 7 de 8 (1 JSON inválido tras 2 intentos) | **Mala**: marcó como requisito títulos («About the role», «Experience:») y frases de presentación («At Alan, every decision…») |
+| qwen2.5:7b-instruct | **56 s** (40–82 s) | ≈ 42 | 8 de 8 | **Buena**; algún título colado («Qualifications», «\*Programación de Mantenciones:») |
+
+Referencia: en el Mac de Juan el 7B tarda ≈ 13 s por oferta (1.758 medidas en producción).
+
+**Límites de la medición.** Una sola corrida por modelo y 8 ofertas (no hay intervalo de confianza); la calidad se juzgó leyendo el primer elemento de cada lista, no contra un conjunto etiquetado; la descarga del modelo (≈ 1,9 GB el 3B, ≈ 4,7 GB el 7B) no se midió como parte del tiempo por oferta.
+
+**Conclusión.** El 3B es rápido pero impreciso; el **7B es el viable** en la nube: ≈ 42 ofertas por corrida de 40 min, es decir, unas 330 al día si se añade a cada ciclo de 3 h (la entrada pobre que las reglas no resuelven ronda las 100–200 al día). Consecuencia aplicada: `isHeadingLine` (`lib/ai/parse-offer-lines.ts`) descarta los títulos que el modelo marca como requisito.

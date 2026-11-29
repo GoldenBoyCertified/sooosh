@@ -107,10 +107,18 @@ export function yearsIn(text: string): Offer["yearsExperience"] {
   return one ? { min: +one[1] } : undefined
 }
 
+const HEADING_WORDS = /^(about( the)?( role| us| you| the team)?|qualifications?|requirements?|experience|responsibilities|benefits|what you(?:'|’)ll (?:do|bring)|who you are|sobre (?:el )?(?:cargo|rol|nosotros)|requisitos?|responsabilidades|funciones|beneficios|perfil|experiencia)\b/i
+/** Un título de sección que el modelo marcó como si fuera un requisito («Qualifications», «About the role», «*Programación de Mantenciones:»). Medido el 29-nov-2026 con qwen2.5 3B y 7B. */
+export function isHeadingLine(line: string): boolean {
+  const t = line.replace(/^[*#_\-–•\s]+/, "").trim()
+  if (/[:：]$/.test(t)) return true
+  return t.split(/\s+/).length <= 3 && HEADING_WORDS.test(t)
+}
+
 /** Arma la oferta a partir de los números de línea. Devuelve null si el resultado no es utilizable (→ respaldo JSON). */
 export function offerFromIndices(lines: string[], ix: LineIndices): Offer | null {
   const valid = (n: number | null | undefined): n is number => n != null && n >= 0 && n < lines.length
-  const take = (xs: number[]) => [...new Set(xs.filter(valid))].sort((a, b) => a - b).map((i) => strip(lines[i])).filter((x) => x.length >= 3)
+  const take = (xs: number[]) => [...new Set(xs.filter(valid))].sort((a, b) => a - b).map((i) => strip(lines[i])).filter((x) => x.length >= 3 && !isHeadingLine(x))
   if (!valid(ix.title)) return null
   const { title, company: fromTitle } = splitTitleLine(lines[ix.title])
   const company = valid(ix.company) ? strip(lines[ix.company]) : fromTitle
