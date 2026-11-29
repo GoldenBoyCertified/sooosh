@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Sin ofertas en portugués (29-nov-2026)
+
+Decisión de Juan: no queremos ofertas en portugués. **Hecho**: `looksPortuguese` (`lib/jobs/portuguese.ts`) las descarta al importar (`externalToDraft`). **No se usó `detectLanguage`** porque en producción marcaba el portugués como «es» (144 ofertas) o «en» (368), nunca «otro». La señal: ≥ 4 letras «ã/õ», ningún «ñ» y ≥ 2 palabras típicas del portugués («não», «você», «vagas», «-ção»…); una oferta en inglés que solo dice «São Paulo» no se toca. **Limpieza única en producción**: 126 ofertas activas cerradas (Experian 103, Despegar 14, Clara 3, Himalayas 4, Simetrik 1, Nubank 1; reabribles, no se borraron). Brasil pasó de 512 a 391 activas, todas en inglés.
+
 ## Cola de IA: solo ofertas activas y foco CO, MX, ES (29-nov-2026)
 
 - **Medición** (28-nov, producción): 880 pendientes (la más antigua de hace 8 días), 1.758 hechas a ≈ 13 s cada una, **84 en las últimas 24 h**; 100 de las 880 eran de ofertas **ya cerradas**. El enriquecimiento corre **solo en el Mac** (el workflow de GitHub no tiene modelo de lenguaje): la entrada (más fuentes) supera la capacidad.

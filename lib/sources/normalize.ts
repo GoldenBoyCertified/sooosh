@@ -1,6 +1,7 @@
 import { skillsIn } from "@/lib/analysis/offer-profile"
 import { detectLanguage } from "@/lib/cv/diagnosis"
 import { detectApply } from "@/lib/jobs/apply"
+import { looksPortuguese } from "@/lib/jobs/portuguese"
 import { classifyRole } from "@/lib/jobs/classify"
 import { detectEmploymentType, detectRemoteScope, detectWorkMode, type JobDraft, type WorkMode } from "@/lib/jobs/draft"
 import { countryFromName, detectGeo, regionsFor, SERVED_CODES } from "@/lib/jobs/geo"
@@ -40,6 +41,8 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
   // `description` ya es texto plano con las listas como «• elemento» (los adaptadores convierten su HTML con `htmlToLines`).
   const plainLines = e.description.split("\n").map((l) => l.trim()).filter(Boolean)
   const text = plainLines.map((l) => l.replace(/^• /, "- ")).join("\n")
+  // Ofertas en portugués: no se importan (decisión de Juan, 29-nov-2026).
+  if (looksPortuguese(`${e.title}\n${text}`)) return null
   const sections = e.structured?.requirements || e.structured?.responsibilities || e.structured?.niceToHave ? { requirements: [], responsibilities: [], niceToHave: [], ...e.structured } : splitSections(plainLines)
 
   // ── geografía
