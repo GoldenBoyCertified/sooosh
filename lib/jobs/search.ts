@@ -6,6 +6,7 @@ import type { Apply } from "./apply"
 import { WORK_MODES, type WorkMode } from "./draft"
 import type { Salary } from "./salary"
 import { LATAM_CODES } from "./geo"
+import { fold } from "@/lib/keywords/normalize"
 import { ALL_REGIONS } from "./region"
 
 /** Una tarjeta tal como la ve quien busca (sin el vector ni datos de administración). */
@@ -108,6 +109,21 @@ const unaccent = (v: SQL | string) => sql`public.f_unaccent(${v})`
 type Row = Omit<JobCard, "workMode" | "offer" | "apply" | "salary"> & { workMode: string | null; offer: unknown; apply: unknown; salary: unknown }
 export const toCard = (r: Row): JobCard => ({ ...r, workMode: r.workMode as WorkMode | null, offer: r.offer as Offer, apply: (r.apply as Apply | null) ?? null, salary: (r.salary as Salary | null) ?? null })
 
+/**
+ * Una sola tarjeta por vacante repetida: mismo cargo, empresa, país, regiones y CIUDAD (p. ej. 11 «Vendedores Terreno» de la misma empresa en la misma ciudad, o 9 «Picker» de
+ * Rappi en Lima). El mismo cargo en otra ciudad NO se colapsa (Madrid y Barcelona siguen separadas). Se conserva la primera, que es la mejor posicionada. Medido el 29-nov-2026:
+ * 221 de 7.054 ofertas activas eran repeticiones de este tipo. Solo afecta a la lista de resultados: cada oferta sigue existiendo y se abre por su enlace.
+ */
+export function collapseSimilar<T extends Pick<JobCard, "title" | "company" | "country" | "regions" | "locationText">>(cards: T[]): T[] {
+  const seen = new Set<string>()
+  return cards.filter((c) => {
+    const key = [c.title, c.company ?? "", c.country ?? "", [...c.regions].sort().join(","), c.locationText ?? ""].map((x) => fold(x).replace(/[^a-z0-9]+/g, " ").trim()).join("|")
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 /** Mezcla dos listas ordenadas (texto y significado) con Reciprocal Rank Fusion: lo que aparece alto en ambas, gana. */
 export function fuse<T extends { id: string }>(lists: T[][]): T[] {
   const score = new Map<string, number>()
@@ -127,10 +143,10 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
   if (!q) {
     const byProfile = p.profileEmbedding?.length ? sql`${jobs.embedding} <=> ${sql`${JSON.stringify(p.profileEmbedding)}::extensions.vector`} asc nulls last` : null
     const [rows, total] = await Promise.all([
-      db.select(jobCols).from(jobs).where(base(p)).orderBy(byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(limit),
+      db.select(jobCols).from(jobs).where(base(p)).orderBy(byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
       countWhere(db, base(p)),
     ])
-    return { jobs: rows.map(toCard), semantic: false, total }
+    return { jobs: collapseSimilar(rows.map(toCard)).slice(0, limit), semantic: false, total }
   }
   // Texto: palabras (sin tildes, con raíces en español) o fragmento del título/empresa («dise» encuentra «Diseñador»).
   const tsq = sql`websearch_to_tsquery('spanish', ${unaccent(q)})`
@@ -155,7 +171,7 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
       .orderBy(sql`${jobs.embedding} <=> ${vec}`)
       .limit(limit)
   }
-  const merged = fuse([lexical, semantic]).slice(0, limit)
+  const merged = collapseSimilar(fuse([lexical, semantic])).slice(0, limit)
   // El conteo es el del texto; si el significado trajo más de lo que el texto encontró, no se muestra un total menor que lo que se ve.
   return { jobs: merged.map(toCard), semantic: !!p.embedding?.length, total: Math.max(lexicalTotal, merged.length) }
 }
