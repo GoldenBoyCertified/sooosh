@@ -81,8 +81,8 @@ describe("panel «Mi CV» (panel lateral)", () => {
     expect(panelSrc).not.toContain("AtsVersion")
     expect(panelSrc).not.toContain("atsWorking")
     const hubSrc = readFileSync(path.join(__dirname, "..", "components/steps/step-profile.tsx"), "utf8")
-    expect(hubSrc).toContain("<AtsVersion")
-    const atsSrc = readFileSync(path.join(__dirname, "..", "components/jobs/ats-version.tsx"), "utf8")
+    expect(hubSrc).toContain("<AtsScreen")
+    const atsSrc = readFileSync(path.join(__dirname, "..", "components/ats/ats-stages.tsx"), "utf8")
     expect(atsSrc).toContain("<StepPercent")
     // el bloque «Versión ATS» conserva su título y su descripción mientras se genera
     expect(atsSrc).not.toMatch(/working \? "sr-only"/)
@@ -93,7 +93,7 @@ describe("panel «Mi CV» (panel lateral)", () => {
     expect(src).toContain("FloatingDrawerContent")
   })
   it("la interfaz solo usa tokens del tema: sin colores ni valores arbitrarios", () => {
-    for (const f of ["components/jobs/ats-version.tsx", "components/jobs/search-profile-panel.tsx"]) {
+    for (const f of ["components/ats/ats-screen.tsx", "components/ats/ats-stages.tsx", "components/ats/ats-result.tsx", "components/ats/ats-context.tsx", "components/ats/use-ats-generation.ts", "components/jobs/search-profile-panel.tsx"]) {
       const src = readFileSync(path.join(__dirname, "..", f), "utf8")
       expect(src, f).not.toMatch(/\b(?:bg|text|border|fill|stroke)-(?:red|blue|green|amber|yellow|orange|purple|pink|slate|gray|zinc|neutral|stone|black|white)\b/)
       expect(src, f).not.toMatch(/\b[a-z-]+-\[[^\]]+\]/)

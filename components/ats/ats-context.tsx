@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { CheckIcon, ChevronDownIcon } from "lucide-react"
 import { HUB_BADGE } from "@/components/cv/cv-hub"
+import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -116,14 +117,21 @@ function FindingsList({ findings }: { findings: Findings }) {
   )
 }
 
-/** Encabezado de la pantalla: título grande (`display-title`, el título grande estándar de la app) con la afinidad ATS del archivo, y debajo qué es un ATS. */
-export function AtsHero({ ats }: { ats: { percent: number } | null | undefined }) {
+/**
+ * Encabezado de la pantalla: título grande (`display-title`, el título grande estándar de la app) con la afinidad ATS y, debajo, la descripción: qué es un ATS (por defecto) o, al terminar de generar
+ * la versión ATS, el aviso (disclaimer) con el porcentaje nuevo (Juan, 30-nov-2026). Cuando cambian, el texto se reemplaza con `SwapText` (desenfoque + desplazamiento), la microinteracción de la app.
+ */
+export function AtsHero({ ats, description }: { ats: { percent: number } | null | undefined; /** sustituye a «qué es un ATS» (el aviso de la versión generada) */ description?: string }) {
+  const title = atsHeroTitle(ats)
+  const text = description ?? `${ATS_EXPLAINER.body} ${ATS_EXPLAINER.note}`
   return (
     <header className="flex flex-col gap-3">
-      <h2 className={token("display-title")}>{atsHeroTitle(ats)}</h2>
-      <p className="text-sm leading-snug text-muted-foreground">
-        {ATS_EXPLAINER.body} {ATS_EXPLAINER.note}
-      </p>
+      <h2 className={token("display-title")}>
+        <SwapText id={title}>{title}</SwapText>
+      </h2>
+      <SwapText id={text} className="w-full">
+        <p className="text-sm leading-snug text-muted-foreground">{text}</p>
+      </SwapText>
     </header>
   )
 }

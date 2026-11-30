@@ -13,10 +13,7 @@ import { originalAtsClient, type OriginalAts } from "@/lib/ats/client"
 import { prefetchExtras } from "@/lib/ats/prefetch"
 import { clearSearchProfile, getSearchProfile, refreshSearchProfile, setOriginalAts, setProfileValidated, setSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
 import { CvHub } from "@/components/cv/cv-hub"
-import { AtsVersion } from "@/components/jobs/ats-version"
-import { PageShell } from "@/components/common/page-shell"
-import { AtsContext, AtsHero } from "@/components/ats/ats-context"
-import { CvFileCard } from "@/components/cv/cv-file-card"
+import { AtsScreen } from "@/components/ats/ats-screen"
 import { cvFileDetail } from "@/components/cv/cv-file-card"
 import { STAGES } from "@/lib/cv/stages"
 import type { UploadedFile } from "@/lib/uploads"
@@ -237,13 +234,17 @@ export function StepProfile({
             }}
           />
         ) : view === "ats" ? (
-          // Mismo contenedor que Ajustes y Notificaciones (`PageShell`, ancho «narrow»): la barra con «volver» y el contenido comparten ancho y borde; todo centrado, con la tarjeta del CV del inicio.
-          <PageShell width="narrow" title="Optimizar para ATS" back={{ onClick: () => setView("hub") }} className="justify-center gap-6">
-            <AtsHero ats={fileFacts.ats} />
-            <CvFileCard file={{ ...fileFacts, ats: null }} onChange={reset} />
-            <AtsVersion key={saved?.updatedAt} cv={data.cv} sourceText={data.sourceText} savedExtras={saved?.extras} />
-            <AtsContext cv={data.cv} file={{ id: data.file.id, name: data.file.name, size: data.file.size }} sourceText={data.sourceText} />
-          </PageShell>
+          <AtsScreen
+            key={saved?.updatedAt}
+            cv={data.cv}
+            file={{ id: data.file.id, name: data.file.name, size: data.file.size }}
+            sourceText={data.sourceText}
+            savedExtras={saved?.extras}
+            ats={fileFacts.ats}
+            cvFile={fileFacts}
+            onBack={() => setView("hub")}
+            onChangeFile={reset}
+          />
         ) : (
           <ValidationFlow
             cv={data.cv}
