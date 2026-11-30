@@ -11,6 +11,7 @@ import { ValidationFlow } from "@/components/cv/validation-flow"
 import { freezeSource, type Source } from "@/lib/cv/source"
 import { originalAtsClient, type OriginalAts } from "@/lib/ats/client"
 import { prefetchExtras } from "@/lib/ats/prefetch"
+import { isLocalCurrent } from "@/lib/ats/local-version"
 import { clearSearchProfile, getSearchProfile, refreshSearchProfile, setOriginalAts, setProfileValidated, setSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
 import { CvHub } from "@/components/cv/cv-hub"
 import { AtsScreen } from "@/components/ats/ats-screen"
@@ -19,6 +20,9 @@ import { STAGES } from "@/lib/cv/stages"
 import type { UploadedFile } from "@/lib/uploads"
 import type { CV } from "@/lib/schemas/cv"
 import type { Diagnosis } from "@/lib/schemas/diagnosis"
+
+/** Dónde se guarda, en la pestaña, la vista del CV en la que está la persona (menú, validación u optimización ATS). */
+export const VIEW_KEY = "sooosh:vista"
 
 export type ParseMeta = {
   method: string
@@ -100,7 +104,29 @@ export function StepProfile({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando cambia el archivo
   }, [atsKey])
   // Qué se ve con el CV ya leído: el menú «¿Qué quieres hacer?» (siempre al llegar), la validación de los datos o la optimización ATS. El `home` del asistente (logo, «Salir») fuerza el menú.
-  const [view, setView] = useState<"hub" | "validate" | "ats">("hub")
+  // La vista se recuerda en esta pestaña: al recargar la página la persona sigue donde estaba (la optimización ATS o la validación) en vez de volver al menú. El asistente solo se pinta ya hidratado,
+  // así que leer el almacenamiento al montar no desajusta nada con el servidor.
+  const [view, setView] = useState<"hub" | "validate" | "ats">(() => {
+    try {
+      const v = sessionStorage.getItem(VIEW_KEY)
+      return v === "ats" || v === "validate" ? v : "hub"
+    } catch {
+      return "hub"
+    }
+  })
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(VIEW_KEY, view)
+    } catch {
+      /* sin almacenamiento de sesión */
+    }
+  }, [view])
+  // El logo y «Salir» llevan al menú: eso también es la vista que se recuerda.
+  const [prevHome, setPrevHome] = useState(home)
+  if (home !== prevHome) {
+    setPrevHome(home)
+    if (home) setView("hub")
+  }
   const bare = !!data && !home && view === "ats"
   useEffect(() => {
     onBare?.(bare)
@@ -212,11 +238,14 @@ export function StepProfile({
   const meta = data?.meta
   const notes = [meta?.method.includes("ocr") && "Leído con OCR: el texto salió de una imagen y puede tener errores. Revisa bien los datos.", meta?.truncated && "CV muy largo: solo se leyó el inicio. Usa «Corregir» para agregar lo que falte."].filter((n): n is string => !!n)
   const readMs = meta?.totalMs ?? getSearchProfile()?.file?.readMs
+  // Afinidad del archivo ORIGINAL (se mide al subirlo) y, si ya hay una versión ATS generada con este CV, la de ESA versión: el menú muestra siempre la más reciente (Juan, 30-nov-2026).
+  const originalAtsFact = !atsKey ? null : ats === undefined ? undefined : ats ? { percent: ats.percent, labelText: ats.labelText, good: ats.label === "listo" || ats.label === "casi" } : null
+  const currentVersion = data && isLocalCurrent(saved?.atsVersion, data.cv) ? saved?.atsVersion : undefined
   const fileFacts = {
     name: file?.name ?? "CV",
     detail: cvFileDetail(file ?? undefined, readMs),
     notes,
-    ats: !atsKey ? null : ats === undefined ? undefined : ats ? { percent: ats.percent, labelText: ats.labelText, good: ats.label === "listo" || ats.label === "casi" } : null,
+    ats: currentVersion ? { percent: currentVersion.view.percent, labelText: currentVersion.view.labelText, good: currentVersion.view.label === "listo" || currentVersion.view.label === "casi" } : originalAtsFact,
   }
   return (
     <div className="flex flex-1 flex-col gap-8">
@@ -241,7 +270,8 @@ export function StepProfile({
             sourceText={data.sourceText}
             savedExtras={saved?.extras}
             cvValidatedAt={saved?.validatedAt}
-            ats={fileFacts.ats}
+            localVersion={currentVersion}
+            ats={originalAtsFact}
             cvFile={fileFacts}
             onBack={() => setView("hub")}
             onChangeFile={reset}

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { renderSavedAtsClient, saveBlob, type AtsBundle } from "@/lib/ats/client"
 import { generatedFile, type AtsFormat } from "@/lib/ats/files"
+import type { LocalAtsVersion } from "@/lib/ats/local-version"
 import type { VerifyView } from "@/lib/ats/verify"
 import type { CV } from "@/lib/schemas/cv"
 
@@ -30,7 +31,9 @@ import type { CV } from "@/lib/schemas/cv"
  *    todo con `FlowBlock`: los bloques se deslizan a su nueva posición con el resorte suave en vez de saltar;
  *  · al terminar: el título pasa a «Tu versión ATS está lista» con la afinidad NUEVA y, de descripción, el aviso (disclaimer); la tarjeta muestra el archivo con su desplegable y debajo van los dos botones.
  */
-export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, ats, cvFile, onBack, onChangeFile }: {
+export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, localVersion, ats, cvFile, onBack, onChangeFile }: {
+  /** la última versión generada con este CV, guardada en este navegador */
+  localVersion?: LocalAtsVersion
   /** cuándo se validó este CV: la versión guardada en la cuenta solo se muestra si salió de esa validación */
   cvValidatedAt?: string
   cv: CV
@@ -43,7 +46,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
   onBack: () => void
   onChangeFile: () => void
 }) {
-  const { phase, generate, reverify, cancel, hasSummary } = useAtsGeneration({ cv, sourceText, savedExtras, cvValidatedAt })
+  const { phase, generate, reverify, cancel, hasSummary } = useAtsGeneration({ cv, sourceText, savedExtras, cvValidatedAt, localVersion })
   const original = useOriginalFindings({ cv, file, sourceText })
   const [format, setFormat] = useState<AtsFormat>("pdf")
   const [downloading, setDownloading] = useState(false)

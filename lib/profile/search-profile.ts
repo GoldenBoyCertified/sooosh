@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 import type { AtsExtras } from "@/lib/ats/enrich"
+import { parseLocalVersion, type LocalAtsVersion } from "@/lib/ats/local-version"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
 
 /**
@@ -32,6 +33,8 @@ export type SearchProfile = {
   /** texto original del CV (para que la versión ATS lo relea a fondo); solo en este navegador */
   sourceText?: string
   ats?: AtsStatus
+  /** última versión ATS generada con este CV, guardada en este navegador (archivos incluidos): se muestra al recargar sin generar de nuevo */
+  atsVersion?: LocalAtsVersion
   /** lectura profunda del CV para la versión ATS (A8): se hace al subir el CV y se reutiliza al generar */
   extras?: AtsExtras
   updatedAt: string
@@ -64,7 +67,7 @@ export function getSearchProfile(): SearchProfile | null {
   try {
     const d = JSON.parse(raw ?? "null") as Partial<SearchProfile> | null
     const cv = cvSchema.safeParse(d?.cv)
-    if (d && cv.success) value = { cv: cv.data, label: typeof d.label === "string" ? d.label : profileLabel(cv.data), fileId: typeof d.fileId === "string" ? d.fileId : undefined, sourceText: typeof d.sourceText === "string" ? d.sourceText : undefined, extras: d.extras && typeof d.extras === "object" && Array.isArray((d.extras as AtsExtras).roles) ? (d.extras as AtsExtras) : undefined, ats: d.ats && typeof d.ats.at === "string" ? { at: d.ats.at, validated: typeof d.ats.validated === "boolean" ? d.ats.validated : undefined } : undefined, updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : "", file: parseFile(d.file), validatedAt: typeof d.validatedAt === "string" ? d.validatedAt : undefined, originalAts: parseOriginalAts(d.originalAts) }
+    if (d && cv.success) value = { cv: cv.data, label: typeof d.label === "string" ? d.label : profileLabel(cv.data), fileId: typeof d.fileId === "string" ? d.fileId : undefined, sourceText: typeof d.sourceText === "string" ? d.sourceText : undefined, extras: d.extras && typeof d.extras === "object" && Array.isArray((d.extras as AtsExtras).roles) ? (d.extras as AtsExtras) : undefined, atsVersion: parseLocalVersion(d.atsVersion), ats: d.ats && typeof d.ats.at === "string" ? { at: d.ats.at, validated: typeof d.ats.validated === "boolean" ? d.ats.validated : undefined } : undefined, updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : "", file: parseFile(d.file), validatedAt: typeof d.validatedAt === "string" ? d.validatedAt : undefined, originalAts: parseOriginalAts(d.originalAts) }
   } catch {
     value = null
   }
@@ -109,6 +112,22 @@ export function hydrateSearchProfile(r: { cv: CV; label: string; file?: FileMeta
   try {
     const p: SearchProfile = { cv: r.cv, label: r.label || profileLabel(r.cv), file: r.file, originalAts: r.originalAts, fileId: r.fileId, validatedAt: r.validatedAt, updatedAt: r.validatedAt }
     localStorage.setItem(SEARCH_PROFILE_KEY, JSON.stringify(p))
+    window.dispatchEvent(new Event(EVENT))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Guarda (o borra con `null`) la última versión ATS generada en el perfil de este navegador. No toca `updatedAt`. Devuelve `false` si no cabe en el almacenamiento (sin espacio): la pantalla sigue
+ * funcionando, solo que al recargar habrá que generar de nuevo.
+ */
+export function setAtsVersion(version: LocalAtsVersion | null): boolean {
+  const cur = getSearchProfile()
+  if (!cur) return false
+  try {
+    localStorage.setItem(SEARCH_PROFILE_KEY, JSON.stringify({ ...cur, atsVersion: version ?? undefined }))
     window.dispatchEvent(new Event(EVENT))
     return true
   } catch {

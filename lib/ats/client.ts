@@ -25,14 +25,14 @@ export const ORIGINAL_STAGES = ["Leyendo tu archivo", "Comprobando las reglas AT
 
 type Ev = { t: "stage"; i: number } | ({ t: "result" } & Record<string, unknown>) | { t: "error"; error: string }
 
-const toBlob = (b64: string, type: string) => {
+export const toBlob = (b64: string, type: string) => {
   const bin = atob(b64)
   const bytes = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
   return new Blob([bytes], { type })
 }
-const PDF = "application/pdf"
-const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+export const PDF = "application/pdf"
+export const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 const friendly = (m: string) => (/fetch|network|failed/i.test(m) ? "No se pudo conectar con el servidor. ¿Está la app corriendo?" : m)
 
