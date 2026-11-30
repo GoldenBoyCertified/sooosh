@@ -55,11 +55,11 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(hecho).not.toMatch(/data-slot="badge"[^>]*>(?:<svg)/) // sin ícono dentro de la etiqueta
   })
 
-  it("cada tarjeta lleva un radio: apagado y deshabilitado si no se completó; marcado y activo si sí; el de la oferta siempre apagado", () => {
-    const vacio = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />).match(/<span[^>]*role="radio"[^>]*>/g)!
+  it("cada tarjeta lleva una casilla redonda con tick: apagada y deshabilitada si no se completó; marcada y activa si sí; la de la oferta siempre apagada", () => {
+    const vacio = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />).match(/<span[^>]*role="checkbox"[^>]*>/g)!
     expect(vacio).toHaveLength(3)
     expect(vacio.every((r) => r.includes('aria-checked="false"') && r.includes('aria-disabled="true"'))).toBe(true)
-    const hecho = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />).match(/<span[^>]*role="radio"[^>]*>/g)!
+    const hecho = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />).match(/<span[^>]*role="checkbox"[^>]*>/g)!
     expect(hecho[0]).toContain('aria-checked="true"')
     expect(hecho[0]).not.toContain("aria-disabled")
     expect(hecho[1]).toContain('aria-checked="true"')
@@ -105,5 +105,14 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(rows[2]).not.toContain('data-slot="badge"')
     expect(html).not.toMatch(/data-slot="item-title"[^>]*class="[^"]*line-clamp-none/) // line-clamp-none vuelve el título «block» y anula su gap
     expect(html.match(/data-slot="item-actions"[^>]*>(?:(?!<\/div>).)*data-slot="badge"/g)).toBeNull()
+  })
+
+  it("la casilla es un checkbox totalmente redondo (rounded-full), no un radio", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
+    expect(html).not.toContain('role="radio"')
+    const boxes = html.match(/<span[^>]*data-slot="checkbox"[^>]*>/g)!
+    expect(boxes).toHaveLength(3)
+    expect(boxes.every((b) => /class="[^"]*\brounded-full\b/.test(b))).toBe(true)
+    expect(html.match(/data-slot="checkbox-indicator"/g)!.length).toBeGreaterThanOrEqual(2) // el tick de las dos casillas marcadas
   })
 })

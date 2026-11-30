@@ -6,7 +6,7 @@ import type { FileFacts } from "@/components/cv/validation-flow"
 import { VerifyIcon } from "@/components/cv/verify-icon"
 import { Badge } from "@/components/ui/badge"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Spinner } from "@/components/ui/spinner"
 import { hubOptions, type HubOptionId } from "@/lib/cv/hub"
 
@@ -29,16 +29,14 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
       </div>
       {/* La afinidad ATS ya no va sobre la tarjeta del CV: vive dentro de la opción «Optimizar para ATS» (Juan, 30-nov-2026). */}
       <CvFileCard file={{ ...file, ats: null }} onChange={onChangeFile} />
-      {/* Cada tarjeta lleva un botón de radio que es solo un indicador: apagado y deshabilitado mientras la acción no se completó, marcado y activo cuando sí. Toda la tarjeta es el botón
-          (un `after` la cubre). «Continuar con una oferta» no se completa aquí: su radio queda siempre apagado. */}
+      {/* Cada tarjeta lleva una casilla redonda con tick (checkbox) que es solo un indicador: apagado y deshabilitado mientras la acción no se completó, marcado y activo cuando sí. Toda la tarjeta es el botón
+          (un `after` la cubre). «Continuar con una oferta» no se completa aquí: su casilla queda siempre apagada. */}
       <ItemGroup className="gap-2">
         {hubOptions({ validated, ats }).map((o) => {
           const done = !!o.status?.done
           return (
             <Item key={o.id} variant="outline" className="relative min-h-11 flex-nowrap hover:bg-muted/50">
-              <RadioGroup value={done ? o.id : ""} className="w-auto" aria-hidden>
-                <RadioGroupItem value={o.id} disabled={!done} tabIndex={-1} className="pointer-events-none" aria-label={`${o.title}: ${o.status?.text ?? "pendiente"}`} />
-              </RadioGroup>
+              <Checkbox checked={done} disabled={!done} tabIndex={-1} className="pointer-events-none size-5 rounded-full" aria-label={`${o.title}: ${o.status?.text ?? "pendiente"}`} />
               <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left outline-none after:absolute after:inset-0 focus-visible:underline" onClick={() => onChoose(o.id)}>
                 <ItemContent className="gap-0">
                   {/* La etiqueta de estado va junto al título, separada por gap-2 (8 px: el espacio entre elementos de un mismo bloque) y, si no caben en una línea, bajando con gap-y-1. */}
