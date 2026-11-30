@@ -17,7 +17,7 @@ import { hubOptions, type HubOptionId } from "@/lib/cv/hub"
  */
 export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: FileFacts; validated: boolean; ats: { at: string; validated?: boolean } | undefined; onChangeFile: () => void; onChoose: (id: HubOptionId) => void }) {
   return (
-    <section aria-labelledby="hub-title" className="mx-auto my-auto flex w-full max-w-md flex-col items-stretch gap-6">
+    <section aria-labelledby="hub-title" className="mx-auto my-auto flex w-full max-w-sm flex-col items-stretch gap-6">
       <div className="flex flex-col items-center gap-3 text-center">
         <VerifyIcon aria-hidden className="size-11 fill-foreground" />
         <div className="flex flex-col gap-1">
@@ -40,11 +40,11 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
                 <RadioGroupItem value={o.id} disabled={!done} tabIndex={-1} className="pointer-events-none" aria-label={`${o.title}: ${o.status?.text ?? "pendiente"}`} />
               </RadioGroup>
               <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left outline-none after:absolute after:inset-0 focus-visible:underline" onClick={() => onChoose(o.id)}>
-                <ItemContent>
+                <ItemContent className="gap-0">
                   <ItemTitle>{o.title}</ItemTitle>
-                  <ItemDescription>{o.description}</ItemDescription>
+                  <ItemDescription className="line-clamp-none leading-snug">{o.description}</ItemDescription>
                   {o.id === "ats" && file.ats !== null && (
-                    <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground/80" title="Mide el formato de tu archivo original, no el de la versión que generes.">
+                    <p className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground/80" title="Mide el formato de tu archivo original, no el de la versión que generes.">
                       {!file.ats && <Spinner />}
                       {file.ats ? `Afinidad ATS · ${file.ats.percent} %` : "Midiendo afinidad ATS"}
                     </p>

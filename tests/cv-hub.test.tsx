@@ -68,4 +68,18 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain("Midiendo afinidad ATS")
     expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad ATS")
   })
+
+  it("título y descripción van juntos (gap-0 y leading-snug) y la descripción no se recorta", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    expect(html.match(/data-slot="item-content" class="[^"]*\bgap-0\b/g)).toHaveLength(3)
+    const desc = html.match(/data-slot="item-description"[^>]*class="[^"]*"/g)!
+    expect(desc).toHaveLength(3)
+    expect(desc.every((d) => d.includes("leading-snug") && d.includes("line-clamp-none"))).toBe(true)
+  })
+
+  it("el menú no es ancho: la columna se limita a max-w-sm", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    expect(html).toContain("max-w-sm")
+    expect(html).not.toContain("max-w-md")
+  })
 })
