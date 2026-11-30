@@ -5,7 +5,7 @@ import { FileTextIcon, XIcon } from "lucide-react"
 import { ChangeCvDialog } from "@/components/cv/change-cv-dialog"
 import { Attachment, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { CompactSelect } from "@/components/compact-select"
 import { Spinner } from "@/components/ui/spinner"
 import { formatBytes } from "@/lib/uploads"
 import { cn } from "cn"
@@ -50,10 +50,12 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
         </AttachmentMedia>
         <AttachmentContent>
           {badge ? (
-            // El título y su etiqueta, separados por gap-x-2 (8 px); si no caben en una línea, la etiqueta baja.
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <AttachmentTitle className="min-w-0">{file.name}</AttachmentTitle>
-              {badge}
+            // El título y su etiqueta en UNA sola fila, separados por gap-x-2 (8 px): la etiqueta nunca baja de línea (cambiaría el alto de la tarjeta); si el nombre no cabe, se corta con «…» (el completo, al pasar el cursor).
+            <div className="flex min-w-0 items-center gap-x-2">
+              <AttachmentTitle className="min-w-0" title={file.name}>
+                {file.name}
+              </AttachmentTitle>
+              <span className="shrink-0">{badge}</span>
             </div>
           ) : (
             <AttachmentTitle>{file.name}</AttachmentTitle>
@@ -62,18 +64,7 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
         </AttachmentContent>
         <AttachmentActions>
           {format ? (
-            <Select items={format.options} value={format.value} onValueChange={(v) => v && v !== format.value && format.onValueChange(v)}>
-              <SelectTrigger size="sm" aria-label="Tipo de archivo a descargar" className="w-24 shrink-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false} align="end">
-                {format.options.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CompactSelect label="Tipo de archivo a descargar" options={format.options} value={format.value} onValueChange={format.onValueChange} />
           ) : (
             <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Cambiar CV" title="Cambiar CV" onClick={() => setConfirming(true)}>
               <XIcon />

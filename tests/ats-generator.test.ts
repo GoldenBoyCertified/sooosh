@@ -9,7 +9,7 @@ import type { AIProvider } from "@/lib/ai"
 import { AIError } from "@/lib/ai"
 import { formatDate, formatRange, parseParts, sortKey } from "@/lib/ats/dates"
 import { renderAtsDocx } from "@/lib/ats/docx"
-import { atsFileName } from "@/lib/ats/filename"
+import { atsFileName, MAX_FILE_BASE } from "@/lib/ats/filename"
 import { generateAts } from "@/lib/ats/generate"
 import { ATS_HEADINGS, ATS_LABELS } from "@/lib/ats/headings"
 import { renderAtsHtml } from "@/lib/ats/html"
@@ -165,7 +165,7 @@ describe("cargos sin abreviaturas (ATS-E10)", () => {
     expect(text).toContain("Senior Designer — Acme | 01/2020 – Presente")
     expect(text).not.toMatch(/\bSsr\b|\bSr\./)
     expect(d.warnings.filter((w) => w.code === "title-abbrev")).toHaveLength(2)
-    expect(atsFileName(d, "pdf")).toBe("Ana-Zapata-Nunez-Semi-Senior-Product-designer.pdf")
+    expect(atsFileName(d, "pdf")).toBe("Ana-Zapata-Nunez-Product-designer.pdf") // el nivel («Semi Senior») no va en el nombre del archivo
   })
 })
 
@@ -202,7 +202,7 @@ describe("nombre del archivo", () => {
     expect(atsFileName(d, "docx")).toMatch(/^[A-Za-z0-9]+(-[A-Za-z0-9]+)*\.docx$/)
   })
   it("sin titular usa el cargo más reciente; sin cargo, solo el nombre", () => {
-    expect(atsFileName(buildAtsDoc(cvSchema.parse({ ...cv, header: { ...cv.header, headline: undefined } })), "pdf")).toBe("Ana-Zapata-Nunez-Analista-de-Datos-Senior.pdf")
+    expect(atsFileName(buildAtsDoc(cvSchema.parse({ ...cv, header: { ...cv.header, headline: undefined } })), "pdf")).toBe("Ana-Zapata-Nunez-Analista-de-Datos.pdf")
     expect(atsFileName({ name: "Ana Zapata", fileRole: "" }, "pdf")).toBe("Ana-Zapata.pdf")
   })
 })
@@ -313,5 +313,24 @@ describe("resumen con IA", () => {
     const boom = fake(new Error("no debería llamarse"))
     expect((await generateAts(cv, { provider: boom })).summary).toBeNull()
     expect((await generateAts(noSummary, { provider: boom, ai: false })).summary).toBeNull()
+  })
+})
+
+describe("nombre del archivo: corto (30-nov-2026, pedido de Juan)", () => {
+  it("el caso real: 54 caracteres pasan a «Nombre-Apellido-Cargo» de ~30, sin el nivel ni palabras de más", () => {
+    const real = atsFileName({ name: "Juan Buitrago", fileRole: "Semi Senior Product Designer Estrategia" }, "pdf")
+    expect(real).toBe("Juan-Buitrago-Product-Designer.pdf")
+  })
+  it("nunca pasa de MAX_FILE_BASE sin la extensión, no corta palabras por la mitad y no termina en una palabra de enlace", () => {
+    const largo = atsFileName({ name: "María Fernanda Rodríguez Castellanos", fileRole: "Analista de datos y estrategia de negocio" }, "docx")
+    expect(largo.replace(/\.docx$/, "").length).toBeLessThanOrEqual(MAX_FILE_BASE)
+    const sinEnlace = atsFileName({ name: "Ana Zapata", fileRole: "Analista de datos de ventas internacionales" }, "pdf")
+    expect(sinEnlace.replace(/\.pdf$/, "").length).toBeLessThanOrEqual(MAX_FILE_BASE)
+    expect(sinEnlace).not.toMatch(/-(de|del|la|y|en)\.pdf$/i)
+    expect(sinEnlace).toMatch(/^Ana-Zapata-Analista(-[A-Za-z]+)*\.pdf$/)
+  })
+  it("si el nombre ya ocupa todo el espacio, queda solo el nombre; un cargo de un solo nivel («Senior») se conserva", () => {
+    expect(atsFileName({ name: "Maria Fernanda Rodriguez Castellanos Perez", fileRole: "Analista" }, "pdf")).toBe("Maria-Fernanda-Rodriguez-Castellanos-Perez.pdf")
+    expect(atsFileName({ name: "Ana Lopez", fileRole: "Senior" }, "pdf")).toBe("Ana-Lopez-Senior.pdf")
   })
 })

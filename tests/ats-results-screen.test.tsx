@@ -41,10 +41,12 @@ describe("1 · la tarjeta del CV con un desplegable para elegir el tipo de archi
 })
 
 describe("4 · la etiqueta «Validado» va dentro de la tarjeta, junto al título", () => {
-  it("con `badge`, el título y la etiqueta comparten fila separados por gap-x-2", () => {
+  it("con `badge`, el título y la etiqueta van en UNA sola fila (la etiqueta nunca baja de línea: cambiaría el alto de la tarjeta), separados por gap-x-2", () => {
     const html = renderToStaticMarkup(<CvFileCard file={{ name: "Ana-CV.pdf", detail: "PDF", ats: null }} onChange={noop} badge={<span data-testid="b">Validado</span>} />)
-    const row = html.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><span data-slot="attachment-title"[^>]*>Ana-CV\.pdf<\/span><span data-testid="b">Validado<\/span><\/div>/)
+    const row = html.match(/<div class="([^"]*)"><span data-slot="attachment-title"[^>]*title="Ana-CV\.pdf"[^>]*>Ana-CV\.pdf<\/span><span class="shrink-0"><span data-testid="b">Validado<\/span><\/span><\/div>/)
     expect(row).not.toBeNull()
+    expect(row![1]).toContain("gap-x-2")
+    expect(row![1]).not.toContain("flex-wrap") // sin salto de línea
     expect(html.indexOf("Ana-CV.pdf")).toBeLessThan(html.indexOf("Validado"))
   })
   it("en la pantalla es la etiqueta blanca con el ✓ (variante por defecto) y del mismo tamaño que las demás", () => {
@@ -141,5 +143,22 @@ describe("6 · el botón de arriba dice «Volver al inicio»", () => {
     )
     expect(html).toContain('aria-label="Volver"')
     expect(html).not.toMatch(/<h1 class="[^"]*sr-only/)
+  })
+})
+
+describe("el desplegable de la tarjeta es el MISMO que el del drawer (CompactSelect)", () => {
+  const compact = read("components/compact-select.tsx")
+  it("hay un solo sitio con la configuración (tamaño por defecto, ancho fijo, objetivo táctil de 44 px) y lo usan el drawer y la tarjeta", () => {
+    expect(compact).toContain('className={cn("w-36 shrink-0 pointer-coarse:h-11", className)}')
+    expect(compact).not.toContain('size="sm"')
+    expect(read("components/setting-select.tsx")).toContain("<CompactSelect")
+    expect(read("components/cv/cv-file-card.tsx")).toContain("<CompactSelect")
+    // ni la fila de ajustes ni la tarjeta arman su propio Select
+    expect(read("components/setting-select.tsx")).not.toContain("<Select ")
+    expect(read("components/cv/cv-file-card.tsx")).not.toContain("<Select ")
+  })
+  it("en la tarjeta se ve con el mismo ancho y la misma altura que en el drawer", () => {
+    const card = renderToStaticMarkup(<CvFileCard file={{ name: "a.pdf", detail: "PDF", ats: null }} onChange={noop} format={{ value: "pdf", options: ATS_FORMAT_OPTIONS, onValueChange: noop }} />)
+    expect(card).toMatch(/data-slot="select-trigger"[^>]*data-size="default"[^>]*class="[^"]*w-36 shrink-0 pointer-coarse:h-11/)
   })
 })
