@@ -2,6 +2,7 @@ import os from "node:os"
 import path from "node:path"
 import { mapWithLimit } from "@/lib/util/pool"
 import { ExtractError } from "./errors"
+import { chosenEngine, ocrWithOcria } from "./ocr-ocria"
 
 /** Carpetas donde guardar los datos de idioma, en orden: la del proyecto (local) y, si no se puede escribir (Vercel: solo `/tmp`), la temporal del sistema. */
 export const LANG_CACHE_CANDIDATES = [path.join(process.cwd(), "data", "tessdata"), path.join(os.tmpdir(), "sooosh-tessdata")]
@@ -30,6 +31,11 @@ export const OCR_CONCURRENCY = Number(process.env.OCR_CONCURRENCY ?? 2)
  * La primera vez descarga los datos de idioma (~15 MB) y los guarda en data/tessdata. Devuelve cuánto tardó cada página.
  */
 export async function ocrImagesTimed(images: Uint8Array[], concurrency = OCR_CONCURRENCY, separator = "\n\n"): Promise<OcrResult> {
+  // Piloto (apagado salvo OCR_ENGINE=ocria): si OCRia-nano-1 no puede o lee poco, se sigue con Tesseract.
+  if (chosenEngine() === "ocria") {
+    const o = await ocrWithOcria(images, separator)
+    if (o) return { text: o.text, ms: o.ms, pages: o.pages, perPageMs: images.map(() => Math.round(o.ms / o.pages)), workers: 1 }
+  }
   const { createWorker } = await import("tesseract.js")
   const { mkdir } = await import("node:fs/promises")
   let LANG_CACHE: string

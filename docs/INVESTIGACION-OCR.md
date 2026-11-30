@@ -49,3 +49,12 @@ Instalado en una carpeta aislada (`@llamaindex/liteparse@2.21.4`, `--ignore-scri
 2. **Piloto de OCRia-nano con franjas y respaldo a Tesseract** (si su confianza baja o la salida es sospechosa): +2,4 puntos de recall, ~3,6× más rápido, recupera los enlaces del contacto. **Condicionado a la licencia** (§2). En Vercel hay que ver el tamaño del despliegue (binario ≈ 35 MB + modelos 73 MB, `LITEPARSE_MODEL_DIR` a una ruta empaquetada) y que **incluir los pesos en el despliegue es «Distribution» en la licencia**.
 3. Si la licencia no sirve: PP-OCRv5 ONNX (1–2 días de trabajo) o seguir con Tesseract + las mejoras de limpieza.
 4. **Sin OCRia-1 4B en producción** (CPU, riesgo de inventar datos, regla «nunca inventar datos del CV»).
+
+## Piloto (29-nov-2026, rama `feat/ocr-pilot-ocria`)
+
+- **Código:** `lib/extract/ocr-ocria.ts` + enganche en `ocrImagesTimed` (`lib/extract/ocr.ts`). Pruebas: `tests/ocr-ocria.test.ts`.
+- **Apagado por defecto.** Solo se enciende con `OCR_ENGINE=ocria`. Cualquier fallo (paquete o modelos ausentes, error de lectura, menos de 20 caracteres por franja) devuelve `null` y se sigue con Tesseract: no hay ningún camino donde OCRia sea el único.
+- **El paquete NO es dependencia del proyecto** (`@llamaindex/liteparse@2.21.4`, Apache-2.0): se carga con `import()` dinámico y solo donde se instala a propósito. Los modelos (licencia propia) deben estar en `~/.cache/liteparse/models/ocria-nano` (`lit models pull ocria-nano`; el paquete no deja cambiar esa ruta).
+- **Verificado:** con el paquete real y el CV 01 (16 franjas) lee el nombre, el cargo y los enlaces en ≈ 4 s (≈ 0,25 s por franja).
+- **Por qué no puede ir a Vercel hoy:** necesita los modelos en disco (≈ 73 MB) y un binario nativo; empaquetarlos cuenta como distribución según la licencia. El piloto corre en local o en GitHub Actions, no en las funciones de Vercel.
+- **Para encenderlo en producción falta:** (1) respuesta de la licencia, (2) decidir dónde corre (hoy el OCR vive en Vercel), (3) repetir la medición con CV escaneados reales y no solo PDF renderizados.
