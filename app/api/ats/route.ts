@@ -16,6 +16,7 @@ import { combineReports, verifyAtsFile } from "@/lib/ats/verify"
 import { PdfError } from "@/lib/pdf/render"
 import { tailorCv } from "@/lib/ats/tailor"
 import { lexicalCoverage } from "@/lib/match/engine"
+import { summarizeFindings } from "@/lib/ats/findings"
 import { cvSchema } from "@/lib/schemas/cv"
 import { offerSchema } from "@/lib/schemas/offer"
 import { STORED_ID_RE } from "@/lib/uploads"
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
     const source = typeof body.sourceText === "string" ? body.sourceText.slice(0, MAX_SOURCE) : undefined
     try {
       const report = await verifyAtsFile({ file, fileName: name, cv: cv.data, source })
-      return NextResponse.json({ percent: report.percent, label: report.label, labelText: report.labelText }, { headers: { "Cache-Control": "no-store" } })
+      // Además del porcentaje, los puntos de formato que no cumple el archivo (del verificador, sin IA): alimentan «Lo que le falta a tu CV».
+      return NextResponse.json({ percent: report.percent, label: report.label, labelText: report.labelText, findings: summarizeFindings(report.rules) }, { headers: { "Cache-Control": "no-store" } })
     } catch (e) {
       console.error("[ats/original]", e)
       return NextResponse.json({ percent: null, reason: "unreadable" }, { headers: { "Cache-Control": "no-store" } })

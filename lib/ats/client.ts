@@ -1,4 +1,5 @@
 import type { CV } from "@/lib/schemas/cv"
+import type { Findings } from "@/lib/ats/findings"
 import type { AtsExtras } from "./enrich"
 import type { VerifyView } from "./verify"
 
@@ -126,7 +127,7 @@ export function saveBlob(blob: Blob, name: string) {
 }
 
 /** Afinidad del archivo ORIGINAL con el formato ATS (para la etapa de validación). `null` = no se puede medir (otro formato o sin texto). */
-export type OriginalAts = { percent: number; label: "listo" | "casi" | "cambios" | "esencial"; labelText: string }
+export type OriginalAts = { percent: number; label: "listo" | "casi" | "cambios" | "esencial"; labelText: string; /** puntos de formato que no cumple el archivo (solo al pedirlos a la API; no se guardan en el perfil) */ findings?: Findings }
 export async function originalAtsClient(cv: CV, fileId: string, fileName: string, sourceText: string | undefined, signal?: AbortSignal): Promise<OriginalAts | null> {
   const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "original", cv, fileId, fileName, sourceText }), signal })
   const j = await res.json().catch(() => ({}))

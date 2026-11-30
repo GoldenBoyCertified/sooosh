@@ -15,7 +15,7 @@ import { cn } from "cn"
  * Tamaño de TODAS las etiquetas del menú, con el mismo aire arriba/abajo que a los lados (Juan, 30-nov-2026): línea ajustada al texto (`leading-none`, 12 px) + `py-0.5` (2 px) + borde de 1 px
  * = 18 px de alto (`h-4.5`); a los lados `px-1` (4 px) + borde de 1 px. Entre el borde y las letras quedan ≈ 5 px en los cuatro lados (antes: 7 px a los lados y ≈ 3 px arriba y abajo).
  */
-const HUB_BADGE = "h-4.5 px-1 py-0.5 leading-none"
+export const HUB_BADGE = "h-4.5 px-1 py-0.5 leading-none"
 
 /**
  * «¿Qué quieres hacer con tu CV?»: la pantalla que sigue a subir el CV (y a la que se vuelve con el logo o «Salir» de la validación). La tarjeta del CV (`CvFileCard`) y tres

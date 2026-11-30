@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useAiWork } from "@/components/ai/ai-work"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { EntryScreen, type EntryActions } from "@/components/wizard/entry-screen"
 import { CV_FORM_ID, CvForm } from "@/components/cv/cv-form"
@@ -16,6 +17,7 @@ import { CvHub } from "@/components/cv/cv-hub"
 import { AtsVersion } from "@/components/jobs/ats-version"
 import { ArrowLeftIcon } from "lucide-react"
 import { StickyHeader } from "@/components/common/sticky-header"
+import { AtsContext } from "@/components/ats/ats-context"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import { cvFileDetail } from "@/components/cv/cv-file-card"
 import { STAGES } from "@/lib/cv/stages"
@@ -92,8 +94,10 @@ export function StepProfile({
     const ctl = new AbortController()
     originalAtsClient(data.cv, data.file.id, data.file.name, data.sourceText, ctl.signal).then(
       (v) => {
-        setAtsState({ id: atsKey, v })
-        setOriginalAts(v, atsKey)
+        // Los puntos que fallan (`findings`) no se guardan en el perfil: se piden al abrir «Optimizar para ATS».
+        const summary = v && { percent: v.percent, label: v.label, labelText: v.labelText }
+        setAtsState({ id: atsKey, v: summary })
+        setOriginalAts(summary, atsKey)
       },
       () => !ctl.signal.aborted && setAtsState({ id: atsKey, v: null }),
     )
@@ -248,6 +252,8 @@ export function StepProfile({
             <section aria-label="Optimizar para ATS" className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
               <div className="flex w-full max-w-104 flex-col gap-6">
                 <CvFileCard file={{ ...fileFacts, ats: null }} onChange={reset} />
+                <AtsContext cv={data.cv} file={{ id: data.file.id, name: data.file.name, size: data.file.size }} sourceText={data.sourceText} />
+                <Separator />
                 <AtsVersion key={saved?.updatedAt} cv={data.cv} sourceText={data.sourceText} savedExtras={saved?.extras} />
               </div>
             </section>
