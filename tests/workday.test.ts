@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fetchWorkday, mapWorkdayJob, parseWdToken, wdLocationServed } from "@/lib/sources/adapters/workday"
+import { fetchWorkday, mapWorkdayJob, parseWdToken, wdLocationServed, wdServedCountryIds } from "@/lib/sources/adapters/workday"
 import { parseAtsUrl } from "@/lib/sources/companies"
 import { externalToDraft } from "@/lib/sources/normalize"
 
@@ -63,5 +63,45 @@ describe("adaptador de Workday", () => {
 
   it("la dirección de un tablero de Workday no se confunde con otro sistema", () => {
     expect(parseAtsUrl("https://rappi.wd12.myworkdayjobs.com/es/Rappi_jobs")).toBeNull() // el directorio guarda el token completo; no se infiere de la dirección
+  })
+
+  it("en un tablero con filtro de país, pide solo Colombia, México y España en vez de recorrer el mundo", async () => {
+    const facets = [{ facetParameter: "locationMainGroup", values: [{ facetParameter: "locationCountry", values: [{ descriptor: "Japan", id: "jp" }, { descriptor: "Colombia", id: "co1" }, { descriptor: "Mexico", id: "mx1" }, { descriptor: "Spain", id: "es1" }] }] }]
+    expect(wdServedCountryIds(facets)).toEqual(["co1", "mx1", "es1"])
+    expect(wdServedCountryIds([{ facetParameter: "timeType", values: [] }])).toBeUndefined() // sin filtro de país: se recorre todo
+    expect(wdServedCountryIds([{ facetParameter: "locationCountry", values: [{ descriptor: "Japan", id: "jp" }] }])).toEqual([]) // con filtro pero sin lugares nuestros
+    const bodies: { appliedFacets: Record<string, string[]>; offset: number }[] = []
+    const f = (async (u: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        const b = JSON.parse(String(init.body))
+        bodies.push(b)
+        return res({ total: 1, facets, jobPostings: [{ title: "Analista", externalPath: "/job/x/Analista_1", locationsText: "COL-Bogotá" }] })
+      }
+      return res({ jobPostingInfo: { title: "Analista", externalUrl: "https://a.wd3.myworkdayjobs.com/S/job/x/Analista_1", jobDescription: "<p>x</p>", location: "COL-Bogotá" } })
+    }) as unknown as typeof fetch
+    const r = await fetchWorkday("a.wd3.S", undefined, { fetchImpl: f, pauseMs: 0 })
+    expect(bodies[0].appliedFacets).toEqual({}) // primera página: sin filtro, para conocer los filtros
+    expect(bodies[1].appliedFacets).toEqual({ locationCountry: ["co1", "mx1", "es1"] })
+    expect(bodies[1].offset).toBe(0)
+    expect(r.jobs).toHaveLength(1)
+    // un tablero con filtro y sin lugares nuestros no pide ni una oferta
+    const none = (async () => res({ total: 9, facets: [{ facetParameter: "locationCountry", values: [{ descriptor: "Japan", id: "jp" }] }], jobPostings: [{ title: "X", externalPath: "/job/x/X_1", locationsText: "2 Locations" }] })) as unknown as typeof fetch
+    expect((await fetchWorkday("a.wd3.S", undefined, { fetchImpl: none, pauseMs: 0 })).jobs).toEqual([])
+  })
+
+  it("lee primero las ofertas nuevas y con lo que sobra refresca las ya guardadas, girando para recorrerlas todas", async () => {
+    const paths = [1, 2, 3, 4, 5, 6].map((i) => `/job/COL-Bogota/Cargo_R${i}`)
+    const asked: string[] = []
+    const f = (async (u: string, init?: RequestInit) => {
+      if (init?.method === "POST") return res({ total: 6, jobPostings: paths.map((p, i) => ({ title: `C${i}`, externalPath: p, locationsText: "COL-Bogotá" })) })
+      asked.push(u.split("/").pop()!)
+      return res({ jobPostingInfo: { title: "T", externalUrl: u.replace("/wday/cxs/a/S", "/S"), jobDescription: "<p>x</p>" } })
+    }) as unknown as typeof fetch
+    const known = new Set(paths.slice(0, 4).map((p) => `https://a.wd3.myworkdayjobs.com/S${p}`)) // R1..R4 ya guardadas; R5 y R6 nuevas
+    await fetchWorkday("a.wd3.S", undefined, { fetchImpl: f, pauseMs: 0, maxDetails: 3, known, round: 0 })
+    expect(asked).toEqual(["Cargo_R5", "Cargo_R6", "Cargo_R1"]) // nuevas primero, luego la primera de las guardadas
+    asked.length = 0
+    await fetchWorkday("a.wd3.S", undefined, { fetchImpl: f, pauseMs: 0, maxDetails: 3, known, round: 1 })
+    expect(asked).toEqual(["Cargo_R5", "Cargo_R6", "Cargo_R4"]) // en la siguiente lectura la ventana gira (3 % 4 = R4)
   })
 })

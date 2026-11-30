@@ -1,4 +1,5 @@
 import { detectGeo, SERVED_CODES } from "@/lib/jobs/geo"
+import { normalizeSourceUrl } from "@/lib/jobs/url"
 import { htmlToLines } from "../text"
 import { SOURCE_HEADERS, sleep, type ExternalJob, type FetchResult, withRetry } from "../types"
 
@@ -75,27 +76,80 @@ export function mapWorkdayJob(info: WdInfo, item: WdItem, company?: string): Ext
   }
 }
 
-export async function fetchWorkday(token: string, company?: string, opts: { fetchImpl?: typeof fetch; signal?: AbortSignal; pauseMs?: number; maxList?: number; maxDetails?: number } = {}): Promise<FetchResult> {
+type WdFacet = { facetParameter?: string; descriptor?: string; id?: string; values?: WdFacet[] }
+
+/** Países que atendemos, con el nombre en inglés que usa Workday en su filtro «locationCountry». */
+const WD_COUNTRY_NAMES = new Set(["colombia", "mexico", "méxico", "spain", "españa"])
+
+/**
+ * Del primer resultado de la lista: los identificadores del filtro «locationCountry» de Colombia, México y España. `undefined` si el tablero no ofrece ese filtro
+ * (p. ej. Kavak): se recorre la lista completa como antes. `[]` si lo ofrece pero no tiene ningún lugar nuestro: no hay nada que leer.
+ */
+export function wdServedCountryIds(facets: WdFacet[] | undefined): string[] | undefined {
+  let found = false
+  const ids: string[] = []
+  const walk = (vs: WdFacet[] | undefined) => {
+    for (const x of vs ?? []) {
+      if (x.facetParameter === "locationCountry" && x.values) {
+        found = true
+        for (const v of x.values) if (v.id && v.descriptor && WD_COUNTRY_NAMES.has(v.descriptor.trim().toLowerCase())) ids.push(v.id)
+      } else if (x.values) walk(x.values)
+    }
+  }
+  walk(facets)
+  return found ? ids : undefined
+}
+
+export async function fetchWorkday(token: string, company?: string, opts: { fetchImpl?: typeof fetch; signal?: AbortSignal; pauseMs?: number; maxList?: number; maxDetails?: number; known?: Set<string>; round?: number } = {}): Promise<FetchResult> {
   const t = parseWdToken(token)
   if (!t) throw new Error(`Tablero de Workday mal escrito («${token}»): se espera empresa.wdN.Sitio`)
   const f = withRetry(opts.fetchImpl ?? fetch)
   const pause = opts.pauseMs ?? (process.env.VITEST ? 0 : 300)
   const base = `https://${t.tenant}.${t.wd}.myworkdayjobs.com/wday/cxs/${t.tenant}/${t.site}`
   const headers = { ...SOURCE_HEADERS, "Content-Type": "application/json" }
-  const items: WdItem[] = []
+  let items: WdItem[] = []
   const cap = opts.maxList ?? 1000
   let total = 0
+  // Si el tablero deja filtrar por país, se piden solo Colombia, México y España (en empresas globales la lista de «todo el mundo» no alcanza a recorrerse). Se sabe con la primera página.
+  let applied: Record<string, string[]> = {}
   for (let offset = 0; offset < cap; offset += 20) {
     if (offset) await sleep(pause)
-    const res = await f(`${base}/jobs`, { method: "POST", headers, body: JSON.stringify({ appliedFacets: {}, limit: 20, offset, searchText: "" }), signal: opts.signal ?? AbortSignal.timeout(30_000) })
+    const res = await f(`${base}/jobs`, { method: "POST", headers, body: JSON.stringify({ appliedFacets: applied, limit: 20, offset, searchText: "" }), signal: opts.signal ?? AbortSignal.timeout(30_000) })
     if (res.status === 404 || res.status === 422) throw new Error(`No existe el tablero «${token}» en Workday`)
     if (!res.ok) throw new Error(`Workday respondió ${res.status}`)
-    const d = (await res.json()) as { total?: number; jobPostings?: WdItem[] }
+    const d = (await res.json()) as { total?: number; jobPostings?: WdItem[]; facets?: WdFacet[] }
+    if (offset === 0 && !Object.keys(applied).length) {
+      const ids = wdServedCountryIds(d.facets)
+      if (ids?.length === 0) return { jobs: [], complete: false }
+      if (ids?.length) {
+        applied = { locationCountry: ids }
+        items = []
+        offset = -20 // reinicia la lista, ahora con el filtro de país
+        await sleep(pause)
+        continue
+      }
+    }
     total = d.total ?? total
     items.push(...(d.jobPostings ?? []))
     if (!d.jobPostings?.length || offset + 20 >= total) break
   }
-  const candidates = items.filter((i) => i.externalPath && wdLocationServed(i.locationsText)).slice(0, opts.maxDetails ?? 80)
+  const served = items.filter((i) => i.externalPath && wdLocationServed(i.locationsText))
+  const cap2 = opts.maxDetails ?? 120
+  const norm = (path: string) => {
+    const u = `https://${t.tenant}.${t.wd}.myworkdayjobs.com/${t.site}${path}`
+    try {
+      return normalizeSourceUrl(u).url
+    } catch {
+      return u
+    }
+  }
+  // Primero las nuevas; con lo que sobre del tope se vuelven a leer algunas ya guardadas para que sigan «vistas» (las de fuentes por tablero se cierran tras 10 días sin verse).
+  // Las ya guardadas se recorren con una ventana que gira en cada lectura (`round`), así en pocas lecturas se refrescan todas aunque el tablero tenga más que el tope.
+  const fresh = served.filter((i) => !opts.known?.has(norm(i.externalPath!)))
+  const seen = served.filter((i) => opts.known?.has(norm(i.externalPath!)))
+  const start = seen.length ? ((opts.round ?? 0) * Math.max(1, cap2)) % seen.length : 0
+  const rotated = [...seen.slice(start), ...seen.slice(0, start)]
+  const candidates = [...fresh, ...rotated].slice(0, cap2)
   const jobs: ExternalJob[] = []
   for (const item of candidates) {
     await sleep(pause)

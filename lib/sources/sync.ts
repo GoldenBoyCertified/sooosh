@@ -93,7 +93,7 @@ export async function syncCompany(db: Db, c: { id: string; ats: Ats; token: stri
     smartrecruiters: () => fetchSmartRecruiters(c.token, company ?? c.token),
     personio: () => fetchPersonio(c.token, company ?? c.token),
     bamboohr: () => fetchBambooHR(c.token, company ?? c.token),
-    workday: () => fetchWorkday(c.token, company ?? c.token),
+    workday: async () => fetchWorkday(c.token, company ?? c.token, { known: new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, `workday:${c.token}`))).map((r) => r.u)), round: Math.floor(Date.now() / (6 * 3600 * 1000)) }),
   }
   const r = await run(db, `${c.name ?? c.token} (${c.ats})`, `${c.ats}:${c.token}`, fetchers[c.ats])
   await recordCompanySync(db, c.id, r.error ? `Error: ${r.error}` : `Leídas ${r.fetched}; guardadas ${r.created + r.updated}`, r.created + r.updated).catch(() => {})
