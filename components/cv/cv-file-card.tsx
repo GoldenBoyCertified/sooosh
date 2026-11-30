@@ -5,7 +5,6 @@ import { FileTextIcon, XIcon } from "lucide-react"
 import { ChangeCvDialog } from "@/components/cv/change-cv-dialog"
 import { Attachment, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment"
 import { Button } from "@/components/ui/button"
-import { CompactSelect } from "@/components/compact-select"
 import { Spinner } from "@/components/ui/spinner"
 import { formatBytes } from "@/lib/uploads"
 import { cn } from "cn"
@@ -29,11 +28,11 @@ export function cvFileDetail(file?: { type: string; size: number }, readMs?: num
  * LA tarjeta del CV de la persona: la única que se usa para mostrar su CV en cualquier pantalla (contrato en `docs/DESIGN-PATTERNS.md`,
  * «Tarjeta del CV»). Afinidad ATS arriba, archivo en medio y «Cambiar», que siempre pide confirmación antes de reemplazar el CV.
  */
-export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", className, badge, format }: {
+export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", className, badge, readOnly }: {
   /** etiqueta junto al título del archivo (p. ej. «Validado» en la versión ATS generada) */
   badge?: ReactNode
-  /** con formatos para elegir (la versión ATS generada: PDF o Word): en el extremo derecho, un desplegable en lugar de la «x» de cambiar */
-  format?: { value: string; options: readonly { value: string; label: string }[]; onValueChange: (value: string) => void }
+  /** sin acciones a la derecha (ni «Cambiar CV»): la versión ATS ya generada, cuyo archivo se elige y se descarga con el botón de debajo */
+  readOnly?: boolean
   file: CvFile; /** alineación de la línea de afinidad; «start» solo en la validación del journey */ atsAlign?: "center" | "start"; /** se ejecuta al confirmar el cambio */ onChange: () => void; /** a dónde se va al confirmar, si hay que salir de la pantalla */ changeHref?: string; className?: string }) {
   const [confirming, setConfirming] = useState(false)
   return (
@@ -62,15 +61,13 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
           )}
           <AttachmentDescription>{file.detail}</AttachmentDescription>
         </AttachmentContent>
-        <AttachmentActions>
-          {format ? (
-            <CompactSelect label="Tipo de archivo a descargar" options={format.options} value={format.value} onValueChange={format.onValueChange} />
-          ) : (
+        {!readOnly && (
+          <AttachmentActions>
             <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Cambiar CV" title="Cambiar CV" onClick={() => setConfirming(true)}>
               <XIcon />
             </Button>
-          )}
-        </AttachmentActions>
+          </AttachmentActions>
+        )}
       </Attachment>
       <ChangeCvDialog open={confirming} onOpenChange={setConfirming} onConfirm={onChange} confirmHref={changeHref} />
     </div>

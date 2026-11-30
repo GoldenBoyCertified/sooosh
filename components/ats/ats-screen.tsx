@@ -1,11 +1,12 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { CheckIcon, DownloadIcon } from "lucide-react"
+import { CheckIcon } from "lucide-react"
 import { LayoutGroup } from "motion/react"
 import { toast } from "sonner"
 import { AtsContext, AtsHero } from "@/components/ats/ats-context"
 import { AtsStages } from "@/components/ats/ats-stages"
+import { DownloadButton } from "@/components/ats/download-button"
 import { isBusy, useAtsGeneration } from "@/components/ats/use-ats-generation"
 import { useOriginalFindings } from "@/components/ats/use-original-findings"
 import { PageShell } from "@/components/common/page-shell"
@@ -17,7 +18,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { renderSavedAtsClient, saveBlob, type AtsBundle } from "@/lib/ats/client"
-import { ATS_FORMAT_OPTIONS, generatedFile, type AtsFormat } from "@/lib/ats/files"
+import { generatedFile, type AtsFormat } from "@/lib/ats/files"
 import type { VerifyView } from "@/lib/ats/verify"
 import type { CV } from "@/lib/schemas/cv"
 
@@ -98,7 +99,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
               file={{ name: picked.name, detail: picked.detail, ats: null }}
               onChange={onChangeFile}
               badge={validatedBadge}
-              format={{ value: format, options: ATS_FORMAT_OPTIONS, onValueChange: (v) => setFormat(v as AtsFormat) }}
+              readOnly
             />
           ) : (
             <CvFileCard file={{ ...cvFile, ats: null }} onChange={onChangeFile} />
@@ -136,10 +137,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
                         Verificar de nuevo
                       </Button>
                     )}
-                    <Button disabled={downloading} onClick={() => void download()}>
-                      {downloading ? <Spinner data-icon="inline-start" /> : <DownloadIcon data-icon="inline-start" aria-hidden />}
-                      Descargar {picked.label}
-                    </Button>
+                    <DownloadButton format={format} label={picked.label} onFormatChange={setFormat} onDownload={() => void download()} downloading={downloading} />
                   </div>
                 ) : (
                   <Button onClick={start}>Generar versión ATS</Button>

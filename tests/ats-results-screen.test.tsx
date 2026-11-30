@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it, vi } from "vitest"
+import { DownloadButton } from "@/components/ats/download-button"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import { PageShell } from "@/components/common/page-shell"
 import { ATS_FORMAT_OPTIONS, generatedFile } from "@/lib/ats/files"
@@ -11,25 +12,49 @@ const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8")
 const noop = () => {}
 
 
-describe("1 · la tarjeta del CV con un desplegable para elegir el tipo de archivo", () => {
-  it("con `format`: en el extremo derecho hay un desplegable (PDF / Word) y NO la «x» de cambiar", () => {
-    const html = renderToStaticMarkup(<CvFileCard file={{ name: "Ana-CV.pdf", detail: "PDF · 4 páginas", ats: null }} onChange={noop} format={{ value: "pdf", options: ATS_FORMAT_OPTIONS, onValueChange: noop }} />)
-    expect(html).toContain('aria-label="Tipo de archivo a descargar"')
-    expect(html).toContain('data-slot="select-trigger"')
+describe("1 · el tipo de archivo se elige con un chevron en el botón de descargar (no con un desplegable dentro de la tarjeta)", () => {
+  it("la tarjeta de la versión generada es de solo lectura: sin «x» de cambiar y sin desplegable", () => {
+    const html = renderToStaticMarkup(<CvFileCard file={{ name: "Ana-CV.pdf", detail: "PDF · 4 páginas", ats: null }} onChange={noop} readOnly />)
     expect(html).not.toContain('aria-label="Cambiar CV"')
+    expect(html).not.toContain("select-trigger")
+    expect(html).not.toContain('data-slot="attachment-actions"')
     expect(html).toContain("Ana-CV.pdf")
   })
-  it("sin `format` la tarjeta es la de siempre, con la «x» de cambiar", () => {
+  it("la tarjeta normal sigue con la «x» de cambiar", () => {
     const html = renderToStaticMarkup(<CvFileCard file={{ name: "Ana-CV.docx", detail: "DOCX", ats: null }} onChange={noop} />)
     expect(html).toContain('aria-label="Cambiar CV"')
-    expect(html).not.toContain("select-trigger")
   })
-  it("las opciones son PDF y Word, y cada una arma el nombre, la descripción y el archivo que se descarga", () => {
+  it("el botón dividido: «Descargar PDF» y, pegado, un chevron con su etiqueta para elegir el tipo", () => {
+    const html = renderToStaticMarkup(<DownloadButton format="pdf" label="PDF" onFormatChange={noop} onDownload={noop} />)
+    expect(html).toContain("Descargar PDF")
+    expect(html).toContain('aria-label="Elegir el tipo de archivo a descargar"')
+    expect(html).toMatch(/rounded-r-none/) // el principal pierde el borde derecho redondo…
+    expect(html).toMatch(/rounded-l-none/) // …y el chevron el izquierdo: una sola píldora
+    expect(html.indexOf("Descargar PDF")).toBeLessThan(html.indexOf("Elegir el tipo"))
+    expect(renderToStaticMarkup(<DownloadButton format="docx" label="Word" onFormatChange={noop} onDownload={noop} />)).toContain("Descargar Word")
+  })
+  it("mientras se prepara el archivo, los dos botones se deshabilitan", () => {
+    const html = renderToStaticMarkup(<DownloadButton format="pdf" label="PDF" onFormatChange={noop} onDownload={noop} downloading />)
+    expect(html.match(/<button[^>]*disabled/g)).toHaveLength(2)
+  })
+  it("el menú ofrece PDF y Word (elegir NO descarga: solo cambia el archivo elegido) y es el DropdownMenu de shadcn", () => {
     expect(ATS_FORMAT_OPTIONS.map((o) => o.label)).toEqual(["PDF", "Word"])
+    const src = read("components/ats/download-button.tsx")
+    expect(src).toContain("DropdownMenuRadioGroup")
+    expect(src).toContain("onValueChange={(v) => onFormatChange(v as AtsFormat)}")
+    expect(src).not.toContain("onDownload()") // elegir no descarga
+  })
+  it("las opciones arman el nombre, la descripción y la etiqueta del archivo elegido", () => {
     const meta = { pdfName: "Ana-CV.pdf", docxName: "Ana-CV.docx", pages: 4 }
     expect(generatedFile(meta, "pdf")).toMatchObject({ name: "Ana-CV.pdf", detail: "PDF · 4 páginas", label: "PDF" })
     expect(generatedFile(meta, "docx")).toMatchObject({ name: "Ana-CV.docx", detail: "Word · Documento .docx", label: "Word" })
     expect(generatedFile({ ...meta, pages: 1 }, "pdf").detail).toBe("PDF · 1 página")
+  })
+  it("en la pantalla: la tarjeta va de solo lectura y el botón de descargar es el dividido", () => {
+    const screen = read("components/ats/ats-screen.tsx")
+    expect(screen).toMatch(/badge=\{validatedBadge\}\s*readOnly/)
+    expect(screen).toContain("<DownloadButton format={format} label={picked.label} onFormatChange={setFormat}")
+    expect(screen).not.toContain("format={{") // ya no hay desplegable dentro de la tarjeta
   })
 })
 
@@ -52,15 +77,15 @@ describe("4 · la etiqueta «Validado» va dentro de la tarjeta, junto al títul
 
 describe("2 · dos botones debajo de la tarjeta: generar nueva versión y descargar lo elegido", () => {
   const screen = read("components/ats/ats-screen.tsx")
-  it("están en ese orden, debajo de la tarjeta, y el segundo descarga el archivo elegido en el desplegable", () => {
+  it("están en ese orden, debajo de la tarjeta, y el segundo descarga el archivo elegido con el chevron", () => {
     const card = screen.indexOf("<CvFileCard\n")
     const nueva = screen.indexOf("Generar nueva versión")
-    const descargar = screen.indexOf("Descargar {picked.label}")
+    const descargar = screen.indexOf("<DownloadButton")
     expect(card).toBeGreaterThan(0)
     expect(card).toBeLessThan(nueva)
     expect(nueva).toBeLessThan(descargar)
     expect(screen).toContain("saveBlob(fresh[format].blob, fresh[format].name)")
-    expect(screen).toContain('format={{ value: format, options: ATS_FORMAT_OPTIONS')
+    expect(screen).toContain("onDownload={() => void download()}")
   })
   it("las filas de descarga de antes ya no existen", () => {
     expect(read("components/ats/ats-screen.tsx")).not.toMatch(/AttachmentTrigger|Descargar Word"/)
@@ -106,19 +131,10 @@ describe("6 · el botón de arriba dice «Volver al inicio»", () => {
   })
 })
 
-describe("el desplegable de la tarjeta es el MISMO que el del drawer (CompactSelect)", () => {
-  const compact = read("components/compact-select.tsx")
-  it("hay un solo sitio con la configuración (tamaño por defecto, ancho fijo, objetivo táctil de 44 px) y lo usan el drawer y la tarjeta", () => {
-    expect(compact).toContain('className={cn("w-36 shrink-0 pointer-coarse:h-11", className)}')
-    expect(compact).not.toContain('size="sm"')
+describe("CompactSelect sigue siendo el desplegable de los ajustes", () => {
+  it("lo usa la fila de ajustes (la tarjeta del CV ya no lleva ningún desplegable)", () => {
+    expect(read("components/compact-select.tsx")).toContain('className={cn("w-36 shrink-0 pointer-coarse:h-11", className)}')
     expect(read("components/setting-select.tsx")).toContain("<CompactSelect")
-    expect(read("components/cv/cv-file-card.tsx")).toContain("<CompactSelect")
-    // ni la fila de ajustes ni la tarjeta arman su propio Select
-    expect(read("components/setting-select.tsx")).not.toContain("<Select ")
-    expect(read("components/cv/cv-file-card.tsx")).not.toContain("<Select ")
-  })
-  it("en la tarjeta se ve con el mismo ancho y la misma altura que en el drawer", () => {
-    const card = renderToStaticMarkup(<CvFileCard file={{ name: "a.pdf", detail: "PDF", ats: null }} onChange={noop} format={{ value: "pdf", options: ATS_FORMAT_OPTIONS, onValueChange: noop }} />)
-    expect(card).toMatch(/data-slot="select-trigger"[^>]*data-size="default"[^>]*class="[^"]*w-36 shrink-0 pointer-coarse:h-11/)
+    expect(read("components/cv/cv-file-card.tsx")).not.toMatch(/Select/)
   })
 })
