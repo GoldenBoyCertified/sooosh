@@ -1812,3 +1812,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - **Causa 2:** el porcentaje del menú salía del archivo original. Ahora, si hay una versión vigente con este CV, el menú muestra la afinidad de ESA versión.
 - **Causa 3:** la vista (menú / validación / ATS) era un estado en memoria y al recargar volvía al menú. Ahora se recuerda en la pestaña (`sessionStorage`, clave `sooosh:vista`); el logo y «Salir» siguen llevando al menú.
 - NO verificado en pantalla: generar una versión, recargar en esa vista (debe quedarse ahí con el 97 % y los botones de descarga) y volver al menú (debe mostrar el mismo porcentaje).
+
+### Banco de calidad del CV personalizado + 2 fallos corregidos (30-nov-2026, pedido de Juan)
+- `bench/tailor-quality.test.ts` (Ollama real, 50 pruebas, resultados en `docs/BENCHMARKS.md`): integridad 50/50, formato ATS ≥ 90 en 50/50, puntaje combinado ≥ 80 en 37/50 (74 %) y ≥ 90 en 2/50 (4 %); el encaje con la oferta (mediana 65) es lo que limita, porque el motor solo reordena y reescribe el resumen.
+- Corregidos: resumen cortado a mitad de frase con «Next.js» (`trimSummary`) y URL de contacto partida en el PDF (`.nb` en `lib/ats/html.ts`). Pruebas nuevas en `tests/ats-enrich.test.ts` y `tests/ats-generator.test.ts` (la del PDF falla sin el arreglo).
+- NO verificado: recargar la página en el navegador con varios CV (solo se midió que lo guardado cabe y se lee igual).

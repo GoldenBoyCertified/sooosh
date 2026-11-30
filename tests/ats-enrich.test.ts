@@ -181,3 +181,20 @@ describe("de punta a punta: generar con lectura profunda y verificar (100 %)", (
     expect(view.validated).toBe(true)
   }, 60_000)
 })
+
+describe("el resumen largo se corta por frases sin perder el inicio (30-nov-2026, hallado en el banco de calidad)", () => {
+  it("«Next.js», «Node.js» y los decimales no se toman como fin de frase", () => {
+    const s = "Desarrollador Frontend con 5 años de experiencia con React, Next.js y TypeScript. Implemento sistemas de diseño con Storybook. Trabajo remoto con Node.js y equipos de 3.5 personas en promedio."
+    const t = trimSummary(s)
+    expect(t.cut).toBe(false)
+    expect(t.text).toBe(s)
+    expect(t.text.startsWith("Desarrollador Frontend")).toBe(true)
+  })
+  it("un resumen largo conserva las PRIMERAS frases completas, empezando por la primera palabra", () => {
+    const frase = "Diseñador con experiencia en Next.js, Figma y sistemas de diseño para productos digitales de gran escala."
+    const t = trimSummary(Array.from({ length: 8 }, () => frase).join(" "))
+    expect(t.cut).toBe(true)
+    expect(t.text.startsWith("Diseñador con experiencia")).toBe(true)
+    expect(t.text.endsWith(".")).toBe(true)
+  })
+})

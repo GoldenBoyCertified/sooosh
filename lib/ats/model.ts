@@ -98,7 +98,9 @@ const SUMMARY_MAX_CHARS = 400
 const SUMMARY_MAX_SENTENCES = 4
 /** Un resumen largo se corta en una frase completa (ATS-S3: 2–4 líneas). Solo quita frases del final; no reescribe nada. */
 export function trimSummary(text: string): { text: string; cut: boolean } {
-  const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g)?.map((x) => x.trim()).filter(Boolean) ?? [text]
+  // Una frase termina en «. », «! » o «? » (o al final del texto): «Next.js», «3.5» o «e.g.» dentro de una frase NO la parten. Antes, «Next.js» hacía que la regex saltara
+  // el inicio del resumen y quedara empezando en «js y TypeScript.» (hallado en el banco de calidad, 30-nov-2026).
+  const sentences = text.match(/\S[\s\S]*?(?:[.!?]+(?=\s|$)|$)/g)?.map((x) => x.trim()).filter(Boolean) ?? [text]
   const kept: string[] = []
   for (const s of sentences) {
     if (kept.length >= SUMMARY_MAX_SENTENCES || [...kept, s].join(" ").length > SUMMARY_MAX_CHARS) break

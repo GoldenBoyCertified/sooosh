@@ -334,3 +334,21 @@ describe("nombre del archivo: corto (30-nov-2026, pedido de Juan)", () => {
     expect(atsFileName({ name: "Ana Lopez", fileRole: "Senior" }, "pdf")).toBe("Ana-Lopez-Senior.pdf")
   })
 })
+
+describe("la línea de contacto del PDF no parte una URL en dos líneas (30-nov-2026, hallado en el banco de calidad)", () => {
+  const withLinks = cvSchema.parse({ header: { fullName: "Santiago Herrera", location: "Barranquilla, Colombia", phone: "+57 300 111 2204", email: "santiago.herrera@example.com", links: [{ label: "GitHub", url: "github.com/santiago-herrera-fe" }] } })
+  it("cada dato del contacto va sin saltos internos y el texto del archivo no cambia", () => {
+    const doc = buildAtsDoc(withLinks)
+    const html = renderAtsHtml(doc)
+    expect(html).toContain('<span class="nb">github.com/santiago-herrera-fe</span>')
+    expect(html).toContain('<span class="nb">santiago.herrera@example.com</span>')
+    expect(html).toContain(".nb { white-space: nowrap; }")
+    // lo que lee un lector automático sigue siendo el mismo texto con « | »
+    expect(doc.contact).toBe("Barranquilla, Colombia | +57 300 111 2204 | santiago.herrera@example.com | github.com/santiago-herrera-fe")
+  })
+  it("en el PDF real la URL queda entera en una sola línea", async () => {
+    const { pdf } = await renderAtsPdf(buildAtsDoc(withLinks))
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(pdf)), { mergePages: true })
+    expect(text).toContain("github.com/santiago-herrera-fe")
+  })
+})

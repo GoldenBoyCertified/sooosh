@@ -472,3 +472,27 @@ Tamaño de cada función según `vercel inspect <despliegue> --format=json` (fun
 
 En local (macOS, archivos trazados sin comprimir, sin contar `data/`) la unión pasó de 180,1 MB a 114,0 MB. Límite: no se sabe si el medidor de 10 GB de Vercel cuenta estos tamaños o los descomprimidos.
 
+
+## Calidad del CV personalizado para una oferta (30-nov-2026, `bench/tailor-quality.test.ts`)
+Modelo: `qwen2.5:7b-instruct` (Ollama local real). Flujo idéntico a la acción `tailor` de `/api/ats`: CV leído → versión ATS base → `tailorCv` (reordena habilidades y logros) + resumen orientado a la oferta (IA local verificada) → archivos PDF y Word → verificador de reglas ATS. **50 pruebas** = 10 CV reales × 5 ofertas reales de nuestra base (2 Product Designer, 2 UX/UX-UI y 1 UI Designer por CV; 15 ofertas distintas, español e inglés). Los 10 CV: 7 de diseño (5 variantes de un mismo perfil real, una en inglés, y 1 UX Researcher) y 3 de perfil adyacente (Frontend, Product Owner, Analista funcional) como control. Detalle por prueba (con datos personales) fuera del repositorio. Una sola ejecución por prueba (el resumen de la IA no es determinista).
+
+**Puntaje por prueba (fijado antes de medir):** 0 si algo se inventó o se perdió (puestos, fechas, educación, habilidades, logros o resumen que no se rastrea al CV); si no, 50 % formato ATS del archivo adaptado + 50 % encaje con la oferta (`computeFit`, ficha de 9 dimensiones del propio motor, no un ATS ni un reclutador externos). El percentil de cada prueba es su posición entre las 50.
+
+| Resultado (50 pruebas) | Valor |
+|---|---|
+| Integridad (nada inventado ni perdido) | **50 / 50** |
+| Formato ATS del archivo adaptado ≥ 90 % | **50 / 50** (antes de los arreglos: 35 / 50) |
+| Puntaje combinado ≥ 80 | **37 / 50 (74 %)** |
+| Puntaje combinado ≥ 90 | **2 / 50 (4 %)** |
+| Puntaje combinado: p10 / p25 / mediana / p75 / p90 | 76 / 79 / 83 / 86 / 88 (media 82,0) |
+| Encaje con la oferta ≥ 80 / ≥ 70 | 2 / 50 · 13 / 50 (mediana 65; antes de adaptar, 60) |
+| Aporte del motor al encaje | +4,2 puntos de media (máx. +10); sin cambio o a la baja en 15 pruebas (baja en 2: −1 y −2) |
+| Resumen orientado a la oferta aplicado | 43 / 50 (3 no pasaron la verificación y 4 salieron con mala forma: se conservó el del CV) |
+| Tiempo por CV adaptado (mediana) | 6 s |
+| Lo guardado en el navegador (PDF + Word en base64) | máx. 139 K caracteres (cuota típica ~5 MB); se lee igual al guardar y recargar: 10 / 10 |
+
+Por tipo de CV: diseño 24 / 35 ≥ 80 (media 81,8); adyacente 13 / 15 (media 82,6). Por tipo de oferta: Product 13 / 20, UX 16 / 20, UI 8 / 10.
+
+**Lectura honesta:** el formato y la integridad son perfectos; lo que limita el puntaje es el **encaje**, porque el motor solo reordena y reescribe el resumen con lo que el CV ya dice (por regla, no agrega nada). Por eso llegar a 90 combinado exige un encaje ≥ 80, que casi solo ocurre cuando el CV ya cubre la oferta. Un CV adyacente puntúa parecido a uno de diseño porque el formato pesa la mitad.
+
+**Fallos reales que encontró este banco (corregidos con prueba):** (1) `trimSummary` partía el resumen en «Next.js»/«Node.js» y lo dejaba empezando a mitad de frase («js y TypeScript…»); (2) la URL de la línea de contacto se partía en dos líneas en el PDF y el verificador la leía como «contenido inventado» y «enlace faltante», limitando el archivo a 69 % (3 de 10 CV). Una primera corrida con una compuerta de integridad mal definida (no admitía los años calculados de las fechas) marcó 33 / 50 como inventadas: era un error del banco, no del motor, y se corrigió.

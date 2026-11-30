@@ -19,7 +19,13 @@ h2 { font-size: 12pt; margin: 14pt 0 5pt; font-weight: 700; break-after: avoid; 
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: 700; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: 5mm; text-indent: -3.5mm; }
+.nb { white-space: nowrap; }
 `
+
+/** La línea de contacto solo puede saltar de línea ENTRE sus datos: una URL con guiones («github.com/ana-perez») nunca se parte en dos líneas (el lector la vería como dos textos). El texto no cambia. */
+function contactHtml(contact: string): string {
+  return contact.split(" | ").map((x) => `<span class="nb">${esc(x)}</span>`).join(" | ")
+}
 
 export function renderAtsHtml(doc: AtsDoc): string {
   const body = doc.sections
@@ -30,6 +36,6 @@ export function renderAtsHtml(doc: AtsDoc): string {
           .join("")}</section>`,
     )
     .join("")
-  const top = `<h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${esc(doc.contact)}</p>` : ""}`
+  const top = `<h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}`
   return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${CSS}</style></head><body><main>${top}${body}</main></body></html>`
 }
