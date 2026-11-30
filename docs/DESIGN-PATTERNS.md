@@ -195,7 +195,7 @@ Toda pantalla que muestre **el CV de la persona** usa `CvFileCard` (`components/
 | 2 | Icono | `FileTextIcon` | Fijo |
 | 3 | Título | Nombre original del archivo, con extensión | Sin datos del archivo guardados: nombre y cargo del CV |
 | 4 | Descripción | «DOCX · 12 KB · leído en 1 s» (`cvFileDetail`) | Sin datos del archivo guardados: «Reabierto desde el historial» |
-| 5 | Acción | «Cambiar» (`ghost`, `sm`, atenuado) | Siempre confirma con `ChangeCvDialog` |
+| 5 | Acción | Botón de ícono de papelera (`Trash2Icon`; `ghost`, `icon-sm`, atenuado; `aria-label` y `title` «Cambiar CV»; pedido por Juan, 30-nov-2026, antes era el texto «Cambiar») | Siempre confirma con `ChangeCvDialog` |
 
 - **Ancho**: el del contenedor (`w-full`); donde haga falta un tope, `max-w-sm`.
 - **Propiedades**: `file` (`name`, `detail`, `ats`), `onChange` (al confirmar) y `changeHref` (si al confirmar hay que salir de la pantalla).
