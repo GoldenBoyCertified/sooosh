@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import type { FileFacts } from "@/components/cv/validation-flow"
 import { VerifyIcon } from "@/components/cv/verify-icon"
@@ -44,9 +44,9 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
                   {/* La etiqueta de estado va junto al título, separada por gap-2 (8 px: el espacio entre elementos de un mismo bloque) y, si no caben en una línea, bajando con gap-y-1. */}
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <ItemTitle>{o.title}</ItemTitle>
+                    {/* Mismo tamaño completado o no (sin ícono; lo completado ya lo dice el radio): solo cambia el relleno. */}
                     {o.status && (
-                      <Badge variant={o.status.done ? "default" : "outline"}>
-                        {o.status.done && <CheckIcon data-icon="inline-start" />}
+                      <Badge variant={o.status.done ? "default" : "outline"} className="h-4 px-1.5 py-0">
                         {o.status.text}
                       </Badge>
                     )}

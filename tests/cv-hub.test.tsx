@@ -20,9 +20,9 @@ describe("opciones tras subir el CV", () => {
     expect(nada[1].status).toEqual({ text: "Sin validar", done: false })
     expect(nada[2].status).toBeUndefined() // continuar con una oferta no es «algo que se completa»
     const todo = hubOptions({ validated: true, ats: { at: "x", validated: true } })
-    expect(todo[0].status).toEqual({ text: "Optimizado para ATS", done: true })
+    expect(todo[0].status).toEqual({ text: "Optimizado", done: true })
     expect(todo[1].status).toEqual({ text: "Validado", done: true })
-    expect(hubOptions({ validated: true, ats: { at: "x", validated: false } })[0].status).toEqual({ text: "Con sugerencias para ATS", done: false })
+    expect(hubOptions({ validated: true, ats: { at: "x", validated: false } })[0].status).toEqual({ text: "Con sugerencias", done: false })
   })
   it("sin validar, la opción de la oferta avisa que se puede validar después; validado, no", () => {
     expect(hubOptions({ validated: false, ats: undefined })[2].description).toContain("validar después")
@@ -42,9 +42,17 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
   })
   it("con todo hecho muestra los sellos de «hecho»", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
-    expect(html).toContain("Optimizado para ATS")
-    expect(html).toContain("Validado")
+    expect(html).toContain(">Optimizado<")
+    expect(html).toContain(">Validado<")
     expect(html).not.toContain("Sin validar")
+  })
+  it("las etiquetas miden lo mismo completadas o no: mismas clases de tamaño y sin ícono", () => {
+    const sizes = (h: string) => [...h.matchAll(/<span data-slot="badge"[^>]*class="([^"]*)"/g)].map((m) => ["h-4", "px-1.5", "py-0"].filter((c) => m[1].split(" ").includes(c)).join(" "))
+    const vacio = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    const hecho = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
+    expect(sizes(vacio)).toEqual(["h-4 px-1.5 py-0", "h-4 px-1.5 py-0"])
+    expect(sizes(hecho)).toEqual(sizes(vacio))
+    expect(hecho).not.toMatch(/data-slot="badge"[^>]*>(?:<svg)/) // sin ícono dentro de la etiqueta
   })
 
   it("cada tarjeta lleva un radio: apagado y deshabilitado si no se completó; marcado y activo si sí; el de la oferta siempre apagado", () => {
