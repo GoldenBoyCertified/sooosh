@@ -53,27 +53,21 @@ describe("título y descripción al terminar de generar", () => {
   })
 })
 
-describe("resultado de la versión ATS", () => {
+describe("resultado de la versión ATS: solo avisos (lo demás salió o se movió)", () => {
   const noop = () => {}
   it("sin generar no muestra nada", () => {
     expect(renderToStaticMarkup(<AtsResult phase={{ k: "idle" } as AtsPhase} onReverify={noop} />)).toBe("")
     expect(renderToStaticMarkup(<AtsResult phase={{ k: "working", stage: 0 } as AtsPhase} onReverify={noop} />)).toBe("")
   })
-  it("verificada: los avisos, la verificación por grupos y las dos descargas; el porcentaje y el aviso ya NO van aquí (van en el título)", () => {
+  it("verificada: «Tu versión ATS está lista» y los avisos; ya NO muestran las verificaciones por grupos, «Así te lee un ATS», los consejos ni las filas de descarga", () => {
     const html = renderToStaticMarkup(<AtsResult phase={{ k: "verified", bundle, view }} onReverify={noop} />)
     expect(html).toContain("Tu versión ATS está lista")
     expect(html).toContain("Aviso de prueba")
-    expect(html).toContain("Secciones")
-    expect(html).toContain("por revisar")
-    expect(html).toContain('aria-label="Descargar PDF"')
-    expect(html).toContain('aria-label="Descargar Word"')
-    expect(html).not.toContain("94 %")
-    expect(html).not.toContain(DISCLAIMER)
+    for (const quitado of ["Secciones", "por revisar", "Así te lee un ATS", "Consejos para tu CV", "Un lector automático recupera", "Descargar PDF", "Descargar Word", "94 %", DISCLAIMER]) expect(html).not.toContain(quitado)
     expect(html).not.toContain("Verificar de nuevo")
   })
-  it("si la verificación falló (ready), quedan las descargas y se puede reintentar solo la verificación", () => {
+  it("si la verificación falló (ready), se puede reintentar solo la verificación", () => {
     const html = renderToStaticMarkup(<AtsResult phase={{ k: "ready", bundle }} onReverify={noop} />)
-    expect(html).toContain('aria-label="Descargar PDF"')
     expect(html).toContain("Verificar de nuevo")
   })
 })

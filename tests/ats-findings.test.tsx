@@ -6,7 +6,6 @@ import { ATS_EXPLAINER, AtsContext, AtsHero } from "@/components/ats/ats-context
 import { atsHeroTitle } from "@/lib/ats/hero"
 import { ATS_RULES } from "@/lib/ats/rules"
 import { LEVEL_LABEL, summarizeFindings } from "@/lib/ats/findings"
-import { cvSchema } from "@/lib/schemas/cv"
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
 const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8")
@@ -38,8 +37,7 @@ describe("lo que le falta al CV: sale del verificador, sin IA", () => {
 })
 
 describe("pantalla «Optimizar para ATS»: contexto", () => {
-  const cv = cvSchema.parse({ header: { fullName: "Ana Pérez" } })
-  it("el título grande es corto y lleva la afinidad ATS (o dice que se está midiendo, o no promete nada si no se pudo medir)", () => {
+    it("el título grande es corto y lleva la afinidad ATS (o dice que se está midiendo, o no promete nada si no se pudo medir)", () => {
     expect(atsHeroTitle({ percent: 69 })).toBe("Afinidad ATS: 69 %")
     expect(atsHeroTitle(undefined)).toBe("Midiendo afinidad ATS")
     expect(atsHeroTitle(null)).toBe("Tu CV y los ATS")
@@ -55,13 +53,13 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     expect(`${ATS_EXPLAINER.body} ${ATS_EXPLAINER.note}`).not.toMatch(/\d+\s?%/) // ninguna estadística
   })
   it("sin archivo que revisar (CV reabierto) o con un formato no revisable, lo dice y no promete un análisis", () => {
-    const html = renderToStaticMarkup(<AtsContext cv={cv} file={{ id: "x.pdf", name: "x.pdf", size: 0 }} />)
+    const html = renderToStaticMarkup(<AtsContext state={{ k: "none" }} />)
     expect(html).toContain("Lo que le falta a tu CV")
     expect(html).toContain("No pudimos revisar tu archivo")
     expect(html).toContain("solo leemos PDF y Word con texto")
   })
   it("con archivo, muestra «Revisando tu archivo…» mientras llega el análisis", () => {
-    const html = renderToStaticMarkup(<AtsContext cv={cv} file={{ id: "x.pdf", name: "x.pdf", size: 1000 }} />)
+    const html = renderToStaticMarkup(<AtsContext state={{ k: "loading" }} />)
     expect(html).toContain("Revisando tu archivo…")
   })
   it("el orden de la pantalla: título + descripción, tarjeta del CV, pasos (solo al generar), botón de generar y, debajo, lo que le falta; la lista no usa IA", () => {
@@ -74,7 +72,7 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
   })
 
   it("«Lo que le falta a tu CV» va en una cápsula: borde gris suave y esquinas redondeadas", () => {
-    const html = renderToStaticMarkup(<AtsContext cv={cvSchema.parse({ header: { fullName: "Ana Pérez" } })} file={{ id: "x.pdf", name: "x.pdf", size: 0 }} />)
+    const html = renderToStaticMarkup(<AtsContext state={{ k: "none" }} />)
     expect(html).toMatch(/<section aria-labelledby="ats-missing"[^>]*class="[^"]*rounded-2xl border p-4/)
     expect(read("components/steps/step-profile.tsx")).not.toContain("<Separator") // la cápsula ya separa
   })

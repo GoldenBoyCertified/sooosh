@@ -13,7 +13,7 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
   it("reutiliza el contenedor de las demás pantallas (PageShell): barra con «volver» y título, en el ancho «narrow», todo centrado", () => {
     expect(profile).toContain("<AtsScreen")
     expect(screen).toContain('<PageShell width="narrow" title="Optimizar para ATS"')
-    expect(screen).toContain("back={{ onClick: onBack }}")
+    expect(screen).toContain('back={{ onClick: onBack, text: "Volver al inicio" }}') // el botón de arriba dice «Volver al inicio»
     expect(screen).toContain("justify-center")
     expect(screen).not.toContain("<StickyHeader")
     expect(screen).not.toContain("max-w-4xl")

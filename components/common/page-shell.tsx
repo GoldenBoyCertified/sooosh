@@ -22,7 +22,8 @@ export const PAGE_WIDTH_PX = { narrow: 560, medium: 672, wide: 896 } as const
 export const MIN_PAGE_WIDTH_PX = PAGE_WIDTH_PX.narrow
 export type PageWidth = keyof typeof PAGE_WIDTH
 
-export type PageBack = { href: string; label?: string } | { onClick: () => void; label?: string }
+/** `text`: palabras visibles junto a la flecha (p. ej. «Volver al inicio»); con él, el título pasa a ser solo para lectores de pantalla (el título grande de la pantalla ya lo dice). */
+export type PageBack = ({ href: string } | { onClick: () => void }) & { label?: string; text?: string }
 
 /**
  * Pantalla completa con la barra superior de «volver» (`StickyHeader`): flecha + título, y debajo el contenido, los dos con el mismo ancho. La flecha se corre a la izquierda lo que mide
@@ -36,16 +37,29 @@ export function PageShell({ width, title, back, children, className }: { width: 
       <StickyHeader>
         <div className="px-4 py-3 sm:px-6">
           <div className={cn("mx-auto flex w-full items-center gap-1", PAGE_WIDTH[width])}>
-            {"href" in back ? (
-              <Link href={back.href} aria-label={label} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "-ml-2.5")}>
+            {back.text ? (
+            // Botón con texto («Volver al inicio»): la flecha se corre -ml-2 (su relleno izquierdo) para que el ícono quede en el borde del contenido.
+            "href" in back ? (
+              <Link href={back.href} className={cn(buttonVariants({ variant: "ghost" }), "-ml-2 gap-1.5 pl-2")}>
                 {icon}
+                {back.text}
               </Link>
             ) : (
-              <Button variant="ghost" size="icon" aria-label={label} className="-ml-2.5" onClick={back.onClick}>
+              <Button variant="ghost" className="-ml-2 gap-1.5 pl-2" onClick={back.onClick}>
                 {icon}
+                {back.text}
               </Button>
-            )}
-            <h1 className="px-1 text-sm font-medium">{title}</h1>
+            )
+          ) : "href" in back ? (
+            <Link href={back.href} aria-label={label} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "-ml-2.5")}>
+              {icon}
+            </Link>
+          ) : (
+            <Button variant="ghost" size="icon" aria-label={label} className="-ml-2.5" onClick={back.onClick}>
+              {icon}
+            </Button>
+          )}
+          <h1 className={cn("px-1 text-sm font-medium", back.text && "sr-only")}>{title}</h1>
           </div>
         </div>
       </StickyHeader>

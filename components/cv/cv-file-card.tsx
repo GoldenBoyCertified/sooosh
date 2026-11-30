@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { FileTextIcon, XIcon } from "lucide-react"
 import { ChangeCvDialog } from "@/components/cv/change-cv-dialog"
 import { Attachment, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment"
 import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { formatBytes } from "@/lib/uploads"
 import { cn } from "cn"
@@ -28,7 +29,12 @@ export function cvFileDetail(file?: { type: string; size: number }, readMs?: num
  * LA tarjeta del CV de la persona: la única que se usa para mostrar su CV en cualquier pantalla (contrato en `docs/DESIGN-PATTERNS.md`,
  * «Tarjeta del CV»). Afinidad ATS arriba, archivo en medio y «Cambiar», que siempre pide confirmación antes de reemplazar el CV.
  */
-export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", className }: { file: CvFile; /** alineación de la línea de afinidad; «start» solo en la validación del journey */ atsAlign?: "center" | "start"; /** se ejecuta al confirmar el cambio */ onChange: () => void; /** a dónde se va al confirmar, si hay que salir de la pantalla */ changeHref?: string; className?: string }) {
+export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", className, badge, format }: {
+  /** etiqueta junto al título del archivo (p. ej. «Validado» en la versión ATS generada) */
+  badge?: ReactNode
+  /** con formatos para elegir (la versión ATS generada: PDF o Word): en el extremo derecho, un desplegable en lugar de la «x» de cambiar */
+  format?: { value: string; options: readonly { value: string; label: string }[]; onValueChange: (value: string) => void }
+  file: CvFile; /** alineación de la línea de afinidad; «start» solo en la validación del journey */ atsAlign?: "center" | "start"; /** se ejecuta al confirmar el cambio */ onChange: () => void; /** a dónde se va al confirmar, si hay que salir de la pantalla */ changeHref?: string; className?: string }) {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className={cn("flex w-full flex-col gap-2", className)}>
@@ -43,13 +49,36 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
           <FileTextIcon />
         </AttachmentMedia>
         <AttachmentContent>
-          <AttachmentTitle>{file.name}</AttachmentTitle>
+          {badge ? (
+            // El título y su etiqueta, separados por gap-x-2 (8 px); si no caben en una línea, la etiqueta baja.
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <AttachmentTitle className="min-w-0">{file.name}</AttachmentTitle>
+              {badge}
+            </div>
+          ) : (
+            <AttachmentTitle>{file.name}</AttachmentTitle>
+          )}
           <AttachmentDescription>{file.detail}</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Cambiar CV" title="Cambiar CV" onClick={() => setConfirming(true)}>
-            <XIcon />
-          </Button>
+          {format ? (
+            <Select items={format.options} value={format.value} onValueChange={(v) => v && v !== format.value && format.onValueChange(v)}>
+              <SelectTrigger size="sm" aria-label="Tipo de archivo a descargar" className="w-24 shrink-0">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false} align="end">
+                {format.options.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Cambiar CV" title="Cambiar CV" onClick={() => setConfirming(true)}>
+              <XIcon />
+            </Button>
+          )}
         </AttachmentActions>
       </Attachment>
       <ChangeCvDialog open={confirming} onOpenChange={setConfirming} onConfirm={onChange} confirmHref={changeHref} />

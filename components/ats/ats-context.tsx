@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState, type ReactNode } from "react"
 import { CheckIcon, ChevronDownIcon } from "lucide-react"
 import { HUB_BADGE } from "@/components/cv/cv-hub"
 import { SwapText } from "@/components/motion/swap-text"
@@ -8,11 +8,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Spinner } from "@/components/ui/spinner"
-import { originalAtsClient } from "@/lib/ats/client"
+import type { OriginalState } from "@/components/ats/use-original-findings"
 import { atsHeroTitle } from "@/lib/ats/hero"
 import { token } from "@/lib/design-tokens"
 import type { Finding, Findings } from "@/lib/ats/findings"
-import type { CV } from "@/lib/schemas/cv"
 import { cn } from "cn"
 
 /** Cuántos puntos se ven de entrada; el resto, en «Ver los N restantes». */
@@ -23,8 +22,6 @@ export const ATS_EXPLAINER = {
   body: "Un ATS es el programa con el que muchas empresas reciben y buscan CV. Si lee mal tu archivo, podrías no aparecer en las búsquedas.",
   note: "No hay una norma oficial: seguimos las prácticas más repetidas en las guías de empleo.",
 } as const
-
-type State = { k: "loading" } | { k: "ready"; findings: Findings } | { k: "none" }
 
 /** Una fila: el punto que falla, su importancia y cómo arreglarlo. */
 function FindingRow({ f }: { f: Finding }) {
@@ -42,23 +39,10 @@ function FindingRow({ f }: { f: Finding }) {
 }
 
 /**
- * «Lo que le falta a tu CV» en la pantalla «Optimizar para ATS»: los puntos de formato que NO cumple el archivo que subiste (del verificador de reglas: sin IA). Lo que es un ATS va en `AtsHero`.
- * Solo se puede revisar un PDF o Word con texto; con otro archivo (imagen, CV reabierto sin archivo) lo dice.
+ * «Lo que le falta a tu CV» en la pantalla «Optimizar para ATS»: los puntos de formato que NO cumple el archivo que subiste (del verificador de reglas: sin IA), en una cápsula. Lo que es un ATS va en `AtsHero`.
+ * Solo se puede revisar un PDF o Word con texto; con otro archivo (imagen, CV reabierto sin archivo) lo dice. El estado lo trae `useOriginalFindings`.
  */
-export function AtsContext({ cv, file, sourceText }: { cv: CV; file: { id: string; name: string; size: number }; sourceText?: string }) {
-  const reviewable = file.size > 0
-  const [state, setState] = useState<State>(reviewable ? { k: "loading" } : { k: "none" })
-  useEffect(() => {
-    if (!reviewable) return
-    const ctl = new AbortController()
-    originalAtsClient(cv, file.id, file.name, sourceText, ctl.signal).then(
-      (v) => !ctl.signal.aborted && setState(v?.findings ? { k: "ready", findings: v.findings } : { k: "none" }),
-      () => !ctl.signal.aborted && setState({ k: "none" }),
-    )
-    return () => ctl.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- una vez por archivo
-  }, [file.id])
-
+export function AtsContext({ state }: { state: OriginalState }) {
   return (
     <div className="flex flex-col gap-6">
       {/* En una cápsula (Juan, 30-nov-2026): borde gris suave y esquinas redondeadas, como el panel de la validación del CV. */}
@@ -78,26 +62,14 @@ export function AtsContext({ cv, file, sourceText }: { cv: CV; file: { id: strin
   )
 }
 
-function FindingsList({ findings }: { findings: Findings }) {
+/** Una lista de filas con las primeras `limit` a la vista y el resto en «Ver los N restantes» (desplegable). */
+export function LimitedList<T>({ items, limit = VISIBLE_FINDINGS, render }: { items: T[]; limit?: number; render: (item: T) => ReactNode }) {
   const [open, setOpen] = useState(false)
-  if (findings.fail.length === 0)
-    return (
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <CheckIcon className="size-4 shrink-0" aria-hidden /> Tu archivo cumple los {findings.total} puntos de formato que revisamos.
-      </p>
-    )
-  const first = findings.fail.slice(0, VISIBLE_FINDINGS)
-  const rest = findings.fail.slice(VISIBLE_FINDINGS)
+  const first = items.slice(0, limit)
+  const rest = items.slice(limit)
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs leading-snug text-muted-foreground">
-        Tu archivo cumple {findings.ok} de {findings.total} puntos de formato. Esto es lo que conviene arreglar, de lo más a lo menos importante:
-      </p>
-      <ul className={cn("flex flex-col divide-y divide-border")}>
-        {first.map((f) => (
-          <FindingRow key={f.id} f={f} />
-        ))}
-      </ul>
+      <ul className="flex flex-col divide-y divide-border">{first.map(render)}</ul>
       {rest.length > 0 && (
         <Collapsible open={open} onOpenChange={setOpen}>
           <CollapsibleTrigger render={<Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" />}>
@@ -105,14 +77,27 @@ function FindingsList({ findings }: { findings: Findings }) {
             <ChevronDownIcon data-icon="inline-end" className={cn("motion-safe:transition-transform", open && "rotate-180")} aria-hidden />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <ul className="flex flex-col divide-y divide-border pt-2">
-              {rest.map((f) => (
-                <FindingRow key={f.id} f={f} />
-              ))}
-            </ul>
+            <ul className="flex flex-col divide-y divide-border pt-2">{rest.map(render)}</ul>
           </CollapsibleContent>
         </Collapsible>
       )}
+    </div>
+  )
+}
+
+function FindingsList({ findings }: { findings: Findings }) {
+  if (findings.fail.length === 0)
+    return (
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <CheckIcon className="size-4 shrink-0" aria-hidden /> Tu archivo cumple los {findings.total} puntos de formato que revisamos.
+      </p>
+    )
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-xs leading-snug text-muted-foreground">
+        Tu archivo cumple {findings.ok} de {findings.total} puntos de formato. Esto es lo que conviene arreglar, de lo más a lo menos importante:
+      </p>
+      <LimitedList items={findings.fail} render={(f) => <FindingRow key={f.id} f={f} />} />
     </div>
   )
 }

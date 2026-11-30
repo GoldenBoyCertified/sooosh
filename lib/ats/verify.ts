@@ -7,7 +7,10 @@ import { extractFile, type Extraction, type Line } from "./extract"
 import { ATS_HEADINGS, ATS_LABELS, type AtsLang } from "./headings"
 import { detectLang } from "./lang"
 import { cleanBullet, spellTitle } from "./model"
-import { ATS_RULES, isTip, WEIGHT_POINTS, type RuleDef, type RuleGroup } from "./rules"
+import { summarizeFindings, type Findings } from "./findings"
+import { ATS_RULES, GROUP_LABEL, isTip, WEIGHT_POINTS, type RuleDef, type RuleGroup } from "./rules"
+
+export { GROUP_LABEL }
 
 /**
  * Verificador del CV ATS (Fase A3). Lee el ARCHIVO generado (PDF o Word) y aplica las reglas de docs/CONOCIMIENTO-ATS.md. Cada regla da
@@ -501,16 +504,8 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
 }
 
 // ---- vista resumida para la interfaz: grupos por tema, sin detalle de reglas ----
-export const GROUP_LABEL: Record<RuleGroup, string> = {
-  archivo: "Archivo y estructura",
-  tipografía: "Tipografía y márgenes",
-  secciones: "Secciones y orden",
-  contacto: "Datos de contacto",
-  experiencia: "Experiencia y educación",
-  contenido: "Contenido fiel a tu CV",
-}
 export type GroupView = { group: RuleGroup; label: string; status: "ok" | "revisar"; failed: number }
-export type VerifyView = { percent: number; label: Label; labelText: string; validated: boolean; groups: GroupView[]; /** consejos de contenido (no restan del porcentaje) */ tips: { id: string; title: string; fix: string; detail: string }[]; /** % del contenido que un lector recupera del archivo */ readRate: number | null; /** campo por campo, lo que se logra leer del archivo */ readback: ReadbackItem[]; formats: { format: "pdf" | "docx"; percent: number }[]; disclaimer: string }
+export type VerifyView = { percent: number; label: Label; labelText: string; validated: boolean; groups: GroupView[]; /** puntos de formato que NO cumple (para comparar con el archivo original) */ findings: Findings; /** consejos de contenido (no restan del porcentaje) */ tips: { id: string; title: string; fix: string; detail: string }[]; /** % del contenido que un lector recupera del archivo */ readRate: number | null; /** campo por campo, lo que se logra leer del archivo */ readback: ReadbackItem[]; formats: { format: "pdf" | "docx"; percent: number }[]; disclaimer: string }
 
 /** Un grupo está «ok» si todas sus reglas aplicables cumplen. Un grupo donde nada aplica no se muestra. */
 export function groupSummary(rules: (Pick<RuleResult, "group" | "status"> & { id?: string })[]): GroupView[] {
@@ -522,9 +517,20 @@ export function groupSummary(rules: (Pick<RuleResult, "group" | "status"> & { id
   })
 }
 
+/** Una regla por id uniendo el PDF y el Word: falla si falla en cualquiera; «no aplica» solo si no aplica en ninguno. */
+function mergeRules(reports: AtsReport[]): RuleResult[] {
+  const rank = { fail: 2, pass: 1, na: 0 } as const
+  const byId = new Map<string, RuleResult>()
+  for (const r of reports.flatMap((x) => x.rules)) {
+    const cur = byId.get(r.id)
+    if (!cur || rank[r.status] > rank[cur.status]) byId.set(r.id, r)
+  }
+  return [...byId.values()]
+}
+
 /** Une los informes del PDF y del Word: gana el peor porcentaje; un grupo con fallos en cualquiera de los dos queda «por revisar». «Validado» = «Listo para ATS» en todos. */
 export function combineReports(reports: AtsReport[]): VerifyView {
   const worst = reports.reduce((a, b) => (b.percent < a.percent ? b : a))
   const groups = groupSummary(reports.flatMap((r) => r.rules.map((x) => ({ id: x.id, group: x.group, status: x.status }))))
-  return { percent: worst.percent, label: worst.label, labelText: worst.labelText, validated: reports.every((r) => r.label === "listo"), groups, tips: [...new Map(reports.flatMap((r) => r.tips).map((t) => [t.id, t])).values()], readRate: reports.reduce<number | null>((m, r) => (r.readRate == null ? m : m == null ? r.readRate : Math.min(m, r.readRate)), null), readback: reports[0]?.readback ?? [], formats: reports.map((r) => ({ format: r.file.format, percent: r.percent })), disclaimer: DISCLAIMER }
+  return { percent: worst.percent, label: worst.label, labelText: worst.labelText, validated: reports.every((r) => r.label === "listo"), groups, findings: summarizeFindings(mergeRules(reports)), tips: [...new Map(reports.flatMap((r) => r.tips).map((t) => [t.id, t])).values()], readRate: reports.reduce<number | null>((m, r) => (r.readRate == null ? m : m == null ? r.readRate : Math.min(m, r.readRate)), null), readback: reports[0]?.readback ?? [], formats: reports.map((r) => ({ format: r.file.format, percent: r.percent })), disclaimer: DISCLAIMER }
 }

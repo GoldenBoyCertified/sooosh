@@ -201,6 +201,7 @@ Toda pantalla que muestre **el CV de la persona** usa `CvFileCard` (`components/
 - **Sin borde** (Juan, 30-nov-2026): la tarjeta no lleva borde (`border-0`) en ninguna pantalla; se distingue por su fondo (`bg-card`).
 - **Ancho**: el del contenedor (`w-full`); donde haga falta un tope, `max-w-sm`.
 - **Propiedades**: `file` (`name`, `detail`, `ats`), `onChange` (al confirmar) y `changeHref` (si al confirmar hay que salir de la pantalla).
+- **Variantes de la versión ATS generada** (30-nov-2026, pedido de Juan): `badge` (etiqueta junto al título, a `gap-x-2`; p. ej. «Validado», variante por defecto con ✓ y el tamaño compacto de las etiquetas) y `format` (un desplegable en el extremo derecho, en lugar de la «x», para elegir PDF o Word). La tarjeta muestra entonces el archivo generado, y debajo van «Generar nueva versión» y «Descargar PDF/Word».
 - **Estados extra** (p. ej. «Sin validar» en «Mi CV») van **debajo** de la tarjeta, nunca dentro.
 - **Usos**: validación del CV (`validation-flow.tsx`), menú «¿Qué quieres hacer con tu CV?» (`cv-hub.tsx`) y panel «Mi CV» (`search-profile-panel.tsx`).
 - **No es esta tarjeta**: las filas de descarga de PDF y Word (`components/ats/ats-result.tsx`, `tailored-ats.tsx`) son archivos generados, no el CV subido.

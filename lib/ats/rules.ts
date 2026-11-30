@@ -6,6 +6,15 @@ export type Weight = "C" | "A" | "M" | "B"
 export type Confidence = "Alta" | "Media" | "Baja"
 export type RuleGroup = "archivo" | "tipografía" | "secciones" | "contacto" | "experiencia" | "contenido"
 
+export const GROUP_LABEL: Record<RuleGroup, string> = {
+  archivo: "Archivo y estructura",
+  tipografía: "Tipografía y márgenes",
+  secciones: "Secciones y orden",
+  contacto: "Datos de contacto",
+  experiencia: "Experiencia y educación",
+  contenido: "Contenido fiel a tu CV",
+}
+
 export type RuleDef = { id: string; group: RuleGroup; title: string; weight: Weight; confidence: Confidence; fix: string }
 /**
  * Dos clases de regla (A6). **Formato**: lo controla el generador; suma al porcentaje y debe poder llegar a 100 %. **Consejo**: depende del
