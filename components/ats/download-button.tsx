@@ -9,17 +9,18 @@ import { ATS_FORMAT_OPTIONS, type AtsFormat } from "@/lib/ats/files"
 /**
  * Botón de descargar con un chevron pegado (Juan, 30-nov-2026, en lugar de un desplegable dentro de la tarjeta): el botón principal descarga el archivo elegido («Descargar PDF») y el chevron abre un
  * menú para elegir el tipo (PDF o Word). Elegir NO descarga: solo cambia el archivo que se descargará y que muestra la tarjeta. Son el `Button` y el `DropdownMenu` de shadcn, unidos en una sola píldora
- * (el botón principal pierde el borde derecho redondo y el chevron el izquierdo; una línea tenue los separa).
+ * (el botón principal pierde el borde derecho redondo y el chevron el izquierdo). SIN línea entre ambos (Juan, 30-nov-2026): los dos pierden también el borde pegado; el `Button` tiene un borde transparente de
+ * 1 px con el fondo recortado al relleno, y dos botones juntos dejaban pasar el fondo de la página como una raya oscura.
  */
 export function DownloadButton({ format, label, onFormatChange, onDownload, downloading = false }: { format: AtsFormat; /** «PDF» o «Word» */ label: string; onFormatChange: (format: AtsFormat) => void; onDownload: () => void; downloading?: boolean }) {
   return (
     <div className="inline-flex">
-      <Button className="rounded-r-none" disabled={downloading} onClick={onDownload}>
+      <Button className="rounded-r-none border-r-0" disabled={downloading} onClick={onDownload}>
         {downloading ? <Spinner data-icon="inline-start" /> : <DownloadIcon data-icon="inline-start" aria-hidden />}
         Descargar {label}
       </Button>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button aria-label="Elegir el tipo de archivo a descargar" className="rounded-l-none border-l border-l-primary-foreground/20 px-2" disabled={downloading} />}>
+        <DropdownMenuTrigger render={<Button aria-label="Elegir el tipo de archivo a descargar" className="rounded-l-none border-l-0 px-2.5" disabled={downloading} />}>
           <ChevronDownIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">

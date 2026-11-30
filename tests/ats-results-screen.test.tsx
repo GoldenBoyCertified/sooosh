@@ -30,6 +30,10 @@ describe("1 · el tipo de archivo se elige con un chevron en el botón de descar
     expect(html).toContain('aria-label="Elegir el tipo de archivo a descargar"')
     expect(html).toMatch(/rounded-r-none/) // el principal pierde el borde derecho redondo…
     expect(html).toMatch(/rounded-l-none/) // …y el chevron el izquierdo: una sola píldora
+    // sin raya entre las dos mitades: ninguna lleva el borde pegado (un borde transparente dejaba ver el fondo de la página)
+    expect(html).toMatch(/rounded-r-none[^"]*border-r-0|border-r-0[^"]*rounded-r-none/)
+    expect(html).toMatch(/rounded-l-none[^"]*border-l-0|border-l-0[^"]*rounded-l-none/)
+    expect(html).not.toMatch(/border-l-primary-foreground/)
     expect(html.indexOf("Descargar PDF")).toBeLessThan(html.indexOf("Elegir el tipo"))
     expect(renderToStaticMarkup(<DownloadButton format="docx" label="Word" onFormatChange={noop} onDownload={noop} />)).toContain("Descargar Word")
   })
