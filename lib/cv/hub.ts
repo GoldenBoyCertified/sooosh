@@ -10,8 +10,8 @@ export type HubOption = { id: HubOptionId; title: string; description: string; /
 export function hubOptions(state: { validated: boolean; ats: { at: string; validated?: boolean } | undefined }): HubOption[] {
   const ats = atsBadgeLabel(state.ats)
   return [
-    { id: "ats", title: "Optimizar para ATS", description: "Una copia de tu CV en un formato que los filtros de selección leen sin errores, en PDF y Word.", status: { text: ats.text, done: ats.optimized } },
-    { id: "validate", title: "Validar mis datos", description: "Confirma lo que leímos de tu CV para que las ofertas se comparen con tus datos.", status: { text: state.validated ? "Validado" : "Sin validar", done: state.validated } },
-    { id: "offer", title: "Continuar con una oferta", description: state.validated ? "Pega una oferta y armamos tu CV para ella." : "Pega una oferta y armamos tu CV para ella. Puedes validar tus datos después." },
+    { id: "ats", title: "Optimizar para ATS", description: "Una copia de tu CV que los filtros de selección leen sin errores, en PDF y Word.", status: { text: ats.text, done: ats.optimized } },
+    { id: "validate", title: "Validar mis datos", description: "Confirma lo que leímos para comparar las ofertas con tus datos.", status: { text: state.validated ? "Validado" : "Sin validar", done: state.validated } },
+    { id: "offer", title: "Continuar con una oferta", description: state.validated ? "Pega una oferta y armamos tu CV para ella." : "Pega una oferta y armamos tu CV para ella. Puedes validar después." },
   ]
 }

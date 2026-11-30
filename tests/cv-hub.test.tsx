@@ -25,7 +25,7 @@ describe("opciones tras subir el CV", () => {
     expect(hubOptions({ validated: true, ats: { at: "x", validated: false } })[0].status).toEqual({ text: "Con sugerencias para ATS", done: false })
   })
   it("sin validar, la opción de la oferta avisa que se puede validar después; validado, no", () => {
-    expect(hubOptions({ validated: false, ats: undefined })[2].description).toContain("validar tus datos después")
+    expect(hubOptions({ validated: false, ats: undefined })[2].description).toContain("validar después")
     expect(hubOptions({ validated: true, ats: undefined })[2].description).not.toContain("después")
   })
 })
@@ -69,12 +69,12 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad ATS")
   })
 
-  it("título y descripción van juntos (gap-0 y leading-snug) y la descripción no se recorta", () => {
+  it("título y descripción van juntos (gap-0 y leading-snug) y la descripción llega a 2 líneas como máximo", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
     expect(html.match(/data-slot="item-content" class="[^"]*\bgap-0\b/g)).toHaveLength(3)
     const desc = html.match(/data-slot="item-description"[^>]*class="[^"]*"/g)!
     expect(desc).toHaveLength(3)
-    expect(desc.every((d) => d.includes("leading-snug") && d.includes("line-clamp-none"))).toBe(true)
+    expect(desc.every((d) => d.includes("leading-snug") && d.includes("line-clamp-2"))).toBe(true)
   })
 
   it("el menú no es ancho: la columna se limita a max-w-sm", () => {
@@ -86,5 +86,15 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
   it("la tarjeta del CV no lleva borde", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
     expect(html).toMatch(/data-slot="attachment"[^>]*class="[^"]*\bborder-0\b/)
+  })
+
+  it("la etiqueta de estado va junto al título, no a la derecha", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    const title = html.match(/data-slot="item-title"[^>]*>.*?<\/div>/g)!
+    expect(title).toHaveLength(3)
+    expect(title[0]).toContain("Sin optimizar")
+    expect(title[1]).toContain("Sin validar")
+    expect(title[2]).not.toContain("data-slot=\"badge\"")
+    expect(html.match(/data-slot="item-actions"[^>]*>(?:(?!<\/div>).)*data-slot="badge"/g)).toBeNull()
   })
 })
