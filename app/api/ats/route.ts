@@ -20,6 +20,10 @@ import { summarizeFindings } from "@/lib/ats/findings"
 import { cvSchema } from "@/lib/schemas/cv"
 import { offerSchema } from "@/lib/schemas/offer"
 import { STORED_ID_RE } from "@/lib/uploads"
+import { getCurrentUser } from "@/lib/auth/session"
+import { getAtsVersion, saveAtsVersion } from "@/lib/cv-store/store"
+import { savedInfo } from "@/lib/ats/saved"
+import { withDb } from "@/lib/db/resilient"
 
 const MAX_B64 = 8_000_000
 const MAX_SOURCE = 60_000
@@ -28,10 +32,30 @@ const MAX_SOURCE = 60_000
  * Versión ATS del CV. Body `{ action, cv, ... }`:
  *  - `generate` → NDJSON: `{t:"stage", i}` (avance real: 0 ordenar, 1 resumen con IA local si hace falta, 2 armar archivos),
  *    `{t:"result", summary, summaryReason, warnings, pages, pdf, docx, pdfName, docxName}` (archivos en base64) o `{t:"error", error}`.
- *  - `verify` (`{ cv, summary?, pdf, docx }` en base64) → `{ percent, label, labelText, validated, groups, formats, disclaimer }`, sin el detalle de reglas.
+ *  - `saved` → `{ saved }`: la última versión ATS guardada en la cuenta (sin el documento); `render-saved` → los archivos de esa versión vueltos a armar (base64).
+ *  - `verify` (`{ cv, summary?, pdf, docx, cvValidatedAt? }` en base64; con `cvValidatedAt` guarda la versión en la cuenta) → `{ percent, label, labelText, validated, groups, formats, disclaimer }`, sin el detalle de reglas.
  */
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown } | null
+  // La última versión ATS guardada en la cuenta (sin el documento: solo lo que la pantalla muestra) y, al descargar, sus archivos vueltos a armar a partir de ese documento (sin IA).
+  if (body?.action === "saved" || body?.action === "render-saved") {
+    const user = await getCurrentUser()
+    if (!user) return NextResponse.json({ error: "Tu sesión terminó. Vuelve a entrar." }, { status: 401 })
+    const found = await withDb((db) => getAtsVersion(db, user.id)).catch(() => null)
+    if (body.action === "saved") return NextResponse.json({ saved: found?.version ? savedInfo(found.version) : null }, { headers: { "Cache-Control": "no-store" } })
+    if (!found?.version) return NextResponse.json({ error: "No hay una versión ATS guardada." }, { status: 404 })
+    try {
+      const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(found.version.doc), renderAtsDocx(found.version.doc)])
+      return NextResponse.json(
+        { pdf: Buffer.from(pdf).toString("base64"), docx: Buffer.from(docx).toString("base64"), pdfName: found.version.pdfName, docxName: found.version.docxName, pages },
+        { headers: { "Cache-Control": "no-store" } },
+      )
+    } catch (e) {
+      console.error("[ats/render-saved]", e)
+      return NextResponse.json({ error: "No se pudo preparar el archivo. Genera la versión ATS de nuevo." }, { status: 500 })
+    }
+  }
+
   const cv = cvSchema.safeParse(body?.cv)
   if (!cv.success) return NextResponse.json({ error: "El CV no es válido o está incompleto." }, { status: 400 })
 
@@ -80,7 +104,16 @@ export async function POST(request: Request) {
         verifyAtsFile({ file: pdf, fileName: atsFileName(doc, "pdf"), cv: effective, expectedText, source }),
         verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: effective, expectedText, source }),
       ])
-      return NextResponse.json(combineReports(reports), { headers: { "Cache-Control": "no-store" } })
+      const view = combineReports(reports)
+      // Se guarda en la cuenta la última versión generada y verificada (datos, nunca los archivos): al volver a entrar la pantalla la muestra sin generar de nuevo. Si falla, no se pierde nada de lo que ve la persona.
+      const cvValidatedAt = typeof body.cvValidatedAt === "string" && body.cvValidatedAt.length < 40 ? body.cvValidatedAt : null
+      if (cvValidatedAt) {
+        const user = await getCurrentUser()
+        if (user) {
+          await withDb((db) => saveAtsVersion(db, user.id, { generatedAt: new Date().toISOString(), cvValidatedAt, doc, pdfName: atsFileName(doc, "pdf"), docxName: atsFileName(doc, "docx"), pages: reports[0].file.pages ?? 1, view })).catch((e) => console.error("[ats/verify] no se pudo guardar la versión", e))
+        }
+      }
+      return NextResponse.json(view, { headers: { "Cache-Control": "no-store" } })
     } catch (e) {
       console.error("[ats/verify]", e)
       return NextResponse.json({ error: "No se pudo verificar el archivo. Genera la versión ATS de nuevo." }, { status: 500 })

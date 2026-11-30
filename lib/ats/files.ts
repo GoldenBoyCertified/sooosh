@@ -1,5 +1,3 @@
-import type { AtsBundle } from "@/lib/ats/client"
-
 export type AtsFormat = "pdf" | "docx"
 /** Opciones del desplegable de la tarjeta: el tipo de archivo que se descarga. */
 export const ATS_FORMAT_OPTIONS = [
@@ -9,9 +7,12 @@ export const ATS_FORMAT_OPTIONS = [
 
 const pagesText = (n: number) => `${n} ${n === 1 ? "página" : "páginas"}`
 
-/** El archivo generado que la persona eligió descargar: su nombre, la segunda línea de la tarjeta y el archivo. */
-export function generatedFile(bundle: Pick<AtsBundle, "pdf" | "docx" | "pages">, format: AtsFormat): { name: string; detail: string; blob: Blob; label: string } {
+/** Lo que se sabe de los archivos de una versión ATS sin tenerlos: sus nombres y cuántas páginas tiene el PDF (viene de la generación o de la versión guardada). */
+export type AtsFilesMeta = { pdfName: string; docxName: string; pages: number }
+
+/** Lo que muestra la tarjeta del archivo que la persona eligió descargar: su nombre, la segunda línea y la etiqueta del botón. */
+export function generatedFile(meta: AtsFilesMeta, format: AtsFormat): { name: string; detail: string; label: string } {
   return format === "pdf"
-    ? { name: bundle.pdf.name, detail: `PDF · ${pagesText(bundle.pages)}`, blob: bundle.pdf.blob, label: "PDF" }
-    : { name: bundle.docx.name, detail: "Word · Documento .docx", blob: bundle.docx.blob, label: "Word" }
+    ? { name: meta.pdfName, detail: `PDF · ${pagesText(meta.pages)}`, label: "PDF" }
+    : { name: meta.docxName, detail: "Word · Documento .docx", label: "Word" }
 }

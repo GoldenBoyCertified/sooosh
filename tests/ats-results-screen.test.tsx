@@ -9,7 +9,6 @@ import { ATS_FORMAT_OPTIONS, generatedFile } from "@/lib/ats/files"
 import { changesSummary, summarizeFindings, type Finding } from "@/lib/ats/findings"
 import { ATS_RULES } from "@/lib/ats/rules"
 import { combineReports, type AtsReport, type VerifyView } from "@/lib/ats/verify"
-import type { AtsBundle } from "@/lib/ats/client"
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
 const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8")
@@ -17,7 +16,6 @@ const rule = (id: string) => ATS_RULES.find((r) => r.id === id)!
 const noop = () => {}
 
 const finding = (id: string): Finding => summarizeFindings([{ ...rule(id), status: "fail" }]).fail[0]
-const bundle = { pdf: { blob: new Blob(["p"]), name: "Ana-CV.pdf" }, docx: { blob: new Blob(["d"]), name: "Ana-CV.docx" }, pages: 4 } as unknown as AtsBundle
 
 describe("1 · la tarjeta del CV con un desplegable para elegir el tipo de archivo", () => {
   it("con `format`: en el extremo derecho hay un desplegable (PDF / Word) y NO la «x» de cambiar", () => {
@@ -34,9 +32,10 @@ describe("1 · la tarjeta del CV con un desplegable para elegir el tipo de archi
   })
   it("las opciones son PDF y Word, y cada una arma el nombre, la descripción y el archivo que se descarga", () => {
     expect(ATS_FORMAT_OPTIONS.map((o) => o.label)).toEqual(["PDF", "Word"])
-    expect(generatedFile(bundle, "pdf")).toMatchObject({ name: "Ana-CV.pdf", detail: "PDF · 4 páginas", label: "PDF" })
-    expect(generatedFile(bundle, "docx")).toMatchObject({ name: "Ana-CV.docx", detail: "Word · Documento .docx", label: "Word" })
-    expect(generatedFile({ ...bundle, pages: 1 }, "pdf").detail).toBe("PDF · 1 página")
+    const meta = { pdfName: "Ana-CV.pdf", docxName: "Ana-CV.docx", pages: 4 }
+    expect(generatedFile(meta, "pdf")).toMatchObject({ name: "Ana-CV.pdf", detail: "PDF · 4 páginas", label: "PDF" })
+    expect(generatedFile(meta, "docx")).toMatchObject({ name: "Ana-CV.docx", detail: "Word · Documento .docx", label: "Word" })
+    expect(generatedFile({ ...meta, pages: 1 }, "pdf").detail).toBe("PDF · 1 página")
   })
 })
 
@@ -51,8 +50,8 @@ describe("4 · la etiqueta «Validado» va dentro de la tarjeta, junto al títul
   })
   it("en la pantalla es la etiqueta blanca con el ✓ (variante por defecto) y del mismo tamaño que las demás", () => {
     const screen = read("components/ats/ats-screen.tsx")
-    expect(screen).toContain('variant={done.view.validated ? "default" : "outline"} className={HUB_BADGE}')
-    expect(screen).toContain('{done.view.validated && <CheckIcon data-icon="inline-start" />}')
+    expect(screen).toContain('variant={view.validated ? "default" : "outline"} className={HUB_BADGE}')
+    expect(screen).toContain('{view.validated && <CheckIcon data-icon="inline-start" />}')
     expect(screen).toContain("badge={validatedBadge}")
   })
 })
@@ -66,7 +65,7 @@ describe("2 · dos botones debajo de la tarjeta: generar nueva versión y descar
     expect(card).toBeGreaterThan(0)
     expect(card).toBeLessThan(nueva)
     expect(nueva).toBeLessThan(descargar)
-    expect(screen).toContain("saveBlob(picked.blob, picked.name)")
+    expect(screen).toContain("saveBlob(fresh[format].blob, fresh[format].name)")
     expect(screen).toContain('format={{ value: format, options: ATS_FORMAT_OPTIONS')
   })
   it("las filas de descarga de antes ya no existen", () => {
@@ -115,7 +114,7 @@ describe("5 · «Lo que cambiamos»: punto por punto, en la cápsula de borde gr
   it("va DEBAJO de los botones y solo con la versión verificada", () => {
     const screen = read("components/ats/ats-screen.tsx")
     expect(screen.indexOf("Descargar {picked.label}")).toBeLessThan(screen.indexOf("<AtsChanges"))
-    expect(screen).toMatch(/\{done && \(\s*<FlowBlock presence key="cambios">\s*<AtsChanges original=\{original\} view=\{done\.view\}/)
+    expect(screen).toMatch(/\{view && \(\s*<FlowBlock presence key="cambios">\s*<AtsChanges original=\{original\} view=\{view\}/)
   })
   it("la verificación del PDF y del Word se une: un punto falla si falla en cualquiera", () => {
     const mk = (status: "pass" | "fail"): AtsReport => ({ percent: 90, rawPercent: 90, capped: false, label: "casi", labelText: "Casi", earned: 1, possible: 1, rules: [{ ...rule("ATS-F3"), status, detail: "" }, { ...rule("ATS-S1"), status: "pass", detail: "" }], tips: [], readRate: null, readback: [], counts: { pass: 1, fail: 0, na: 0 }, file: { format: "pdf", fileName: "a", bytes: 1, pages: 1, fonts: [], bodySize: null }, disclaimer: "d" }) as unknown as AtsReport

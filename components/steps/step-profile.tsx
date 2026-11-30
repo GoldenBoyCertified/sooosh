@@ -240,6 +240,7 @@ export function StepProfile({
             file={{ id: data.file.id, name: data.file.name, size: data.file.size }}
             sourceText={data.sourceText}
             savedExtras={saved?.extras}
+            cvValidatedAt={saved?.validatedAt}
             ats={fileFacts.ats}
             cvFile={fileFacts}
             onBack={() => setView("hub")}

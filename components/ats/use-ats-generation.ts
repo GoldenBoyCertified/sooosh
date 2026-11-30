@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { ATS_STAGES, generateAtsClient, verifyAtsClient, type AtsBundle } from "@/lib/ats/client"
+import { ATS_STAGES, generateAtsClient, savedAtsClient, verifyAtsClient, type AtsBundle } from "@/lib/ats/client"
+import type { SavedAtsInfo } from "@/lib/ats/saved"
 import type { VerifyView } from "@/lib/ats/verify"
 import { setAtsStatus, setProfileExtras } from "@/lib/profile/search-profile"
 import type { CV } from "@/lib/schemas/cv"
@@ -10,8 +11,12 @@ import type { CV } from "@/lib/schemas/cv"
 /**
  * Generación de la versión ATS, con su estado FUERA de la vista para que la pantalla entera reaccione (los pasos arriba del título, el botón que pasa de «Generar» a «Cancelar», el título con
  * la afinidad nueva). Flujo (Juan, 30-nov-2026): generar (avance real por etapas) → verificar SOLA al terminar → «verified» con el porcentaje y el aviso. `ready` solo queda si la verificación falló.
+ * La versión verificada se guarda en la cuenta (el servidor, al verificar): al volver a entrar, `restoring` pregunta por ella y, si sigue siendo la del CV actual, la pantalla arranca en `saved` en vez de pedir
+ * que se genere de nuevo. Cambiar el CV (volver a validarlo) la deja desactualizada y se arranca en `idle`.
  */
 export type AtsPhase =
+  | { k: "restoring" }
+  | { k: "saved"; info: SavedAtsInfo }
   | { k: "idle" }
   | { k: "working"; stage: number }
   | { k: "ready"; bundle: AtsBundle }
@@ -28,9 +33,15 @@ export function stageLabels(hasSummary: boolean): string[] {
 /** ¿Se está generando o verificando? (muestra el avance y el botón «Cancelar»). */
 export const isBusy = (p: AtsPhase) => p.k === "working" || p.k === "verifying"
 
-export function useAtsGeneration({ cv, sourceText, savedExtras }: { cv: CV; sourceText: string | undefined; /** lectura profunda ya guardada en el perfil (se hizo al subir el CV) */ savedExtras?: AtsBundle["extras"] }) {
-  const [phase, setPhase] = useState<AtsPhase>({ k: "idle" })
+export function useAtsGeneration({ cv, sourceText, savedExtras, cvValidatedAt }: { cv: CV; sourceText: string | undefined; /** lectura profunda ya guardada en el perfil (se hizo al subir el CV) */ savedExtras?: AtsBundle["extras"]; /** cuándo se validó este CV: la versión guardada solo vale si salió de esa validación */ cvValidatedAt?: string }) {
+  const [phase, setPhase] = useState<AtsPhase>(cvValidatedAt ? { k: "restoring" } : { k: "idle" })
   const abort = useRef<AbortController | null>(null)
+  // Lo último que se estaba mostrando (versión guardada o recién generada): si se cancela una versión NUEVA, se vuelve a eso en vez de a la pantalla en blanco.
+  const phaseRef = useRef(phase)
+  useEffect(() => {
+    phaseRef.current = phase
+  })
+  const previous = useRef<AtsPhase | null>(null)
   // La lectura a fondo es la parte lenta: se hace una vez por CV y «Generar de nuevo» la reutiliza.
   const extras = useRef<AtsBundle["extras"]>(savedExtras ?? null)
   useEffect(() => {
@@ -38,12 +49,24 @@ export function useAtsGeneration({ cv, sourceText, savedExtras }: { cv: CV; sour
   }, [savedExtras])
   useEffect(() => () => abort.current?.abort(), [])
 
+  // Al entrar: ¿hay una versión guardada de ESTE CV? Si la persona ya empezó a generar mientras tanto, no se pisa.
+  useEffect(() => {
+    if (!cvValidatedAt) return
+    const ctl = new AbortController()
+    void savedAtsClient(ctl.signal).then((info) => {
+      if (ctl.signal.aborted) return
+      setPhase((p) => (p.k === "restoring" ? (info && info.cvValidatedAt === cvValidatedAt ? { k: "saved", info } : { k: "idle" }) : p))
+    })
+    return () => ctl.abort()
+  }, [cvValidatedAt])
+
   const verify = useCallback(
     async (bundle: AtsBundle, ctl: AbortController) => {
       setPhase({ k: "verifying", bundle })
       try {
-        const view = await verifyAtsClient(cv, sourceText, bundle, ctl.signal)
+        const view = await verifyAtsClient(cv, sourceText, bundle, ctl.signal, cvValidatedAt)
         if (ctl.signal.aborted) return
+        previous.current = null
         setPhase({ k: "verified", bundle, view })
         setAtsStatus({ at: new Date().toISOString(), validated: view.validated })
       } catch (e) {
@@ -52,13 +75,15 @@ export function useAtsGeneration({ cv, sourceText, savedExtras }: { cv: CV; sour
         setPhase({ k: "ready", bundle })
       }
     },
-    [cv, sourceText],
+    [cv, sourceText, cvValidatedAt],
   )
 
   const generate = useCallback(async () => {
     abort.current?.abort()
     const ctl = new AbortController()
     abort.current = ctl
+    const now = phaseRef.current
+    previous.current = now.k === "saved" || now.k === "verified" ? now : previous.current
     setPhase({ k: "working", stage: 0 })
     try {
       const bundle = await generateAtsClient(cv, sourceText, (i) => !ctl.signal.aborted && setPhase({ k: "working", stage: i }), ctl.signal, extras.current)
@@ -83,10 +108,10 @@ export function useAtsGeneration({ cv, sourceText, savedExtras }: { cv: CV; sour
     [verify],
   )
 
-  /** Cancela lo que esté en curso y vuelve al inicio (los datos ya medidos del archivo original siguen ahí). */
+  /** Cancela lo que esté en curso y vuelve a lo que se veía antes (la versión guardada, si había) o al inicio. */
   const cancel = useCallback(() => {
     abort.current?.abort()
-    setPhase({ k: "idle" })
+    setPhase(previous.current ?? { k: "idle" })
   }, [])
 
   return { phase, generate, reverify, cancel, hasSummary: !!cv.summary?.trim() }

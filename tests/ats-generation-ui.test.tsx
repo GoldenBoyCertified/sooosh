@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from "vitest"
 import { AtsHero } from "@/components/ats/ats-context"
 import { AtsResult } from "@/components/ats/ats-result"
 import { AtsStages } from "@/components/ats/ats-stages"
-import { isBusy, stageLabels, VERIFY_STAGE, type AtsPhase } from "@/components/ats/use-ats-generation"
+import { isBusy, stageLabels, VERIFY_STAGE } from "@/components/ats/use-ats-generation"
 import { DISCLAIMER } from "@/lib/ats/verify"
+import type { AtsNotes } from "@/lib/ats/saved"
 import type { AtsBundle } from "@/lib/ats/client"
 import type { VerifyView } from "@/lib/ats/verify"
 
@@ -55,19 +56,22 @@ describe("título y descripción al terminar de generar", () => {
 
 describe("resultado de la versión ATS: solo avisos (lo demás salió o se movió)", () => {
   const noop = () => {}
-  it("sin generar no muestra nada", () => {
-    expect(renderToStaticMarkup(<AtsResult phase={{ k: "idle" } as AtsPhase} onReverify={noop} />)).toBe("")
-    expect(renderToStaticMarkup(<AtsResult phase={{ k: "working", stage: 0 } as AtsPhase} onReverify={noop} />)).toBe("")
+  const notes: AtsNotes = { summary: null, summaryFromCv: true, summaryReason: null, warnings: ["Aviso de prueba"] }
+  it("sin versión no muestra nada", () => {
+    expect(renderToStaticMarkup(<AtsResult notes={null} />)).toBe("")
   })
-  it("verificada: «Tu versión ATS está lista» y los avisos; ya NO muestran las verificaciones por grupos, «Así te lee un ATS», los consejos ni las filas de descarga", () => {
-    const html = renderToStaticMarkup(<AtsResult phase={{ k: "verified", bundle, view }} onReverify={noop} />)
+  it("«Tu versión ATS está lista» y los avisos; ya NO muestra las verificaciones por grupos, «Así te lee un ATS», los consejos ni las filas de descarga", () => {
+    const html = renderToStaticMarkup(<AtsResult notes={notes} />)
     expect(html).toContain("Tu versión ATS está lista")
     expect(html).toContain("Aviso de prueba")
     for (const quitado of ["Secciones", "por revisar", "Así te lee un ATS", "Consejos para tu CV", "Un lector automático recupera", "Descargar PDF", "Descargar Word", "94 %", DISCLAIMER]) expect(html).not.toContain(quitado)
     expect(html).not.toContain("Verificar de nuevo")
   })
-  it("si la verificación falló (ready), se puede reintentar solo la verificación", () => {
-    const html = renderToStaticMarkup(<AtsResult phase={{ k: "ready", bundle }} onReverify={noop} />)
-    expect(html).toContain("Verificar de nuevo")
+  it("el resumen de la IA y la falta de resumen se avisan igual que antes", () => {
+    expect(renderToStaticMarkup(<AtsResult notes={{ ...notes, summary: "Diseñadora con 5 años…", summaryFromCv: false }} />)).toContain("El resumen lo propuso la IA local")
+    expect(renderToStaticMarkup(<AtsResult notes={{ summary: null, summaryFromCv: false, summaryReason: "sin-ia", warnings: [] }} />)).toContain("no se pudo redactar uno sin inventar datos")
+  })
+  it("si la verificación falló, se puede reintentar solo la verificación", () => {
+    expect(renderToStaticMarkup(<AtsResult notes={notes} onReverify={noop} />)).toContain("Verificar de nuevo")
   })
 })

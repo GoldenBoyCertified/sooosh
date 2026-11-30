@@ -263,6 +263,8 @@ export const cvs = pgTable(
     label: text("label").notNull().default(""),
     file: jsonb("file"),
     originalAts: jsonb("original_ats"),
+    /** última versión ATS generada (documento estructurado + verificación; nunca los archivos): migración 0031 */
+    atsVersion: jsonb("ats_version"),
     fileId: text("file_id"),
     isActive: boolean("is_active").notNull().default(true),
     validatedAt: ts("validated_at").notNull(),

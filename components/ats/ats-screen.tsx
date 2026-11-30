@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { CheckIcon, DownloadIcon } from "lucide-react"
 import { LayoutGroup } from "motion/react"
+import { toast } from "sonner"
 import { AtsChanges } from "@/components/ats/ats-changes"
 import { AtsContext, AtsHero } from "@/components/ats/ats-context"
 import { AtsResult } from "@/components/ats/ats-result"
@@ -16,8 +17,11 @@ import { FlowBlock, FlowPresence } from "@/components/motion/flow-block"
 import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { saveBlob, type AtsBundle } from "@/lib/ats/client"
+import { Spinner } from "@/components/ui/spinner"
+import { renderSavedAtsClient, saveBlob, type AtsBundle } from "@/lib/ats/client"
 import { ATS_FORMAT_OPTIONS, generatedFile, type AtsFormat } from "@/lib/ats/files"
+import type { AtsNotes } from "@/lib/ats/saved"
+import type { VerifyView } from "@/lib/ats/verify"
 import type { CV } from "@/lib/schemas/cv"
 
 /**
@@ -27,7 +31,9 @@ import type { CV } from "@/lib/schemas/cv"
  *    todo con `FlowBlock`: los bloques se deslizan a su nueva posición con el resorte suave en vez de saltar;
  *  · al terminar: el mismo título con la afinidad NUEVA y, de descripción, el aviso (disclaimer); debajo, la verificación y las descargas.
  */
-export function AtsScreen({ cv, file, sourceText, savedExtras, ats, cvFile, onBack, onChangeFile }: {
+export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, ats, cvFile, onBack, onChangeFile }: {
+  /** cuándo se validó este CV: la versión guardada en la cuenta solo se muestra si salió de esa validación */
+  cvValidatedAt?: string
   cv: CV
   file: { id: string; name: string; size: number }
   sourceText: string | undefined
@@ -38,28 +44,49 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, ats, cvFile, onBa
   onBack: () => void
   onChangeFile: () => void
 }) {
-  const { phase, generate, reverify, cancel, hasSummary } = useAtsGeneration({ cv, sourceText, savedExtras })
+  const { phase, generate, reverify, cancel, hasSummary } = useAtsGeneration({ cv, sourceText, savedExtras, cvValidatedAt })
   const original = useOriginalFindings({ cv, file, sourceText })
   const [format, setFormat] = useState<AtsFormat>("pdf")
+  const [downloading, setDownloading] = useState(false)
+  // Los archivos de una versión GUARDADA no están en el navegador: se vuelven a armar en el servidor la primera vez que se descargan.
+  const rendered = useRef<ReturnType<typeof renderSavedAtsClient> | null>(null)
   const busy = isBusy(phase)
-  const done = phase.k === "verified" ? phase : null
-  // Con la versión ya generada (verificada o no): la tarjeta muestra el archivo generado, con un desplegable para elegir PDF o Word.
-  const bundle = phase.k === "verified" || phase.k === "ready" ? phase.bundle : null
-  const picked = bundle ? generatedFile(bundle, format) : null
-  // Con la versión generada, el título lleva la afinidad NUEVA y la descripción pasa a ser el aviso.
-  const heroAts = done ? { percent: done.view.percent } : ats
-  const validatedBadge = done && (
-    <Badge variant={done.view.validated ? "default" : "outline"} className={HUB_BADGE}>
-      {done.view.validated && <CheckIcon data-icon="inline-start" />}
-      {done.view.validated ? "Validado" : done.view.labelText}
+
+  // Lo que se muestra de la versión (recién generada o guardada en la cuenta): el resultado de la verificación, los archivos y los avisos.
+  const fresh = phase.k === "verified" || phase.k === "ready" ? phase.bundle : null
+  const view: VerifyView | null = phase.k === "verified" ? phase.view : phase.k === "saved" ? phase.info.view : null
+  const meta = fresh ? { pdfName: fresh.pdf.name, docxName: fresh.docx.name, pages: fresh.pages } : phase.k === "saved" ? phase.info : null
+  const notes: AtsNotes | null = fresh ?? (phase.k === "saved" ? phase.info.notes : null)
+  const picked = meta ? generatedFile(meta, format) : null
+  // Con la versión verificada, el título lleva la afinidad NUEVA y la descripción pasa a ser el aviso.
+  const heroAts = view ? { percent: view.percent } : ats
+  const validatedBadge = view && (
+    <Badge variant={view.validated ? "default" : "outline"} className={HUB_BADGE}>
+      {view.validated && <CheckIcon data-icon="inline-start" />}
+      {view.validated ? "Validado" : view.labelText}
     </Badge>
   )
+  const download = async () => {
+    if (!picked) return
+    if (fresh) return saveBlob(fresh[format].blob, fresh[format].name)
+    setDownloading(true)
+    try {
+      rendered.current ??= renderSavedAtsClient()
+      const r = await rendered.current
+      saveBlob(r[format].blob, r[format].name)
+    } catch (e) {
+      rendered.current = null
+      toast.error((e as Error).message)
+    } finally {
+      setDownloading(false)
+    }
+  }
   return (
     <PageShell width="narrow" title="Optimizar para ATS" back={{ onClick: onBack, text: "Volver al inicio" }} className="relative justify-center gap-6">
       {/* Cada bloque se desliza a su nueva posición (resorte suave) cuando otro aparece o desaparece; los que entran y salen lo hacen con desenfoque + desplazamiento. */}
       <LayoutGroup>
         <FlowBlock>
-          <AtsHero ats={heroAts} description={done?.view.disclaimer} />
+          <AtsHero ats={heroAts} description={view?.disclaimer} />
         </FlowBlock>
         <FlowBlock>
           {picked ? (
@@ -85,18 +112,23 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, ats, cvFile, onBa
           <section aria-label="Versión ATS" className="flex flex-col gap-6">
             {/* El botón de generar y el de cancelar ocupan el mismo sitio; al cambiar, el texto se reemplaza con desenfoque + desplazamiento. */}
             {phase.k !== "error" && (
-              <SwapText id={busy ? "cancelar" : bundle ? "versiones" : "generar"} className="self-start">
+              <SwapText id={busy ? "cancelar" : phase.k === "restoring" ? "buscando" : picked ? "versiones" : "generar"} className="self-start">
                 {busy ? (
                   <Button variant="destructive" onClick={cancel}>
                     Cancelar
+                  </Button>
+                ) : phase.k === "restoring" ? (
+                  <Button variant="outline" disabled>
+                    <Spinner data-icon="inline-start" />
+                    Buscando tu última versión
                   </Button>
                 ) : picked ? (
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={() => void generate()}>
                       Generar nueva versión
                     </Button>
-                    <Button onClick={() => saveBlob(picked.blob, picked.name)}>
-                      <DownloadIcon data-icon="inline-start" aria-hidden />
+                    <Button disabled={downloading} onClick={() => void download()}>
+                      {downloading ? <Spinner data-icon="inline-start" /> : <DownloadIcon data-icon="inline-start" aria-hidden />}
                       Descargar {picked.label}
                     </Button>
                   </div>
@@ -115,19 +147,19 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, ats, cvFile, onBa
                 </Button>
               </div>
             )}
-            <AtsResult phase={phase} onReverify={() => (phase.k === "ready" ? reverify(phase.bundle) : undefined)} />
+            <AtsResult notes={notes} onReverify={phase.k === "ready" ? () => reverify(phase.bundle) : undefined} />
           </section>
         </FlowBlock>
-        {/* «Lo que le falta a tu CV» solo se ve en reposo: al generar se desvanece hacia abajo y vuelve si se cancela. Con la versión verificada, en su lugar va «Lo que cambiamos». */}
+        {/* «Lo que le falta a tu CV» solo se ve en reposo: al generar se desvanece hacia abajo y vuelve si se cancela. Con la versión verificada (o la guardada), en su lugar va «Lo que cambiamos». */}
         <FlowPresence>
           {(phase.k === "idle" || phase.k === "error") && (
             <FlowBlock presence key="falta">
               <AtsContext state={original} />
             </FlowBlock>
           )}
-          {done && (
+          {view && (
             <FlowBlock presence key="cambios">
-              <AtsChanges original={original} view={done.view} />
+              <AtsChanges original={original} view={view} />
             </FlowBlock>
           )}
         </FlowPresence>

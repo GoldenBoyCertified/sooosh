@@ -60,6 +60,7 @@ La captura es una función `track(evento)` que **no hace nada** si no hay consen
 ## Cuentas y CV guardado (26-nov-2026)
 Esto es **aparte** de la medición de uso. Lo anterior («Qué NO se guarda nunca») habla de los eventos de medición; el CV que la persona valida y guarda en SU cuenta no pasa por ahí.
 - **Qué se guarda en la cuenta**: solo el CV ya leído y validado por la persona (su contenido en formato estructurado, el nombre del archivo, tipo y peso, y la afinidad ATS medida). **Nunca** el archivo original ni su texto.
+- **Última versión ATS (30-nov-2026)**: también se guarda, en la misma fila del CV activo, la última versión ATS que la persona generó: el CV ya ordenado en formato ATS (contenido estructurado, solo lo que ya decía su CV), el resultado de su verificación y la fecha. **Nunca** los archivos PDF ni Word: se vuelven a armar al descargar. Sirve para mostrarla al volver a entrar sin generarla de nuevo, desde cualquier dispositivo. Si la persona corrige y vuelve a validar su CV, la versión guardada deja de mostrarse; la siguiente generación la reemplaza. Se borra con el CV o con la cuenta y va en la exportación de datos (`versionAts`).
 - **Quién lo ve**: solo ella. Tabla `cvs` con RLS (la clave pública solo lee las filas propias; escribe el servidor filtrando por la sesión verificada).
 - **Cuándo se guarda**: al terminar de validar el CV (o al corregirlo y validarlo de nuevo), estando con sesión. Se avisa en la pantalla de entrada.
 - **Historial**: el CV activo y hasta 9 anteriores; al cambiar de CV, el anterior pasa al historial.

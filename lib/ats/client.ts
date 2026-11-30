@@ -1,5 +1,6 @@
 import type { CV } from "@/lib/schemas/cv"
 import type { Findings } from "@/lib/ats/findings"
+import type { SavedAtsInfo } from "@/lib/ats/saved"
 import type { AtsExtras } from "./enrich"
 import type { VerifyView } from "./verify"
 
@@ -102,16 +103,41 @@ export async function generateAtsClient(cv: CV, sourceText: string | undefined, 
   }
 }
 
-export async function verifyAtsClient(cv: CV, sourceText: string | undefined, bundle: AtsBundle, signal?: AbortSignal): Promise<VerifyView> {
+export async function verifyAtsClient(cv: CV, sourceText: string | undefined, bundle: AtsBundle, signal?: AbortSignal, cvValidatedAt?: string): Promise<VerifyView> {
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verify", cv, summary: bundle.summary ?? undefined, sourceText, extras: bundle.extras ?? undefined, pdf: bundle.pdf.base64, docx: bundle.docx.base64 }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verify", cv, summary: bundle.summary ?? undefined, sourceText, extras: bundle.extras ?? undefined, pdf: bundle.pdf.base64, docx: bundle.docx.base64, cvValidatedAt }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }
   const j = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(j.error ?? "No se pudo verificar la versión ATS.")
   return j as VerifyView
+}
+
+/** La última versión ATS guardada en la cuenta (`null` si no hay o no se pudo preguntar). */
+export async function savedAtsClient(signal?: AbortSignal): Promise<SavedAtsInfo | null> {
+  try {
+    const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "saved" }), signal })
+    if (!res.ok) return null
+    return ((await res.json()) as { saved?: SavedAtsInfo | null }).saved ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Los archivos de la versión guardada, vueltos a armar en el servidor a partir de su documento (sin IA). */
+export async function renderSavedAtsClient(signal?: AbortSignal): Promise<{ pdf: AtsBundle["pdf"]; docx: AtsBundle["docx"]; pages: number }> {
+  let res: Response
+  try {
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-saved" }), signal })
+  } catch (e) {
+    throw new Error(friendly((e as Error).message))
+  }
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudo preparar el archivo.")
+  const file = (b64: unknown, name: unknown, type: string) => ({ blob: toBlob(String(b64), type), name: String(name), base64: String(b64) })
+  return { pdf: file(j.pdf, j.pdfName, PDF), docx: file(j.docx, j.docxName, DOCX), pages: Number(j.pages) || 1 }
 }
 
 /** Descarga un archivo ya generado (sin volver a pedirlo al servidor). */

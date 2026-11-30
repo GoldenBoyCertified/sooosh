@@ -48,11 +48,12 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
     expect(swap).toContain("Generar versión ATS")
     expect(hook).toContain("const cancel = useCallback(")
     expect(hook).toContain("abort.current?.abort()")
-    expect(hook).toMatch(/cancel = useCallback\(\(\) => \{\s*abort\.current\?\.abort\(\)\s*setPhase\(\{ k: "idle" \}\)/)
+    // cancelar vuelve a lo que se veía antes (la versión guardada, si había) o al inicio
+    expect(hook).toMatch(/cancel = useCallback\(\(\) => \{\s*abort\.current\?\.abort\(\)\s*setPhase\(previous\.current \?\? \{ k: "idle" \}\)/)
   })
   it("4 · al terminar: el mismo título con la afinidad NUEVA y, de descripción, el aviso (disclaimer)", () => {
-    expect(screen).toContain("const heroAts = done ? { percent: done.view.percent } : ats")
-    expect(screen).toContain("<AtsHero ats={heroAts} description={done?.view.disclaimer} />")
+    expect(screen).toContain("const heroAts = view ? { percent: view.percent } : ats")
+    expect(screen).toContain("<AtsHero ats={heroAts} description={view?.disclaimer} />")
     // y la generación verifica SOLA al terminar (ya no hace falta un botón «Verificar»)
     expect(hook).toContain("await verify(bundle, ctl)")
   })
