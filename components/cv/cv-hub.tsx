@@ -41,16 +41,16 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
               </RadioGroup>
               <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left outline-none after:absolute after:inset-0 focus-visible:underline" onClick={() => onChoose(o.id)}>
                 <ItemContent className="gap-0">
-                  {/* La etiqueta de estado va junto al título: así la descripción usa todo el ancho y no pasa de 2 líneas. */}
-                  <ItemTitle className="line-clamp-none flex-wrap">
-                    {o.title}
+                  {/* La etiqueta de estado va junto al título, separada por gap-2 (8 px: el espacio entre elementos de un mismo bloque) y, si no caben en una línea, bajando con gap-y-1. */}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <ItemTitle>{o.title}</ItemTitle>
                     {o.status && (
                       <Badge variant={o.status.done ? "default" : "outline"}>
                         {o.status.done && <CheckIcon data-icon="inline-start" />}
                         {o.status.text}
                       </Badge>
                     )}
-                  </ItemTitle>
+                  </div>
                   <ItemDescription className="line-clamp-2 leading-snug">{o.description}</ItemDescription>
                   {o.id === "ats" && file.ats !== null && (
                     <p className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground/80" title="Mide el formato de tu archivo original, no el de la versión que generes.">

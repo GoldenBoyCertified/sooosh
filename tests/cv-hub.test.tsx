@@ -88,13 +88,14 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(html).toMatch(/data-slot="attachment"[^>]*class="[^"]*\bborder-0\b/)
   })
 
-  it("la etiqueta de estado va junto al título, no a la derecha", () => {
+  it("la etiqueta de estado va junto al título, separada de él por gap-x-2 (nunca pegada)", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    const title = html.match(/data-slot="item-title"[^>]*>.*?<\/div>/g)!
-    expect(title).toHaveLength(3)
-    expect(title[0]).toContain("Sin optimizar")
-    expect(title[1]).toContain("Sin validar")
-    expect(title[2]).not.toContain("data-slot=\"badge\"")
+    const rows = html.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><div data-slot="item-title"[^>]*>[^<]*<\/div>(?:<span data-slot="badge"[^>]*>.*?<\/span>)?<\/div>/g)!
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toContain("Sin optimizar")
+    expect(rows[1]).toContain("Sin validar")
+    expect(rows[2]).not.toContain('data-slot="badge"')
+    expect(html).not.toMatch(/data-slot="item-title"[^>]*class="[^"]*line-clamp-none/) // line-clamp-none vuelve el título «block» y anula su gap
     expect(html.match(/data-slot="item-actions"[^>]*>(?:(?!<\/div>).)*data-slot="badge"/g)).toBeNull()
   })
 })
