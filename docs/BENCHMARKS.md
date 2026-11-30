@@ -459,3 +459,16 @@ Referencia: en el Mac de Juan el 7B tarda ≈ 13 s por oferta (1.758 medidas en 
 
 ## OCR: OCRia-nano-1 (LlamaIndex) contra nuestro flujo (29-nov-2026)
 12 CV de `Pruebas VC` con capa de texto como verdad, páginas a 2200 px, una corrida, Mac M4 16 GB, LiteParse 2.21.4 en carpeta aislada. **OCRia-nano-1 con nuestras franjas: recall 99,7 %, precisión 99,8 %, 0,8 s por CV** frente a **97,3 %, 99,3 %, 2,9 s** de nuestro flujo (tesseract.js), y 29/29 correos y enlaces hallados frente a 10/29. Página entera sin franjas: 94,7 % (falla en una imagen de 2200×11163 px: 38,9 %). Prueba de estrés con 6 CV degradados: recall 91,9 % (OCRia) vs 92,4 % (nuestro), precisión 92,4 % vs 91,2 %, 0,7 s vs 5,3 s. Detalle, límites y licencia en `docs/INVESTIGACION-OCR.md`.
+
+## Peso de las funciones en Vercel (30-nov-2026)
+Tamaño de cada función según `vercel inspect <despliegue> --format=json` (funciones únicas, sin contar repetidas), un despliegue antes (`63353b3`) y uno después (`bd06379`) de excluir archivos que el servidor no usa.
+
+| Función | Antes | Después |
+|---|---|---|
+| Rutas de API (84 salidas) | 72,28 MB | 47,55 MB |
+| Páginas (62 salidas) | 2,85 MB | 2,85 MB |
+| Middleware | 0,35 MB | 0,35 MB |
+| **Total** | **75,48 MB** | **50,76 MB (−33 %)** |
+
+En local (macOS, archivos trazados sin comprimir, sin contar `data/`) la unión pasó de 180,1 MB a 114,0 MB. Límite: no se sabe si el medidor de 10 GB de Vercel cuenta estos tamaños o los descomprimidos.
+

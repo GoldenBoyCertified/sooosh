@@ -2,6 +2,13 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Publicación a pedido y funciones más livianas en Vercel (30-nov-2026)
+- **Motivo**: aviso de Vercel, «Function Storage» al 100 % (10 GB, plan gratis). Entre el 26 y el 30-nov hubo 99 `push` a `main` y cada uno publicaba.
+- **Hecho**: solo se publica si el título del commit lleva la marca de publicar (regla en `CLAUDE.md`, la pone Claude al cerrar cada entrega); exclusiones en `next.config.ts` y `.vercelignore`.
+- **Verificado**: lint (0 errores), `tsc`, `build`, 1388 pruebas. Paquete recortado de `/api/cv/parse` ejecutado aparte en el Mac: lee ODT y RTF y carga LiteParse. Producción: despliegue `bd06379` listo, `/login` 200, funciones de 75,48 MB a 50,76 MB (`docs/BENCHMARKS.md`). Los 3 proyectos tenían ya 3 despliegues cada uno (Vercel borró los viejos).
+- **Sin verificar**: la lectura OCR en Linux/producción. Por el código, `/api/upload` escribe en `data/uploads`, que en Vercel es de solo lectura, así que allí no se puede subir un CV (ya figuraba en `docs/DESPLIEGUE.md`).
+- **Para revisar por Juan**: Vercel → Usage → Deployment Storage. No hay pantallas nuevas.
+
 ## Una sola tarjeta por vacante repetida en la búsqueda (29-nov-2026)
 
 Medición en producción (7.054 ofertas activas): **413 repetidas en 254 grupos** (mismo cargo, empresa y país), **ninguna entre fuentes** (el filtro entre fuentes funciona); son vacantes múltiples (11 «Vendedores Terreno» de Randstad en Chile, 9 «Picker» de Rappi en Lima) o el mismo cargo publicado por ciudad (Elastic ×7). Con la ciudad en la clave quedan **221** realmente redundantes (103 con texto idéntico). `collapseSimilar` (`lib/jobs/search.ts`) deja **una tarjeta por cargo + empresa + país + regiones + ciudad** en los resultados; Madrid y Barcelona siguen separadas; conserva la mejor posicionada. Solo toca la lista (las ofertas siguen existiendo y se abren por su enlace). Sin cambios visuales. Límite: el total que se muestra («N ofertas») aún cuenta las repetidas. Otras mediciones del mismo día: 1 oferta sin forma de postular, 2 sin fecha, 9 con título raro, 186 vencen en 7 días (natural).
