@@ -13,6 +13,7 @@ export type ApiRule = { route: string; access: ApiAccess; pesada?: boolean }
 export const API_POLICY: ApiRule[] = [
   { route: "/api/db/health", access: "publica" },
 
+  { route: "/api/ai/status", access: "sesion" },
   { route: "/api/ats", access: "sesion", pesada: true },
   { route: "/api/changes", access: "sesion" },
   { route: "/api/consent", access: "sesion" },

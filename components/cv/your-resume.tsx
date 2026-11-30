@@ -13,6 +13,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { normalizeHeadline } from "@/lib/cv/headline"
 import { describeFill, emptyCv, mergeCv } from "@/lib/cv/merge"
 import { friendlyReadError, pickCvFile } from "@/lib/profile/cv-drop"
+import { useAiAvailable } from "@/lib/ai/use-ai-available"
+import { AI_UNAVAILABLE, AiUnavailable } from "@/components/cv/ai-unavailable"
 import { parseStoredCv, uploadAndParseCv } from "@/lib/profile/parse-client"
 import { getSearchProfile, saveProfileCv } from "@/lib/profile/search-profile"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
@@ -53,6 +55,7 @@ export function ResumeForm() {
   })
   const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema), defaultValues: initial, mode: "onTouched" })
   const [reading, setReading] = useState<string | null>(null)
+  const aiDown = useAiAvailable() === false
   const [added, setAdded] = useState<OptionalKey[]>([])
   const [pending, setPending] = useState<{ merged: CV; fills: string[]; keeps: string[] } | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -101,7 +104,7 @@ export function ResumeForm() {
   async function fill() {
     const stored = getSearchProfile()
     // 1) El archivo que la persona ya subió sigue en el servidor: se vuelve a leer con la lógica ACTUAL (una lectura guardada de antes puede no traer lo que hoy sí se detecta, p. ej. el titular).
-    if (stored?.fileId && STORED_ID_RE.test(stored.fileId)) {
+    if (!aiDown && stored?.fileId && STORED_ID_RE.test(stored.fileId)) {
       setReading("Leyendo tu CV…")
       try {
         const r = await parseStoredCv(stored.fileId, setReading)
@@ -114,7 +117,8 @@ export function ResumeForm() {
     }
     // 2) Un CV leído y sin validar que está en este navegador.
     if (stored && !stored.validatedAt) return apply(stored.cv)
-    // 3) Nada que reutilizar: se pide el archivo.
+    // 3) Nada que reutilizar: se pide el archivo (salvo que la IA no esté disponible: se avisa).
+    if (aiDown) return void toast.info(AI_UNAVAILABLE.title)
     input.current?.click()
   }
 
@@ -155,6 +159,7 @@ export function ResumeForm() {
             </Button>
           </div>
         </div>
+        {aiDown && <AiUnavailable className="mt-6" />}
 
         <SettingsSections>
           <SettingsSection id="datos" title="Datos personales" description="Cómo te contactan las empresas. El nombre es lo único obligatorio.">

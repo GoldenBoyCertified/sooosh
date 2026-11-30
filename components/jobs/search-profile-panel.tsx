@@ -16,6 +16,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { Drawer, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { stageIndex } from "@/lib/cv/progress"
 import { prefetchExtras } from "@/lib/ats/prefetch"
+import { useAiAvailable } from "@/lib/ai/use-ai-available"
+import { AiUnavailable } from "@/components/cv/ai-unavailable"
 import { describeDrag, dragHasFiles, dropCopy, fileSummary, friendlyReadError, pickCvFile, type DragInfo } from "@/lib/profile/cv-drop"
 import { clearSearchProfile, setSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
 import { MOTION, TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
@@ -48,6 +50,7 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
   const profile = useSearchProfile()
   const reduce = useReducedMotion()
   const input = useRef<HTMLInputElement>(null)
+  const aiDown = useAiAvailable() === false
   const [busy, setBusy] = useState(false)
   const [stage, setStage] = useState("")
   const [error, setError] = useState("")
@@ -169,6 +172,12 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
                 </div>
               </>
             ) : (
+              // Sin CV y sin IA disponible: se avisa en vez de pedir el archivo.
+              aiDown ? (
+                <div className="flex w-full flex-1 flex-col items-center justify-center">
+                  <AiUnavailable />
+                </div>
+              ) : (
               // Sin CV: todo el panel es el recuadro de subida (clic en cualquier parte o soltar el archivo).
               <Attachment state="idle" className="w-full flex-1 flex-col items-center justify-center gap-6 rounded-2xl border-0 bg-transparent text-center">
                 <AttachmentTrigger aria-label="Subir mi CV" onClick={() => input.current?.click()} />
@@ -182,6 +191,7 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
                   </p>
                 )}
               </Attachment>
+              )
             )}
 
             {error && profile && (

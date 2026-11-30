@@ -13,6 +13,8 @@ import { AppHeader, SkipLink, type HeaderActions } from "./app-header"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
 import { friendlyReadError } from "@/lib/profile/cv-drop"
+import { useAiAvailable } from "@/lib/ai/use-ai-available"
+import { AiUnavailable } from "@/components/cv/ai-unavailable"
 import type { UploadedFile } from "@/lib/uploads"
 import { ENTRY_IDLE, entryDropCopy, fileSummary } from "@/lib/profile/cv-drop"
 import { MOTION, TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
@@ -51,7 +53,9 @@ export function EntryScreen({
   onReset: () => void
 }) {
   const { work } = useAiWork()
-  const { state, isDragActive, dragInfo, overCancel, cancelZoneProps, rootProps, inputProps, open } = useCvDropzone({ disabled: phase === "parsing", onChange: (f) => f && onFile(f), onCancelDrop: () => toast.info("Cancelaste la carga: no se subió nada.") })
+  // Aviso previo: si la IA que lee el CV no está disponible, no se pide el archivo (no tendría caso subirlo).
+  const aiDown = useAiAvailable() === false
+  const { state, isDragActive, dragInfo, overCancel, cancelZoneProps, rootProps, inputProps, open } = useCvDropzone({ disabled: phase === "parsing" || aiDown, onChange: (f) => f && onFile(f), onCancelDrop: () => toast.info("Cancelaste la carga: no se subió nada.") })
   const reduce = useReducedMotion()
   // Subiendo o leyendo: solo el haz y el avance. Arrastrando (sin estar ocupado): el aviso de soltar.
   const busy = phase === "parsing" || state.status === "uploading"
@@ -92,6 +96,9 @@ export function EntryScreen({
             <h1 className="sr-only">Subiendo tu CV</h1>
           ) : (
             // En reposo, el mismo mensaje que el panel «Mi CV» sin CV (ícono en cuadro, título, línea y formatos), centrado; al arrastrar cambia solo la frase.
+            aiDown ? (
+              <AiUnavailable />
+            ) : (
             <section className="flex flex-col items-center gap-4">
               <DropMessage
                 onPick={open}
@@ -104,6 +111,7 @@ export function EntryScreen({
                 </p>
               )}
             </section>
+            )
           )}
           </Rise>
         </motion.div>
