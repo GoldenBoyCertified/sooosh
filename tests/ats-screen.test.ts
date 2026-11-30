@@ -21,18 +21,23 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
   it("se ve la tarjeta del CV del inicio (la misma, sin la línea de afinidad)", () => {
     expect(screen).toMatch(/<CvFileCard file=\{\{ \.\.\.cvFile, ats: null \}\} onChange=\{onChangeFile\}/)
   })
-  it("1 · «Lo que le falta a tu CV» desaparece al generar, hacia abajo y con desenfoque, con la microinteracción que ya existía (BlurReveal)", () => {
-    expect(screen).toContain('import { BlurReveal } from "@/components/motion/blur-reveal"')
-    expect(screen).toMatch(/<BlurReveal show=\{phase\.k === "idle" \|\| phase\.k === "error"\}>\s*<AtsContext/)
-    const reveal = read("components/motion/blur-reveal.tsx")
-    expect(reveal).toMatch(/exit=\{\{ opacity: 0, y: MOTION\.offset, filter:/) // sale hacia abajo (+y) y desenfocado
+  it("1 · «Lo que le falta a tu CV» desaparece al generar, hacia abajo y con desenfoque, y los demás bloques se deslizan a su sitio (FlowBlock)", () => {
+    expect(screen).toContain('import { FlowBlock, FlowPresence } from "@/components/motion/flow-block"')
+    expect(screen).toMatch(/\{\(phase\.k === "idle" \|\| phase\.k === "error"\) && \(\s*<FlowBlock presence key="falta">\s*<AtsContext/)
+    const flow = read("components/motion/flow-block.tsx")
+    expect(flow).toMatch(/exit: \{ \.\.\.hidden, transition: TRANSITION_OUT \}/) // sale desenfocado y hacia abajo (+y)
+    expect(flow).toContain("y: MOTION.offset")
+    expect(flow).toContain("filter: `blur(${MOTION.blur}px)`")
   })
-  it("2 · los pasos del proceso aparecen ARRIBA del título", () => {
+  it("2 · los pasos del proceso aparecen DEBAJO de la tarjeta del CV (y arriba del botón), no arriba del título", () => {
+    const card = screen.indexOf("<CvFileCard")
     const stages = screen.indexOf("<AtsStages")
     const hero = screen.indexOf("<AtsHero")
-    expect(stages).toBeGreaterThan(0)
-    expect(stages).toBeLessThan(hero)
-    expect(screen).toMatch(/<Reveal show=\{busy\}>\s*<AtsStages/)
+    const button = screen.indexOf('<section aria-label="Versión ATS"')
+    expect(hero).toBeLessThan(card)
+    expect(card).toBeLessThan(stages)
+    expect(stages).toBeLessThan(button)
+    expect(screen).toMatch(/\{busy && \(\s*<FlowBlock presence key="pasos">\s*<AtsStages/)
   })
   it("3 · el botón «Cancelar» (peligro) ocupa el mismo sitio que «Generar versión ATS», con cambio animado", () => {
     expect(screen).toContain('variant="destructive" onClick={cancel}')

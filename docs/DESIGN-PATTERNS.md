@@ -126,6 +126,7 @@ Se analizaron las 4 imágenes de `docs/referencias/` (leídas una por una). **No
 3. **`StepTransition`**: el paso saliente sube y se desenfoca; el entrante sube desde abajo y se aclara (el movimiento responde a la acción del usuario).
 4. **`StepDots`**: los segmentos se llenan con un resorte suave (translate).
 5. El contenido en espera solo se atenúa y desenfoca apenas (opacity 0,55 · blur 2 px).
+6. **`FlowBlock` + `FlowPresence`** (`components/motion/flow-block.tsx`, 30-nov-2026, pedido de Juan): cuando en una pantalla aparece, desaparece o cambia de alto un bloque, los demás **se deslizan a su nueva posición con el resorte suave** (`MOTION.spring`, solo `layout="position"`: la posición, nunca el tamaño) en vez de saltar; el bloque que entra o sale lo hace con desenfoque + desplazamiento y, al salir, se saca del flujo de inmediato (`popLayout`). Úsalo en pantallas con contenido centrado o apilado que cambia con el estado (hoy «Optimizar para ATS»); el contenedor debe ser `relative`.
 
 **Reglas** (todas las pantallas):
 - Librería `motion`; constantes únicas en `lib/motion.ts` (entradas 0,5 s, salidas 0,28 s, mismo easing).

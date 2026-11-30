@@ -64,9 +64,9 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     const html = renderToStaticMarkup(<AtsContext cv={cv} file={{ id: "x.pdf", name: "x.pdf", size: 1000 }} />)
     expect(html).toContain("Revisando tu archivo…")
   })
-  it("el orden de la pantalla: pasos (solo al generar), título + descripción, tarjeta del CV, botón de generar y, debajo, lo que le falta; la lista no usa IA", () => {
+  it("el orden de la pantalla: título + descripción, tarjeta del CV, pasos (solo al generar), botón de generar y, debajo, lo que le falta; la lista no usa IA", () => {
     const screen = read("components/ats/ats-screen.tsx")
-    const order = ["<AtsStages", "<AtsHero", "<CvFileCard file={{ ...cvFile, ats: null }}", '<section aria-label="Versión ATS"', "<AtsContext"].map((t) => screen.indexOf(t))
+    const order = ["<AtsHero", "<CvFileCard file={{ ...cvFile, ats: null }}", "<AtsStages", '<section aria-label="Versión ATS"', "<AtsContext"].map((t) => screen.indexOf(t))
     expect(order.every((n) => n >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     const ctx = read("components/ats/ats-context.tsx")
