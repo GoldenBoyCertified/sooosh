@@ -47,10 +47,10 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(html).not.toContain("Sin validar")
   })
   it("las etiquetas miden lo mismo completadas o no: mismas clases de tamaño y sin ícono", () => {
-    const sizes = (h: string) => [...h.matchAll(/<span data-slot="badge"[^>]*class="([^"]*)"/g)].map((m) => ["h-4", "px-1.5", "py-0"].filter((c) => m[1].split(" ").includes(c)).join(" "))
+    const sizes = (h: string) => [...h.matchAll(/<span data-slot="badge"[^>]*class="([^"]*)"/g)].map((m) => ["h-4.5", "px-1", "py-0.5", "leading-none"].filter((c) => m[1].split(" ").includes(c)).join(" "))
     const vacio = renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
     const hecho = renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
-    expect(sizes(vacio)).toEqual(["h-4 px-1.5 py-0", "h-4 px-1.5 py-0"])
+    expect(sizes(vacio)).toEqual(["h-4.5 px-1 py-0.5 leading-none", "h-4.5 px-1 py-0.5 leading-none"])
     expect(sizes(hecho)).toEqual(sizes(vacio))
     expect(hecho).not.toMatch(/data-slot="badge"[^>]*>(?:<svg)/) // sin ícono dentro de la etiqueta
   })
@@ -69,14 +69,17 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
 
   it("la afinidad ATS es una etiqueta junto a la de estado, en la fila del título de «Optimizar para ATS»; no sobre la tarjeta del CV", () => {
     const con = renderToStaticMarkup(<CvHub file={{ ...file, ats: { percent: 69, labelText: "Mejorable", good: false } }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    expect(con.match(/>Afinidad<\/span>/g)).toHaveLength(1)
+    expect(con.match(/>69 %</g)).toHaveLength(1)
     const fila = con.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><div data-slot="item-title"[^>]*>Optimizar para ATS<\/div>.*?<\/div>(?=<p data-slot="item-description")/)![0]
     expect(fila).toContain("Sin optimizar")
-    expect(fila).toMatch(/<span class="text-muted-foreground">Afinidad<\/span><span class="text-foreground">69 %<\/span>/) // solo el porcentaje en otro color
-    expect(con.indexOf(">Afinidad</span>")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx")) // no sobre la tarjeta del CV
+    expect(fila).toContain(">69 %<") // solo el número
+    expect(fila).not.toContain("Afinidad</")
+    expect(fila).toContain('aria-label="Afinidad ATS 69 %"')
+    expect(fila).toMatch(/data-slot="badge"[^>]*class="[^"]*border-border[^"]*text-muted-foreground/) // tipo outline
+    expect(con.indexOf(">69 %<")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx")) // no sobre la tarjeta del CV
     expect(fila.match(/data-slot="badge"/g)).toHaveLength(2)
-    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain("Midiendo afinidad")
-    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad")
+    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain('aria-label="Midiendo afinidad ATS"')
+    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("afinidad ATS")
   })
   it("título y descripción van juntos (gap-0 y leading-snug) y la descripción llega a 2 líneas como máximo", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)

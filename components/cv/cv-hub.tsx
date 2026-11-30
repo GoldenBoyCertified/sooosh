@@ -9,6 +9,13 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Checkbox } from "@/components/ui/checkbox"
 import { Spinner } from "@/components/ui/spinner"
 import { hubOptions, type HubOptionId } from "@/lib/cv/hub"
+import { cn } from "cn"
+
+/**
+ * Tamaño de TODAS las etiquetas del menú, con el mismo aire arriba/abajo que a los lados (Juan, 30-nov-2026): línea ajustada al texto (`leading-none`, 12 px) + `py-0.5` (2 px) + borde de 1 px
+ * = 18 px de alto (`h-4.5`); a los lados `px-1` (4 px) + borde de 1 px. Entre el borde y las letras quedan ≈ 5 px en los cuatro lados (antes: 7 px a los lados y ≈ 3 px arriba y abajo).
+ */
+const HUB_BADGE = "h-4.5 px-1 py-0.5 leading-none"
 
 /**
  * «¿Qué quieres hacer con tu CV?»: la pantalla que sigue a subir el CV (y a la que se vuelve con el logo o «Salir» de la validación). La tarjeta del CV (`CvFileCard`) y tres
@@ -44,22 +51,14 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
                     <ItemTitle>{o.title}</ItemTitle>
                     {/* Mismo tamaño completado o no (sin ícono; lo completado ya lo dice el radio): solo cambia el relleno. */}
                     {o.status && (
-                      <Badge variant={o.status.done ? "default" : "outline"} className="h-4 px-1.5 py-0">
+                      <Badge variant={o.status.done ? "default" : "outline"} className={HUB_BADGE}>
                         {o.status.text}
                       </Badge>
                     )}
-                    {/* La afinidad del archivo original con el formato ATS es una segunda etiqueta, del mismo tamaño y a gap-x-2 de la de estado (Juan, 30-nov-2026). */}
+                    {/* La afinidad del archivo original con el formato ATS es una segunda etiqueta (solo el número, tipo `outline` como «Sin validar», en el color atenuado), del mismo tamaño y a gap-x-2 de la de estado (Juan, 30-nov-2026). */}
                     {o.id === "ats" && file.ats !== null && (
-                      <Badge variant="secondary" className="h-4 px-1.5 py-0" title="Afinidad ATS: mide el formato de tu archivo original, no el de la versión que generes.">
-                        {!file.ats && <Spinner data-icon="inline-start" />}
-                        {file.ats ? (
-                          <>
-                            <span className="text-muted-foreground">Afinidad</span>
-                            <span className="text-foreground">{file.ats.percent} %</span>
-                          </>
-                        ) : (
-                          "Midiendo afinidad"
-                        )}
+                      <Badge variant="outline" className={cn(HUB_BADGE, "text-muted-foreground")} title="Afinidad ATS: mide el formato de tu archivo original, no el de la versión que generes." aria-label={file.ats ? `Afinidad ATS ${file.ats.percent} %` : "Midiendo afinidad ATS"}>
+                        {file.ats ? `${file.ats.percent} %` : <Spinner />}
                       </Badge>
                     )}
                   </div>
