@@ -25,8 +25,8 @@ export const dragHasFiles = (types: ArrayLike<string> | undefined): boolean => !
 /** Mensajes de la lectura del CV (red, IA local, archivo ilegible) reescritos para que digan qué hacer. */
 export function friendlyReadError(message: string): string {
   const m = message.trim()
-  if (/ollama|not_configured|unreachable|timeout|ia local|modelo/i.test(m)) return "No pudimos leer tu CV porque la IA local no responde. Revisa que Ollama esté corriendo e inténtalo de nuevo."
-  if (/fetch|network|failed to|conectar|servidor/i.test(m)) return "No se pudo conectar con la app. Revisa que siga corriendo e inténtalo de nuevo."
+  if (/ollama|not_configured|unreachable|timeout|ia local|modelo/i.test(m)) return "No pudimos leer tu CV porque el servicio de lectura no está disponible en este momento. Inténtalo de nuevo en unos minutos."
+  if (/fetch|network|failed to|conectar|servidor/i.test(m)) return "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo."
   if (/cancelad/i.test(m)) return "Se canceló la lectura de tu CV."
   if (/escane|sin texto|ocr|no se pudo extraer|vac[ií]o/i.test(m)) return `${m.replace(/\.$/, "")}. Prueba con otra copia (por ejemplo, exportada a PDF desde Word o Google Docs).`
   return m || "No pudimos leer tu CV. Prueba con otro archivo."

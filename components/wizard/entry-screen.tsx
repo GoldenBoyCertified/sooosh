@@ -12,6 +12,7 @@ import { useCvDropzone } from "@/components/dropzone"
 import { AppHeader, SkipLink, type HeaderActions } from "./app-header"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
+import { friendlyReadError } from "@/lib/profile/cv-drop"
 import type { UploadedFile } from "@/lib/uploads"
 import { ENTRY_IDLE, entryDropCopy, fileSummary } from "@/lib/profile/cv-drop"
 import { MOTION, TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
@@ -78,7 +79,7 @@ export function EntryScreen({
               <h1 className="text-lg font-medium">No pudimos leer tu CV</h1>
               <p className="text-xs break-all text-muted-foreground">{fileName}</p>
               <p role="alert" className="text-sm whitespace-pre-line text-destructive">
-                {error}
+                {friendlyReadError(error ?? "")}
               </p>
               <div className="flex items-center gap-2">
                 <Button onClick={onRetry}>Reintentar</Button>

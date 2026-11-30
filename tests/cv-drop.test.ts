@@ -24,7 +24,9 @@ describe("pickCvFile (soltar o elegir el CV)", () => {
     expect(dragHasFiles(undefined)).toBe(false)
   })
   it("los errores de lectura dicen qué hacer", () => {
-    expect(friendlyReadError("Ollama no responde")).toMatch(/IA local/)
+    expect(friendlyReadError("Ollama no responde")).toMatch(/servicio de lectura no está disponible/)
+    // el texto de configuración de desarrollo nunca llega a la persona
+    expect(friendlyReadError("Falta OLLAMA_URL u OLLAMA_MODEL en .env.local.")).not.toMatch(/OLLAMA|env\.local/)
     expect(friendlyReadError("Failed to fetch")).toMatch(/conectar/)
     expect(friendlyReadError("Lectura cancelada.")).toMatch(/canceló/)
     expect(friendlyReadError("El PDF es un escaneo sin texto.")).toMatch(/otra copia/)
