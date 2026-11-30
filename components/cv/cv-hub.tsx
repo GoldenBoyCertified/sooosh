@@ -48,14 +48,15 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
                         {o.status.text}
                       </Badge>
                     )}
+                    {/* La afinidad del archivo original con el formato ATS es una segunda etiqueta, del mismo tamaño y a gap-x-2 de la de estado (Juan, 30-nov-2026). */}
+                    {o.id === "ats" && file.ats !== null && (
+                      <Badge variant="secondary" className="h-4 px-1.5 py-0" title="Mide el formato de tu archivo original, no el de la versión que generes.">
+                        {!file.ats && <Spinner data-icon="inline-start" />}
+                        {file.ats ? `Afinidad ATS · ${file.ats.percent} %` : "Midiendo afinidad ATS"}
+                      </Badge>
+                    )}
                   </div>
                   <ItemDescription className="line-clamp-2 leading-snug">{o.description}</ItemDescription>
-                  {o.id === "ats" && file.ats !== null && (
-                    <p className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground/80" title="Mide el formato de tu archivo original, no el de la versión que generes.">
-                      {!file.ats && <Spinner />}
-                      {file.ats ? `Afinidad ATS · ${file.ats.percent} %` : "Midiendo afinidad ATS"}
-                    </p>
-                  )}
                 </ItemContent>
                 <ItemActions>
                   <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />

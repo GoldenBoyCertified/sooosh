@@ -48,8 +48,8 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
   })
   it("las etiquetas miden lo mismo completadas o no: mismas clases de tamaño y sin ícono", () => {
     const sizes = (h: string) => [...h.matchAll(/<span data-slot="badge"[^>]*class="([^"]*)"/g)].map((m) => ["h-4", "px-1.5", "py-0"].filter((c) => m[1].split(" ").includes(c)).join(" "))
-    const vacio = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    const hecho = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
+    const vacio = renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    const hecho = renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
     expect(sizes(vacio)).toEqual(["h-4 px-1.5 py-0", "h-4 px-1.5 py-0"])
     expect(sizes(hecho)).toEqual(sizes(vacio))
     expect(hecho).not.toMatch(/data-slot="badge"[^>]*>(?:<svg)/) // sin ícono dentro de la etiqueta
@@ -67,16 +67,17 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(hecho[2]).toContain('aria-disabled="true"')
   })
 
-  it("la afinidad ATS va dentro de «Optimizar para ATS», no sobre la tarjeta del CV", () => {
+  it("la afinidad ATS es una etiqueta junto a la de estado, en la fila del título de «Optimizar para ATS»; no sobre la tarjeta del CV", () => {
     const con = renderToStaticMarkup(<CvHub file={{ ...file, ats: { percent: 69, labelText: "Mejorable", good: false } }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    expect(con).toContain("Afinidad ATS · 69 %")
     expect(con.match(/Afinidad ATS/g)).toHaveLength(1)
-    expect(con.indexOf("Afinidad ATS")).toBeGreaterThan(con.indexOf("Optimizar para ATS")) // después del título de la opción, no antes de la tarjeta del CV
-    expect(con.indexOf("Afinidad ATS")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx"))
+    const fila = con.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><div data-slot="item-title"[^>]*>Optimizar para ATS<\/div>.*?<\/div>(?=<p data-slot="item-description")/)![0]
+    expect(fila).toContain("Sin optimizar")
+    expect(fila).toContain("Afinidad ATS · 69 %")
+    expect(con.indexOf("Afinidad ATS")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx")) // no sobre la tarjeta del CV
+    expect(fila.match(/data-slot="badge"/g)).toHaveLength(2)
     expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain("Midiendo afinidad ATS")
     expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad ATS")
   })
-
   it("título y descripción van juntos (gap-0 y leading-snug) y la descripción llega a 2 líneas como máximo", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
     expect(html.match(/data-slot="item-content" class="[^"]*\bgap-0\b/g)).toHaveLength(3)
@@ -98,7 +99,7 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
 
   it("la etiqueta de estado va junto al título, separada de él por gap-x-2 (nunca pegada)", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    const rows = html.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><div data-slot="item-title"[^>]*>[^<]*<\/div>(?:<span data-slot="badge"[^>]*>.*?<\/span>)?<\/div>/g)!
+    const rows = html.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><div data-slot="item-title"[^>]*>[^<]*<\/div>(?:<span data-slot="badge"[^>]*>.*?<\/span>)*<\/div>/g)!
     expect(rows).toHaveLength(3)
     expect(rows[0]).toContain("Sin optimizar")
     expect(rows[1]).toContain("Sin validar")
