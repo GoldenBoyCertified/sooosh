@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon, FlameIcon } from "lucide-react"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import type { FileFacts } from "@/components/cv/validation-flow"
 import { VerifyIcon } from "@/components/cv/verify-icon"
@@ -58,7 +58,14 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
                     {/* La afinidad del archivo original con el formato ATS es una segunda etiqueta (solo el número, tipo `outline` como «Sin validar», en el color atenuado), del mismo tamaño y a gap-x-2 de la de estado (Juan, 30-nov-2026). */}
                     {o.id === "ats" && file.ats !== null && (
                       <Badge variant="outline" className={cn(HUB_BADGE, "text-muted-foreground")} title="Afinidad ATS: mide el formato de tu archivo original, no el de la versión que generes." aria-label={file.ats ? `Afinidad ATS ${file.ats.percent} %` : "Midiendo afinidad ATS"}>
-                        {file.ats ? `${file.ats.percent} %` : <Spinner />}
+                        {file.ats ? (
+                          <>
+                            <FlameIcon data-icon="inline-start" aria-hidden />
+                            {file.ats.percent} %
+                          </>
+                        ) : (
+                          <Spinner />
+                        )}
                       </Badge>
                     )}
                   </div>

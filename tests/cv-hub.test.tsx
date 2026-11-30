@@ -119,4 +119,11 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(boxes.every((b) => /class="[^"]*\brounded-full\b/.test(b))).toBe(true)
     expect(html.match(/data-slot="checkbox-indicator"/g)!.length).toBeGreaterThanOrEqual(2) // el tick de las dos casillas marcadas
   })
+
+  it("la tarjeta del CV cambia con una «x» (no una papelera) y la afinidad lleva un ícono de llama", () => {
+    const html = renderToStaticMarkup(<CvHub file={{ ...file, ats: { percent: 69, labelText: "Mejorable", good: false } }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    expect(html).toMatch(/aria-label="Cambiar CV"[^>]*>\s*<svg[^>]*lucide-x/)
+    expect(html).not.toContain("lucide-trash")
+    expect(html).toMatch(/lucide-flame[^>]*>.*?<\/svg>69 %/)
+  })
 })

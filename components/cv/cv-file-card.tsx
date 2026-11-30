@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { FileTextIcon, Trash2Icon } from "lucide-react"
+import { FileTextIcon, XIcon } from "lucide-react"
 import { ChangeCvDialog } from "@/components/cv/change-cv-dialog"
 import { Attachment, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment"
 import { Button } from "@/components/ui/button"
@@ -48,7 +48,7 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
         </AttachmentContent>
         <AttachmentActions>
           <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Cambiar CV" title="Cambiar CV" onClick={() => setConfirming(true)}>
-            <Trash2Icon />
+            <XIcon />
           </Button>
         </AttachmentActions>
       </Attachment>
