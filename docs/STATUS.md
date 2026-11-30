@@ -1729,3 +1729,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - **Nuevo orden:** título + descripción → tarjeta del CV → botón «Generar versión ATS» (y, al generar, su avance y descargas) → línea → «Lo que le falta a tu CV». Antes el botón quedaba debajo de toda la lista.
 - **Quitado** el encabezado «Versión ATS» y su descripción de `AtsVersion` (la sección queda con `aria-label`).
 - Pruebas en `tests/ats-findings.test.tsx` y `tests/ats-screen.test.ts`. **NO verificado en pantalla**: revisar en escritorio y 375 px el título (puede ocupar 2–3 líneas en móvil) y el orden.
+
+### Prueba de título grande: `display-title` (30-nov-2026, pedida por Juan)
+- Juan pidió un título grande con **menos interletraje, más grueso y más grande**, para probarlo y, si le gusta, estandarizarlo en todos los títulos grandes. Nuevo token **`display-title`** (`lib/design-tokens.ts`, documentado en `docs/DESIGN-TOKENS.md`): `text-3xl font-semibold tracking-tight text-balance sm:text-4xl` → 30 px (móvil) / 36 px (≥ `sm`), peso 600, −0,025 em (antes, `hero-title`: 24/30 px, peso 500, −0,05 em).
+- **Solo en «Optimizar para ATS»** (`AtsHero`). `hero-title` (portada del buscador) NO cambia hasta que Juan apruebe. Si aprueba: `display-title` sustituye a `hero-title` en ambos sitios y se actualiza la regla de pesos de `CLAUDE.md` (hoy «400 y 500») para títulos grandes. NO verificado en pantalla.

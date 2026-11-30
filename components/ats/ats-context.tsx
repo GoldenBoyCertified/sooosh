@@ -116,11 +116,11 @@ function FindingsList({ findings }: { findings: Findings }) {
   )
 }
 
-/** Encabezado de la pantalla: título grande (el mismo `hero-title` de la portada del buscador) con la afinidad ATS del archivo, y debajo qué es un ATS. */
+/** Encabezado de la pantalla: título grande (`display-title`: prueba de un título más grande, más grueso y menos cerrado que el `hero-title` de la portada del buscador) con la afinidad ATS del archivo, y debajo qué es un ATS. */
 export function AtsHero({ ats }: { ats: { percent: number } | null | undefined }) {
   return (
     <header className="flex flex-col gap-3">
-      <h2 className={token("hero-title")}>{atsHeroTitle(ats)}</h2>
+      <h2 className={token("display-title")}>{atsHeroTitle(ats)}</h2>
       <p className="text-sm leading-snug text-muted-foreground">
         {ATS_EXPLAINER.body} {ATS_EXPLAINER.note}
       </p>

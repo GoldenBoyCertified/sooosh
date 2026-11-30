@@ -9,6 +9,7 @@ Ajuste: título y subtítulo más pequeños, más juntos y con menos espaciado e
 | Token | Clases de Tailwind | Valores |
 |---|---|---|
 | `hero-title` | `text-2xl font-medium tracking-tighter text-balance sm:text-3xl` | 24 px (móvil) / 30 px (≥ `sm`), peso 500, interletraje −0,05 em (antes: 30/36 px y −0,025 em) |
+| `display-title` | `text-3xl font-semibold tracking-tight text-balance sm:text-4xl` | **PRUEBA** (30-nov-2026, pedida por Juan): 30 px (móvil) / 36 px (≥ `sm`), peso **600**, interletraje −0,025 em (menos cerrado que `hero-title`). Solo en el título de «Optimizar para ATS»; si Juan lo aprueba sustituye a `hero-title` en todos los títulos grandes (rompe a propósito la regla de pesos 400/500 solo para títulos grandes) |
 | `hero-subtitle` | `text-sm tracking-tight text-balance text-muted-foreground` | 14 px, peso 400, interletraje −0,025 em (antes: 16 px y 0 em), color atenuado |
 | `hero-stack` | `flex max-w-2xl flex-col items-center gap-1.5` | ancho máx. 42 rem, **6 px** entre título y subtítulo (antes: 12 px) |
 

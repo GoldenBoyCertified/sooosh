@@ -5,6 +5,8 @@
 export const TOKENS = {
   /** Título de portada del buscador: 24 px en móvil, 30 px desde `sm`, peso 500, espaciado entre letras muy cerrado (−0,05 em). */
   "hero-title": "text-2xl font-medium tracking-tighter text-balance sm:text-3xl",
+  /** PRUEBA (30-nov-2026, pedida por Juan): título grande más grande, más grueso y menos cerrado que `hero-title`: 30 px en móvil y 36 px desde `sm`, peso 600, espaciado −0,025 em. Solo en «Optimizar para ATS»; si Juan lo aprueba, sustituye a `hero-title` en todos los títulos grandes. */
+  "display-title": "text-3xl font-semibold tracking-tight text-balance sm:text-4xl",
   /** Subtítulo de portada: 14 px, peso 400, espaciado cerrado (−0,025 em), color atenuado. */
   "hero-subtitle": "text-sm tracking-tight text-balance text-muted-foreground",
   /** Pila título + subtítulo: centrada, ancho máx. 42 rem y 6 px entre ambos. */

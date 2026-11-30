@@ -45,7 +45,7 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     expect(atsHeroTitle(null)).toBe("Tu CV y los ATS")
     const html = renderToStaticMarkup(<AtsHero ats={{ percent: 69 }} />)
     expect(html).toContain("Afinidad ATS: 69 %")
-    expect(html).toMatch(/<h2 class="text-2xl font-medium tracking-tighter text-balance sm:text-3xl"/) // el mismo `hero-title` de la portada del buscador
+    expect(html).toMatch(/<h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"/) // `display-title`: la prueba de título más grande y grueso
   })
   it("debajo del título, la descripción es qué es un ATS: sin cifras inventadas y diciendo que no hay norma oficial", () => {
     const html = renderToStaticMarkup(<AtsHero ats={{ percent: 69 }} />)

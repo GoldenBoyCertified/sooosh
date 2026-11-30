@@ -19,6 +19,16 @@ describe("tokens de diseño", () => {
     expect(token("hero-subtitle")).toContain("text-sm")
     expect(token("hero-stack")).toContain("gap-1.5")
   })
+  it("la prueba `display-title` es más grande, más gruesa y menos cerrada que `hero-title`", () => {
+    const hero = token("hero-title")
+    const display = token("display-title")
+    expect(display).toContain("text-3xl")
+    expect(display).toContain("sm:text-4xl")
+    expect(display).toContain("font-semibold")
+    expect(display).toContain("tracking-tight")
+    expect(display).not.toContain("tracking-tighter") // menos cerrado: −0,025 em en vez de −0,05 em
+    expect(hero).toContain("font-medium") // el de la portada no cambia hasta que Juan apruebe la prueba
+  })
   it("los colores de efectos están documentados con su valor", () => {
     for (const [name, value] of Object.entries(EFFECT_COLORS)) {
       expect(doc, `color ${name} sin documentar`).toContain(`\`${name}\``)
