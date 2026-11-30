@@ -1,4 +1,5 @@
 import type { CV } from "@/lib/schemas/cv"
+import { uploadCvFile } from "@/lib/upload-client"
 import { STAGES } from "@/lib/cv/stages"
 import type { FileMeta } from "@/lib/profile/search-profile"
 
@@ -42,11 +43,7 @@ export async function parseStoredCv(id: string, onStage: (label: string) => void
 
 /** Sube un archivo de CV y lo lee con el mismo pipeline de la app (flujo NDJSON de `/api/cv/parse`). Devuelve el CV leído. */
 export async function uploadAndParseCv(file: File, onStage: (label: string) => void, signal?: AbortSignal): Promise<{ cv: CV; fileId: string; sourceText?: string; file: FileMeta }> {
-  const body = new FormData()
-  body.append("file", file)
-  const up = await fetch("/api/upload", { method: "POST", body, signal })
-  const saved = await up.json().catch(() => ({}))
-  if (!up.ok) throw new Error(saved.error ?? "No se pudo subir el archivo.")
+  const saved = await uploadCvFile(file, { signal })
   const r = await parseStoredCv(saved.id, onStage, signal)
   return { cv: r.cv, fileId: saved.id, sourceText: r.sourceText, file: { name: saved.name, type: saved.type, size: saved.size, readMs: r.readMs } }
 }

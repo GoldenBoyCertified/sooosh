@@ -20,7 +20,8 @@ export const LOGIC_VERSION = 9
 export type CacheKind = "cv" | "offer"
 
 /** RESULT_CACHE=off desactiva la caché (las pruebas la apagan para que los modelos simulados no se enmascaren). */
-export const cacheEnabled = () => process.env.RESULT_CACHE !== "off"
+/** La caché es un archivo SQLite local: en Vercel (disco de solo lectura y sin memoria entre ejecuciones) no se usa. */
+export const cacheEnabled = () => process.env.RESULT_CACHE !== "off" && !process.env.VERCEL
 
 export const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex")
 

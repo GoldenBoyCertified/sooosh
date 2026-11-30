@@ -11,6 +11,7 @@ import {
   validateFile,
   type UploadedFile,
 } from "@/lib/uploads"
+import { uploadCvFile } from "@/lib/upload-client"
 
 export type DropState =
   | { status: "idle" }
@@ -24,25 +25,6 @@ function rejectionMessage(r: FileRejection): string {
   if (code === "file-too-large")
     return `«${r.file.name}» pesa ${formatBytes(r.file.size)}; el máximo es ${formatBytes(MAX_UPLOAD_BYTES)}.`
   return `«${r.file.name}» no es un formato admitido. Usa ${ACCEPT_LABEL}.`
-}
-
-function sendFile(file: File, onProgress: (pct: number) => void): Promise<UploadedFile> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open("POST", "/api/upload")
-    xhr.responseType = "json"
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100))
-    }
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as UploadedFile)
-      else reject(new Error(xhr.response?.error ?? "No se pudo subir el archivo."))
-    }
-    xhr.onerror = () => reject(new Error("Sin conexión con el servidor. Inténtalo de nuevo."))
-    const body = new FormData()
-    body.append("file", file)
-    xhr.send(body)
-  })
 }
 
 /**
@@ -78,7 +60,7 @@ export function useCvDropzone({ onChange, disabled, onCancelDrop }: { onChange?:
       }
       setState({ status: "uploading", name: file.name, size: file.size, type: file.type, progress: 0 })
       try {
-        const saved = await sendFile(file, (progress) => setState({ status: "uploading", name: file.name, size: file.size, type: file.type, progress }))
+        const saved = await uploadCvFile(file, { onProgress: (progress) => setState({ status: "uploading", name: file.name, size: file.size, type: file.type, progress }) })
         await removeStored() // reemplazo: borra el anterior
         currentId.current = saved.id
         setState({ status: "ready", file: saved })

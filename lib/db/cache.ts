@@ -18,9 +18,12 @@ let shared: Promise<CacheDb> | null = null
 /** Caché local: `data/cache.db` (carpeta ignorada por git). Cambia con CACHE_DB_URL. */
 export function getCacheDb(): Promise<CacheDb> {
   if (!shared) {
-    const dir = path.join(process.cwd(), "data")
-    mkdirSync(dir, { recursive: true })
-    shared = createCacheDb(process.env.CACHE_DB_URL ?? `file:${path.join(dir, "cache.db")}`).catch((e) => {
+    // Dentro de una promesa: si la carpeta no se puede crear (Vercel: disco de solo lectura), el fallo llega como rechazo y quien llama lo captura, en vez de lanzarse en seco.
+    shared = (async () => {
+      const dir = path.join(process.cwd(), "data")
+      mkdirSync(dir, { recursive: true })
+      return createCacheDb(process.env.CACHE_DB_URL ?? `file:${path.join(dir, "cache.db")}`)
+    })().catch((e) => {
       shared = null
       throw e
     })

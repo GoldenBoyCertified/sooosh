@@ -4,6 +4,9 @@ import { judgeCv } from "@/lib/analysis/judge"
 import { cvSchema } from "@/lib/schemas/cv"
 import { offerSchema } from "@/lib/schemas/offer"
 
+/** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
+export const maxDuration = 300
+
 const AI_STATUS = { not_configured: 500, unreachable: 503, model_missing: 503, timeout: 504, invalid_output: 502 } as const
 
 /** Juez local (K4): evalúa la fórmula del resumen, la estructura de los logros y las habilidades transversales. Opcional: la ficha ya funciona sin él. */

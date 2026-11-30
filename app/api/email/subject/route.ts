@@ -2,6 +2,9 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { suggestSubject } from "@/lib/apply/subject-ai"
 
+/** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
+export const maxDuration = 300
+
 /**
  * Body: `{ title, company?, name?, avoid? }` → `{ subject, source: "ia" | "plantilla" }`. Solo recibe el cargo, la empresa y el nombre
  * (no el CV). El modelo es Ollama local y es opcional: sin él devuelve la siguiente variante de plantilla.

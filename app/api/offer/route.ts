@@ -7,6 +7,9 @@ import { cleanOfferText } from "@/lib/offer/clean"
 import { fetchOffer, OfferError } from "@/lib/offer/fetch-url"
 import { OFFER_MAX_CHARS, OFFER_MIN_CHARS } from "@/lib/schemas/offer"
 
+/** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
+export const maxDuration = 300
+
 const AI_STATUS = { not_configured: 500, unreachable: 503, model_missing: 503, timeout: 504, invalid_output: 502 } as const
 const OFFER_STATUS = { invalid_url: 400, blocked_host: 400, login_required: 422, unreachable: 502, not_html: 422, empty: 422, too_large: 413 } as const
 

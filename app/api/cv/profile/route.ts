@@ -11,6 +11,8 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "El CV no es válido.", issues: parsed.error.issues }, { status: 400 })
   }
+  // Copia local del perfil (data/profile.json): solo existe en tu Mac. En Vercel el disco es de solo lectura y el CV editado ya vive en el navegador y en la cuenta.
+  if (process.env.VERCEL) return NextResponse.json({ ok: true, skipped: true })
   let previous: Record<string, unknown> = {}
   try {
     previous = JSON.parse(await readFile(FILE, "utf8"))

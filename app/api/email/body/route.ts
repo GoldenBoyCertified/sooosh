@@ -2,6 +2,9 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { CTAS, FOCUSES, GREETINGS, LANGS, LENGTHS, REGISTERS, STYLES, WARMTHS, suggestBodies } from "@/lib/apply/body-ai"
 
+/** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
+export const maxDuration = 300
+
 /**
  * Body: `{ title, company?, requirements, covered, facts, settings, avoid? }` → `{ proposals: [{ middle, source }] }`. Recibe solo hechos
  * cerrados del CV (titular, habilidades, cargos, idiomas) y de la oferta, nunca el CV completo. El modelo es Ollama local y es opcional:

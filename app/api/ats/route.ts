@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { NextResponse } from "next/server"
 import { renderAtsDocx } from "@/lib/ats/docx"
@@ -20,10 +19,14 @@ import { summarizeFindings } from "@/lib/ats/findings"
 import { cvSchema } from "@/lib/schemas/cv"
 import { offerSchema } from "@/lib/schemas/offer"
 import { STORED_ID_RE } from "@/lib/uploads"
+import { getUploadStore } from "@/lib/upload-store"
 import { getCurrentUser } from "@/lib/auth/session"
 import { getAtsVersion, saveAtsVersion } from "@/lib/cv-store/store"
 import { savedInfo } from "@/lib/ats/saved"
 import { withDb } from "@/lib/db/resilient"
+
+/** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
+export const maxDuration = 300
 
 const MAX_B64 = 8_000_000
 const MAX_SOURCE = 60_000
@@ -73,7 +76,7 @@ export async function POST(request: Request) {
     if (!STORED_ID_RE.test(fileId)) return NextResponse.json({ error: "Identificador de archivo inválido." }, { status: 400 })
     const ext = path.extname(fileId).toLowerCase()
     if (ext !== ".pdf" && ext !== ".docx") return NextResponse.json({ percent: null, reason: "format" }, { headers: { "Cache-Control": "no-store" } })
-    const file = await readFile(path.join(process.cwd(), "data", "uploads", fileId)).catch(() => null)
+    const file = await getUploadStore().get((await getCurrentUser().catch(() => null))?.id ?? "bench", fileId).catch(() => null)
     if (!file) return NextResponse.json({ error: "No encontramos el archivo subido." }, { status: 404 })
     const name = typeof (body as { fileName?: unknown }).fileName === "string" ? ((body as { fileName?: string }).fileName as string).slice(0, 200) : fileId
     const source = typeof body.sourceText === "string" ? body.sourceText.slice(0, MAX_SOURCE) : undefined

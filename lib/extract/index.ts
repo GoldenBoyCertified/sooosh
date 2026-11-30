@@ -102,8 +102,13 @@ async function fromOffice(buf: Buffer, fileType: "odt" | "rtf"): Promise<Extract
 export async function extractTextFromFile(filePath: string, ext: string): Promise<ExtractResult> {
   ext = ext.toLowerCase().replace(/^\./, "")
   if (UNSUPPORTED[ext]) throw new ExtractError("unsupported_format", UNSUPPORTED[ext])
+  return extractTextFromBuffer(await readFile(filePath), ext)
+}
 
-  const buf = await readFile(filePath)
+/** Lo mismo, desde los bytes (en producción el archivo viene del almacén temporal, no del disco). */
+export async function extractTextFromBuffer(buf: Buffer, ext: string): Promise<ExtractResult> {
+  ext = ext.toLowerCase().replace(/^\./, "")
+  if (UNSUPPORTED[ext]) throw new ExtractError("unsupported_format", UNSUPPORTED[ext])
   let result: ExtractResult
   switch (ext) {
     case "pdf":
