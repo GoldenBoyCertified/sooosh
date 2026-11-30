@@ -17,7 +17,7 @@ async function panel(profile: { cv: CV; label: string; updatedAt: string } | nul
 afterEach(() => vi.doUnmock("@/lib/profile/search-profile"))
 
 describe("panel «Mi CV» (panel lateral)", () => {
-  it("con CV: la tarjeta del CV (`CvFileCard`) con «Cambiar» (con confirmación; ya no hay «Quitar») y el bloque Versión ATS; sin hoja animada ni degradado", async () => {
+  it("con CV: la tarjeta del CV (`CvFileCard`) con «Cambiar» (con confirmación; ya no hay «Quitar») y SIN el bloque Versión ATS (30-nov-2026: la optimización ATS vive en el menú «¿Qué quieres hacer con tu CV?»); sin hoja animada ni degradado", async () => {
     const html = await panel({ cv, label: "Ana Pérez · Diseñadora", updatedAt: "x" })
     expect(html).toContain("Mi CV")
     expect(html).toContain("Ana Pérez · Diseñadora")
@@ -27,8 +27,8 @@ describe("panel «Mi CV» (panel lateral)", () => {
     expect(html).not.toContain("Quitar")
     expect(html).toContain("Sin validar")
     expect(html).toContain("Validar mi CV")
-    expect(html).toContain("Versión ATS")
-    expect(html).toContain("Generar versión ATS")
+    expect(html).not.toContain("Versión ATS")
+    expect(html).not.toContain("Generar versión ATS")
     expect(html).not.toContain("Validado")
     expect(html).not.toMatch(/data-cv-|bg-linear|gradient/)
   })
@@ -76,11 +76,12 @@ describe("panel «Mi CV» (panel lateral)", () => {
     expect(src).toContain("Suelta tu CV aquí")
     expect(src).toContain("Sube tu CV")
   })
-  it("al generar la versión ATS solo la primera parte (título, subtítulo y tarjeta del CV) sube y se oculta con motion; el resto no cambia, y cada paso lleva su porcentaje", () => {
+  it("el drawer ya no genera la versión ATS (vive en el menú del inicio); la generación conserva el porcentaje de cada paso", () => {
     const panelSrc = readFileSync(path.join(__dirname, "..", "components/jobs/search-profile-panel.tsx"), "utf8")
-    expect(panelSrc).toContain("atsWorking")
-    expect(panelSrc).toContain('y: "-100%"')
-    expect(panelSrc).toContain("inert={atsWorking}")
+    expect(panelSrc).not.toContain("AtsVersion")
+    expect(panelSrc).not.toContain("atsWorking")
+    const hubSrc = readFileSync(path.join(__dirname, "..", "components/steps/step-profile.tsx"), "utf8")
+    expect(hubSrc).toContain("<AtsVersion")
     const atsSrc = readFileSync(path.join(__dirname, "..", "components/jobs/ats-version.tsx"), "utf8")
     expect(atsSrc).toContain("<StepPercent")
     // el bloque «Versión ATS» conserva su título y su descripción mientras se genera

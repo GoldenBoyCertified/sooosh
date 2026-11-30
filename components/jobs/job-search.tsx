@@ -31,6 +31,7 @@ import { useSearchProfile } from "@/lib/profile/search-profile"
 import { REGION_OPTIONS } from "@/lib/jobs/geo"
 import { ALL_REGIONS, defaultRegion, isRegion } from "@/lib/jobs/region"
 import type { RankedJob } from "@/lib/jobs/rank"
+import { atsBadgeLabel } from "@/lib/ats/badge"
 
 // Frases del cargador de resultados: cuentan, sin tecnicismos, lo que hace la plataforma mientras llegan las ofertas.
 
@@ -388,12 +389,7 @@ export function JobSearch() {
   )
 }
 
-/** Estado de la versión ATS del CV cargado: «Optimizado para ATS» (generada; validada si se verificó), «Con sugerencias para ATS» (se verificó y no llegó al umbral) o «Sin optimizar». */
-export function atsBadgeLabel(status: { at: string; validated?: boolean } | undefined): { text: string; optimized: boolean } {
-  if (!status) return { text: "Sin optimizar", optimized: false }
-  if (status.validated === false) return { text: "Con sugerencias para ATS", optimized: false }
-  return { text: "Optimizado para ATS", optimized: true }
-}
+export { atsBadgeLabel }
 
 function AtsBadge({ status }: { status: { at: string; validated?: boolean } | undefined }) {
   const { text, optimized } = atsBadgeLabel(status)

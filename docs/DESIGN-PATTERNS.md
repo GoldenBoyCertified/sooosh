@@ -200,5 +200,5 @@ Toda pantalla que muestre **el CV de la persona** usa `CvFileCard` (`components/
 - **Ancho**: el del contenedor (`w-full`); donde haga falta un tope, `max-w-sm`.
 - **Propiedades**: `file` (`name`, `detail`, `ats`), `onChange` (al confirmar) y `changeHref` (si al confirmar hay que salir de la pantalla).
 - **Estados extra** (p. ej. «Sin validar» en «Mi CV») van **debajo** de la tarjeta, nunca dentro.
-- **Usos**: validación del CV (`validation-flow.tsx`), CV ya validado (`validated-cv.tsx`) y panel «Mi CV» (`search-profile-panel.tsx`).
+- **Usos**: validación del CV (`validation-flow.tsx`), menú «¿Qué quieres hacer con tu CV?» (`cv-hub.tsx`) y panel «Mi CV» (`search-profile-panel.tsx`).
 - **No es esta tarjeta**: las filas de descarga de PDF y Word (`ats-version.tsx`, `tailored-ats.tsx`) son archivos generados, no el CV subido.

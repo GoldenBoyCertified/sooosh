@@ -7,7 +7,6 @@ import { toast } from "sonner"
 import { CvDropOverlay } from "@/components/cv/cv-drop-overlay"
 import { DropMessage } from "@/components/cv/drop-message"
 import { ReadingStatus } from "@/components/cv/reading-status"
-import { AtsVersion } from "@/components/jobs/ats-version"
 import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import { parseCvFileSafe } from "@/components/jobs/parse-cv-file"
 import { Attachment, AttachmentTrigger } from "@/components/ui/attachment"
@@ -15,7 +14,6 @@ import { CvFileCard, cvFileDetail } from "@/components/cv/cv-file-card"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Drawer, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
-import { Separator } from "@/components/ui/separator"
 import { stageIndex } from "@/lib/cv/progress"
 import { prefetchExtras } from "@/lib/ats/prefetch"
 import { describeDrag, dragHasFiles, dropCopy, fileSummary, friendlyReadError, pickCvFile, type DragInfo } from "@/lib/profile/cv-drop"
@@ -57,8 +55,6 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
   // Lo que se ve del archivo mientras se arrastra (cuántos y de qué tipo) y, ya soltado, su nombre, peso y tipo.
   const [dragInfo, setDragInfo] = useState<DragInfo | null>(null)
   const [picked, setPicked] = useState<{ name: string; size: number; type: string } | null>(null)
-  // Mientras se genera la versión ATS, lo de arriba (título, tarjeta del CV) se retira hacia arriba y quedan solo los pasos.
-  const [atsWorking, setAtsWorking] = useState(false)
   // dragenter/dragleave se disparan también al pasar sobre los hijos: se cuenta para no parpadear.
   const depth = useRef(0)
 
@@ -149,25 +145,10 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
           <>
             {profile ? (
               <>
-                {/* Mientras se genera la versión ATS, esta primera parte sube y se oculta; al terminar vuelve a su posición. Siempre montada para animar en los dos sentidos. */}
-                <motion.div
-                  className="overflow-hidden"
-                  aria-hidden={atsWorking}
-                  inert={atsWorking}
-                  initial={false}
-                  animate={atsWorking ? { height: 0, marginBottom: -24 } : { height: "auto", marginBottom: 0 }}
-                  transition={reduce ? { duration: 0 } : TRANSITION_IN}
-                >
-                  {/* El contenido sube entero (su propia altura) mientras se desvanece y desenfoca; el bloque de arriba colapsa y el resto sube con él. */}
-                  <motion.div
-                    className="flex flex-col gap-6"
-                    initial={false}
-                    animate={atsWorking ? { y: "-100%", opacity: 0, filter: `blur(${MOTION.blur}px)` } : { y: "0%", opacity: 1, filter: "blur(0px)" }}
-                    transition={reduce ? { duration: 0 } : TRANSITION_IN}
-                  >
+                <div className="flex flex-col gap-6">
                   <Header className="flex flex-col gap-1 p-0 text-left">
                     <Title>Mi CV</Title>
-                    <Description>Con él comparamos las ofertas y armamos tu versión ATS.</Description>
+                    <Description>Con él comparamos las ofertas y armamos tus CV para cada una.</Description>
                   </Header>
                   <CvFileCard
                     file={{ name: profile.file?.name ?? profile.label, detail: cvFileDetail(profile.file, profile.file?.readMs), ats: null }}
@@ -185,10 +166,7 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
                       </Link>
                     </div>
                   )}
-                  <Separator />
-                  </motion.div>
-                </motion.div>
-                <AtsVersion key={profile.updatedAt} cv={profile.cv} sourceText={profile.sourceText} savedExtras={profile.extras} onWorkingChange={setAtsWorking} />
+                </div>
               </>
             ) : (
               // Sin CV: todo el panel es el recuadro de subida (clic en cualquier parte o soltar el archivo).

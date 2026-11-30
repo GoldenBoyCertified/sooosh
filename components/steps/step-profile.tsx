@@ -12,7 +12,9 @@ import { freezeSource, type Source } from "@/lib/cv/source"
 import { originalAtsClient, type OriginalAts } from "@/lib/ats/client"
 import { prefetchExtras } from "@/lib/ats/prefetch"
 import { clearSearchProfile, getSearchProfile, refreshSearchProfile, setOriginalAts, setProfileValidated, setSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
-import { ValidatedCv } from "@/components/cv/validated-cv"
+import { CvHub } from "@/components/cv/cv-hub"
+import { AtsVersion } from "@/components/jobs/ats-version"
+import { ArrowLeftIcon } from "lucide-react"
 import { cvFileDetail } from "@/components/cv/cv-file-card"
 import { STAGES } from "@/lib/cv/stages"
 import type { UploadedFile } from "@/lib/uploads"
@@ -93,11 +95,8 @@ export function StepProfile({
     return () => ctl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando cambia el archivo
   }, [atsKey])
-  // ¿Este CV ya estaba validado al llegar a este paso? (se mide una vez: al terminar de validar no se salta la pantalla «Todo validado»)
-  const [resumed] = useState(() => {
-    const p = getSearchProfile()
-    return !!p?.validatedAt && !!initial && p.fileId === initial.file.id
-  })
+  // Qué se ve con el CV ya leído: el menú «¿Qué quieres hacer?» (siempre al llegar), la validación de los datos o la optimización ATS. El `home` del asistente (logo, «Salir») fuerza el menú.
+  const [view, setView] = useState<"hub" | "validate" | "ats">("hub")
   /** Al terminar la validación se marca el CV como validado en el perfil guardado; si la persona vuelve atrás, se quita la marca. */
   const onValid = useCallback(
     (all: boolean) => {
@@ -160,6 +159,7 @@ export function StepProfile({
         // Solo hay UN CV: el que se sube pasa a ser el perfil de búsqueda (sin validar hasta que la persona termine de validarlo).
         setSearchProfile(r.cv, f.id, r.sourceText, { name: f.name, type: f.type, size: f.size, readMs: r.meta.totalMs })
         prefetchExtras(r.cv, r.sourceText, f.id)
+        setView("hub")
         setPhase("review")
       } catch (e) {
         if ((e as Error).name === "AbortError") {
@@ -183,6 +183,7 @@ export function StepProfile({
     setFile(null)
     onValidated?.(false)
     onChange(null)
+    setView("hub")
     setPhase("upload")
   }
 
@@ -211,11 +212,40 @@ export function StepProfile({
   return (
     <div className="flex flex-1 flex-col gap-8">
       {data &&
-        (resumed || home ? (
-          // CV ya validado (se volvió o se recargó la página): su tarjeta y el botón para seguir.
-          <ValidatedCv file={fileFacts} onChangeFile={reset} onContinue={() => onContinue?.()} validated={resumed || validated} onValidate={onStartValidation} />
+        (home || view === "hub" ? (
+          <CvHub
+            file={fileFacts}
+            validated={validated}
+            ats={saved?.ats}
+            onChangeFile={reset}
+            onChoose={(id) => {
+              if (id === "offer") return onContinue?.()
+              onStartValidation?.() // sale del inicio del asistente: lo que se elige ocupa la pantalla
+              setView(id === "ats" ? "ats" : "validate")
+            }}
+          />
+        ) : view === "ats" ? (
+          <section aria-label="Optimizar para ATS" className="mx-auto my-auto flex w-full max-w-md flex-col gap-6">
+            <Button variant="ghost" size="sm" className="self-start text-muted-foreground" onClick={() => setView("hub")}>
+              <ArrowLeftIcon data-icon="inline-start" />
+              Volver
+            </Button>
+            <AtsVersion key={saved?.updatedAt} cv={data.cv} sourceText={data.sourceText} savedExtras={saved?.extras} />
+          </section>
         ) : (
-          <ValidationFlow cv={data.cv} file={fileFacts} onChange={(cv) => update({ ...data, cv })} onChangeFile={reset} onContinue={onContinue} validated={validated} onValidated={onValid} onExit={onGoHome} />
+          <ValidationFlow
+            cv={data.cv}
+            file={fileFacts}
+            onChange={(cv) => update({ ...data, cv })}
+            onChangeFile={reset}
+            onContinue={onContinue}
+            validated={validated}
+            onValidated={onValid}
+            onExit={() => {
+              setView("hub")
+              onGoHome?.()
+            }}
+          />
         ))}
 
       <Dialog open={correcting} onOpenChange={setCorrecting}>
