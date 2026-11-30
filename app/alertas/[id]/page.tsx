@@ -1,14 +1,11 @@
 import type { Metadata } from "next"
-import { StickyHeader } from "@/components/common/sticky-header"
-import Link from "next/link"
+import { PageShell } from "@/components/common/page-shell"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { z } from "zod"
-import { ArrowLeftIcon } from "lucide-react"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { JobCard } from "@/components/jobs/job-card"
 import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { cachedMatchingJobs } from "@/lib/alerts/cached"
 import { getAlert, takeUnseen, touchAlerts } from "@/lib/alerts/engine"
@@ -77,20 +74,10 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
 
 export default function AlertaPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <div className="flex min-h-dvh w-full flex-col">
-      <StickyHeader>
-        <div className="mx-auto flex w-full max-w-2xl items-center gap-1 px-4 py-3 sm:px-6">
-        <Link href="/notificaciones?tab=alertas" aria-label="Volver a mis alertas" className={buttonVariants({ variant: "ghost", size: "icon" })}>
-          <ArrowLeftIcon aria-hidden />
-        </Link>
-        <h1 className="px-1 text-sm font-medium">Ofertas de tu alerta</h1>
-      </div>
-      </StickyHeader>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 pb-12 sm:px-6">
-        <Suspense fallback={<ListSkeleton label="Buscando las ofertas de tu alerta" />}>
-          <Results params={params} />
-        </Suspense>
-      </main>
-    </div>
+    <PageShell width="medium" title="Ofertas de tu alerta" back={{ href: "/notificaciones?tab=alertas", label: "Volver a mis alertas" }} className="gap-6">
+      <Suspense fallback={<ListSkeleton label="Buscando las ofertas de tu alerta" />}>
+        <Results params={params} />
+      </Suspense>
+    </PageShell>
   )
 }

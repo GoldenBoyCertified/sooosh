@@ -1,16 +1,13 @@
 import type { Metadata } from "next"
-import { StickyHeader } from "@/components/common/sticky-header"
-import Link from "next/link"
+import { PageShell } from "@/components/common/page-shell"
 import { Suspense } from "react"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { and, desc, gt, isNull, eq } from "drizzle-orm"
-import { ArrowLeftIcon } from "lucide-react"
 import { updateProfile } from "@/app/cuenta/actions"
 import { DataControls } from "@/components/auth/data-controls"
 import { DevicesList } from "@/components/auth/devices-list"
 import { RememberSwitch } from "@/components/auth/remember-switch"
 import { LogoutButton } from "@/components/auth/logout-button"
-import { buttonVariants } from "@/components/ui/button"
 import { ProfileSettings } from "@/components/settings/profile-settings"
 import { SettingsSection } from "@/components/settings/settings-section"
 import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
@@ -49,20 +46,10 @@ async function Settings() {
 
 export default function AjustesPage() {
   return (
-    <div className="flex min-h-dvh w-full flex-col">
-      <StickyHeader>
-        <div className="mx-auto flex w-full max-w-4xl items-center gap-1 px-4 py-3 sm:px-6">
-        <Link href="/" aria-label="Volver" className={buttonVariants({ variant: "ghost", size: "icon" })}>
-          <ArrowLeftIcon aria-hidden />
-        </Link>
-        <h1 className="px-1 text-sm font-medium">Ajustes</h1>
-      </div>
-      </StickyHeader>
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-4 pb-12 sm:px-6">
-        <Suspense fallback={<ListSkeleton />}>
-          <Settings />
-        </Suspense>
-      </main>
-    </div>
+    <PageShell width="wide" title="Ajustes" back={{ href: "/" }}>
+      <Suspense fallback={<ListSkeleton />}>
+        <Settings />
+      </Suspense>
+    </PageShell>
   )
 }

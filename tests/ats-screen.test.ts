@@ -9,18 +9,14 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
   const wizard = read("components/wizard/wizard.tsx")
   const ats = profile.slice(profile.indexOf('view === "ats" ? ('), profile.indexOf("<ValidationFlow"))
 
-  it("reutiliza la barra superior de Ajustes y Notificaciones: StickyHeader con «volver» (ícono, ghost) y el título", () => {
-    expect(ats).toContain("<StickyHeader>")
-    expect(ats).toContain('aria-label="Volver"')
-    expect(ats).toContain('variant="ghost" size="icon"')
-    expect(ats).toContain("<ArrowLeftIcon")
-    expect(ats).toContain("Optimizar para ATS</h1>")
-    expect(ats).toContain('className="px-1 text-sm font-medium"') // el mismo título que Ajustes
-    expect(ats).toContain("onClick={() => setView(\"hub\")}") // vuelve al menú
-    expect(ats).not.toContain("Volver\n") // ya no hay un botón de texto «Volver» suelto
+  it("reutiliza el contenedor de las demás pantallas (PageShell): barra con «volver» y título, en el ancho «narrow»", () => {
+    expect(ats).toContain('<PageShell width="narrow" title="Optimizar para ATS"')
+    expect(ats).toContain('back={{ onClick: () => setView("hub") }}') // vuelve al menú
+    expect(ats).not.toContain("<StickyHeader") // la barra ya no se arma a mano aquí
+    expect(ats).not.toContain("max-w-4xl") // ya no copia el ancho de Ajustes
   })
   it("todo va centrado en el medio y se ve la tarjeta del CV del inicio (la misma, sin la línea de afinidad)", () => {
-    expect(ats).toContain("flex flex-1 items-center justify-center")
+    expect(ats).toContain("justify-center")
     expect(ats).toContain("<CvFileCard")
     expect(ats).toMatch(/<CvFileCard file=\{\{ \.\.\.fileFacts, ats: null \}\} onChange=\{reset\}/)
     expect(ats).toContain("<AtsVersion")
