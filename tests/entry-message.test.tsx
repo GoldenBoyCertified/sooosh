@@ -66,7 +66,7 @@ describe("zona de cancelar al arrastrar: soltar el archivo ahí no sube nada", (
     expect(src).toContain("data-cancel-zone")
     expect(src).toMatch(/dragging && !busy && \(\s*<motion\.div\s+data-cancel-zone/)
     expect(src).toContain("border-dashed")
-    expect(src).toContain("bottom-6")
+    expect(src).toContain("bottom-40") // arriba del Dock del Mac (antes bottom-6, tapada)
     expect(src).toContain("aria-hidden")
     expect(src).toContain("{...cancelZoneProps}")
     expect(src).toContain("motion-safe:transition-colors") // sin transición con «reducir movimiento»
@@ -94,5 +94,16 @@ describe("zona de cancelar al arrastrar: soltar el archivo ahí no sube nada", (
   it("los hijos de la zona no reciben eventos (así es un solo blanco y no parpadea al pasar por encima del texto)", () => {
     const zone = src.slice(src.indexOf("data-cancel-zone"), src.indexOf("</motion.div>", src.indexOf("data-cancel-zone")))
     expect(zone.match(/pointer-events-none/g)?.length).toBeGreaterThanOrEqual(3) // ícono y dos textos
+  })
+
+  it("es sutil: trazo tenue en reposo y, con el archivo encima, se levanta y se vuelve vidrio esmerilado (blur + motion) sin reducir el movimiento", () => {
+    const zone = src.slice(src.indexOf("data-cancel-zone"), src.indexOf("</motion.div>", src.indexOf("data-cancel-zone")))
+    expect(zone).toContain("border-muted-foreground/20")
+    expect(zone).toContain("backdropFilter")
+    expect(zone).toContain("MOTION.blur")
+    expect(zone).toContain("-MOTION.offset") // se levanta
+    expect(zone).toContain("overCancel && !reduce") // con «reducir movimiento» no hay desenfoque ni desplazamiento
+    expect(zone).toContain("<SwapText") // la frase cambia con blur + desplazamiento
+    expect(zone).not.toMatch(/border-2|shadow-|scale|rotate/)
   })
 })

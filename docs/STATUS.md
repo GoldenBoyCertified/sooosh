@@ -1695,3 +1695,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - **Verificado:** lint, `tsc`, build y pruebas en verde. **NO verificado en pantalla** (la revisión visual es de Juan).
 - **Para revisar por Juan (escritorio y 375 px):** (1) subir un CV: debe aparecer el menú, no la validación; (2) «Optimizar para ATS»: genera, descarga y «Volver» deja el menú con el sello «Optimizado»; (3) «Validar mis datos» y «Salir» vuelven al menú; (4) «Continuar con una oferta» sin validar pasa al paso de la oferta; (5) el drawer «Mi CV» ya no muestra «Generar versión ATS»; (6) recargar la página con el CV guardado muestra el menú.
 - **Pendiente (acordado con Juan, para más adelante):** aligerar la carga cognitiva de la pantalla «Pega la oferta» (paso 2).
+
+### Zona de cancelar al arrastrar: más arriba y más sutil (30-nov-2026, pedido de Juan)
+- La zona punteada «¿Te equivocaste de archivo?» (`data-cancel-zone`, `components/wizard/entry-screen.tsx`) sube de `bottom-6` a **`bottom-40`** (el Dock del Mac la tapaba) y se hace más discreta: más baja (`h-20`), más angosta (`max-w-sm`), borde de 1 px con trazo tenue (`border-muted-foreground/20`) y textos atenuados.
+- **Blur + motion al pasar el archivo por esa zona:** se levanta `MOTION.offset` px, el fondo se desenfoca (`backdropFilter: blur(MOTION.blur)`, vidrio esmerilado) con `TRANSITION_IN`, el trazo se aclara y la frase cambia con `SwapText` (desenfoque + desplazamiento). Con «reducir movimiento» no hay desplazamiento ni desenfoque.
+- Verificado: lint, `tsc`, pruebas. **NO verificado en pantalla** (revisión de Juan): arrastrar un archivo y pasarlo por la zona, en escritorio y en 375 px.

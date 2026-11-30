@@ -14,7 +14,7 @@ import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
 import type { UploadedFile } from "@/lib/uploads"
 import { ENTRY_IDLE, entryDropCopy, fileSummary } from "@/lib/profile/cv-drop"
-import { TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
+import { MOTION, TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
 
 export type EntryActions = HeaderActions
 
@@ -159,14 +159,18 @@ export function EntryScreen({
             data-cancel-zone
             aria-hidden
             {...cancelZoneProps}
-            className={`fixed inset-x-6 bottom-6 z-50 mx-auto flex h-24 max-w-md flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-4 text-center motion-safe:transition-colors motion-safe:duration-200 ${overCancel ? "border-foreground/60 bg-muted/60" : "border-muted-foreground/30"}`}
-            initial={{ opacity: 0, y: reduce ? 0 : 16 }}
-            animate={{ opacity: 1, y: 0, transition: reduce ? { duration: 0 } : TRANSITION_IN }}
+            // Más arriba (bottom-40: el Dock del Mac tapaba la anterior) y más discreta: en reposo, un trazo tenue; con el archivo encima se levanta unos píxeles y se vuelve vidrio esmerilado
+            // (desenfoque del fondo con motion) y la frase cambia con desenfoque + desplazamiento (`SwapText`).
+            className={`fixed inset-x-6 bottom-40 z-50 mx-auto flex h-20 max-w-sm flex-col items-center justify-center gap-1 rounded-2xl border border-dashed px-4 text-center motion-safe:transition-colors motion-safe:duration-300 ${overCancel ? "border-foreground/40 bg-background/30" : "border-muted-foreground/20"}`}
+            initial={{ opacity: 0, y: reduce ? 0 : 16, backdropFilter: "blur(0px)" }}
+            animate={{ opacity: 1, y: overCancel && !reduce ? -MOTION.offset : 0, backdropFilter: overCancel && !reduce ? `blur(${MOTION.blur}px)` : "blur(0px)", transition: reduce ? { duration: 0 } : TRANSITION_IN }}
             exit={{ opacity: 0, y: reduce ? 0 : 16, transition: reduce ? { duration: 0 } : TRANSITION_OUT }}
           >
-            <Undo2Icon className={`pointer-events-none size-4 ${overCancel ? "text-foreground" : "text-muted-foreground"}`} aria-hidden />
-            <p className={`pointer-events-none text-sm font-medium ${overCancel ? "text-foreground" : "text-muted-foreground"}`}>{overCancel ? "Suéltalo para cancelar" : "¿Te equivocaste de archivo?"}</p>
-            <p className="pointer-events-none text-xs text-muted-foreground">Llévalo aquí y no se sube nada.</p>
+            <Undo2Icon className={`pointer-events-none size-4 ${overCancel ? "text-foreground" : "text-muted-foreground/70"}`} aria-hidden />
+            <SwapText id={overCancel ? "sobre" : "fuera"}>
+              <p className={`pointer-events-none text-sm font-medium ${overCancel ? "text-foreground" : "text-muted-foreground"}`}>{overCancel ? "Suéltalo para cancelar" : "¿Te equivocaste de archivo?"}</p>
+            </SwapText>
+            <p className="pointer-events-none text-xs text-muted-foreground/70">Llévalo aquí y no se sube nada.</p>
           </motion.div>
         )}
       </AnimatePresence>
