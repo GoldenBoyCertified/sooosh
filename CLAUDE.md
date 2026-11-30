@@ -55,6 +55,12 @@ Una fase solo termina cuando, en este orden, **todo** está en verde:
 
 Cada fase deja en `docs/STATUS.md` qué se hizo, qué se verificó con resultados reales y una lista "Para revisar por Juan" con las pantallas y estados exactos a mirar (claro/oscuro, escritorio y 375 px). Si algo falla, se corrige; no se marca la fase como hecha. Luego: commit claro. **Todo dato de rendimiento que se cite sale de una medición propia registrada en `docs/BENCHMARKS.md`.**
 
+## Publicar en producción (automático, Juan, 30-nov-2026)
+- Un `git push` a `main` **ya no publica solo**: Vercel construye únicamente si el **título** del último commit enviado lleva `[publicar]` (`scripts/vercel-ignore.sh`). Motivo: cada despliegue ocupa «Function Storage» (10 GB en el plan gratis; se llenó el 30-nov-2026).
+- **Publica Claude, sin pedir permiso**: al cerrar una tarea o fase que cambie la app y con `lint`, `tsc`, `build` y `test` en verde, el commit final lleva `[publicar]` y se hace `push`. **Una publicación por entrega**; los commits intermedios y los que solo tocan documentos o pruebas van sin la marca. Si Juan pide no publicar todavía, se omite.
+- Después de publicar se comprueba que el despliegue terminó bien (estado «Vercel» del commit en GitHub y `https://sooosh.vercel.app/login` con 200) y se le dice a Juan.
+- No se borran despliegues a mano: en el plan gratis Vercel ya elimina los viejos y conserva los 3 últimos.
+
 ## Flujo
 - **Fase UI-2** (rediseño v2, 17-nov-2026) se inserta antes de la Fase G; se rediseña una pantalla por vez y se espera la aprobación de Juan antes de pasar a la siguiente.
 - **Fase K** (análisis profundo, 18-nov-2026) tiene prioridad sobre G y H; se avanza K1→K8 un paso por vez (ver `docs/PLAN.md`, rúbrica en `docs/RUBRICA.md`). Ya no se busca reproducir el diseño del CV original: se reconstruye con plantilla propia y se muestra una vista previa antes de descargar (PDF, Word, TXT, Markdown).

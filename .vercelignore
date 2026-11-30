@@ -1,0 +1,6 @@
+# Datos locales que nunca deben subirse a Vercel (solo importa en un despliegue manual desde el Mac).
+/data/
+/Pruebas VC/
+/docs/referencias/
+/docs/shots/
+/.playwright-mcp/
