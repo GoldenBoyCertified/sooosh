@@ -7,6 +7,7 @@ import { VerifyIcon } from "@/components/cv/verify-icon"
 import { Badge } from "@/components/ui/badge"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Spinner } from "@/components/ui/spinner"
 import { hubOptions, type HubOptionId } from "@/lib/cv/hub"
 
 /**
@@ -26,7 +27,8 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
           <p className="text-sm leading-snug text-muted-foreground">Ya lo leímos. Elige por dónde empezar: puedes hacer las tres cosas, en el orden que quieras.</p>
         </div>
       </div>
-      <CvFileCard file={file} onChange={onChangeFile} />
+      {/* La afinidad ATS ya no va sobre la tarjeta del CV: vive dentro de la opción «Optimizar para ATS» (Juan, 30-nov-2026). */}
+      <CvFileCard file={{ ...file, ats: null }} onChange={onChangeFile} />
       {/* Cada tarjeta lleva un botón de radio que es solo un indicador: apagado y deshabilitado mientras la acción no se completó, marcado y activo cuando sí. Toda la tarjeta es el botón
           (un `after` la cubre). «Continuar con una oferta» no se completa aquí: su radio queda siempre apagado. */}
       <ItemGroup className="gap-2">
@@ -41,6 +43,12 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
                 <ItemContent>
                   <ItemTitle>{o.title}</ItemTitle>
                   <ItemDescription>{o.description}</ItemDescription>
+                  {o.id === "ats" && file.ats !== null && (
+                    <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground/80" title="Mide el formato de tu archivo original, no el de la versión que generes.">
+                      {!file.ats && <Spinner />}
+                      {file.ats ? `Afinidad ATS · ${file.ats.percent} %` : "Midiendo afinidad ATS"}
+                    </p>
+                  )}
                 </ItemContent>
                 <ItemActions>
                   {o.status && (

@@ -191,7 +191,7 @@ Toda pantalla que muestre **el CV de la persona** usa `CvFileCard` (`components/
 
 | Orden | Parte | Contenido | Regla |
 |---|---|---|---|
-| 1 | Línea sobre la tarjeta (8 px) | «Afinidad ATS · N %», `text-xs text-muted-foreground/80`, centrada | Solo con medida real. Mientras se mide: «Midiendo afinidad ATS». Sin medida: no aparece. **En el panel «Mi CV» no se muestra** (`ats: null`) |
+| 1 | Línea sobre la tarjeta (8 px) | «Afinidad ATS · N %», `text-xs text-muted-foreground/80`, centrada | Solo con medida real. Mientras se mide: «Midiendo afinidad ATS». Sin medida: no aparece. **En el menú «¿Qué quieres hacer con tu CV?» la línea pasa a la opción «Optimizar para ATS» (Juan, 30-nov-2026). En el panel «Mi CV» no se muestra** (`ats: null`) |
 | 2 | Icono | `FileTextIcon` | Fijo |
 | 3 | Título | Nombre original del archivo, con extensión | Sin datos del archivo guardados: nombre y cargo del CV |
 | 4 | Descripción | «DOCX · 12 KB · leído en 1 s» (`cvFileDetail`) | Sin datos del archivo guardados: «Reabierto desde el historial» |

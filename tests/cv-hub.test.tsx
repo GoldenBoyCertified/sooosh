@@ -58,4 +58,14 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(hecho[2]).toContain('aria-checked="false"')
     expect(hecho[2]).toContain('aria-disabled="true"')
   })
+
+  it("la afinidad ATS va dentro de «Optimizar para ATS», no sobre la tarjeta del CV", () => {
+    const con = renderToStaticMarkup(<CvHub file={{ ...file, ats: { percent: 69, labelText: "Mejorable", good: false } }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    expect(con).toContain("Afinidad ATS · 69 %")
+    expect(con.match(/Afinidad ATS/g)).toHaveLength(1)
+    expect(con.indexOf("Afinidad ATS")).toBeGreaterThan(con.indexOf("Optimizar para ATS")) // después del título de la opción, no antes de la tarjeta del CV
+    expect(con.indexOf("Afinidad ATS")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx"))
+    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain("Midiendo afinidad ATS")
+    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad ATS")
+  })
 })
