@@ -38,7 +38,7 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
           {file.ats ? `Afinidad ATS · ${file.ats.percent} %` : "Midiendo afinidad ATS"}
         </p>
       )}
-      <Attachment state="done" className="w-full">
+      <Attachment state="done" className="w-full border-0">
         <AttachmentMedia>
           <FileTextIcon />
         </AttachmentMedia>

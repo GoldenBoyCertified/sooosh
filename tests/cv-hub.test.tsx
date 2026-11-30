@@ -82,4 +82,9 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(html).toContain("max-w-sm")
     expect(html).not.toContain("max-w-md")
   })
+
+  it("la tarjeta del CV no lleva borde", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    expect(html).toMatch(/data-slot="attachment"[^>]*class="[^"]*\bborder-0\b/)
+  })
 })

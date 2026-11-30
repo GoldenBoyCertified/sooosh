@@ -197,6 +197,7 @@ Toda pantalla que muestre **el CV de la persona** usa `CvFileCard` (`components/
 | 4 | Descripción | «DOCX · 12 KB · leído en 1 s» (`cvFileDetail`) | Sin datos del archivo guardados: «Reabierto desde el historial» |
 | 5 | Acción | Botón de ícono de papelera (`Trash2Icon`; `ghost`, `icon-sm`, atenuado; `aria-label` y `title` «Cambiar CV»; pedido por Juan, 30-nov-2026, antes era el texto «Cambiar») | Siempre confirma con `ChangeCvDialog` |
 
+- **Sin borde** (Juan, 30-nov-2026): la tarjeta no lleva borde (`border-0`) en ninguna pantalla; se distingue por su fondo (`bg-card`).
 - **Ancho**: el del contenedor (`w-full`); donde haga falta un tope, `max-w-sm`.
 - **Propiedades**: `file` (`name`, `detail`, `ats`), `onChange` (al confirmar) y `changeHref` (si al confirmar hay que salir de la pantalla).
 - **Estados extra** (p. ej. «Sin validar» en «Mi CV») van **debajo** de la tarjeta, nunca dentro.
