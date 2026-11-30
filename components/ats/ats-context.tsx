@@ -116,7 +116,7 @@ function FindingsList({ findings }: { findings: Findings }) {
   )
 }
 
-/** Encabezado de la pantalla: título grande (`display-title`: prueba de un título más grande, más grueso y menos cerrado que el `hero-title` de la portada del buscador) con la afinidad ATS del archivo, y debajo qué es un ATS. */
+/** Encabezado de la pantalla: título grande (`display-title`, el título grande estándar de la app) con la afinidad ATS del archivo, y debajo qué es un ATS. */
 export function AtsHero({ ats }: { ats: { percent: number } | null | undefined }) {
   return (
     <header className="flex flex-col gap-3">

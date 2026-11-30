@@ -13,21 +13,21 @@ describe("tokens de diseño", () => {
   it("sin valores arbitrarios de Tailwind (corchetes) en ningún token", () => {
     for (const classes of Object.values(TOKENS)) expect(classes).not.toMatch(/\[|\]/)
   })
-  it("el título de portada es más pequeño y más cerrado que antes, y la pila más junta", () => {
-    expect(token("hero-title")).toContain("tracking-tighter")
-    expect(token("hero-title")).toContain("text-2xl")
-    expect(token("hero-subtitle")).toContain("text-sm")
-    expect(token("hero-stack")).toContain("gap-1.5")
-  })
-  it("la prueba `display-title` es más grande, más gruesa y menos cerrada que `hero-title`", () => {
-    const hero = token("hero-title")
+  it("hay UN solo título grande, `display-title` (30/36 px, peso 600, −0,025 em), y ya no existe `hero-title`", () => {
     const display = token("display-title")
     expect(display).toContain("text-3xl")
     expect(display).toContain("sm:text-4xl")
     expect(display).toContain("font-semibold")
     expect(display).toContain("tracking-tight")
-    expect(display).not.toContain("tracking-tighter") // menos cerrado: −0,025 em en vez de −0,05 em
-    expect(hero).toContain("font-medium") // el de la portada no cambia hasta que Juan apruebe la prueba
+    expect(display).not.toContain("tracking-tighter")
+    expect(Object.keys(TOKENS)).not.toContain("hero-title")
+    expect(token("hero-subtitle")).toContain("text-sm")
+    expect(token("hero-stack")).toContain("gap-1.5")
+  })
+  it("todo título grande de la app usa `display-title`: ningún título usa tamaños propios sobre text-xl", () => {
+    const files = ["components/jobs/job-search.tsx", "components/ats/ats-context.tsx"]
+    for (const f of files) expect(readFileSync(f, "utf8"), f).toContain('token("display-title")')
+    expect(readFileSync("components/jobs/job-search.tsx", "utf8")).not.toContain("hero-title")
   })
   it("los colores de efectos están documentados con su valor", () => {
     for (const [name, value] of Object.entries(EFFECT_COLORS)) {

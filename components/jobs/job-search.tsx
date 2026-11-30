@@ -264,7 +264,7 @@ export function JobSearch() {
         {/* Portada: título, subtítulo y buscador, bajados hacia el centro de la pantalla; las ofertas empiezan justo debajo y se ven desde el inicio. */}
         <section className="flex flex-col items-center gap-8 px-4 pt-28 pb-6 text-center sm:px-6 sm:pt-40">
           <Rise className={token("hero-stack")}>
-            <h1 className={token("hero-title")}>Tu próximo trabajo, más cerca</h1>
+            <h1 className={token("display-title")}>Tu próximo trabajo, más cerca</h1>
             <p className={`max-w-xl ${token("hero-subtitle")}`}>Juntamos ofertas de muchas empresas y portales en un solo lugar, las actualizamos varias veces al día y te mostramos cómo postular a cada una.</p>
           </Rise>
 
