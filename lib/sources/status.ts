@@ -90,6 +90,7 @@ const INFO: Record<string, { description: string; home: string | null }> = {
   "portal:chiletrabajos": { description: "Portal chileno de empleo. Traemos solo cargos de tecnología.", home: "https://www.chiletrabajos.cl" },
   "portal:trabajando": { description: "Portal chileno de empleo. Traemos solo cargos de tecnología.", home: "https://www.trabajando.cl" },
   "portal:buk": { description: "Tableros de empleo de empresas que usan Buk (Nequi, Cotrafa, Ceiba…). Traemos todos los cargos, los de tecnología primero.", home: "https://www.buk.co" },
+  "portal:empresas": { description: "Sitios de empleo de empresas colombianas (Terpel, Ecopetrol, ISA, Colsubsidio, Choucair, Sofka…). La oferta original, tal como la publica cada empresa.", home: null },
   "portal:luk": { description: "Portal de empleos de Buk para Colombia, México, Chile, Perú y Brasil. Traemos todos los cargos, los de tecnología primero.", home: "https://www.takealuk.com" },
   "portal:infoempleo": { description: "Portal español de empleo. Traemos todos los cargos, los de tecnología primero.", home: "https://www.infoempleo.com" },
   "portal:gallito": { description: "Portal uruguayo de empleo. Traemos todos los cargos, los de tecnología primero.", home: "https://trabajo.gallito.com.uy" },

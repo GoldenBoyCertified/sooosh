@@ -14,7 +14,7 @@ import { purgeNotifications } from "@/lib/alerts/notifications"
 import { probeOfferLink } from "@/lib/tracking/liveness"
 import { checkDueOffers, type CheckSummary } from "@/lib/tracking/store"
 import { snapshotSourceStats } from "./snapshots"
-import { PORTALS, REMOTE_SOURCES, syncAllCompanies, syncBuk, syncGetOnBoard, syncPortal, syncRemote } from "./sync"
+import { PORTALS, REMOTE_SOURCES, syncAllCompanies, syncBuk, syncEmpresas, syncGetOnBoard, syncPortal, syncRemote } from "./sync"
 import type { SyncReport } from "./types"
 
 /**
@@ -39,6 +39,7 @@ export const TARGETS: Target[] = [
   { id: "companies", label: "Empresas (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio)", everyHours: 6, run: (db) => syncAllCompanies(db) },
   ...PORTALS.map((p): Target => ({ id: `portal:${p.key}`, label: p.name, everyHours: 12, run: async (db) => [await syncPortal(db, p)] })),
   { id: "portal:buk", label: "Buk (tableros de empresas)", everyHours: 12, run: async (db) => [await syncBuk(db)] },
+  { id: "portal:empresas", label: "Sitios de empleo de empresas", everyHours: 12, run: async (db) => [await syncEmpresas(db)] },
   ...REMOTE_SOURCES.map((s): Target => ({ id: `remote:${s.key}`, label: s.name, everyHours: 12, run: async (db) => [await syncRemote(db, s.key)] })),
 ]
 

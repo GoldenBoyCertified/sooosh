@@ -15,6 +15,7 @@ import { fetchSmartRecruiters } from "./adapters/smartrecruiters"
 import { REMOTE_FETCHERS, REMOTE_SOURCES, type RemoteKey } from "./adapters/remote"
 import { fetchWorkable } from "./adapters/workable"
 import { fetchBuk } from "./portals/buk"
+import { fetchEmpresas } from "./portals/empresas"
 import { fetchPortal, PORTALS, type PortalConfig } from "./portals/portal"
 import { listCompanies, recordCompanySync, type Ats } from "./companies"
 import type { JobDraft } from "@/lib/jobs/draft"
@@ -63,6 +64,12 @@ export async function syncPortal(db: Db, cfg: PortalConfig, maxPages = 100, refr
 export async function syncBuk(db: Db, maxPages = 100, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, "portal:buk"))).map((r) => r.u))
   return run(db, "Buk (tableros de empresas)", "portal:buk", () => fetchBuk({ known, maxPages, onlyTech: false, techFirst: true }))
+}
+
+/** Sitios de empleo de empresas colombianas (Terpel, Ecopetrol, ISA, Colsubsidio, Choucair, Sofka…): solo ofertas nuevas, todos los cargos. Ver `portals/empresas.ts`. */
+export async function syncEmpresas(db: Db, maxPages = 120, refresh = false): Promise<SyncReport> {
+  const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, "portal:empresas"))).map((r) => r.u))
+  return run(db, "Sitios de empresas", "portal:empresas", () => fetchEmpresas({ known, maxPages, techFirst: true }))
 }
 export { PORTALS }
 
