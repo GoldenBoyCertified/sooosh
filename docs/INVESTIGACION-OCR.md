@@ -58,3 +58,6 @@ Instalado en una carpeta aislada (`@llamaindex/liteparse@2.21.4`, `--ignore-scri
 - **Verificado:** con el paquete real y el CV 01 (16 franjas) lee el nombre, el cargo y los enlaces en ≈ 4 s (≈ 0,25 s por franja).
 - **Por qué no puede ir a Vercel hoy:** necesita los modelos en disco (≈ 73 MB) y un binario nativo; empaquetarlos cuenta como distribución según la licencia. El piloto corre en local o en GitHub Actions, no en las funciones de Vercel.
 - **Para encenderlo en producción falta:** (1) respuesta de la licencia, (2) decidir dónde corre (hoy el OCR vive en Vercel), (3) repetir la medición con CV escaneados reales y no solo PDF renderizados.
+
+### Decisión de licencia (Juan, 29-nov-2026)
+Juan decide que los puntos de licencia **pasan**: Sooosh aún no es público, no vende lectura de documentos ni compite con LlamaParse, y está por debajo de 2 M USD de ingresos y financiación. **Reabrir esta decisión** antes de abrir Sooosh al público, si empieza a ofrecer parsing como servicio, o si supera el umbral; entonces, lectura por la abogada o permiso escrito de LlamaIndex. Quedan por resolver solo los puntos técnicos: dónde corre (no en Vercel) y la medición con escaneos reales.
