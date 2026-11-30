@@ -17,7 +17,7 @@ import { hubOptions, type HubOptionId } from "@/lib/cv/hub"
  */
 export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: FileFacts; validated: boolean; ats: { at: string; validated?: boolean } | undefined; onChangeFile: () => void; onChoose: (id: HubOptionId) => void }) {
   return (
-    <section aria-labelledby="hub-title" className="mx-auto my-auto flex w-full max-w-sm flex-col items-stretch gap-6">
+    <section aria-labelledby="hub-title" className="mx-auto my-auto flex w-full max-w-104 flex-col items-stretch gap-6">
       <div className="flex flex-col items-center gap-3 text-center">
         <VerifyIcon aria-hidden className="size-11 fill-foreground" />
         <div className="flex flex-col gap-1">

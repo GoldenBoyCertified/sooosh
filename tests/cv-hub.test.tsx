@@ -77,9 +77,9 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
     expect(desc.every((d) => d.includes("leading-snug") && d.includes("line-clamp-2"))).toBe(true)
   })
 
-  it("el menú no es ancho: la columna se limita a max-w-sm", () => {
+  it("el menú no es demasiado ancho ni angosto: la columna se limita a max-w-104 (416 px)", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    expect(html).toContain("max-w-sm")
+    expect(html).toContain("max-w-104")
     expect(html).not.toContain("max-w-md")
   })
 
