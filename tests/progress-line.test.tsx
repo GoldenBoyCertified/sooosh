@@ -67,7 +67,11 @@ describe("pantalla inicial del CV: aura, mensaje y línea de lectura", () => {
   it("el porcentaje sigue la etapa real (-1 mientras sube) y el contenido de reposo solo se desvanece (opacidad), sin desenfoque", () => {
     expect(entry).toContain('phase === "parsing" ? (work?.step ?? 0) : -1')
     expect(entry).toContain("animate={{ opacity: active ? 0 : 1 }}")
-    expect(entry).not.toMatch(/filter|blur\(/)
+    // Sin desenfoque en el contenido de reposo; la única excepción es la zona de cancelar (`data-cancel-zone`), que se vuelve vidrio esmerilado al pasar el archivo (Juan, 30-nov-2026).
+    const a = entry.indexOf("data-cancel-zone")
+    const sinZona = entry.slice(0, a) + entry.slice(entry.indexOf("</motion.div>", a))
+    expect(sinZona).not.toMatch(/filter|blur\(/)
+    expect(entry.slice(a, entry.indexOf("</motion.div>", a))).toContain("backdropFilter")
   })
   it("las frases cambian con motion (SwapText sin desenfoque) y dicen qué va a pasar; esta pantalla no promete «haz clic»", () => {
     expect(entry).toContain("<SwapText")
