@@ -81,6 +81,12 @@ describe("POST /api/cv/parse · producción (disco de solo lectura)", () => {
     user.id = "user-beto"
     expect((await call()).status).toBe(404)
   })
+  it("un archivo de más de 10 MB (subido directo, saltándose el tope del formulario) se rechaza antes de usar la IA", async () => {
+    setUploadStoreForTests(store("supabase", new Map([[`user-ana/${ID}`, Buffer.alloc(10 * 1024 * 1024 + 1)]])))
+    const r = await call()
+    expect(r.status).toBe(413)
+    expect((await r.json()).error).toMatch(/máximo/)
+  })
   it("un id inválido (../) se rechaza", async () => {
     setUploadStoreForTests(store("supabase", new Map()))
     expect((await call("../../etc/passwd")).status).toBe(400)

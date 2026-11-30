@@ -8,6 +8,7 @@ import { runCvPipeline } from "@/lib/cv/pipeline"
 import { getCurrentUser } from "@/lib/auth/session"
 import { ExtractError, extractTextFromBuffer } from "@/lib/extract"
 import { getUploadStore } from "@/lib/upload-store"
+import { formatBytes, MAX_UPLOAD_BYTES } from "@/lib/uploads"
 import { STORED_ID_RE } from "@/lib/uploads"
 
 /** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
   const store = getUploadStore()
   const file = await store.get(owner, id).catch(() => null)
   if (!file) return NextResponse.json({ error: "No encontramos el archivo. Vuelve a subirlo." }, { status: 404 })
+  // La URL firmada de la subida directa no sabe de nuestro tope (el cubo admite hasta 50 MB): se vuelve a comprobar aquí, antes de gastar IA.
+  if (file.length > MAX_UPLOAD_BYTES) return NextResponse.json({ error: `Pesa ${formatBytes(file.length)} y el máximo es ${formatBytes(MAX_UPLOAD_BYTES)}.` }, { status: 413 })
 
   const enc = new TextEncoder()
   const stream = new ReadableStream({
