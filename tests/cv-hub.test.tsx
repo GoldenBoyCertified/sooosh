@@ -69,14 +69,14 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
 
   it("la afinidad ATS es una etiqueta junto a la de estado, en la fila del título de «Optimizar para ATS»; no sobre la tarjeta del CV", () => {
     const con = renderToStaticMarkup(<CvHub file={{ ...file, ats: { percent: 69, labelText: "Mejorable", good: false } }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    expect(con.match(/Afinidad ATS/g)).toHaveLength(1)
+    expect(con.match(/>Afinidad<\/span>/g)).toHaveLength(1)
     const fila = con.match(/<div class="[^"]*flex-wrap[^"]*gap-x-2[^"]*"><div data-slot="item-title"[^>]*>Optimizar para ATS<\/div>.*?<\/div>(?=<p data-slot="item-description")/)![0]
     expect(fila).toContain("Sin optimizar")
-    expect(fila).toContain("Afinidad ATS · 69 %")
-    expect(con.indexOf("Afinidad ATS")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx")) // no sobre la tarjeta del CV
+    expect(fila).toMatch(/<span class="text-muted-foreground">Afinidad<\/span><span class="text-foreground">69 %<\/span>/) // solo el porcentaje en otro color
+    expect(con.indexOf(">Afinidad</span>")).toBeGreaterThan(con.indexOf("Juan_Buitrago_CV_ATS.docx")) // no sobre la tarjeta del CV
     expect(fila.match(/data-slot="badge"/g)).toHaveLength(2)
-    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain("Midiendo afinidad ATS")
-    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad ATS")
+    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: undefined }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).toContain("Midiendo afinidad")
+    expect(renderToStaticMarkup(<CvHub file={{ ...file, ats: null }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)).not.toContain("Afinidad")
   })
   it("título y descripción van juntos (gap-0 y leading-snug) y la descripción llega a 2 líneas como máximo", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
