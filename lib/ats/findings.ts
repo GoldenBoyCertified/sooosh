@@ -20,12 +20,3 @@ export function summarizeFindings(rules: (Pick<RuleDef, "id" | "group" | "title"
     .sort((a, b) => ORDER.indexOf(a.weight) - ORDER.indexOf(b.weight))
   return { fail, ok: applicable.length - fail.length, total: applicable.length }
 }
-
-/**
- * Lo que cambió entre el archivo ORIGINAL y la versión ATS generada, punto por punto: lo que el original no cumplía y la versión nueva ya cumple (`fixed`) y lo que sigue sin cumplirse (`pending`).
- * Solo se comparan los puntos que fallaban en el original: sirve para el resumen «Lo que cambiamos» (Juan, 30-nov-2026).
- */
-export function changesSummary(originalFail: Finding[], newFail: Finding[]): { fixed: Finding[]; pending: Finding[] } {
-  const still = new Set(newFail.map((f) => f.id))
-  return { fixed: originalFail.filter((f) => !still.has(f.id)), pending: originalFail.filter((f) => still.has(f.id)) }
-}

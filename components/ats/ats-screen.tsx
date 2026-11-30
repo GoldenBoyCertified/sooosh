@@ -4,9 +4,7 @@ import { useRef, useState } from "react"
 import { CheckIcon, DownloadIcon } from "lucide-react"
 import { LayoutGroup } from "motion/react"
 import { toast } from "sonner"
-import { AtsChanges } from "@/components/ats/ats-changes"
 import { AtsContext, AtsHero } from "@/components/ats/ats-context"
-import { AtsResult } from "@/components/ats/ats-result"
 import { AtsStages } from "@/components/ats/ats-stages"
 import { isBusy, useAtsGeneration } from "@/components/ats/use-ats-generation"
 import { useOriginalFindings } from "@/components/ats/use-original-findings"
@@ -20,7 +18,6 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { renderSavedAtsClient, saveBlob, type AtsBundle } from "@/lib/ats/client"
 import { ATS_FORMAT_OPTIONS, generatedFile, type AtsFormat } from "@/lib/ats/files"
-import type { AtsNotes } from "@/lib/ats/saved"
 import type { VerifyView } from "@/lib/ats/verify"
 import type { CV } from "@/lib/schemas/cv"
 
@@ -30,7 +27,7 @@ import type { CV } from "@/lib/schemas/cv"
  *  · en reposo: título con la afinidad del archivo original, qué es un ATS, la tarjeta del CV, «Generar versión ATS» y «Lo que le falta a tu CV»;
  *  · al generar: «Lo que le falta» desaparece hacia abajo con desenfoque, los pasos del proceso aparecen DEBAJO de la tarjeta del CV y el botón pasa a «Cancelar» (peligro, en el mismo sitio);
  *    todo con `FlowBlock`: los bloques se deslizan a su nueva posición con el resorte suave en vez de saltar;
- *  · al terminar: el mismo título con la afinidad NUEVA y, de descripción, el aviso (disclaimer); debajo, la verificación y las descargas.
+ *  · al terminar: el título pasa a «Tu versión ATS está lista» con la afinidad NUEVA y, de descripción, el aviso (disclaimer); la tarjeta muestra el archivo con su desplegable y debajo van los dos botones.
  */
 export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, ats, cvFile, onBack, onChangeFile }: {
   /** cuándo se validó este CV: la versión guardada en la cuenta solo se muestra si salió de esa validación */
@@ -59,7 +56,6 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
   const fresh = phase.k === "verified" || phase.k === "ready" ? phase.bundle : null
   const view: VerifyView | null = phase.k === "verified" ? phase.view : phase.k === "saved" ? phase.info.view : null
   const meta = fresh ? { pdfName: fresh.pdf.name, docxName: fresh.docx.name, pages: fresh.pages } : phase.k === "saved" ? phase.info : null
-  const notes: AtsNotes | null = fresh ?? (phase.k === "saved" ? phase.info.notes : null)
   const picked = meta ? generatedFile(meta, format) : null
   // Con la versión verificada, el título lleva la afinidad NUEVA y la descripción pasa a ser el aviso.
   const heroAts = view ? { percent: view.percent } : ats
@@ -94,7 +90,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
       <LayoutGroup>
         {/* Durante el análisis el título y su descripción no aportan: se ocultan colapsando su alto, muy suave, y vuelven al terminar (con la afinidad nueva) o al cancelar. */}
         <FlowCollapse show={!busy}>
-          <AtsHero ats={heroAts} description={view?.disclaimer} fromPercent={fromPercent} />
+          <AtsHero ats={heroAts} ready={!!view} description={view?.disclaimer} fromPercent={fromPercent} />
         </FlowCollapse>
         <FlowBlock>
           {picked ? (
@@ -135,6 +131,11 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
                     <Button variant="outline" onClick={start}>
                       Generar nueva versión
                     </Button>
+                    {phase.k === "ready" && (
+                      <Button variant="ghost" className="text-muted-foreground" onClick={() => reverify(phase.bundle)}>
+                        Verificar de nuevo
+                      </Button>
+                    )}
                     <Button disabled={downloading} onClick={() => void download()}>
                       {downloading ? <Spinner data-icon="inline-start" /> : <DownloadIcon data-icon="inline-start" aria-hidden />}
                       Descargar {picked.label}
@@ -155,19 +156,13 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
                 </Button>
               </div>
             )}
-            <AtsResult notes={notes} onReverify={phase.k === "ready" ? () => reverify(phase.bundle) : undefined} />
           </section>
         </FlowBlock>
-        {/* «Lo que le falta a tu CV» solo se ve en reposo: al generar se desvanece hacia abajo y vuelve si se cancela. Con la versión verificada (o la guardada), en su lugar va «Lo que cambiamos». */}
+        {/* «Lo que le falta a tu CV» solo se ve en reposo: al generar se desvanece hacia abajo y vuelve si se cancela.  */}
         <FlowPresence>
           {(phase.k === "idle" || phase.k === "error") && (
             <FlowBlock presence key="falta">
               <AtsContext state={original} />
-            </FlowBlock>
-          )}
-          {view && (
-            <FlowBlock presence key="cambios">
-              <AtsChanges original={original} view={view} />
             </FlowBlock>
           )}
         </FlowPresence>

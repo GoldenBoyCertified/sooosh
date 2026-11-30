@@ -1,11 +1,11 @@
+import { readFileSync } from "node:fs"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { AtsHero } from "@/components/ats/ats-context"
-import { AtsResult } from "@/components/ats/ats-result"
 import { AtsStages } from "@/components/ats/ats-stages"
+import { atsHeroTitle } from "@/lib/ats/hero"
 import { isBusy, stageLabels, VERIFY_STAGE } from "@/components/ats/use-ats-generation"
 import { DISCLAIMER } from "@/lib/ats/verify"
-import type { AtsNotes } from "@/lib/ats/saved"
 import type { AtsBundle } from "@/lib/ats/client"
 import type { VerifyView } from "@/lib/ats/verify"
 
@@ -54,24 +54,18 @@ describe("título y descripción al terminar de generar", () => {
   })
 })
 
-describe("resultado de la versión ATS: solo avisos (lo demás salió o se movió)", () => {
-  const noop = () => {}
-  const notes: AtsNotes = { summary: null, summaryFromCv: true, summaryReason: null, warnings: ["Aviso de prueba"] }
-  it("sin versión no muestra nada", () => {
-    expect(renderToStaticMarkup(<AtsResult notes={null} />)).toBe("")
+describe("título al terminar de generar: «Tu versión ATS está lista» con el porcentaje", () => {
+  it("lo dice el título y el aviso sigue siendo la descripción", () => {
+    expect(atsHeroTitle({ percent: 94 }, true)).toBe("Tu versión ATS está lista: 94 %")
+    expect(atsHeroTitle({ percent: 69 })).toBe("Afinidad ATS: 69 %")
+    const html = renderToStaticMarkup(<AtsHero ats={{ percent: 94 }} ready description={view.disclaimer} />)
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Tu versión ATS está lista: 94 %")
+    expect(html).toContain(DISCLAIMER)
   })
-  it("«Tu versión ATS está lista» y los avisos; ya NO muestra las verificaciones por grupos, «Así te lee un ATS», los consejos ni las filas de descarga", () => {
-    const html = renderToStaticMarkup(<AtsResult notes={notes} />)
-    expect(html).toContain("Tu versión ATS está lista")
-    expect(html).toContain("Aviso de prueba")
-    for (const quitado of ["Secciones", "por revisar", "Así te lee un ATS", "Consejos para tu CV", "Un lector automático recupera", "Descargar PDF", "Descargar Word", "94 %", DISCLAIMER]) expect(html).not.toContain(quitado)
-    expect(html).not.toContain("Verificar de nuevo")
-  })
-  it("el resumen de la IA y la falta de resumen se avisan igual que antes", () => {
-    expect(renderToStaticMarkup(<AtsResult notes={{ ...notes, summary: "Diseñadora con 5 años…", summaryFromCv: false }} />)).toContain("El resumen lo propuso la IA local")
-    expect(renderToStaticMarkup(<AtsResult notes={{ summary: null, summaryFromCv: false, summaryReason: "sin-ia", warnings: [] }} />)).toContain("no se pudo redactar uno sin inventar datos")
-  })
-  it("si la verificación falló, se puede reintentar solo la verificación", () => {
-    expect(renderToStaticMarkup(<AtsResult notes={notes} onReverify={noop} />)).toContain("Verificar de nuevo")
+  it("el bloque de resultados de abajo (encabezado, avisos y «Lo que cambiamos») ya no existe", () => {
+    expect(() => readFileSync("components/ats/ats-result.tsx", "utf8")).toThrow()
+    expect(() => readFileSync("components/ats/ats-changes.tsx", "utf8")).toThrow()
+    const screen = readFileSync("components/ats/ats-screen.tsx", "utf8")
+    for (const t of ["AtsResult", "AtsChanges", "Lo que cambiamos", "Tu versión ATS está lista</p>"]) expect(screen, t).not.toContain(t)
   })
 })

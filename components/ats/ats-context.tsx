@@ -11,7 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { StagesTrace } from "@/components/ats/ats-stages"
 import type { OriginalState } from "@/components/ats/use-original-findings"
 import { ORIGINAL_STAGES } from "@/lib/ats/client"
-import { atsHeroTitle } from "@/lib/ats/hero"
+import { atsHeroTitle, READY_LABEL } from "@/lib/ats/hero"
 import { token } from "@/lib/design-tokens"
 import type { Finding, Findings } from "@/lib/ats/findings"
 import { cn } from "cn"
@@ -111,7 +111,7 @@ function FindingsList({ findings }: { findings: Findings }) {
  * sus dígitos entran, y cuando cambia de 69 a 97 los dígitos giran desde el viejo hasta el nuevo; `fromPercent` es el valor con el que se arranca al volver a mostrarse tras ocultarse. Los textos que
  * cambian (midiendo, sin medida, descripción) se reemplazan con `SwapText` (desenfoque + desplazamiento).
  */
-export function AtsHero({ ats, description, fromPercent }: { ats: { percent: number } | null | undefined; /** sustituye a «qué es un ATS» (el aviso de la versión generada) */ description?: string; /** el porcentaje con el que arrancar el efecto (el que se veía antes de ocultarse el título) */ fromPercent?: number }) {
+export function AtsHero({ ats, ready = false, description, fromPercent }: { ats: { percent: number } | null | undefined; /** ya hay una versión ATS generada: el título dice «Tu versión ATS está lista» */ ready?: boolean; /** sustituye a «qué es un ATS» (el aviso de la versión generada) */ description?: string; /** el porcentaje con el que arrancar el efecto (el que se veía antes de ocultarse el título) */ fromPercent?: number }) {
   const title = atsHeroTitle(ats)
   const text = description ?? `${ATS_EXPLAINER.body} ${ATS_EXPLAINER.note}`
   return (
@@ -119,7 +119,7 @@ export function AtsHero({ ats, description, fromPercent }: { ats: { percent: num
       <h2 className={token("display-title")}>
         {ats ? (
           <>
-            Afinidad ATS: <PopNumber value={String(ats.percent)} from={fromPercent === undefined ? undefined : String(fromPercent)} /> %
+            <SwapText id={ready ? "lista" : "afinidad"}>{ready ? READY_LABEL : "Afinidad ATS:"}</SwapText> <PopNumber value={String(ats.percent)} from={fromPercent === undefined ? undefined : String(fromPercent)} /> %
           </>
         ) : (
           <SwapText id={title}>{title}</SwapText>

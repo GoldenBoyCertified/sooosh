@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { atsNotes, isCurrentVersion, savedInfo, type SavedAtsVersion } from "@/lib/ats/saved"
+import { isCurrentVersion, savedInfo, type SavedAtsVersion } from "@/lib/ats/saved"
 import type { AtsDoc } from "@/lib/ats/model"
 import type { VerifyView } from "@/lib/ats/verify"
 
@@ -24,27 +24,6 @@ const doc = (over: Partial<AtsDoc> = {}): AtsDoc =>
     ...over,
   }) as unknown as AtsDoc
 
-describe("versión guardada: avisos sacados del documento", () => {
-  it("resumen de la IA: lo avisa; cargos abreviados y resumen recortado, también; el resto de avisos no", () => {
-    const n = atsNotes(doc())
-    expect(n.summary).toBe("Diseñadora de producto con 5 años.")
-    expect(n.summaryFromCv).toBe(false)
-    expect(n.warnings).toEqual(["Se escribió «Sr.» como «Senior»."])
-  })
-  it("resumen del propio CV: no hay resumen de IA que avisar", () => {
-    const n = atsNotes(doc({ summarySource: "cv" }))
-    expect(n.summary).toBeNull()
-    expect(n.summaryFromCv).toBe(true)
-  })
-  it("sin resumen: queda el motivo para avisar que no se inventó uno", () => {
-    const n = atsNotes(doc({ summarySource: "none", sections: [] }))
-    expect(n.summary).toBeNull()
-    expect(n.summaryFromCv).toBe(false)
-    expect(n.summaryReason).toBe("no-disponible")
-    expect(atsNotes(doc({ summarySource: "none", sections: [] }), "sin-ia").summaryReason).toBe("sin-ia")
-  })
-})
-
 describe("versión guardada: vigencia y lo que recibe el navegador", () => {
   const view = { percent: 100, validated: true, label: "listo", labelText: "Listo para ATS", disclaimer: "d", groups: [], tips: [], findings: { fail: [], ok: 3, total: 3 } } as unknown as VerifyView
   const v: SavedAtsVersion = { generatedAt: "2026-11-30T20:00:00.000Z", cvValidatedAt: "2026-11-26T10:00:00.000Z", doc: doc(), pdfName: "Ana-Perez.pdf", docxName: "Ana-Perez.docx", pages: 2, view }
@@ -56,9 +35,8 @@ describe("versión guardada: vigencia y lo que recibe el navegador", () => {
   })
   it("al navegador NO le llega el documento (se queda en el servidor): solo nombres, páginas, resultado y avisos", () => {
     const info = savedInfo(v)
-    expect(Object.keys(info).sort()).toEqual(["cvValidatedAt", "docxName", "generatedAt", "notes", "pages", "pdfName", "view"])
+    expect(Object.keys(info).sort()).toEqual(["cvValidatedAt", "docxName", "generatedAt", "pages", "pdfName", "view"])
     expect(JSON.stringify(info)).not.toContain("Bogotá | ana@x.com") // el contacto del documento no viaja
-    expect(info.notes.warnings).toHaveLength(1)
   })
 })
 

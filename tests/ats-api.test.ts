@@ -97,12 +97,8 @@ describe("verificar la versión ATS (cliente + ruta)", () => {
     expect(view.groups.map((g) => g.label)).toEqual(["Archivo y estructura", "Tipografía y márgenes", "Secciones y orden", "Datos de contacto", "Experiencia y educación", "Contenido fiel a tu CV"])
     expect(view.groups.every((g) => g.status === "ok")).toBe(true)
     expect(view.formats.map((f) => f.format)).toEqual(["pdf", "docx"])
-    expect(Object.keys(view).sort()).toEqual(["disclaimer", "findings", "formats", "groups", "label", "labelText", "percent", "readRate", "readback", "tips", "validated"])
-    // `findings` (30-nov-2026) lleva los identificadores de regla de los puntos que fallan SOLO para compararlos con los del archivo original («Lo que cambiamos»); un CV generado por nosotros no falla ninguno.
-    expect(view.findings).toMatchObject({ fail: [] })
-    expect(view.findings.total).toBeGreaterThan(0)
-    // el resto de la vista sigue sin el detalle de las reglas
-    expect(JSON.stringify({ ...view, findings: undefined })).not.toMatch(/ATS-[A-Z]\d/)
+    expect(Object.keys(view).sort()).toEqual(["disclaimer", "formats", "groups", "label", "labelText", "percent", "readRate", "readback", "tips", "validated"])
+    expect(JSON.stringify(view)).not.toMatch(/ATS-[A-Z]\d/)
     expect(view.disclaimer).toMatch(/no garantiza/)
   }, 90_000)
 

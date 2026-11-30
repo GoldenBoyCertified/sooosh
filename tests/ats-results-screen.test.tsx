@@ -2,20 +2,14 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it, vi } from "vitest"
-import { AtsChanges } from "@/components/ats/ats-changes"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import { PageShell } from "@/components/common/page-shell"
 import { ATS_FORMAT_OPTIONS, generatedFile } from "@/lib/ats/files"
-import { changesSummary, summarizeFindings, type Finding } from "@/lib/ats/findings"
-import { ATS_RULES } from "@/lib/ats/rules"
-import { combineReports, type AtsReport, type VerifyView } from "@/lib/ats/verify"
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
 const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8")
-const rule = (id: string) => ATS_RULES.find((r) => r.id === id)!
 const noop = () => {}
 
-const finding = (id: string): Finding => summarizeFindings([{ ...rule(id), status: "fail" }]).fail[0]
 
 describe("1 · la tarjeta del CV con un desplegable para elegir el tipo de archivo", () => {
   it("con `format`: en el extremo derecho hay un desplegable (PDF / Word) y NO la «x» de cambiar", () => {
@@ -69,58 +63,25 @@ describe("2 · dos botones debajo de la tarjeta: generar nueva versión y descar
     expect(screen).toContain('format={{ value: format, options: ATS_FORMAT_OPTIONS')
   })
   it("las filas de descarga de antes ya no existen", () => {
-    expect(read("components/ats/ats-result.tsx")).not.toMatch(/Attachment|DownloadIcon|saveBlob/)
+    expect(read("components/ats/ats-screen.tsx")).not.toMatch(/AttachmentTrigger|Descargar Word"/)
   })
 })
 
 describe("3 · bloques de texto quitados", () => {
   it("ya no se muestran las verificaciones por grupos, «Así te lee un ATS» ni los consejos", () => {
-    const result = read("components/ats/ats-result.tsx")
-    for (const t of ["Así te lee un ATS", "Consejos para tu CV", "Un lector automático recupera", "g.label", "readback", "tips"]) expect(result, t).not.toContain(t)
+    const screen = read("components/ats/ats-screen.tsx")
+    for (const t of ["Así te lee un ATS", "Consejos para tu CV", "Un lector automático recupera", "g.label", "readback", "tips"]) expect(screen, t).not.toContain(t)
   })
 })
 
-describe("5 · «Lo que cambiamos»: punto por punto, en la cápsula de borde gris suave", () => {
-  const original = { k: "ready" as const, findings: summarizeFindings([{ ...rule("ATS-F3"), status: "fail" }, { ...rule("ATS-S1"), status: "fail" }, { ...rule("ATS-T1"), status: "fail" }, { ...rule("ATS-F1"), status: "pass" }]) }
-  const view = (failIds: string[]) => ({ findings: summarizeFindings(ATS_RULES.map((r) => ({ ...r, status: failIds.includes(r.id) ? ("fail" as const) : ("pass" as const) }))) }) as unknown as VerifyView
-  it("compara por regla lo que el original no cumplía con lo que cumple la versión nueva", () => {
-    const r = changesSummary([finding("ATS-F3"), finding("ATS-S1"), finding("ATS-T1")], [finding("ATS-T1")])
-    expect(r.fixed.map((f) => f.id)).toEqual(["ATS-F3", "ATS-S1"])
-    expect(r.pending.map((f) => f.id)).toEqual(["ATS-T1"])
-  })
-  it("si se corrigió todo: lo dice y cada punto lleva «Corregido»", () => {
-    const html = renderToStaticMarkup(<AtsChanges original={original} view={view([])} />)
-    expect(html).toContain("Lo que cambiamos")
-    expect(html).toContain("Corregimos los 3 puntos de formato que tu archivo original no cumplía.")
-    expect(html.match(/Corregido/g)).toHaveLength(3)
-    expect(html).not.toContain("Sigue pendiente")
-  })
-  it("si algo sigue pendiente: lo marca primero y con su arreglo", () => {
-    const html = renderToStaticMarkup(<AtsChanges original={original} view={view(["ATS-T1"])} />)
-    expect(html).toContain("Corregimos 2 de los 3 puntos")
-    expect(html).toContain("Sigue pendiente")
-    expect(html.indexOf("Sigue pendiente")).toBeLessThan(html.indexOf("Corregido"))
-    expect(html).toContain(rule("ATS-T1").fix)
-  })
-  it("va en la misma cápsula (borde gris suave) que «Lo que le falta a tu CV»", () => {
-    const html = renderToStaticMarkup(<AtsChanges original={original} view={view([])} />)
-    expect(html).toMatch(/<section aria-labelledby="ats-changes"[^>]*class="[^"]*rounded-2xl border p-4 md:p-6/)
-  })
-  it("sin informe del original (imagen, CV reabierto) o sin nada que corregir, no se muestra", () => {
-    expect(renderToStaticMarkup(<AtsChanges original={{ k: "none" }} view={view([])} />)).toBe("")
-    expect(renderToStaticMarkup(<AtsChanges original={{ k: "loading", stage: 0 }} view={view([])} />)).toBe("")
-    expect(renderToStaticMarkup(<AtsChanges original={{ k: "ready", findings: { fail: [], ok: 5, total: 5 } }} view={view([])} />)).toBe("")
-  })
-  it("va DEBAJO de los botones y solo con la versión verificada", () => {
+describe("5 · debajo de los botones ya no hay encabezado, avisos ni «Lo que cambiamos» (Juan, 30-nov-2026)", () => {
+  it("la pantalla termina en los botones: el resto del bloque de resultados se quitó", () => {
     const screen = read("components/ats/ats-screen.tsx")
-    expect(screen.indexOf("Descargar {picked.label}")).toBeLessThan(screen.indexOf("<AtsChanges"))
-    expect(screen).toMatch(/\{view && \(\s*<FlowBlock presence key="cambios">\s*<AtsChanges original=\{original\} view=\{view\}/)
+    for (const t of ["Lo que cambiamos", "AtsChanges", "AtsResult", "ats-changes", "ats-result"]) expect(screen, t).not.toContain(t)
   })
-  it("la verificación del PDF y del Word se une: un punto falla si falla en cualquiera", () => {
-    const mk = (status: "pass" | "fail"): AtsReport => ({ percent: 90, rawPercent: 90, capped: false, label: "casi", labelText: "Casi", earned: 1, possible: 1, rules: [{ ...rule("ATS-F3"), status, detail: "" }, { ...rule("ATS-S1"), status: "pass", detail: "" }], tips: [], readRate: null, readback: [], counts: { pass: 1, fail: 0, na: 0 }, file: { format: "pdf", fileName: "a", bytes: 1, pages: 1, fonts: [], bodySize: null }, disclaimer: "d" }) as unknown as AtsReport
-    const v = combineReports([mk("pass"), mk("fail")])
-    expect(v.findings.fail.map((f) => f.id)).toEqual(["ATS-F3"])
-    expect(v.findings.total).toBe(2) // una regla por id, no una por archivo
+  it("si la verificación falla (ready), queda el reintento junto a los botones", () => {
+    const screen = read("components/ats/ats-screen.tsx")
+    expect(screen).toMatch(/\{phase\.k === "ready" && \(\s*<Button variant="ghost"[^>]*onClick=\{\(\) => reverify\(phase\.bundle\)\}>\s*Verificar de nuevo/)
   })
 })
 
