@@ -1700,3 +1700,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - La zona punteada «¿Te equivocaste de archivo?» (`data-cancel-zone`, `components/wizard/entry-screen.tsx`) sube de `bottom-6` a **`bottom-40`** (el Dock del Mac la tapaba) y se hace más discreta: más baja (`h-20`), más angosta (`max-w-sm`), borde de 1 px con trazo tenue (`border-muted-foreground/20`) y textos atenuados.
 - **Blur + motion al pasar el archivo por esa zona:** se levanta `MOTION.offset` px, el fondo se desenfoca (`backdropFilter: blur(MOTION.blur)`, vidrio esmerilado) con `TRANSITION_IN`, el trazo se aclara y la frase cambia con `SwapText` (desenfoque + desplazamiento). Con «reducir movimiento» no hay desplazamiento ni desenfoque.
 - Verificado: lint, `tsc`, pruebas. **NO verificado en pantalla** (revisión de Juan): arrastrar un archivo y pasarlo por la zona, en escritorio y en 375 px.
+
+### «Optimizar para ATS» a pantalla completa, con la barra de «volver» (30-nov-2026, pedido de Juan)
+- La pantalla que se abre al tocar la tarjeta «Optimizar para ATS» del menú: **todo centrado** (horizontal y verticalmente, `max-w-104`), con **la tarjeta del CV del inicio** arriba (`CvFileCard`, sin la línea de afinidad) y el bloque de optimización (`AtsVersion`) debajo.
+- **Barra superior reutilizada:** el mismo `StickyHeader` de Ajustes y Notificaciones (ícono ← «Volver», ghost, y el título «Optimizar para ATS»). Mientras está abierta, el asistente quita su cabecera y sus márgenes (`onBare` de `StepProfile` → `bare` en `Wizard`) y la recupera al volver al menú.
+- Pruebas nuevas en `tests/ats-screen.test.ts`. **NO verificado en pantalla**: revisión de Juan (escritorio y 375 px; que la barra y el centrado coincidan con Ajustes).

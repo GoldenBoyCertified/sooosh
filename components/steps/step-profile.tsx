@@ -15,6 +15,8 @@ import { clearSearchProfile, getSearchProfile, refreshSearchProfile, setOriginal
 import { CvHub } from "@/components/cv/cv-hub"
 import { AtsVersion } from "@/components/jobs/ats-version"
 import { ArrowLeftIcon } from "lucide-react"
+import { StickyHeader } from "@/components/common/sticky-header"
+import { CvFileCard } from "@/components/cv/cv-file-card"
 import { cvFileDetail } from "@/components/cv/cv-file-card"
 import { STAGES } from "@/lib/cv/stages"
 import type { UploadedFile } from "@/lib/uploads"
@@ -52,6 +54,7 @@ export function StepProfile({
   home = false,
   onGoHome,
   onStartValidation,
+  onBare,
 }: {
   /** mostrar la pantalla de inicio con el CV adjunto aunque aún no esté validado */
   home?: boolean
@@ -59,6 +62,8 @@ export function StepProfile({
   onGoHome?: () => void
   /** salir del inicio y empezar a validar */
   onStartValidation?: () => void
+  /** pantalla completa sin la cabecera de la app (la de «Optimizar para ATS» trae su propia barra con «volver»): el asistente quita su cabecera y sus márgenes mientras sea `true` */
+  onBare?: (bare: boolean) => void
   onContinue?: () => void
   validated?: boolean
   onValidated?: (all: boolean) => void
@@ -97,6 +102,11 @@ export function StepProfile({
   }, [atsKey])
   // Qué se ve con el CV ya leído: el menú «¿Qué quieres hacer?» (siempre al llegar), la validación de los datos o la optimización ATS. El `home` del asistente (logo, «Salir») fuerza el menú.
   const [view, setView] = useState<"hub" | "validate" | "ats">("hub")
+  const bare = !!data && !home && view === "ats"
+  useEffect(() => {
+    onBare?.(bare)
+    return () => onBare?.(false)
+  }, [bare, onBare])
   /** Al terminar la validación se marca el CV como validado en el perfil guardado; si la persona vuelve atrás, se quita la marca. */
   const onValid = useCallback(
     (all: boolean) => {
@@ -225,13 +235,23 @@ export function StepProfile({
             }}
           />
         ) : view === "ats" ? (
-          <section aria-label="Optimizar para ATS" className="mx-auto my-auto flex w-full max-w-md flex-col gap-6">
-            <Button variant="ghost" size="sm" className="self-start text-muted-foreground" onClick={() => setView("hub")}>
-              <ArrowLeftIcon data-icon="inline-start" />
-              Volver
-            </Button>
-            <AtsVersion key={saved?.updatedAt} cv={data.cv} sourceText={data.sourceText} savedExtras={saved?.extras} />
-          </section>
+          // Misma barra superior que Ajustes y Notificaciones (`StickyHeader` con «volver» y el título), sin la cabecera de la app; todo centrado, con la tarjeta del CV de la pantalla de inicio.
+          <div className="flex flex-1 flex-col">
+            <StickyHeader>
+              <div className="mx-auto flex w-full max-w-4xl items-center gap-1 px-4 py-3 sm:px-6">
+                <Button variant="ghost" size="icon" aria-label="Volver" onClick={() => setView("hub")}>
+                  <ArrowLeftIcon aria-hidden />
+                </Button>
+                <h1 className="px-1 text-sm font-medium">Optimizar para ATS</h1>
+              </div>
+            </StickyHeader>
+            <section aria-label="Optimizar para ATS" className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+              <div className="flex w-full max-w-104 flex-col gap-6">
+                <CvFileCard file={{ ...fileFacts, ats: null }} onChange={reset} />
+                <AtsVersion key={saved?.updatedAt} cv={data.cv} sourceText={data.sourceText} savedExtras={saved?.extras} />
+              </div>
+            </section>
+          </div>
         ) : (
           <ValidationFlow
             cv={data.cv}

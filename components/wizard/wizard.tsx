@@ -65,6 +65,8 @@ function Shell() {
   const [validatedState, setValidated] = useState(false)
   // Pantalla de inicio con el CV adjunto (se llega con «Salir» de la validación o con el logo); sirve aunque el CV aún no esté validado.
   const [home, setHome] = useState(false)
+  // Pantalla completa de «Optimizar para ATS»: trae su propia barra superior con «volver», así que se quita la cabecera de la app y los márgenes del asistente.
+  const [bare, setBare] = useState(false)
   const validated = validatedState || !!stored?.validatedAt
   // Si se empieza de nuevo (cambiar de CV, subir otro), el inicio ya no aplica: no debe reaparecer al terminar la nueva lectura.
   if (phase !== "review" && home) setHome(false)
@@ -221,16 +223,16 @@ function Shell() {
   return (
     <div className="relative flex min-h-dvh flex-col">
       <SkipLink />
-      <AppHeader actions={headerActions} />
+      {!bare && <AppHeader actions={headerActions} />}
 
       <main id="contenido" ref={mainRef} tabIndex={-1} className="flex flex-1 flex-col outline-none">
-        <div className={`mx-auto w-full px-6 ${isProfile ? "flex flex-1 flex-col py-4" : "max-w-xl pt-4 pb-32"}`}>
+        <div className={`mx-auto w-full ${bare ? "flex flex-1 flex-col" : `px-6 ${isProfile ? "flex flex-1 flex-col py-4" : "max-w-xl pt-4 pb-32"}`}`}>
           {!isProfile && <p className="pb-6 text-xs text-muted-foreground" aria-label={`Paso ${step + 1} de ${STEPS.length}: ${STEPS[step].label}`}>
             {step + 1} de {STEPS.length} · {STEPS[step].label}
           </p>}
           <AiStage className={isProfile ? "flex flex-1 flex-col" : undefined} innerClassName={isProfile ? "flex flex-1 flex-col" : undefined} working={!!work} messages={work?.messages ?? []} step={work?.step ?? 0} onCancel={work?.onCancel}>
             <StepTransition id={step} className={isProfile ? "flex flex-1 flex-col" : undefined}>
-              {step === 0 && <StepProfile initial={profile} onPhase={setPhase} onChange={setProfile} validated={validated} onValidated={setValidated} onContinue={next} home={home} onGoHome={() => setHome(true)} onStartValidation={() => setHome(false)} />}
+              {step === 0 && <StepProfile initial={profile} onPhase={setPhase} onChange={setProfile} validated={validated} onValidated={setValidated} onContinue={next} home={home} onGoHome={() => setHome(true)} onStartValidation={() => setHome(false)} onBare={setBare} />}
               {step === 1 && <StepOffer value={offer} onChange={setOffer} />}
               {step === 2 && <StepAnalysis cv={profile?.cv ?? null} offer={offerValue} cvLanguage={profile?.diagnosis?.language} value={match} onChange={setMatch} />}
               {step === 3 && <StepReview cv={profile?.cv ?? null} guard={guard} offer={offerValue} match={matchReady(match, profile?.cv ?? null, offerValue) ? match!.result : null} style={profile?.diagnosis ? styleSentence(profile.diagnosis) : undefined} value={review} onChange={setReview} />}
