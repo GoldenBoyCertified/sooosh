@@ -1,11 +1,11 @@
 "use client"
 
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import type { FileFacts } from "@/components/cv/validation-flow"
 import { VerifyIcon } from "@/components/cv/verify-icon"
-import { Badge } from "@/components/ui/badge"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { hubOptions, type HubOptionId } from "@/lib/cv/hub"
 
 /**
@@ -34,7 +34,7 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
           </div>
         </div>
       </section>
-      <section aria-labelledby="hub-title" className="flex min-h-80 flex-col justify-center rounded-2xl border bg-background p-4 md:p-6">
+      <section aria-labelledby="hub-title" className="flex min-h-80 flex-col justify-center p-4 md:p-6">
         <div className="mx-auto flex w-full max-w-md flex-col gap-6">
           <div className="flex flex-col gap-1">
             <h2 id="hub-title" className="text-base leading-snug font-medium">
@@ -42,24 +42,31 @@ export function CvHub({ file, validated, ats, onChangeFile, onChoose }: { file: 
             </h2>
             <p className="text-sm leading-snug text-muted-foreground">Elige por dónde empezar: puedes hacer las tres cosas, en el orden que quieras.</p>
           </div>
-          <ItemGroup className="gap-2">
-            {hubOptions({ validated, ats }).map((o) => (
-              <Item key={o.id} variant="outline" className="min-h-11 cursor-pointer hover:bg-muted/50" render={<button type="button" onClick={() => onChoose(o.id)} />}>
-                <ItemContent>
-                  <ItemTitle>{o.title}</ItemTitle>
-                  <ItemDescription>{o.description}</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  {o.status && (
-                    <Badge variant={o.status.done ? "default" : "outline"}>
-                      {o.status.done && <CheckIcon data-icon="inline-start" />}
-                      {o.status.text}
-                    </Badge>
-                  )}
-                  <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />
-                </ItemActions>
-              </Item>
-            ))}
+          {/* Sin bordes: una línea entre opciones. Cada fila lleva un botón de radio que es solo un indicador: apagado y deshabilitado mientras la acción no se completó, marcado y activo cuando sí
+              (el radio no se toca; toda la fila es el botón, con un `after` que la cubre). «Continuar con una oferta» no es algo que se complete aquí: su radio queda siempre apagado. */}
+          <ItemGroup className="gap-0">
+            {hubOptions({ validated, ats }).map((o, i) => {
+              const done = !!o.status?.done
+              return (
+                <div key={o.id}>
+                  {i > 0 && <ItemSeparator className="my-0" />}
+                  <Item className="relative min-h-11 gap-3 px-0 py-3 hover:bg-muted/30">
+                    <RadioGroup value={done ? o.id : ""} className="w-auto" aria-hidden>
+                      <RadioGroupItem value={o.id} disabled={!done} tabIndex={-1} className="pointer-events-none" aria-label={`${o.title}: ${o.status?.text ?? "pendiente"}`} />
+                    </RadioGroup>
+                    <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left outline-none after:absolute after:inset-0 focus-visible:underline" onClick={() => onChoose(o.id)}>
+                      <ItemContent className="gap-0">
+                        <ItemTitle>{o.title}</ItemTitle>
+                        <ItemDescription className="line-clamp-none leading-snug">{o.description}</ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />
+                      </ItemActions>
+                    </button>
+                  </Item>
+                </div>
+              )
+            })}
           </ItemGroup>
         </div>
       </section>

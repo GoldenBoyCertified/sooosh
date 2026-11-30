@@ -31,19 +31,35 @@ describe("opciones tras subir el CV", () => {
 })
 
 describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
-  it("muestra la tarjeta del CV y las tres opciones como botones", () => {
+  it("muestra la tarjeta del CV y las tres opciones como botones, sin badges de estado", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
     expect(html).toContain("¿Qué quieres hacer con tu CV?")
     expect(html).toContain("Juan_Buitrago_CV_ATS.docx")
     for (const t of ["Optimizar para ATS", "Validar mis datos", "Continuar con una oferta"]) expect(html).toContain(t)
-    expect(html.match(/<button[^>]*type="button"/g)!.length).toBeGreaterThanOrEqual(3)
-    expect(html).toContain("Sin optimizar")
-    expect(html).toContain("Sin validar")
+    expect(html.match(/<button[^>]*class="[^"]*text-left[^"]*"/g)!).toHaveLength(3)
+    expect(html).not.toContain('data-slot="badge"')
   })
-  it("con todo hecho muestra los sellos de «hecho»", () => {
+  it("sin nada hecho: tres radios apagados y deshabilitados", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    const radios = html.match(/<span[^>]*role="radio"[^>]*>/g)!
+    expect(radios).toHaveLength(3)
+    expect(radios.every((r) => r.includes('aria-checked="false"') && r.includes('aria-disabled="true"'))).toBe(true)
+  })
+  it("con ATS y validación hechos: esos dos radios quedan marcados y activos; el de la oferta sigue apagado", () => {
     const html = renderToStaticMarkup(<CvHub file={file} validated ats={{ at: "x", validated: true }} onChangeFile={noop} onChoose={noop} />)
-    expect(html).toContain("Optimizado para ATS")
-    expect(html).toContain("Validado")
-    expect(html).not.toContain("Sin validar")
+    const radios = html.match(/<span[^>]*role="radio"[^>]*>/g)!
+    expect(radios[0]).toContain('aria-checked="true"')
+    expect(radios[0]).not.toContain("aria-disabled")
+    expect(radios[1]).toContain('aria-checked="true"')
+    expect(radios[2]).toContain('aria-checked="false"')
+    expect(radios[2]).toContain('aria-disabled="true"')
+    expect(html).toContain("Optimizar para ATS: Optimizado para ATS")
+    expect(html).toContain("Validar mis datos: Validado")
+  })
+  it("no hay bordes en las opciones ni en el panel, y hay líneas entre las opciones", () => {
+    const html = renderToStaticMarkup(<CvHub file={file} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
+    expect(html).not.toMatch(/data-slot="item"[^>]*border-border/)
+    expect(html).not.toContain("rounded-2xl border")
+    expect(html.match(/data-slot="item-separator"/g)).toHaveLength(2) // entre tres opciones
   })
 })
