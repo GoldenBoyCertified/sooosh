@@ -51,6 +51,17 @@ describe("lector de .zip", () => {
   })
 })
 
+describe("verifyAtsFile informa sus dos fases reales, en orden (los pasos de «Lo que le falta a tu CV»)", () => {
+  it("0 = leer el archivo y 1 = comprobar las reglas, y el resultado no cambia por pedir el avance", async () => {
+    const { pdf } = await renderAtsPdf(doc)
+    const stages: number[] = []
+    const con = await verifyAtsFile({ file: pdf, fileName: atsFileName(doc, "pdf"), cv, expectedText }, (i) => stages.push(i))
+    expect(stages).toEqual([0, 1])
+    const sin = await verifyAtsFile({ file: pdf, fileName: atsFileName(doc, "pdf"), cv, expectedText })
+    expect(con.percent).toBe(sin.percent)
+  })
+})
+
 describe("CV ATS generado por nosotros", () => {
   it("PDF: cumple todas las reglas aplicables (100 %)", async () => {
     const { pdf } = await renderAtsPdf(doc)

@@ -7,8 +7,9 @@ import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Spinner } from "@/components/ui/spinner"
+import { StagesTrace } from "@/components/ats/ats-stages"
 import type { OriginalState } from "@/components/ats/use-original-findings"
+import { ORIGINAL_STAGES } from "@/lib/ats/client"
 import { atsHeroTitle } from "@/lib/ats/hero"
 import { token } from "@/lib/design-tokens"
 import type { Finding, Findings } from "@/lib/ats/findings"
@@ -50,10 +51,11 @@ export function AtsContext({ state }: { state: OriginalState }) {
         <h2 id="ats-missing" className="text-sm font-medium">
           Lo que le falta a tu CV
         </h2>
+        {/* Mientras se revisa el archivo, los mismos pasos con su porcentaje que al generar (el avance lo informa el servidor, paso por paso). */}
         {state.k === "loading" && (
-          <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Spinner /> Revisando tu archivo…
-          </p>
+          <div className="pt-2">
+            <StagesTrace labels={ORIGINAL_STAGES} current={state.stage} />
+          </div>
         )}
         {state.k === "none" && <p className="text-xs leading-snug text-muted-foreground">No pudimos revisar tu archivo (solo leemos PDF y Word con texto). La versión ATS que generes abajo sí sigue el formato.</p>}
         {state.k === "ready" && <FindingsList findings={state.findings} />}

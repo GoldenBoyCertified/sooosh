@@ -32,6 +32,7 @@ const MAX_SOURCE = 60_000
  * Versión ATS del CV. Body `{ action, cv, ... }`:
  *  - `generate` → NDJSON: `{t:"stage", i}` (avance real: 0 ordenar, 1 resumen con IA local si hace falta, 2 armar archivos),
  *    `{t:"result", summary, summaryReason, warnings, pages, pdf, docx, pdfName, docxName}` (archivos en base64) o `{t:"error", error}`.
+ *  - `original` (`{ cv, fileId, fileName, sourceText?, stream? }`) → la afinidad del archivo ORIGINAL y los puntos que no cumple; con `stream: true`, NDJSON con `{t:"stage", i}` (0 leer, 1 reglas) y `{t:"result", …}`.
  *  - `saved` → `{ saved }`: la última versión ATS guardada en la cuenta (sin el documento); `render-saved` → los archivos de esa versión vueltos a armar (base64).
  *  - `verify` (`{ cv, summary?, pdf, docx, cvValidatedAt? }` en base64; con `cvValidatedAt` guarda la versión en la cuenta) → `{ percent, label, labelText, validated, groups, formats, disclaimer }`, sin el detalle de reglas.
  */
@@ -76,6 +77,35 @@ export async function POST(request: Request) {
     if (!file) return NextResponse.json({ error: "No encontramos el archivo subido." }, { status: 404 })
     const name = typeof (body as { fileName?: unknown }).fileName === "string" ? ((body as { fileName?: string }).fileName as string).slice(0, 200) : fileId
     const source = typeof body.sourceText === "string" ? body.sourceText.slice(0, MAX_SOURCE) : undefined
+    // Con `stream: true` (la pantalla «Optimizar para ATS») el avance sale por etapas REALES: 0 = leer el archivo, 1 = comprobar las reglas (NDJSON, como `generate`).
+    if ((body as { stream?: unknown }).stream === true) {
+      const enc = new TextEncoder()
+      const out = new ReadableStream({
+        async start(controller) {
+          const send = (o: unknown) => {
+            try {
+              controller.enqueue(enc.encode(JSON.stringify(o) + "\n"))
+            } catch {
+              /* el cliente cerró la conexión */
+            }
+          }
+          try {
+            const report = await verifyAtsFile({ file, fileName: name, cv: cv.data, source }, (i) => send({ t: "stage", i }))
+            send({ t: "result", percent: report.percent, label: report.label, labelText: report.labelText, findings: summarizeFindings(report.rules) })
+          } catch (e) {
+            console.error("[ats/original]", e)
+            send({ t: "result", percent: null, reason: "unreadable" })
+          } finally {
+            try {
+              controller.close()
+            } catch {
+              /* ya cerrado */
+            }
+          }
+        },
+      })
+      return new Response(out, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } })
+    }
     try {
       const report = await verifyAtsFile({ file, fileName: name, cv: cv.data, source })
       // Además del porcentaje, los puntos de formato que no cumple el archivo (del verificador, sin IA): alimentan «Lo que le falta a tu CV».

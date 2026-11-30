@@ -20,6 +20,9 @@ export type AtsBundle = {
   warnings: string[]
 }
 
+/** Los pasos REALES de la revisión del archivo original (los informa el servidor): leerlo y comprobar las reglas. */
+export const ORIGINAL_STAGES = ["Leyendo tu archivo", "Comprobando las reglas ATS"] as const
+
 type Ev = { t: "stage"; i: number } | ({ t: "result" } & Record<string, unknown>) | { t: "error"; error: string }
 
 const toBlob = (b64: string, type: string) => {
@@ -159,6 +162,41 @@ export async function originalAtsClient(cv: CV, fileId: string, fileName: string
   const j = await res.json().catch(() => ({}))
   if (!res.ok || typeof j.percent !== "number") return null
   return j as OriginalAts
+}
+
+/** Igual que `originalAtsClient`, pero informa el avance por etapas reales (`ORIGINAL_STAGES`) mientras el servidor lee y revisa el archivo. */
+export async function originalAtsStreamClient(cv: CV, fileId: string, fileName: string, sourceText: string | undefined, onStage: (i: number) => void, signal?: AbortSignal): Promise<OriginalAts | null> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "original", stream: true, cv, fileId, fileName, sourceText }), signal })
+  if (!res.ok) return null
+  // Formato no revisable (imagen…): el servidor responde un JSON normal, no un flujo.
+  if (!(res.headers.get("content-type") ?? "").includes("ndjson")) {
+    const j = await res.json().catch(() => ({}))
+    return typeof j.percent === "number" ? (j as OriginalAts) : null
+  }
+  if (!res.body) return null
+  const reader = res.body.getReader()
+  const dec = new TextDecoder()
+  let buf = ""
+  let result: Record<string, unknown> | null = null
+  const handle = (line: string) => {
+    if (!line.trim()) return
+    const ev = JSON.parse(line) as { t: string; i?: number } & Record<string, unknown>
+    if (ev.t === "stage" && typeof ev.i === "number") onStage(ev.i)
+    else if (ev.t === "result") result = ev
+  }
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buf += dec.decode(value, { stream: true })
+    let nl: number
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      handle(buf.slice(0, nl))
+      buf = buf.slice(nl + 1)
+    }
+  }
+  handle(buf)
+  const r = result as Record<string, unknown> | null
+  return r && typeof r.percent === "number" ? (r as unknown as OriginalAts) : null
 }
 
 /** CV ATS adaptado a UNA oferta (orden pensado para ella, sin inventar), ya verificado. */

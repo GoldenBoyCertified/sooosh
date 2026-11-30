@@ -13,7 +13,7 @@ import { useOriginalFindings } from "@/components/ats/use-original-findings"
 import { PageShell } from "@/components/common/page-shell"
 import { CvFileCard, type CvFile } from "@/components/cv/cv-file-card"
 import { HUB_BADGE } from "@/components/cv/cv-hub"
-import { FlowBlock, FlowPresence } from "@/components/motion/flow-block"
+import { FlowBlock, FlowCollapse, FlowPresence } from "@/components/motion/flow-block"
 import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,7 +25,8 @@ import type { VerifyView } from "@/lib/ats/verify"
 import type { CV } from "@/lib/schemas/cv"
 
 /**
- * Pantalla «Optimizar para ATS» (todo dentro de `PageShell`, ancho «narrow»). Cambia con lo que pasa al generar (Juan, 30-nov-2026):
+ * Pantalla «Optimizar para ATS» (todo dentro de `PageShell`, ancho «narrow»), con el contenido ANCLADO ARRIBA, bajo la barra, en todos los estados: centrarlo en vertical lo movía cada vez que cambiaba la altura
+ * (pasos, resultados) y Juan prefirió que quedara donde aparece al entrar (30-nov-2026). Cambia con lo que pasa al generar:
  *  · en reposo: título con la afinidad del archivo original, qué es un ATS, la tarjeta del CV, «Generar versión ATS» y «Lo que le falta a tu CV»;
  *  · al generar: «Lo que le falta» desaparece hacia abajo con desenfoque, los pasos del proceso aparecen DEBAJO de la tarjeta del CV y el botón pasa a «Cancelar» (peligro, en el mismo sitio);
  *    todo con `FlowBlock`: los bloques se deslizan a su nueva posición con el resorte suave en vez de saltar;
@@ -82,12 +83,13 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
     }
   }
   return (
-    <PageShell width="narrow" title="Optimizar para ATS" back={{ onClick: onBack, text: "Volver al inicio" }} className="relative justify-center gap-6">
+    <PageShell width="narrow" title="Optimizar para ATS" back={{ onClick: onBack, text: "Volver al inicio" }} className="relative gap-6">
       {/* Cada bloque se desliza a su nueva posición (resorte suave) cuando otro aparece o desaparece; los que entran y salen lo hacen con desenfoque + desplazamiento. */}
       <LayoutGroup>
-        <FlowBlock>
+        {/* Durante el análisis el título y su descripción no aportan: se ocultan colapsando su alto, muy suave, y vuelven al terminar (con la afinidad nueva) o al cancelar. */}
+        <FlowCollapse show={!busy}>
           <AtsHero ats={heroAts} description={view?.disclaimer} />
-        </FlowBlock>
+        </FlowCollapse>
         <FlowBlock>
           {picked ? (
             <CvFileCard

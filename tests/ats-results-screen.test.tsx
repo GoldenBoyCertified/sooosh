@@ -108,7 +108,7 @@ describe("5 · «Lo que cambiamos»: punto por punto, en la cápsula de borde gr
   })
   it("sin informe del original (imagen, CV reabierto) o sin nada que corregir, no se muestra", () => {
     expect(renderToStaticMarkup(<AtsChanges original={{ k: "none" }} view={view([])} />)).toBe("")
-    expect(renderToStaticMarkup(<AtsChanges original={{ k: "loading" }} view={view([])} />)).toBe("")
+    expect(renderToStaticMarkup(<AtsChanges original={{ k: "loading", stage: 0 }} view={view([])} />)).toBe("")
     expect(renderToStaticMarkup(<AtsChanges original={{ k: "ready", findings: { fail: [], ok: 5, total: 5 } }} view={view([])} />)).toBe("")
   })
   it("va DEBAJO de los botones y solo con la versión verificada", () => {

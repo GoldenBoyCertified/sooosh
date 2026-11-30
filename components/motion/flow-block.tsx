@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { MOTION, TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
+import { MOTION, TRANSITION_IN, TRANSITION_OUT, TRANSITION_SOFT } from "@/lib/motion"
 
 /**
  * Bloque de una pantalla cuyas piezas aparecen, desaparecen o cambian de alto: cuando algo cambia, el bloque se DESLIZA a su nueva posición con el resorte suave de la app (`MOTION.spring`, el de
@@ -41,6 +41,30 @@ export function FlowPresence({ children }: { children: ReactNode }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       {children}
+    </AnimatePresence>
+  )
+}
+
+/** Espacio (px) que `gap-6` deja entre los bloques de una pantalla: `FlowCollapse` lo cede junto con su alto para que no quede un salto al desmontarse. */
+export const FLOW_GAP = 24
+
+/**
+ * Oculta o muestra un bloque COLAPSANDO su alto (y el espacio que lo separa del siguiente) mientras se desvanece y se desenfoca, con la duración más lenta de la app (`TRANSITION_SOFT`, 0,9 s):
+ * lo de abajo sube de forma continua, sin saltos ni superposiciones (Juan, 30-nov-2026: «con mucha suavidad»). Para bloques que desaparecen del todo mientras el resto sigue visible. Úsalo en una
+ * pantalla con el contenido anclado arriba. Con «reducir movimiento» solo se muestra u oculta.
+ */
+export function FlowCollapse({ show, children }: { show: boolean; children: ReactNode }) {
+  const reduce = useReducedMotion()
+  if (reduce) return show ? <div>{children}</div> : null
+  const closed = { height: 0, opacity: 0, marginBottom: -FLOW_GAP, filter: `blur(${MOTION.blur}px)` }
+  const open = { height: "auto", opacity: 1, marginBottom: 0, filter: "blur(0px)" }
+  return (
+    <AnimatePresence initial={false}>
+      {show && (
+        <motion.div className="overflow-hidden" initial={closed} animate={{ ...open, transition: TRANSITION_SOFT }} exit={{ ...closed, transition: TRANSITION_SOFT }}>
+          {children}
+        </motion.div>
+      )}
     </AnimatePresence>
   )
 }

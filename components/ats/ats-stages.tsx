@@ -28,25 +28,33 @@ export function StepPercent({ state, slow }: { state: "done" | "running" | "pend
   )
 }
 
-/** Los pasos reales del proceso (Trace de shadcn): hechos con ✓, el actual con brillo y spinner, los siguientes atenuados. Va ARRIBA del título mientras se genera y se verifica. */
-export function AtsStages({ phase, hasSummary }: { phase: AtsPhase; hasSummary: boolean }) {
-  if (!isBusy(phase)) return null
-  const current = phase.k === "working" ? phase.stage : VERIFY_STAGE
+/**
+ * Lista de pasos con su porcentaje (Trace de shadcn): hechos con ✓, el actual con brillo y spinner, los siguientes atenuados. Es la MISMA para generar la versión ATS y para revisar el archivo original (Juan,
+ * 30-nov-2026): `current` es el paso real que informa el servidor; `skipped(i)` marca un paso que no hace falta y se da por hecho (p. ej. «Conservando tu resumen»); `slow(i)` lo pinta con avance muy gradual.
+ */
+export function StagesTrace({ labels, current, skipped, slow }: { labels: readonly string[]; current: number; skipped?: (i: number) => boolean; slow?: (i: number) => boolean }) {
   return (
     <Trace role="status" aria-live="polite">
-      {stageLabels(hasSummary).map((label, i) => {
-        const done = i < current || (i === 1 && hasSummary && current >= 1)
-        const running = i === current && !(i === 1 && hasSummary)
+      {labels.map((label, i) => {
+        const skip = !!skipped?.(i)
+        const done = i < current || (skip && current >= i)
+        const running = i === current && !skip
         return (
           <TraceLine key={label} status={running ? "running" : done ? undefined : "pending"} aria-current={running ? "step" : undefined}>
             <TraceIcon>{done ? <CheckIcon /> : running ? <Spinner /> : <CircleIcon />}</TraceIcon>
             <TraceTitle>{label}</TraceTitle>
             <TraceDescription>
-              <StepPercent state={done ? "done" : running ? "running" : "pending"} slow={i === 0} />
+              <StepPercent state={done ? "done" : running ? "running" : "pending"} slow={!!slow?.(i)} />
             </TraceDescription>
           </TraceLine>
         )
       })}
     </Trace>
   )
+}
+
+/** Los pasos de generar la versión ATS (y verificarla): van DEBAJO de la tarjeta del CV mientras se genera. El primero (leer a fondo el CV) es el lento. */
+export function AtsStages({ phase, hasSummary }: { phase: AtsPhase; hasSummary: boolean }) {
+  if (!isBusy(phase)) return null
+  return <StagesTrace labels={stageLabels(hasSummary)} current={phase.k === "working" ? phase.stage : VERIFY_STAGE} skipped={(i) => i === 1 && hasSummary} slow={(i) => i === 0} />
 }

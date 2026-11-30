@@ -107,8 +107,11 @@ const ALLOWED_FONTS = ["arial", "calibri", "timesnewroman", "helvetica", "libera
 
 export type VerifyInput = { file: Buffer; fileName: string; cv: CV; /** texto canónico esperado (`atsToText`), para comprobar que no se perdió nada ni se desordenó */ expectedText?: string; /** texto original del CV: el contenido recuperado por la lectura profunda se rastrea hasta él */ source?: string }
 
-export async function verifyAtsFile(input: VerifyInput): Promise<AtsReport> {
+/** `onStage` informa las dos fases reales: 0 = leer el archivo (extraer su texto y estructura) y 1 = comprobar las reglas. */
+export async function verifyAtsFile(input: VerifyInput, onStage?: (i: 0 | 1) => void): Promise<AtsReport> {
+  onStage?.(0)
   const ex = await extractFile(input.file)
+  onStage?.(1)
   return verifyExtraction(ex, input)
 }
 

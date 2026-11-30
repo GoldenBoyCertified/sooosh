@@ -4,6 +4,7 @@ import path from "node:path"
 import { describe, expect, it, vi } from "vitest"
 import { ATS_EXPLAINER, AtsContext, AtsHero } from "@/components/ats/ats-context"
 import { atsHeroTitle } from "@/lib/ats/hero"
+import { ORIGINAL_STAGES } from "@/lib/ats/client"
 import { ATS_RULES } from "@/lib/ats/rules"
 import { LEVEL_LABEL, summarizeFindings } from "@/lib/ats/findings"
 
@@ -58,9 +59,14 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     expect(html).toContain("No pudimos revisar tu archivo")
     expect(html).toContain("solo leemos PDF y Word con texto")
   })
-  it("con archivo, muestra «Revisando tu archivo…» mientras llega el análisis", () => {
-    const html = renderToStaticMarkup(<AtsContext state={{ k: "loading" }} />)
-    expect(html).toContain("Revisando tu archivo…")
+  it("mientras se revisa el archivo: los MISMOS pasos con porcentaje que al generar, con el paso real que informa el servidor", () => {
+    const html = renderToStaticMarkup(<AtsContext state={{ k: "loading", stage: 1 }} />)
+    expect(html).toContain('role="status"')
+    for (const label of ORIGINAL_STAGES) expect(html).toContain(label)
+    expect(html.match(/role="progressbar"/g)).toHaveLength(ORIGINAL_STAGES.length) // un porcentaje por paso
+    expect(html.match(/aria-valuenow="100"/g)).toHaveLength(1) // «Leyendo tu archivo» ya está hecho
+    expect(html).toContain('aria-current="step"') // y el actual es «Comprobando las reglas»
+    expect(html).not.toContain("Revisando tu archivo…")
   })
   it("el orden de la pantalla: título + descripción, tarjeta del CV, pasos (solo al generar), botón de generar y, debajo, lo que le falta; la lista no usa IA", () => {
     const screen = read("components/ats/ats-screen.tsx")
@@ -75,5 +81,15 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     const html = renderToStaticMarkup(<AtsContext state={{ k: "none" }} />)
     expect(html).toMatch(/<section aria-labelledby="ats-missing"[^>]*class="[^"]*rounded-2xl border p-4/)
     expect(read("components/steps/step-profile.tsx")).not.toContain("<Separator") // la cápsula ya separa
+  })
+
+  it("los pasos son REALES: el servidor informa la etapa (NDJSON) y la verificación avisa cada fase en orden", () => {
+    const route = read("app/api/ats/route.ts")
+    expect(route).toContain("(body as { stream?: unknown }).stream === true")
+    expect(route).toContain('verifyAtsFile({ file, fileName: name, cv: cv.data, source }, (i) => send({ t: "stage", i }))')
+    const verify = read("lib/ats/verify.ts")
+    expect(verify).toMatch(/onStage\?\.\(0\)\s*const ex = await extractFile\(input\.file\)\s*onStage\?\.\(1\)\s*return verifyExtraction/)
+    expect(read("components/ats/use-original-findings.ts")).toContain('setState({ k: "loading", stage: i })')
+    expect(ORIGINAL_STAGES).toEqual(["Leyendo tu archivo", "Comprobando las reglas ATS"])
   })
 })

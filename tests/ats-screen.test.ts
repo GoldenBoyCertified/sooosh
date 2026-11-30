@@ -10,11 +10,11 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
   const screen = read("components/ats/ats-screen.tsx")
   const hook = read("components/ats/use-ats-generation.ts")
 
-  it("reutiliza el contenedor de las demás pantallas (PageShell): barra con «volver» y título, en el ancho «narrow», todo centrado", () => {
+  it("reutiliza el contenedor de las demás pantallas (PageShell): barra con «volver» y título, en el ancho «narrow», con el contenido anclado ARRIBA (no centrado en vertical)", () => {
     expect(profile).toContain("<AtsScreen")
     expect(screen).toContain('<PageShell width="narrow" title="Optimizar para ATS"')
     expect(screen).toContain('back={{ onClick: onBack, text: "Volver al inicio" }}') // el botón de arriba dice «Volver al inicio»
-    expect(screen).toContain("justify-center")
+    expect(screen).not.toContain("justify-center") // centrado en vertical movía todo al cambiar la altura (pasos, resultados)
     expect(screen).not.toContain("<StickyHeader")
     expect(screen).not.toContain("max-w-4xl")
   })
@@ -22,7 +22,7 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
     expect(screen).toMatch(/<CvFileCard file=\{\{ \.\.\.cvFile, ats: null \}\} onChange=\{onChangeFile\}/)
   })
   it("1 · «Lo que le falta a tu CV» desaparece al generar, hacia abajo y con desenfoque, y los demás bloques se deslizan a su sitio (FlowBlock)", () => {
-    expect(screen).toContain('import { FlowBlock, FlowPresence } from "@/components/motion/flow-block"')
+    expect(screen).toContain('import { FlowBlock, FlowCollapse, FlowPresence } from "@/components/motion/flow-block"')
     expect(screen).toMatch(/\{\(phase\.k === "idle" \|\| phase\.k === "error"\) && \(\s*<FlowBlock presence key="falta">\s*<AtsContext/)
     const flow = read("components/motion/flow-block.tsx")
     expect(flow).toMatch(/exit: \{ \.\.\.hidden, transition: TRANSITION_OUT \}/) // sale desenfocado y hacia abajo (+y)
@@ -70,5 +70,17 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
     expect(screen).not.toContain("<h3")
     expect(screen).toContain('aria-label="Versión ATS"')
     expect(() => read("components/jobs/ats-version.tsx")).toThrow()
+  })
+
+  it("durante el análisis se oculta el título con su descripción, colapsando su alto y con la duración más suave; vuelve al terminar o cancelar", () => {
+    const screen = read("components/ats/ats-screen.tsx")
+    expect(screen).toMatch(/<FlowCollapse show=\{!busy\}>\s*<AtsHero ats=\{heroAts\} description=\{view\?\.disclaimer\} \/>\s*<\/FlowCollapse>/)
+    const flow = read("components/motion/flow-block.tsx")
+    const collapse = flow.slice(flow.indexOf("export function FlowCollapse"))
+    expect(collapse).toContain("TRANSITION_SOFT") // 0,9 s: la más lenta de la app
+    expect(collapse).toContain("height: 0")
+    expect(collapse).toContain("marginBottom: -FLOW_GAP") // cede también el espacio entre bloques
+    expect(collapse).toContain("filter: `blur(${MOTION.blur}px)`")
+    expect(collapse).toMatch(/if \(reduce\) return show \? <div>\{children\}<\/div> : null/)
   })
 })
