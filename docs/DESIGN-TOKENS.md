@@ -38,3 +38,14 @@ Solo para `components/magic/*` (excepción documentada en `CLAUDE.md`); el resto
 | `flow-gray` | `oklch(0.8 0.02 250)` | gris azulado: el gris del mismo haz y el núcleo claro de su hilo |
 | `curated-pink` | `oklch(0.72 0.17 5)` | rosa de la insignia «Curated by Sooosh»: fondo al 14 % de opacidad; texto e icono mezclados al 75 % con el color del texto del tema (rosa claro en oscuro, rosa profundo en claro) |
 | `curated-size` | `0.625rem` | tamaño del texto y del icono de esa insignia (10 px; más pequeño que `text-xs`, el mínimo de la escala; pedido por Juan el 21-nov-2026) |
+
+## Anchos de página (30-nov-2026, pedido por Juan)
+Tres anchos con nombre para las pantallas con barra superior de «volver», definidos en un solo sitio (`PAGE_WIDTH` en `components/common/page-shell.tsx`) y aplicados por `PageShell` a la barra y al contenido a la vez. Son clases estándar de Tailwind (sin CSS propio ni valores arbitrarios). El ancho es el del **contenido**; el relleno lateral (`px-4 sm:px-6`) va en un contenedor de afuera.
+
+| Token | Clase | Ancho | Uso |
+|---|---|---|---|
+| `narrow` | `max-w-140` | 560 px | tareas cortas y enfocadas (optimizar para ATS). **Es el mínimo**: Juan vio 416 px «en extremo delgado» y pidió un valor mínimo siempre usado |
+| `medium` | `max-w-2xl` | 672 px | listas: notificaciones, alertas, mis ofertas |
+| `wide` | `max-w-4xl` | 896 px | dos columnas: ajustes |
+
+Una pantalla nueva elige uno; no se inventan otros. Excepción tal cual (fuera de `PageShell`): el menú «¿Qué quieres hacer con tu CV?» (`cv-hub.tsx`) usa `max-w-104` (416 px), ajustado a mano con Juan el 30-nov-2026.
