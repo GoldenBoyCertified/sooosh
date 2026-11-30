@@ -8,10 +8,12 @@ const fake = (texts: (string | Error)[]): OcriaLoader => async () => {
 }
 
 describe("OCRia-nano-1 (piloto)", () => {
-  it("está apagado salvo que OCR_ENGINE=ocria", () => {
+  it("elige OCRia en Vercel y Tesseract en local, y OCR_ENGINE manda siempre", () => {
     expect(chosenEngine({})).toBe("tesseract")
-    expect(chosenEngine({ OCR_ENGINE: "otro" })).toBe("tesseract")
+    expect(chosenEngine({ VERCEL: "1" })).toBe("ocria")
+    expect(chosenEngine({ VERCEL: "1", OCR_ENGINE: "tesseract" })).toBe("tesseract")
     expect(chosenEngine({ OCR_ENGINE: " OCRIA " })).toBe("ocria")
+    expect(chosenEngine({ OCR_ENGINE: "otro" })).toBe("tesseract")
   })
   it("une las franjas con el separador", async () => {
     const a = "Juan Pérez ".repeat(4), b = "juan@correo.com ".repeat(3)

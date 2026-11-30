@@ -1,7 +1,6 @@
 /**
  * Piloto del motor OCRia-nano-1 (LlamaIndex, vía LiteParse) para leer las franjas de un CV escaneado.
- * Medición y límites: docs/INVESTIGACION-OCR.md. **Apagado por defecto**: solo se enciende con `OCR_ENGINE=ocria`, y solo debe encenderse
- * cuando la licencia de los modelos esté resuelta (prohíbe usarlos dentro de un «servicio competidor»; ver §Licencia del documento).
+ * Medición y límites: docs/INVESTIGACION-OCR.md. Activo en producción (Vercel); en local solo con `OCR_ENGINE=ocria`. Licencia: decisión de Juan del 29-nov-2026 en el documento (reabrir antes de hacer Sooosh público).
  * Si algo falla (paquete o modelos ausentes, error de lectura, texto pobre) quien llama vuelve a Tesseract: este módulo nunca es el único camino.
  */
 
@@ -10,16 +9,38 @@ export type OcriaLoader = () => Promise<LiteParseLike>
 
 export type OcrEngineName = "tesseract" | "ocria"
 
-/** Motor elegido por la variable de entorno; cualquier otro valor deja Tesseract. */
+/**
+ * Motor elegido. `OCR_ENGINE=ocria|tesseract` manda siempre; sin ella, OCRia en producción (Vercel) y Tesseract en local y en las pruebas
+ * (así `pnpm dev` y `pnpm test` no bajan modelos de la red).
+ */
 export function chosenEngine(env: Record<string, string | undefined> = process.env): OcrEngineName {
-  return env.OCR_ENGINE?.trim().toLowerCase() === "ocria" ? "ocria" : "tesseract"
+  const v = env.OCR_ENGINE?.trim().toLowerCase()
+  if (v === "ocria" || v === "tesseract") return v
+  return env.VERCEL ? "ocria" : "tesseract"
 }
 
-/** Carga perezosa: el paquete NO es dependencia del proyecto (se instala solo donde se prueba el piloto). El nombre va en una variable para que el empaquetador no lo busque. */
-export const loadLiteParse: OcriaLoader = async () => {
-  const name = "@llamaindex/liteparse"
-  const mod = (await import(/* webpackIgnore: true */ name)) as { LiteParse: new (cfg: Record<string, unknown>) => LiteParseLike }
-  return new mod.LiteParse({ ocrBackend: "ocria-nano", outputFormat: "text", ocrLanguage: "spa" })
+/** Carpeta de usuario con permiso de escritura: en Vercel el disco es de solo lectura salvo /tmp, y el paquete guarda los modelos en `$HOME/.cache/liteparse/models`. */
+export const OCRIA_HOME = "/tmp/sooosh-ocria-home"
+/** Tiempo máximo para preparar el motor (bajar ~58 MB la primera vez en frío); si se pasa, esa lectura usa Tesseract y los modelos siguen bajando. */
+export const OCRIA_LOAD_MS = 25_000
+
+type LiteParseModule = { LiteParse: new (cfg: Record<string, unknown>) => LiteParseLike; models: { list(): { name: string; complete: boolean }[]; pull(spec?: string, o?: { quiet?: boolean }): Promise<string> } }
+
+let shared: Promise<LiteParseLike> | null = null
+
+/** Carga perezosa del paquete (el nombre va en una variable para que el empaquetador no lo resuelva) y descarga de modelos si faltan. Una sola vez por instancia de la función. */
+export const loadLiteParse: OcriaLoader = () => {
+  shared ??= (async () => {
+    if (process.env.VERCEL) process.env.HOME = OCRIA_HOME
+    const name = "@llamaindex/liteparse"
+    const mod = (await import(/* webpackIgnore: true */ name)) as LiteParseModule
+    if (!mod.models.list().some((m) => m.name.startsWith("ocria-nano") && m.complete)) await mod.models.pull("ocria-nano", { quiet: true })
+    return new mod.LiteParse({ ocrBackend: "ocria-nano", outputFormat: "text", ocrLanguage: "spa" })
+  })().catch((e) => {
+    shared = null // que el próximo CV reintente en vez de quedar roto hasta el reinicio
+    throw e
+  })
+  return Promise.race([shared, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("OCRia tardó en prepararse")), OCRIA_LOAD_MS))])
 }
 
 /** Texto mínimo por imagen para fiarse del resultado; por debajo se considera lectura fallida y se usa Tesseract. */

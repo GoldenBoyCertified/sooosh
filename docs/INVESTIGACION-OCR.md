@@ -61,3 +61,10 @@ Instalado en una carpeta aislada (`@llamaindex/liteparse@2.21.4`, `--ignore-scri
 
 ### Decisión de licencia (Juan, 29-nov-2026)
 Juan decide que los puntos de licencia **pasan**: Sooosh aún no es público, no vende lectura de documentos ni compite con LlamaParse, y está por debajo de 2 M USD de ingresos y financiación. **Reabrir esta decisión** antes de abrir Sooosh al público, si empieza a ofrecer parsing como servicio, o si supera el umbral; entonces, lectura por la abogada o permiso escrito de LlamaIndex. Quedan por resolver solo los puntos técnicos: dónde corre (no en Vercel) y la medición con escaneos reales.
+
+### Integración en Vercel (29-nov-2026)
+- `@llamaindex/liteparse@2.21.4` ahora es dependencia (versión fija). En producción (`VERCEL` definida) el motor es OCRia-nano-1; en local sigue Tesseract salvo `OCR_ENGINE=ocria`. `OCR_ENGINE=tesseract` lo apaga en Vercel sin tocar código.
+- Los modelos (58 MB en Linux, con la librería de ejecución de 29 MB) **no van en el paquete**: se bajan a `/tmp/sooosh-ocria-home/.cache/liteparse/models` en el primer uso de cada instancia (`HOME` se cambia dentro del proceso). Límite de 25 s para preparar el motor; si se pasa, esa lectura usa Tesseract.
+- `next.config.ts`: `@llamaindex/liteparse` es paquete externo y se incluye a mano en la ruta `/api/cv/parse` (el binario nativo y `libpdfium` se cargan por nombre y el análisis estático no los ve).
+- Simulado en local con `/tmp` vacío: bajó los modelos y leyó las 16 franjas del CV 01 (en frío 17,5 s con mi conexión; 5 s con el motor ya cargado). En un runner de GitHub (Linux x64) la descarga tardó 2,2 s y 59 ms por lectura caliente.
+- **Sin medir todavía:** el despliegue real en Vercel (tamaño final de la función, arranque en frío allí).
