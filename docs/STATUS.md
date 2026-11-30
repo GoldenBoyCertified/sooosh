@@ -1723,3 +1723,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Tokens documentados en `docs/DESIGN-TOKENS.md` («Anchos de página») y la regla en `CLAUDE.md`. Pruebas en `tests/page-shell.test.tsx` (mínimo, mismo ancho en barra y contenido, y que el ancho nunca comparta elemento con el relleno).
 - **No cambié** el menú del CV (`cv-hub.tsx`, 416 px): lo ajustaste a mano con Juan y no usa `PageShell`.
 - **NO verificado en pantalla**: revisar en escritorio y 375 px las cinco pantallas con barra de volver (Ajustes, Notificaciones, Alertas, Mis ofertas y Optimizar para ATS), ahora un poco más anchas.
+
+### «Optimizar para ATS»: título grande con la afinidad y el botón arriba (30-nov-2026, pedido de Juan)
+- **Título grande** al inicio del contenido (`AtsHero`, `components/ats/ats-context.tsx`): «Afinidad ATS: N %» (corto) con el token `hero-title` de la portada del buscador (24 px en móvil, 30 px desde `sm`; es el único otro sitio con título grande, ver `docs/DESIGN-TOKENS.md`). Mientras se mide dice «Midiendo la afinidad de tu CV con ATS» y si no se pudo medir, «Tu CV y los ATS» (`lib/ats/hero.ts`). Debajo, una descripción corta de **qué es un ATS** (dos frases; ya sin encabezado propio). «Lo que le falta a tu CV» va **en una cápsula** (`rounded-2xl border p-4`, como el panel de la validación) y la línea separadora desaparece.
+- **Nuevo orden:** título + descripción → tarjeta del CV → botón «Generar versión ATS» (y, al generar, su avance y descargas) → línea → «Lo que le falta a tu CV». Antes el botón quedaba debajo de toda la lista.
+- **Quitado** el encabezado «Versión ATS» y su descripción de `AtsVersion` (la sección queda con `aria-label`).
+- Pruebas en `tests/ats-findings.test.tsx` y `tests/ats-screen.test.ts`. **NO verificado en pantalla**: revisar en escritorio y 375 px el título (puede ocupar 2–3 líneas en móvil) y el orden.

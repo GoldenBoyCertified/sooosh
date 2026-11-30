@@ -30,4 +30,12 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
     expect(wizard).toContain("onBare={setBare}")
     expect(wizard).toMatch(/bare \? "flex flex-1 flex-col"/)
   })
+
+  it("el bloque de generar ya no trae su propio título «Versión ATS» ni su descripción (el título grande y su descripción los reemplazan)", () => {
+    const v = read("components/jobs/ats-version.tsx")
+    expect(v).not.toContain('id="ats-title"')
+    expect(v).not.toContain("Una copia de tu CV en un formato")
+    expect(v).toContain('aria-label="Versión ATS"')
+    expect(v).toContain("Generar versión ATS") // el botón sigue
+  })
 })

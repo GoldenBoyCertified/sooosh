@@ -107,14 +107,7 @@ export function AtsVersion({ cv, sourceText, savedExtras, onWorkingChange }: { c
   )
 
   return (
-    <section aria-labelledby="ats-title" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h3 id="ats-title" className="text-sm font-medium">
-          Versión ATS
-        </h3>
-        <p className="text-xs text-muted-foreground">Una copia de tu CV en un formato que los filtros de selección leen sin errores. Usa solo lo que ya dice tu CV, en PDF y en Word.</p>
-      </div>
-
+    <section aria-label="Versión ATS" className="flex flex-col gap-6">
       {phase.k === "idle" && (
         <Button className="self-start" onClick={() => void generate()}>
           Generar versión ATS

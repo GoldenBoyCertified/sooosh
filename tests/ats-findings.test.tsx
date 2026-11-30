@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it, vi } from "vitest"
-import { ATS_EXPLAINER, AtsContext } from "@/components/ats/ats-context"
+import { ATS_EXPLAINER, AtsContext, AtsHero } from "@/components/ats/ats-context"
+import { atsHeroTitle } from "@/lib/ats/hero"
 import { ATS_RULES } from "@/lib/ats/rules"
 import { LEVEL_LABEL, summarizeFindings } from "@/lib/ats/findings"
 import { cvSchema } from "@/lib/schemas/cv"
@@ -38,10 +39,18 @@ describe("lo que le falta al CV: sale del verificador, sin IA", () => {
 
 describe("pantalla «Optimizar para ATS»: contexto", () => {
   const cv = cvSchema.parse({ header: { fullName: "Ana Pérez" } })
-  it("explica qué es un ATS y por qué importa, sin cifras inventadas y diciendo que no hay norma oficial", () => {
-    const html = renderToStaticMarkup(<AtsContext cv={cv} file={{ id: "x.pdf", name: "x.pdf", size: 0 }} />)
-    expect(html).toContain("¿Qué es un ATS y por qué importa?")
-    expect(html).toContain("sistema de seguimiento de candidatos")
+  it("el título grande es corto y lleva la afinidad ATS (o dice que se está midiendo, o no promete nada si no se pudo medir)", () => {
+    expect(atsHeroTitle({ percent: 69 })).toBe("Afinidad ATS: 69 %")
+    expect(atsHeroTitle(undefined)).toBe("Midiendo afinidad ATS")
+    expect(atsHeroTitle(null)).toBe("Tu CV y los ATS")
+    const html = renderToStaticMarkup(<AtsHero ats={{ percent: 69 }} />)
+    expect(html).toContain("Afinidad ATS: 69 %")
+    expect(html).toMatch(/<h2 class="text-2xl font-medium tracking-tighter text-balance sm:text-3xl"/) // el mismo `hero-title` de la portada del buscador
+  })
+  it("debajo del título, la descripción es qué es un ATS: sin cifras inventadas y diciendo que no hay norma oficial", () => {
+    const html = renderToStaticMarkup(<AtsHero ats={{ percent: 69 }} />)
+    expect(html).toContain("Un ATS es el programa con el que muchas empresas")
+    expect(html.replace(/<[^>]+>/g, "").length).toBeLessThan(260) // título y descripción cortos
     expect(html).toContain("No hay una norma oficial")
     expect(`${ATS_EXPLAINER.body} ${ATS_EXPLAINER.note}`).not.toMatch(/\d+\s?%/) // ninguna estadística
   })
@@ -55,12 +64,20 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     const html = renderToStaticMarkup(<AtsContext cv={cv} file={{ id: "x.pdf", name: "x.pdf", size: 1000 }} />)
     expect(html).toContain("Revisando tu archivo…")
   })
-  it("va en la pantalla entre la tarjeta del CV y la generación, separado por una línea; la lista no usa IA", () => {
+  it("el orden de la pantalla: título + descripción, tarjeta del CV, botón de generar y, debajo, lo que le falta; la lista no usa IA", () => {
     const profile = read("components/steps/step-profile.tsx")
-    const i = profile.indexOf("<CvFileCard file={{ ...fileFacts, ats: null }}")
-    expect(profile.indexOf("<AtsContext", i)).toBeGreaterThan(i)
-    expect(profile.indexOf("<AtsVersion", i)).toBeGreaterThan(profile.indexOf("<AtsContext", i))
+    const i = profile.indexOf("<AtsHero")
+    expect(i).toBeGreaterThan(0)
+    const order = ["<AtsHero", "<CvFileCard file={{ ...fileFacts, ats: null }}", "<AtsVersion", "<AtsContext"].map((t) => profile.indexOf(t, i - 5))
+    expect(order.every((n) => n >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
     const ctx = read("components/ats/ats-context.tsx")
     expect(ctx).not.toMatch(/ollama|generateText|\/api\/ai/i)
+  })
+
+  it("«Lo que le falta a tu CV» va en una cápsula: borde gris suave y esquinas redondeadas", () => {
+    const html = renderToStaticMarkup(<AtsContext cv={cvSchema.parse({ header: { fullName: "Ana Pérez" } })} file={{ id: "x.pdf", name: "x.pdf", size: 0 }} />)
+    expect(html).toMatch(/<section aria-labelledby="ats-missing"[^>]*class="[^"]*rounded-2xl border p-4/)
+    expect(read("components/steps/step-profile.tsx")).not.toContain("<Separator") // la cápsula ya separa
   })
 })

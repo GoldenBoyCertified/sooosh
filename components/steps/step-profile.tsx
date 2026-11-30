@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useAiWork } from "@/components/ai/ai-work"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { EntryScreen, type EntryActions } from "@/components/wizard/entry-screen"
 import { CV_FORM_ID, CvForm } from "@/components/cv/cv-form"
@@ -16,7 +15,7 @@ import { clearSearchProfile, getSearchProfile, refreshSearchProfile, setOriginal
 import { CvHub } from "@/components/cv/cv-hub"
 import { AtsVersion } from "@/components/jobs/ats-version"
 import { PageShell } from "@/components/common/page-shell"
-import { AtsContext } from "@/components/ats/ats-context"
+import { AtsContext, AtsHero } from "@/components/ats/ats-context"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import { cvFileDetail } from "@/components/cv/cv-file-card"
 import { STAGES } from "@/lib/cv/stages"
@@ -240,10 +239,10 @@ export function StepProfile({
         ) : view === "ats" ? (
           // Mismo contenedor que Ajustes y Notificaciones (`PageShell`, ancho «narrow»): la barra con «volver» y el contenido comparten ancho y borde; todo centrado, con la tarjeta del CV del inicio.
           <PageShell width="narrow" title="Optimizar para ATS" back={{ onClick: () => setView("hub") }} className="justify-center gap-6">
+            <AtsHero ats={fileFacts.ats} />
             <CvFileCard file={{ ...fileFacts, ats: null }} onChange={reset} />
-            <AtsContext cv={data.cv} file={{ id: data.file.id, name: data.file.name, size: data.file.size }} sourceText={data.sourceText} />
-            <Separator />
             <AtsVersion key={saved?.updatedAt} cv={data.cv} sourceText={data.sourceText} savedExtras={saved?.extras} />
+            <AtsContext cv={data.cv} file={{ id: data.file.id, name: data.file.name, size: data.file.size }} sourceText={data.sourceText} />
           </PageShell>
         ) : (
           <ValidationFlow

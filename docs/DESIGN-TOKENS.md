@@ -12,7 +12,7 @@ Ajuste: título y subtítulo más pequeños, más juntos y con menos espaciado e
 | `hero-subtitle` | `text-sm tracking-tight text-balance text-muted-foreground` | 14 px, peso 400, interletraje −0,025 em (antes: 16 px y 0 em), color atenuado |
 | `hero-stack` | `flex max-w-2xl flex-col items-center gap-1.5` | ancho máx. 42 rem, **6 px** entre título y subtítulo (antes: 12 px) |
 
-Uso: `components/jobs/job-search.tsx` (portada). El título de portada es la única excepción a la escala tipográfica general (`CLAUDE.md`).
+Uso: `components/jobs/job-search.tsx` (portada) y, desde el 30-nov-2026 (pedido de Juan), el título de la pantalla «Optimizar para ATS» (`AtsHero`, `components/ats/ats-context.tsx`: «Tu CV tiene una afinidad ATS del N %» + descripción). El `hero-title` es la única excepción a la escala tipográfica general (`CLAUDE.md`) y solo se usa en esos dos sitios.
 
 ## Cómo añadir o cambiar un token
 1. Cambia el valor en `lib/design-tokens.ts`.

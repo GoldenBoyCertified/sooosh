@@ -6,9 +6,10 @@ import { HUB_BADGE } from "@/components/cv/cv-hub"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { originalAtsClient } from "@/lib/ats/client"
+import { atsHeroTitle } from "@/lib/ats/hero"
+import { token } from "@/lib/design-tokens"
 import type { Finding, Findings } from "@/lib/ats/findings"
 import type { CV } from "@/lib/schemas/cv"
 import { cn } from "cn"
@@ -16,11 +17,10 @@ import { cn } from "cn"
 /** Cuántos puntos se ven de entrada; el resto, en «Ver los N restantes». */
 export const VISIBLE_FINDINGS = 5
 
-/** Qué es un ATS y por qué importa. Sin cifras inventadas: dice también que no hay norma oficial (ver `docs/CONOCIMIENTO-ATS.md`, «Qué NO afirma»). */
+/** Qué es un ATS y por qué importa: es la descripción del título grande de la pantalla. Sin cifras inventadas: dice también que no hay norma oficial (ver `docs/CONOCIMIENTO-ATS.md`, «Qué NO afirma»). */
 export const ATS_EXPLAINER = {
-  title: "¿Qué es un ATS y por qué importa?",
-  body: "Un ATS (sistema de seguimiento de candidatos) es el programa con el que muchas empresas reciben y ordenan los CV antes de que una persona los lea. Si tu archivo tiene columnas, tablas, íconos o títulos poco comunes, puede leerse mal o desordenarse, y tu CV podría no aparecer en las búsquedas del reclutador.",
-  note: "No hay una norma oficial y cada ATS lee distinto: seguimos las prácticas más repetidas en las guías de empleo.",
+  body: "Un ATS es el programa con el que muchas empresas reciben y buscan CV. Si lee mal tu archivo, podrías no aparecer en las búsquedas.",
+  note: "No hay una norma oficial: seguimos las prácticas más repetidas en las guías de empleo.",
 } as const
 
 type State = { k: "loading" } | { k: "ready"; findings: Findings } | { k: "none" }
@@ -41,7 +41,7 @@ function FindingRow({ f }: { f: Finding }) {
 }
 
 /**
- * Contexto de la pantalla «Optimizar para ATS»: qué es un ATS y «Lo que le falta a tu CV» (los puntos de formato que NO cumple el archivo que subiste, del verificador de reglas: sin IA).
+ * «Lo que le falta a tu CV» en la pantalla «Optimizar para ATS»: los puntos de formato que NO cumple el archivo que subiste (del verificador de reglas: sin IA). Lo que es un ATS va en `AtsHero`.
  * Solo se puede revisar un PDF o Word con texto; con otro archivo (imagen, CV reabierto sin archivo) lo dice.
  */
 export function AtsContext({ cv, file, sourceText }: { cv: CV; file: { id: string; name: string; size: number }; sourceText?: string }) {
@@ -60,15 +60,8 @@ export function AtsContext({ cv, file, sourceText }: { cv: CV; file: { id: strin
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="ats-what" className="flex flex-col gap-2">
-        <h2 id="ats-what" className="text-sm font-medium">
-          {ATS_EXPLAINER.title}
-        </h2>
-        <p className="text-xs leading-snug text-muted-foreground">{ATS_EXPLAINER.body}</p>
-        <p className="text-xs leading-snug text-muted-foreground">{ATS_EXPLAINER.note}</p>
-      </section>
-      <Separator />
-      <section aria-labelledby="ats-missing" aria-live="polite" className="flex flex-col gap-2">
+      {/* En una cápsula (Juan, 30-nov-2026): borde gris suave y esquinas redondeadas, como el panel de la validación del CV. */}
+      <section aria-labelledby="ats-missing" aria-live="polite" className="flex flex-col gap-2 rounded-2xl border p-4 md:p-6">
         <h2 id="ats-missing" className="text-sm font-medium">
           Lo que le falta a tu CV
         </h2>
@@ -120,5 +113,17 @@ function FindingsList({ findings }: { findings: Findings }) {
         </Collapsible>
       )}
     </div>
+  )
+}
+
+/** Encabezado de la pantalla: título grande (el mismo `hero-title` de la portada del buscador) con la afinidad ATS del archivo, y debajo qué es un ATS. */
+export function AtsHero({ ats }: { ats: { percent: number } | null | undefined }) {
+  return (
+    <header className="flex flex-col gap-3">
+      <h2 className={token("hero-title")}>{atsHeroTitle(ats)}</h2>
+      <p className="text-sm leading-snug text-muted-foreground">
+        {ATS_EXPLAINER.body} {ATS_EXPLAINER.note}
+      </p>
+    </header>
   )
 }
