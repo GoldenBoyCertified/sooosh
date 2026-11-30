@@ -44,11 +44,11 @@ describe("pasos de la generación (arriba del título)", () => {
 describe("título y descripción al terminar de generar", () => {
   it("con la versión generada: el mismo título con el porcentaje NUEVO y, de descripción, el aviso en vez de «qué es un ATS»", () => {
     const html = renderToStaticMarkup(<AtsHero ats={{ percent: view.percent }} description={view.disclaimer} />)
-    expect(html).toContain("Afinidad ATS: 94 %")
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Afinidad ATS: 94 %")
     expect(html).toContain(DISCLAIMER)
     expect(html).not.toContain("Un ATS es el programa")
     const antes = renderToStaticMarkup(<AtsHero ats={{ percent: 69 }} />)
-    expect(antes).toContain("Afinidad ATS: 69 %")
+    expect(antes.replace(/<[^>]+>/g, "")).toContain("Afinidad ATS: 69 %")
     expect(antes).toContain("Un ATS es el programa")
     expect(antes).not.toContain(DISCLAIMER)
   })

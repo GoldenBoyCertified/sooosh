@@ -9,6 +9,7 @@ import { ATS_RULES } from "@/lib/ats/rules"
 import { LEVEL_LABEL, summarizeFindings } from "@/lib/ats/findings"
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
+const text = (html: string) => html.replace(/<[^>]+>/g, "")
 const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8")
 
 const rule = (id: string, status: "pass" | "fail" | "na") => ({ ...ATS_RULES.find((r) => r.id === id)!, status })
@@ -43,7 +44,7 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     expect(atsHeroTitle(undefined)).toBe("Midiendo afinidad ATS")
     expect(atsHeroTitle(null)).toBe("Tu CV y los ATS")
     const html = renderToStaticMarkup(<AtsHero ats={{ percent: 69 }} />)
-    expect(html).toContain("Afinidad ATS: 69 %")
+    expect(text(html)).toContain("Afinidad ATS: 69 %") // el número es un `PopNumber`: su texto se parte en dígitos, se compara sin las etiquetas
     expect(html).toMatch(/<h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"/) // `display-title`: la prueba de título más grande y grueso
   })
   it("debajo del título, la descripción es qué es un ATS: sin cifras inventadas y diciendo que no hay norma oficial", () => {

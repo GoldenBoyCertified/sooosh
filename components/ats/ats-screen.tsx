@@ -49,6 +49,8 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
   const original = useOriginalFindings({ cv, file, sourceText })
   const [format, setFormat] = useState<AtsFormat>("pdf")
   const [downloading, setDownloading] = useState(false)
+  // El porcentaje que se veía al empezar a generar: el título se oculta durante el análisis y, al volver, el número gira desde ese valor hasta el nuevo (efecto «number pop-in»).
+  const [fromPercent, setFromPercent] = useState<number | undefined>(undefined)
   // Los archivos de una versión GUARDADA no están en el navegador: se vuelven a armar en el servidor la primera vez que se descargan.
   const rendered = useRef<ReturnType<typeof renderSavedAtsClient> | null>(null)
   const busy = isBusy(phase)
@@ -67,6 +69,10 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
       {view.validated ? "Validado" : view.labelText}
     </Badge>
   )
+  const start = () => {
+    setFromPercent(heroAts && typeof heroAts.percent === "number" ? heroAts.percent : undefined)
+    void generate()
+  }
   const download = async () => {
     if (!picked) return
     if (fresh) return saveBlob(fresh[format].blob, fresh[format].name)
@@ -88,7 +94,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
       <LayoutGroup>
         {/* Durante el análisis el título y su descripción no aportan: se ocultan colapsando su alto, muy suave, y vuelven al terminar (con la afinidad nueva) o al cancelar. */}
         <FlowCollapse show={!busy}>
-          <AtsHero ats={heroAts} description={view?.disclaimer} />
+          <AtsHero ats={heroAts} description={view?.disclaimer} fromPercent={fromPercent} />
         </FlowCollapse>
         <FlowBlock>
           {picked ? (
@@ -126,7 +132,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
                   </Button>
                 ) : picked ? (
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" onClick={() => void generate()}>
+                    <Button variant="outline" onClick={start}>
                       Generar nueva versión
                     </Button>
                     <Button disabled={downloading} onClick={() => void download()}>
@@ -135,7 +141,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
                     </Button>
                   </div>
                 ) : (
-                  <Button onClick={() => void generate()}>Generar versión ATS</Button>
+                  <Button onClick={start}>Generar versión ATS</Button>
                 )}
               </SwapText>
             )}
@@ -144,7 +150,7 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, at
                 <p role="alert" className="text-sm text-destructive">
                   {phase.message}
                 </p>
-                <Button className="self-start" variant="outline" onClick={() => void generate()}>
+                <Button className="self-start" variant="outline" onClick={start}>
                   Intentar de nuevo
                 </Button>
               </div>

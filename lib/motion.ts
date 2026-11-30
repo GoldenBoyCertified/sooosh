@@ -1,6 +1,6 @@
 /**
  * Constantes de movimiento de TODA la app (docs/DESIGN-PATTERNS.md §5).
- * Solo se anima opacity, blur y translate. Nunca scale: ningún texto crece ni se encoge.
+ * Solo se anima opacity, blur y translate. Nunca scale: ningún texto crece ni se encoge (única excepción, pedida por Juan el 30-nov-2026: el porcentaje de afinidad ATS, ver lib/number-pop.ts).
  * Principio: lento, suave y casi imperceptible; el movimiento responde a una acción o a un avance real.
  */
 export const MOTION = {

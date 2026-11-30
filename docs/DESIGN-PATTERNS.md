@@ -132,6 +132,7 @@ Se analizaron las 4 imágenes de `docs/referencias/` (leídas una por una). **No
 **Reglas** (todas las pantallas):
 - Librería `motion`; constantes únicas en `lib/motion.ts` (entradas 0,5 s, salidas 0,28 s, mismo easing).
 - Solo **opacity, blur (filter) y translate (x, y)**. Nunca `scale`; ningún texto crece o se encoge. Sin giros ni bordes animados.
+- **Única excepción** (Juan, 30-nov-2026): el porcentaje de afinidad ATS usa `PopNumber` (`components/magic/pop-number.tsx`, datos en `lib/number-pop.ts`), la réplica del «number pop-in» de transitions.dev (P9): los dígitos giran en un tambor con un pequeño rebote (usa `scale` y desplazamiento en `em`). Solo ahí; el resto sigue la regla.
 - El movimiento continuo (aura, onda) existe solo mientras la IA trabaja; en reposo, quietud.
 - `prefers-reduced-motion`: sin translate, escalonado, onda ni deriva; opacidad y texto.
 - Los mensajes de estado son texto real en `aria-live="polite"`.

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react"
 import { CheckIcon, ChevronDownIcon } from "lucide-react"
 import { HUB_BADGE } from "@/components/cv/cv-hub"
+import { PopNumber } from "@/components/magic/pop-number"
 import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -106,15 +107,23 @@ function FindingsList({ findings }: { findings: Findings }) {
 
 /**
  * Encabezado de la pantalla: título grande (`display-title`, el título grande estándar de la app) con la afinidad ATS y, debajo, la descripción: qué es un ATS (por defecto) o, al terminar de generar
- * la versión ATS, el aviso (disclaimer) con el porcentaje nuevo (Juan, 30-nov-2026). Cuando cambian, el texto se reemplaza con `SwapText` (desenfoque + desplazamiento), la microinteracción de la app.
+ * la versión ATS, el aviso (disclaimer) con el porcentaje nuevo (Juan, 30-nov-2026). El porcentaje es un `PopNumber` («number pop-in» de transitions.dev): al mostrarse (también al recargar la página)
+ * sus dígitos entran, y cuando cambia de 69 a 97 los dígitos giran desde el viejo hasta el nuevo; `fromPercent` es el valor con el que se arranca al volver a mostrarse tras ocultarse. Los textos que
+ * cambian (midiendo, sin medida, descripción) se reemplazan con `SwapText` (desenfoque + desplazamiento).
  */
-export function AtsHero({ ats, description }: { ats: { percent: number } | null | undefined; /** sustituye a «qué es un ATS» (el aviso de la versión generada) */ description?: string }) {
+export function AtsHero({ ats, description, fromPercent }: { ats: { percent: number } | null | undefined; /** sustituye a «qué es un ATS» (el aviso de la versión generada) */ description?: string; /** el porcentaje con el que arrancar el efecto (el que se veía antes de ocultarse el título) */ fromPercent?: number }) {
   const title = atsHeroTitle(ats)
   const text = description ?? `${ATS_EXPLAINER.body} ${ATS_EXPLAINER.note}`
   return (
     <header className="flex flex-col gap-3">
       <h2 className={token("display-title")}>
-        <SwapText id={title}>{title}</SwapText>
+        {ats ? (
+          <>
+            Afinidad ATS: <PopNumber value={String(ats.percent)} from={fromPercent === undefined ? undefined : String(fromPercent)} /> %
+          </>
+        ) : (
+          <SwapText id={title}>{title}</SwapText>
+        )}
       </h2>
       <SwapText id={text} className="w-full">
         <p className="text-sm leading-snug text-muted-foreground">{text}</p>

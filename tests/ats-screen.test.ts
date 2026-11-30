@@ -53,7 +53,7 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
   })
   it("4 · al terminar: el mismo título con la afinidad NUEVA y, de descripción, el aviso (disclaimer)", () => {
     expect(screen).toContain("const heroAts = view ? { percent: view.percent } : ats")
-    expect(screen).toContain("<AtsHero ats={heroAts} description={view?.disclaimer} />")
+    expect(screen).toContain("<AtsHero ats={heroAts} description={view?.disclaimer} fromPercent={fromPercent} />")
     // y la generación verifica SOLA al terminar (ya no hace falta un botón «Verificar»)
     expect(hook).toContain("await verify(bundle, ctl)")
   })
@@ -74,7 +74,7 @@ describe("pantalla «Optimizar para ATS» (30-nov-2026, pedido de Juan)", () => 
 
   it("durante el análisis se oculta el título con su descripción, colapsando su alto y con la duración más suave; vuelve al terminar o cancelar", () => {
     const screen = read("components/ats/ats-screen.tsx")
-    expect(screen).toMatch(/<FlowCollapse show=\{!busy\}>\s*<AtsHero ats=\{heroAts\} description=\{view\?\.disclaimer\} \/>\s*<\/FlowCollapse>/)
+    expect(screen).toMatch(/<FlowCollapse show=\{!busy\}>\s*<AtsHero ats=\{heroAts\} description=\{view\?\.disclaimer\} fromPercent=\{fromPercent\} \/>\s*<\/FlowCollapse>/)
     const flow = read("components/motion/flow-block.tsx")
     const collapse = flow.slice(flow.indexOf("export function FlowCollapse"))
     expect(collapse).toContain("TRANSITION_SOFT") // 0,9 s: la más lenta de la app
