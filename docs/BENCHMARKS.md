@@ -538,3 +538,8 @@ Modelo `qwen2.5:7b-instruct`, Ollama real. 15 pares CV–oferta (5 CV de diseño
 - Antes: limpiar con el modelo 8,5–9,7 s (quitó 0 líneas) + separar con el modelo 7,5–9,2 s = **16,1–18,9 s**.
 - Ahora (bloque ya aislado por el favorito): limpieza sin modelo (ruido evidente + integridad) y separación por títulos de sección cuando son claros = **4–22 ms**.
 - Cuidado: las reglas solo se usan con texto aislado por el favorito. En los 7 casos de referencia (`bench/offer-rules-vs-model.test.ts`) se activaron en 2: igual recall que el modelo, y 1 intruso en el caso «hilo con ruido» (texto NO aislado, por eso en la ruta manual no se usan). Sin títulos claros decide el modelo como antes.
+
+## 1-dic-2026 — Resumen de la adaptación con prueba (`bench/summary-pick.test.ts`, Ollama real qwen2.5:7b, 1 CV × 5 ofertas de diseño del buscador)
+- **Antes:** una sola versión del resumen, siempre ofrecida. **Ahora:** hasta 2 versiones (reescribir el resumen original / armarlo con datos), cada una verificada y medida con `computeFit`; solo se ofrece la mejor si sube el encaje ≥ 1 punto.
+- Hallazgo: la versión «reescribir» se rechazaba 4/5 porque los términos de la oferta que se le daban («Diseño UX/UI») traían siglas que el CV no escribe así y el verificador las rechazaba. Con solo los términos que el verificador acepta tal cual, pasó 4/5.
+- Resultado: cambio medio de encaje **+5,4 antes → +6,2 ahora**; la versión «reescribir» fue la mejor en 3/5. Tiempo del paso: ~15–20 s (antes una sola llamada). Muestra pequeña (5 pares, un CV): el caso 58 → 55 % que vio Juan no se reprodujo aquí; el ciclo sirve de red de seguridad.

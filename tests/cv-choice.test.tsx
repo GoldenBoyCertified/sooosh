@@ -28,7 +28,7 @@ describe("el avance de adaptar", () => {
   it("muestra las etapas con su porcentaje mientras trabaja y el enlace «Detalle del análisis» al terminar", () => {
     const working = renderToStaticMarkup(<AdaptPanel adapt={adapt({ phase: { k: "working", stage: 1 } })} />)
     expect(working).toContain("Ordenando tu CV según la oferta")
-    expect(working).toContain("Reescribiendo el resumen con IA local")
+    expect(working).toContain("Probando versiones del resumen con IA local")
     expect(working).toContain("%")
     const done = renderToStaticMarkup(<AdaptPanel adapt={adapt({ phase: { k: "done", confirmed: true, r: {} as never, before: { score: 58 }, after: { score: 71 } } })} />)
     expect(done).toContain("Detalle del análisis")

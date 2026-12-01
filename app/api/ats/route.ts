@@ -4,7 +4,7 @@ import { renderAtsDocx } from "@/lib/ats/docx"
 import { atsFileName } from "@/lib/ats/filename"
 import { extractExtras, atsExtrasSchema, regroundExtras, EMPTY_EXTRAS, type AtsExtras } from "@/lib/ats/enrich"
 import { generateAts } from "@/lib/ats/generate"
-import { generateSummary } from "@/lib/ats/summary"
+import { pickBestSummary, type SummaryPick } from "@/lib/ats/summary-pick"
 import { detectLang } from "@/lib/ats/lang"
 import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
@@ -43,13 +43,14 @@ async function tailorPayload(
   let tailored = ordered
   let summaryReason: string | null = null
   let summaryViolations: string[] = []
+  let pick: SummaryPick | null = null
   if (o.adaptSummary) {
     o.onStage?.(1)
-    const s = await generateSummary(ordered, detectLang(ordered).lang, { focus: offer.title, signal: o.signal })
-    if (s.summary) tailored = { ...ordered, summary: s.summary }
+    pick = await pickBestSummary(ordered, offer, detectLang(ordered).lang, { signal: o.signal })
+    if (pick.summary) tailored = { ...ordered, summary: pick.summary }
     else {
-      summaryReason = s.reason ?? "no-disponible"
-      summaryViolations = s.violations ?? []
+      summaryReason = pick.reason ?? "no-disponible"
+      summaryViolations = []
     }
   }
   o.onStage?.(2)
@@ -74,7 +75,7 @@ async function tailorPayload(
     groups: view.groups,
     coverage: lexicalCoverage(effective, offer),
     moved: report,
-    summary: { adapted: tailored.summary !== cv.summary, text: tailored.summary ?? null, reason: summaryReason, violations: summaryViolations, hits: summaryHits },
+    summary: { adapted: tailored.summary !== cv.summary, text: tailored.summary ?? null, reason: summaryReason, violations: summaryViolations, hits: summaryHits, ...(pick ? { baseline: pick.baseline, score: pick.score, tried: pick.tried.map((t) => ({ mode: t.mode, score: t.score === null ? null : Math.round(t.score) })) } : {}) },
     pages,
     pdf: Buffer.from(pdf).toString("base64"),
     docx: Buffer.from(docx).toString("base64"),

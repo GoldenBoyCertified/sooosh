@@ -48,13 +48,23 @@ const FOCUS: Record<AtsLang, string> = {
   en: " Orient the summary to the target role (targetRole): prioritize, among the given data, what supports it (skills are sorted by relevance). Do not name the target role or the company; do not claim anything the data does not say.",
 }
 
-export async function generateSummary(cv: CV, lang: AtsLang, opts: { provider?: AIProvider; now?: Date; signal?: AbortSignal; /** cargo de la oferta a la que se orienta el resumen */ focus?: string } = {}): Promise<SummaryResult> {
-  const facts = { ...summaryFacts(cv, opts.now), ...(opts.focus ? { targetRole: opts.focus } : {}) }
+/**
+ * «Reescribir» (1-dic-2026): en vez de armar el resumen solo con datos sueltos —lo que descartaba lo que la persona ya decía—, el modelo recibe el resumen ORIGINAL y los términos de la oferta que
+ * el CV YA cubre (`priorityTerms`), y lo reescribe conservando sus hechos y poniendo esos términos primero. Sigue pasando por el mismo verificador anti-invención.
+ */
+const REWRITE: Record<AtsLang, string> = {
+  es: " Reescribe el resumen original (originalSummary) conservando sus hechos, sin agregar ninguno nuevo, y da prioridad a los términos de priorityTerms que respaldan los datos (úsalos tal cual). Si el original es largo, quédate con lo más relevante para el cargo objetivo.",
+  en: " Rewrite the original summary (originalSummary) keeping its facts, adding no new ones, and prioritize the priorityTerms that the data supports (use them as written). If the original is long, keep what is most relevant to the target role.",
+}
+
+export async function generateSummary(cv: CV, lang: AtsLang, opts: { provider?: AIProvider; now?: Date; signal?: AbortSignal; /** cargo de la oferta a la que se orienta el resumen */ focus?: string; /** `rewrite`: parte del resumen original y de los términos de la oferta que el CV ya cubre */ mode?: "facts" | "rewrite"; priorityTerms?: string[] } = {}): Promise<SummaryResult> {
+  const rewrite = opts.mode === "rewrite" && !!cv.summary?.trim()
+  const facts = { ...summaryFacts(cv, opts.now), ...(opts.focus ? { targetRole: opts.focus } : {}), ...(rewrite ? { originalSummary: cv.summary!.trim().slice(0, 1200), priorityTerms: (opts.priorityTerms ?? []).slice(0, 10) } : {}) }
   if (!facts.headline && !facts.roles.length) return { summary: null, reason: "sin-datos" }
   let provider = opts.provider
   try {
     provider ??= atsProvider(0.2)
-    const system = SYSTEM[lang] + COPY[lang] + (opts.focus ? FOCUS[lang] : "")
+    const system = SYSTEM[lang] + COPY[lang] + (opts.focus ? FOCUS[lang] : "") + (rewrite ? REWRITE[lang] : "")
     // El único dato nuevo permitido son los años de experiencia calculados.
     const guard = `${cvCorpus({ ...cv, sectionOrder: undefined })}\n${facts.yearsOfExperience ?? ""}`
     let result: SummaryResult = { summary: null, reason: "forma" }

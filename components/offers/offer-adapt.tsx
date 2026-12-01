@@ -26,7 +26,7 @@ import type { CV } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 
 /** Las etapas REALES de adaptar el CV (el servidor avisa en cuál va; `/api/ats` con `stream`). */
-export const ADAPT_STAGES = ["Ordenando tu CV según la oferta", "Reescribiendo el resumen con IA local", "Armando y verificando los archivos"] as const
+export const ADAPT_STAGES = ["Ordenando tu CV según la oferta", "Probando versiones del resumen con IA local", "Armando y verificando los archivos"] as const
 
 export type CvChoiceId = "original" | "ats"
 type Phase =
@@ -301,12 +301,23 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                   <p className="text-xs text-muted-foreground">Tu resumen</p>
                   <p className="text-sm text-muted-foreground">{diff.summary.before || "Tu CV no traía resumen."}</p>
                   <p className="text-xs text-muted-foreground">Resumen propuesto para esta oferta</p>
+                  {r.summary.tried && r.summary.baseline !== undefined && typeof r.summary.score === "number" && (
+                    <p className="text-xs text-muted-foreground">
+                      Probamos {r.summary.tried.length} {r.summary.tried.length === 1 ? "versión" : "versiones"} y esta es la mejor: sube el encaje de {r.summary.baseline} % a {r.summary.score} %.
+                    </p>
+                  )}
                   <p className="text-sm">{diff.summary.after}</p>
                   {worse && <p className="text-sm text-destructive">Este resumen baja el encaje ({before?.score} % → {after?.score} %): te recomendamos dejar el tuyo.</p>}
                   <p className="text-xs text-muted-foreground">{r.summary.hits.length ? `Menciona lo que pide la oferta: ${r.summary.hits.join(", ")}. ` : ""}Lo escribió la IA local solo con datos de tu CV; léelo y confirma que todo es cierto.</p>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">Tu resumen se queda como está.</p>
+                <p className="text-sm text-muted-foreground">
+                  {r.summary.reason === "no-mejora" && r.summary.tried?.length
+                    ? `Probamos ${r.summary.tried.length} ${r.summary.tried.length === 1 ? "versión" : "versiones"} del resumen con IA y ninguna mejoró el encaje de tu CV (${r.summary.baseline} %): dejamos el tuyo.`
+                    : r.summary.reason
+                      ? "No se pudo adaptar el resumen sin inventar datos: dejamos el tuyo."
+                      : "Tu resumen se queda como está."}
+                </p>
               )}
               {diff.skillsUp.length > 0 && (
                 <>
