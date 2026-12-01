@@ -22,6 +22,8 @@ import type { FitSummary } from "@/lib/jobs/fit-summary"
 import { buildFacts } from "@/lib/jobs/facts"
 import type { OfferCard } from "@/lib/jobs/offer-card"
 import { offerToText, savePrefill } from "@/lib/jobs/prefill"
+import { fixImportedIdentity } from "@/lib/offer/imported-identity"
+import { BOOKMARKLET_VERSION } from "@/lib/offer/bookmarklet"
 import { captureImportedFromLocation, decodeImportHash, type ImportedOffer } from "@/lib/offer/imported"
 import { useSearchProfile } from "@/lib/profile/search-profile"
 import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
@@ -33,7 +35,7 @@ const STAGES = ["Leyendo y limpiando la oferta", "Separando requisitos y funcion
 type Result = { offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string }; card: OfferCard }
 type Event = ({ t: "result" } & Result) | { t: "stage"; i: number } | { t: "error"; error: string }
 type Phase = { k: "empty" } | { k: "working"; stage: number } | { k: "ready"; r: Result } | { k: "error"; message: string }
-type Source = { url?: string; label?: string }
+type Source = { url?: string; label?: string; /** empresa y lugar de la cabecera de la página */ company?: string; where?: string }
 
 const noop = () => () => {}
 
@@ -47,11 +49,11 @@ export function OfferImport() {
   // El fragmento se lee al abrir (sin efectos) y se limpia en un efecto; con él, el análisis arranca solo.
   const [imported] = useState<ImportedOffer | null>(() => (typeof window === "undefined" ? null : decodeImportHash(window.location.hash)))
   const [phase, setPhase] = useState<Phase>(() => (imported ? { k: "working", stage: 0 } : { k: "empty" }))
-  const [source, setSource] = useState<Source>(() => ({ url: imported?.url, label: imported?.source }))
+  const [source, setSource] = useState<Source>(() => ({ url: imported?.url, label: imported?.source, company: imported?.company, where: imported?.where }))
   const abort = useRef<AbortController | null>(null)
   const started = useRef(false)
 
-  const analyze = async (text: string, link: string | undefined, cleaned: boolean, isolated = false) => {
+  const analyze = async (text: string, link: string | undefined, cleaned: boolean, isolated = false, page?: { company?: string; where?: string }) => {
     abort.current?.abort()
     const ctrl = new AbortController()
     abort.current = ctrl
@@ -67,7 +69,8 @@ export function OfferImport() {
         if (e.t === "stage") setPhase({ k: "working", stage: e.i })
         else if (e.t === "result") {
           done = true
-          setPhase({ k: "ready", r: e })
+          // Desde el favorito, la empresa y el lugar de la cabecera de la página mandan sobre lo que se deduzca del texto.
+          setPhase({ k: "ready", r: page ? { ...e, offer: fixImportedIdentity(e.offer, e.text, page), card: { ...e.card, locationText: page.where ?? e.card.locationText } } : e })
         } else if (e.t === "error") {
           done = true
           setPhase({ k: "error", message: e.error })
@@ -83,8 +86,9 @@ export function OfferImport() {
     if (!imported || started.current) return
     started.current = true
     captureImportedFromLocation()
+    if (imported.v !== BOOKMARKLET_VERSION) toast.message("Tu favorito es de una versión anterior", { description: "Bórralo y arrástralo de nuevo desde «¿La oferta está en Indeed…?» para que también lea la empresa." })
     // Si el favorito aisló el bloque (no cayó al respaldo de «la página» entera), no se gasta el modelo en limpiar.
-    void analyze(imported.text, imported.url, false, imported.source !== "la página")
+    void analyze(imported.text, imported.url, false, imported.source !== "la página", { company: imported.company, where: imported.where })
     // Sin limpieza que cancele: en desarrollo React ejecuta el efecto, lo limpia y lo vuelve a ejecutar; cancelar aquí dejaba la lectura abortada y sin reintento (se quedaba en 97 %).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la pantalla
   }, [])

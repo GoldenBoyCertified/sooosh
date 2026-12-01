@@ -7,13 +7,13 @@
  * El código es una cadena (ES5) para poder ejecutarlo tal cual en el marcador y en las pruebas.
  */
 /** Sube cada vez que cambia la lectura de la página: el favorito guarda el código del momento en que se instaló, y la app avisa si el de la persona es de una versión anterior. */
-export const BOOKMARKLET_VERSION = 3
+export const BOOKMARKLET_VERSION = 4
 export const IMPORT_MIN_CHARS = 200
 export const IMPORT_MAX_CHARS = 20_000
 
 /** Selectores por sitio. Mantener alineado con `SITES` de `lib/offer/extract.ts` (lo comprueba una prueba). */
 export const BOOKMARKLET_SITES = [
-  { n: "indeed", h: "(^|\\.)indeed\\.", b: ["#jobDescriptionText", ".jobsearch-JobComponent-description", "[data-testid=jobsearch-JobComponent-description]", ".jobsearch-jobDescriptionText"], t: [".jobsearch-JobInfoHeader-title", "[data-testid=jobsearch-JobInfoHeader-title]", "h1"], c: ["[data-testid=inlineHeader-companyName]", "[data-company-name=true]", ".jobsearch-CompanyInfoContainer a"], l: ["[data-testid=inlineHeader-companyLocation]", "[data-testid=job-location]"] },
+  { n: "indeed", h: "(^|\\.)indeed\\.", b: ["#jobDescriptionText", ".jobsearch-JobComponent-description", "[data-testid=jobsearch-JobComponent-description]", ".jobsearch-jobDescriptionText"], t: [".jobsearch-JobInfoHeader-title", "[data-testid=jobsearch-JobInfoHeader-title]", "h1"], c: ["[data-testid=inlineHeader-companyName]", "[data-company-name=true]", "[data-testid=jobsearch-CompanyInfoContainer] a", ".jobsearch-CompanyInfoContainer a", ".jobsearch-InlineCompanyRating a"], l: ["[data-testid=inlineHeader-companyLocation]", "[data-testid=job-location]"] },
   { n: "linkedin", h: "(^|\\.)linkedin\\.com$", b: [".show-more-less-html__markup", ".description__text", ".jobs-description__content", ".jobs-box__html-content", "[class*=job-details]"], t: [".top-card-layout__title", ".topcard__title", ".job-details-jobs-unified-top-card__job-title", "h1"], c: [".topcard__org-name-link", ".job-details-jobs-unified-top-card__company-name", ".jobs-unified-top-card__company-name"], l: [".topcard__flavor--bullet", ".job-details-jobs-unified-top-card__primary-description-container"] },
   { n: "greenhouse", h: "greenhouse\\.io$", b: ["#content", ".job__description", ".job-post"], t: [".app-title", ".job__title", "h1"], c: [".company-name"], l: [".location", ".job__location"] },
   { n: "lever", h: "(^|\\.)lever\\.co$", b: [".posting-page .content", ".section-wrapper.page-full-width", ".content"], t: [".posting-headline h2", "h2"], c: [], l: [".posting-categories .location"] },
@@ -22,9 +22,42 @@ export const BOOKMARKLET_SITES = [
 ] as const
 
 const EXTRACT = `
+var SITES = ${JSON.stringify(BOOKMARKLET_SITES)};
+/** Empresa y lugar de la oferta, leídos de la CABECERA de la página con las reglas de cada sitio (no del texto del bloque, que suele empezar en el título): primero los datos estructurados, luego los selectores del sitio. */
+function sooooshMeta(d, host) {
+  function t(e) { return e ? String(e.textContent || "").replace(/[ \\t\\n]+/g, " ").trim() : ""; }
+  function firstOf(list) {
+    for (var i = 0; i < (list || []).length; i++) { try { var s = t(d.querySelector(list[i])); if (s && s.length < 120) return s; } catch (x) {} }
+    return "";
+  }
+  var company = "", where = "";
+  var scripts = d.querySelectorAll('script[type="application/ld+json"]');
+  for (var i = 0; i < scripts.length && !company; i++) {
+    var data; try { data = JSON.parse(scripts[i].textContent); } catch (x) { continue; }
+    var stack = [data];
+    while (stack.length && !company) {
+      var n = stack.pop();
+      if (!n || typeof n !== "object") continue;
+      if (n.length !== undefined) { for (var k = 0; k < n.length; k++) stack.push(n[k]); continue; }
+      if (n["@graph"]) stack.push(n["@graph"]);
+      var ty = n["@type"];
+      if (ty === "JobPosting" || (ty && ty.indexOf && ty.indexOf("JobPosting") >= 0)) {
+        var org = n.hiringOrganization && (n.hiringOrganization.name || n.hiringOrganization);
+        if (typeof org === "string") company = org.replace(/[ \\t\\n]+/g, " ").trim();
+        var loc = n.jobLocation && (n.jobLocation.length ? n.jobLocation[0] : n.jobLocation), addr = loc && loc.address;
+        if (addr) where = [addr.addressLocality, addr.addressRegion].filter(function (v) { return typeof v === "string" && v; }).join(", ");
+      }
+    }
+  }
+  for (var s = 0; s < SITES.length; s++) {
+    if (!new RegExp(SITES[s].h).test(host)) continue;
+    company = company || firstOf(SITES[s].c);
+    where = where || firstOf(SITES[s].l);
+  }
+  return { empresa: company.slice(0, 100), lugar: where.slice(0, 100) };
+}
 function sooooshExtract(d, host, path, search, sel, depth) {
   var MAX = ${IMPORT_MAX_CHARS};
-  var SITES = ${JSON.stringify(BOOKMARKLET_SITES)};
   function clean(s) { return String(s || "").replace(/\\r/g, "").replace(/[ \\t\\u00a0]+/g, " ").replace(/ ?\\n ?/g, "\\n").replace(/\\n{3,}/g, "\\n\\n").trim(); }
   var BLOCK = /^(address|article|aside|blockquote|br|dd|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|tr|ul|button)$/i;
   // Sin innerText (o con el texto oculto) se arma el texto recorriendo los nodos, con un salto de línea entre bloques: textContent pega las líneas.
@@ -163,8 +196,9 @@ ${EXTRACT}
 var r;
 try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : ""), 0); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
 if (!r || !r.text || r.text.length < ${IMPORT_MIN_CHARS}) { alert("No encontré el texto de la oferta. Abre la oferta completa (o selecciona su texto) y vuelve a pulsar el marcador."); return; }
+var m = {}; try { m = sooooshMeta(document, location.hostname); } catch (e) {}
 var p = btoa(unescape(encodeURIComponent(r.text))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
-var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&v=${BOOKMARKLET_VERSION}";
+var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&empresa=" + encodeURIComponent(m.empresa || "") + "&lugar=" + encodeURIComponent(m.lugar || "") + "&v=${BOOKMARKLET_VERSION}";
 var w = window.open(u, "_blank");
 if (!w) { try { navigator.clipboard.writeText(r.text); alert("Tu navegador bloqueó la ventana. Copié la oferta: pégala en Sooosh, en «Pegar texto»."); } catch (e) { alert("Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio y vuelve a pulsar."); } }
 })();`

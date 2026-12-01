@@ -47,3 +47,9 @@ Estado: funcionando con Indeed (Juan, 1-dic-2026). Código: `lib/offer/bookmarkl
 
 ## 7. Lista antes de tocar el marcador
 Subir `BOOKMARKLET_VERSION` · `pnpm exec vitest run tests/bookmarklet.test.tsx` · comprobar la sintaxis con `new Function` · decirle a la persona que **borre y arrastre de nuevo** el favorito · pedirle la línea «Traída desde…».
+
+## Técnica 8 — Empresa y lugar de la cabecera, no del texto (versión 4, 1-dic-2026)
+- **Problema:** el bloque que se aísla (por ancla «Descripción del cargo») empieza en el título; la empresa vive en la cabecera de la página, fuera del bloque. Sin ella, el análisis partía el título por el guion («Product Designer – Plataformas de Gestión Documental») y tomaba la segunda parte como empresa.
+- **Solución:** `sooooshMeta(d, host)` lee empresa y lugar aparte (primero JSON-LD `hiringOrganization`, luego los selectores `c` y `l` de cada sitio en `BOOKMARKLET_SITES`) y los manda en el fragmento (`empresa=`, `lugar=`). La app los valida (`decodeImportHash`) y `fixImportedIdentity` (`lib/offer/imported-identity.ts`) hace que manden; sin ellos, una «empresa» que no es línea propia del texto se descarta.
+- **Si un sitio cambia su página:** el selector falla, la empresa queda vacía y nada se inventa. Para un sitio nuevo, agregar `c`/`l` en `BOOKMARKLET_SITES` y una prueba.
+- **Al cambiar el código del favorito, subir `BOOKMARKLET_VERSION`** (ahora 4): la app avisa a quien tenga uno viejo.

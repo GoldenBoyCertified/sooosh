@@ -1,7 +1,7 @@
 import { BOOKMARKLET_VERSION, IMPORT_MAX_CHARS, IMPORT_MIN_CHARS } from "./bookmarklet"
 
 /** Oferta que llegó desde el marcador (ver `bookmarklet.ts`), ya validada. */
-export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string; /** versión del marcador que la envió (los favoritos viejos no la traen) */ v?: number }
+export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string; /** empresa y lugar leídos de la cabecera de la página con las reglas del sitio (no del texto) */ company?: string; where?: string; /** versión del marcador que la envió (los favoritos viejos no la traen) */ v?: number }
 
 const MAX_ENCODED = 60_000
 
@@ -32,8 +32,9 @@ export function decodeImportHash(hash: string): ImportedOffer | null {
     /* sin enlace válido */
   }
   const diag = (params.get("diag") ?? "").replace(/[^\p{L}\p{N} #._:/()-]/gu, "").slice(0, 160) || undefined
+  const field = (k: string) => (params.get(k) ?? "").replace(/[^\p{L}\p{N} .,&'()/-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 100) || undefined
   const v = Number(params.get("v"))
-  return { text, source, url, diag, v: Number.isInteger(v) && v > 0 ? v : undefined }
+  return { text, source, url, diag, company: field("empresa"), where: field("lugar"), v: Number.isInteger(v) && v > 0 ? v : undefined }
 }
 
 /** Si la dirección trae una oferta, limpia el fragmento (para que no quede en el historial ni al recargar) y devuelve lo recibido (ya validado). */

@@ -277,3 +277,28 @@ describe("ancla por encabezados del HTML y versión del favorito (30-nov-2026)",
     expect(importNote(got!)).toContain("«Especialista UX/UI Senior / Product Designer")
   })
 })
+
+describe("empresa y lugar de la cabecera (versión 4, 1-dic-2026)", () => {
+  const meta = new Function(`${bookmarkletExtractSource}; return sooooshMeta;`)() as (d: unknown, host: string) => { empresa: string; lugar: string }
+  it("Indeed: la empresa y el lugar salen de la cabecera de la página, no del texto del bloque", () => {
+    const d = doc('<h1>Especialista UX/UI Senior / Product Designer – Plataformas de Gestión Documental</h1><div data-testid="inlineHeader-companyName"><a>Socius Colombia SAS</a></div><div data-testid="inlineHeader-companyLocation">Bogotá, Cundinamarca</div>')
+    expect(meta(d, "co.indeed.com")).toEqual({ empresa: "Socius Colombia SAS", lugar: "Bogotá, Cundinamarca" })
+  })
+  it("datos estructurados: hiringOrganization y la dirección", () => {
+    const d = doc('<script type="application/ld+json">{"@type":"JobPosting","title":"X","hiringOrganization":{"name":"Hooli"},"jobLocation":{"address":{"addressLocality":"Lima","addressRegion":"Lima"}}}</script>')
+    expect(meta(d, "empleo.ejemplo")).toEqual({ empresa: "Hooli", lugar: "Lima, Lima" })
+  })
+  it("si la página no la trae, queda vacía (nunca se inventa)", () => {
+    expect(meta(doc("<p>nada</p>"), "co.indeed.com")).toEqual({ empresa: "", lugar: "" })
+  })
+  it("el favorito la envía en el enlace y la app la valida", () => {
+    const code = bookmarkletCode("https://app.test")
+    expect(code).toContain("&empresa=")
+    expect(code).toContain("sooooshMeta(document, location.hostname)")
+    const text = "Texto de la oferta. ".repeat(20)
+    const b64 = Buffer.from(text, "utf8").toString("base64url")
+    const o = decodeImportHash(`#oferta=${b64}&fuente=indeed&empresa=${encodeURIComponent("Socius Colombia SAS")}&lugar=${encodeURIComponent("Bogotá, Cundinamarca")}&v=4`)!
+    expect(o.company).toBe("Socius Colombia SAS")
+    expect(o.where).toBe("Bogotá, Cundinamarca")
+  })
+})
