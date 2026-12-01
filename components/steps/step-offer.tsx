@@ -6,13 +6,14 @@ import { toast } from "sonner"
 import { trackOffer } from "@/app/mis-ofertas/actions"
 import { useAiWork } from "@/components/ai/ai-work"
 import { StepHeader } from "@/components/wizard/step-header"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { bookmarkletHref } from "@/lib/offer/bookmarklet"
 import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
 
 export type OfferState = {
@@ -60,6 +61,38 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/**
+ * Marcador para leer la oferta desde el navegador (Indeed y otros sitios que la app no puede leer por su cuenta). Es un enlace `javascript:` que se ARRASTRA a la barra de favoritos:
+ * React bloquea esas direcciones como `href`, así que se pone sobre el elemento ya montado, con el origen real de la app.
+ */
+function BookmarkletInstall() {
+  const link = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    link.current?.setAttribute("href", bookmarkletHref(window.location.origin))
+  }, [])
+  return (
+    <Collapsible>
+      <CollapsibleTrigger className="group flex min-h-11 items-center gap-1 text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        ¿La oferta está en Indeed u otro sitio que no se deja leer?
+        <ChevronDownIcon className="size-4 transition-transform group-data-panel-open:rotate-180" aria-hidden />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="flex flex-col gap-3 pt-2">
+        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-muted-foreground">
+          <li>Muestra la barra de favoritos de Safari (Visualización → Mostrar barra de favoritos).</li>
+          <li>
+            Arrastra este botón a la barra:
+            <a ref={link} draggable className={buttonVariants({ variant: "outline", size: "sm", className: "ml-2 cursor-grab" })} onClick={(e) => e.preventDefault()}>
+              Enviar oferta a Sooosh
+            </a>
+          </li>
+          <li>Abre la oferta en su sitio y pulsa ese favorito. Se abre Sooosh con el texto ya cargado.</li>
+        </ol>
+        <p className="text-xs text-muted-foreground">Si no encuentra el texto, selecciónalo en la página y vuelve a pulsar el favorito. Todo ocurre en tu navegador y solo cuando tú lo pulsas.</p>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
@@ -194,6 +227,8 @@ export function StepOffer({ value, onChange }: { value: OfferState; onChange: (v
           </Button>
         </FieldGroup>
       )}
+
+      {!analyzed && <BookmarkletInstall />}
 
       {o && (
         <Collapsible>

@@ -503,3 +503,19 @@ Cubo privado real `cv-uploads` (Supabase, plan gratis, São Paulo) y Ollama real
 - **Cadena completa con las rutas de la app** (preparar → subir → leer con IA → revisar el original → borrar → ya no se puede leer): preparar 0,28 s · subir 8,7 MB 0,97 s · leer (extracción + IA local) 18,5 s · revisar el archivo original 7,7 s (afinidad 32 %). 8 puestos leídos.
 - Medido por separado en producción: un cuerpo de 3 MB llega a la app (401 sin sesión), uno de 5 MB lo corta la plataforma (`413 FUNCTION_PAYLOAD_TOO_LARGE`).
 - **CORS** (lo que exige un navegador y un script no): la verificación previa desde `https://sooosh.vercel.app` responde 200 y permite `content-type`, `x-upsert` y `apikey`; una subida de 2 MB con ese `Origin` devuelve 200. Sin medir todavía: la lectura en Vercel (necesita Ollama accesible) y la subida desde un navegador real en producción.
+
+## Regresión de la taxonomía v2 sobre el banco de 50 pruebas (30-nov-2026)
+Mismo banco (`bench/tailor-quality.test.ts`, 10 CV × 5 ofertas, `qwen2.5:7b-instruct`) con la taxonomía v2 y las 15 ofertas ya corregidas en la base. Una ejecución por versión (el resumen con IA no es determinista).
+
+| | Antes (taxonomía v1) | Después (v2) |
+|---|---|---|
+| Integridad (nada inventado ni perdido) | 50 / 50 | 50 / 50 |
+| Formato ATS del archivo adaptado ≥ 90 % | 50 / 50 | 50 / 50 |
+| Puntaje combinado ≥ 80 / ≥ 90 | 37 / 2 | 36 / 3 |
+| Puntaje combinado, media | 82,0 | 81,6 |
+| Encaje con la oferta, mediana | 65 | 64 |
+
+Lectura: sin regresión material; las diferencias (1 prueba de 50, 0,4 puntos de media) están dentro del ruido de una corrida con IA. Más habilidades de diseño en las ofertas añaden algunos requisitos que el CV no cubre, lo que explica la mediana 1 punto menor.
+
+## Margen del «ajuste a la oferta» sin reescritura (CV de Juan contra 15 ofertas de diseño, 30-nov-2026)
+Medición determinista (sin IA, solo encaje léxico; no incluye la comparación semántica de la app). Dimensiones del encaje, puntaje medio: **Logros 18**, Habilidades técnicas 38, Herramientas 42, Experiencia 51, Titular y resumen 59. Confirmar 5 prácticas que la persona declara verdaderas (accesibilidad, responsive, arquitectura de la información, Jira, Miro) sube el encaje **2,0 puntos de media** (máx. +6; mejoran 9 de 15). Las 6 habilidades que más se repiten como vacío (accesibilidad, arquitectura de la información, visualización de datos, diseño responsive, Jira, HTML/CSS) subirían 3,0 de media si todas fueran verdad. Limitación: una sola persona y un solo análisis de su CV.

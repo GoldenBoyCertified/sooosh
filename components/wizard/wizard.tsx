@@ -8,6 +8,7 @@ import { AiWorkProvider, useAiWork } from "@/components/ai/ai-work"
 import { StepTransition } from "@/components/ai/step-transition"
 import { Button } from "@/components/ui/button"
 import { clearPrefill, readPrefill } from "@/lib/jobs/prefill"
+import { captureImportedFromLocation, decodeImportHash } from "@/lib/offer/imported"
 import { AppHeader, SkipLink } from "./app-header"
 import { LearningDialog } from "@/components/learning/learning-dialog"
 import { styleSentence } from "@/components/cv/diagnosis-card"
@@ -25,7 +26,7 @@ import { NEW_OFFER_FLAG } from "@/components/history/cv-repository"
 import { lexicalCoverage } from "@/lib/match/engine"
 import { rebuildCv } from "@/lib/rebuild/build"
 import { STEPS } from "@/lib/steps"
-import { useSearchProfile, type SearchProfile } from "@/lib/profile/search-profile"
+import { getSearchProfile, useSearchProfile, type SearchProfile } from "@/lib/profile/search-profile"
 
 export function Wizard() {
   return (
@@ -44,7 +45,9 @@ function fromSearchProfile(p: SearchProfile): ProfileData {
 const noop = () => () => {}
 
 function Shell() {
-  const [step, setStep] = useState(0)
+  // Oferta traída por el marcador del navegador (se lee sin efectos secundarios; el fragmento se limpia en un efecto). Con un CV ya cargado se va directo al paso «Oferta».
+  const [imported] = useState(() => (typeof window === "undefined" ? null : decodeImportHash(window.location.hash)))
+  const [step, setStep] = useState(() => (imported && typeof window !== "undefined" && getSearchProfile() ? 1 : 0))
   const [learningOpen, setLearningOpen] = useState(false)
   const [profileState, setProfile] = useState<ProfileData | null>(null)
   // Solo hay UN CV: si ya hay uno guardado (se recargó la página o se volvió), el asistente parte de él en vez de pedir otro.
@@ -54,6 +57,7 @@ function Shell() {
   const profile = profileState ?? fromStored
   // Si la persona llega desde el buscador con «Adaptar mi CV a esta oferta», la oferta ya viene cargada (se borra en el efecto de abajo).
   const [offer, setOffer] = useState<OfferState>(() => {
+    if (imported) return { ...emptyOffer, text: imported.text, source: imported.url ? { url: imported.url } : undefined, note: `Traída desde ${imported.source}. Revisa el texto y pulsa «Analizar oferta».` }
     const p = readPrefill()
     return p ? { text: p.text, offer: p.offer, analyzedText: p.text, cleaned: true, note: "Oferta cargada desde el buscador." } : emptyOffer
   })
@@ -79,6 +83,14 @@ function Shell() {
     prefilled.current = false
     clearPrefill()
     toast.success("Oferta cargada desde el buscador. Sube tu CV para continuar.")
+  }, [])
+
+  // Oferta que llega desde el marcador del navegador: se limpia el fragmento de la dirección y se avisa (el estado ya se creó con ella, arriba).
+  useEffect(() => {
+    if (!imported) return
+    captureImportedFromLocation()
+    toast.success(`Recibimos la oferta (${imported.source}).`, { description: getSearchProfile() ? "Revisa el texto y pulsa «Analizar oferta»." : "Sube tu CV para continuar." })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la app
   }, [])
 
   // Precarga el modelo al abrir la app (evita pagar la carga en la primera lectura).

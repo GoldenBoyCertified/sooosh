@@ -1,0 +1,43 @@
+import { IMPORT_MAX_CHARS, IMPORT_MIN_CHARS } from "./bookmarklet"
+
+/** Oferta que llegó desde el marcador (ver `bookmarklet.ts`), ya validada. */
+export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string }
+
+const MAX_ENCODED = 60_000
+
+/**
+ * Lee el fragmento `#oferta=<base64url>&fuente=…&url=…` y lo valida: el texto debe ser UTF-8 válido y tener entre 200 y 20 000 caracteres, y el enlace solo se acepta si es http(s).
+ * Cualquier página puede abrir la app con un fragmento armado a mano: por eso solo sirve para PRECARGAR el texto (la persona lo revisa y decide si analizarlo).
+ */
+export function decodeImportHash(hash: string): ImportedOffer | null {
+  const params = new URLSearchParams(hash.replace(/^#/, ""))
+  const raw = params.get("oferta")
+  if (!raw || raw.length > MAX_ENCODED || !/^[A-Za-z0-9_-]+$/.test(raw)) return null
+  let text: string
+  try {
+    const b64 = raw.replace(/-/g, "+").replace(/_/g, "/")
+    const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4))
+    text = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+  } catch {
+    return null
+  }
+  text = text.trim()
+  if (text.length < IMPORT_MIN_CHARS || text.length > IMPORT_MAX_CHARS) return null
+  const source = (params.get("fuente") ?? "").replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 40) || "tu navegador"
+  let url: string | undefined
+  try {
+    const u = new URL(params.get("url") ?? "")
+    if ((u.protocol === "http:" || u.protocol === "https:") && u.toString().length <= 500) url = u.toString()
+  } catch {
+    /* sin enlace válido */
+  }
+  return { text, source, url }
+}
+
+/** Si la dirección trae una oferta, limpia el fragmento (para que no quede en el historial ni al recargar) y devuelve lo recibido (ya validado). */
+export function captureImportedFromLocation(): ImportedOffer | null {
+  const o = decodeImportHash(window.location.hash)
+  if (!window.location.hash.includes("oferta=")) return null
+  window.history.replaceState(null, "", window.location.pathname + window.location.search)
+  return o
+}
