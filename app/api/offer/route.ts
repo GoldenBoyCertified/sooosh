@@ -14,6 +14,16 @@ export const maxDuration = 300
 const AI_STATUS = { not_configured: 500, unreachable: 503, model_missing: 503, timeout: 504, invalid_output: 502 } as const
 const OFFER_STATUS = { invalid_url: 400, blocked_host: 400, login_required: 422, unreachable: 502, not_html: 422, empty: 422, too_large: 413 } as const
 
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("timeout")), ms)
+    p.then(
+      (v) => (clearTimeout(t), resolve(v)),
+      (e) => (clearTimeout(t), reject(e)),
+    )
+  })
+}
+
 class HttpError extends Error {
   constructor(
     message: string,
@@ -32,8 +42,18 @@ async function analyzeText(rawInput: string, alreadyCleaned: boolean, signal: Ab
   // ¿Ya se analizó exactamente este texto? Se reutiliza (huella = hash del texto + si ya venía limpio).
   const key = `offer:${sha256(raw + (alreadyCleaned ? "|limpio" : isolated ? "|aislado" : ""))}`
   const version = versionFor("offer")
-  const db = cacheEnabled() ? await getCacheDb().catch(() => null) : null
-  const hit = db ? await getCached<Record<string, unknown>>(db, key, "offer", version).catch(() => null) : null
+  // La memoria de resultados es solo un atajo: si tarda más de 1,5 s (conexión ocupada) se sigue sin ella en vez de dejar a la persona esperando.
+  const cached = cacheEnabled()
+    ? await withTimeout(
+        (async () => {
+          const d = await getCacheDb()
+          return { d, hit: await getCached<Record<string, unknown>>(d, key, "offer", version) }
+        })(),
+        1500,
+      ).catch(() => null)
+    : null
+  const db = cached?.d ?? null
+  const hit = cached?.hit ?? null
   // La tarjeta (ubicación, modalidad, contrato, sueldo, habilidades) se calcula SIEMPRE al responder (reglas, sin IA): así también la tienen las respuestas guardadas antes de que existiera.
   if (hit) {
     onStage?.(2)
@@ -45,7 +65,7 @@ async function analyzeText(rawInput: string, alreadyCleaned: boolean, signal: Ab
   onStage?.(1)
   const { data, meta, dropped } = await parseOfferText(text, signal, { rules: isolated })
   const payload = { offer: data, text, dropped, meta, cleaning: { removed: cleaning.removed, llm: cleaning.llm, warning: cleaning.warning } }
-  if (db) await putCached(db, key, "offer", version, payload).catch(() => {})
+  if (db) void putCached(db, key, "offer", version, payload).catch(() => {})
   onStage?.(2)
   return { ...payload, card: offerCardFor(data, text, link) }
 }
