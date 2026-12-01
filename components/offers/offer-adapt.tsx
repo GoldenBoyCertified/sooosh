@@ -116,23 +116,22 @@ export function CvChoice({ adapt }: { adapt: OfferAdapt }) {
   }
   return (
     <RadioGroup value={choice} onValueChange={(v) => setChoice(v as CvChoiceId)} aria-label="CV con el que adaptar esta oferta" disabled={busy}>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="original" aria-label="Adaptar con el CV que subí" />
-        <div className="min-w-0 flex-1" onClick={() => !busy && setChoice("original")}>
-          <CvFileCard file={{ name: profile.file?.name ?? "Mi CV", detail: cvFileDetail(profile.file, profile.file?.readMs), ats: null }} onChange={remove} />
-        </div>
+      <div className="min-w-0 cursor-pointer" onClick={() => !busy && setChoice("original")}>
+        <CvFileCard
+          leading={<RadioGroupItem value="original" aria-label="Adaptar con el CV que subí" />}
+          file={{ name: profile.file?.name ?? "Mi CV", detail: cvFileDetail(profile.file, profile.file?.readMs), ats: null }}
+          onChange={remove}
+        />
       </div>
       {optimized && (
-        <div className="flex items-center gap-2">
-          <RadioGroupItem value="ats" aria-label="Adaptar con el CV optimizado para ATS" />
-          <div className="min-w-0 flex-1" onClick={() => !busy && setChoice("ats")}>
-            <CvFileCard
-              readOnly
-              file={{ name: optimized.pdf.name, detail: `PDF · ${optimized.pages} ${optimized.pages === 1 ? "página" : "páginas"} · optimizado para ATS`, ats: null }}
-              onChange={() => {}}
-              badge={<Badge variant="secondary">Optimizado · {optimized.view.percent} %</Badge>}
-            />
-          </div>
+        <div className="min-w-0 cursor-pointer" onClick={() => !busy && setChoice("ats")}>
+          <CvFileCard
+            readOnly
+            leading={<RadioGroupItem value="ats" aria-label="Adaptar con el CV optimizado para ATS" />}
+            file={{ name: optimized.pdf.name, detail: `PDF · ${optimized.pages} ${optimized.pages === 1 ? "página" : "páginas"} · optimizado para ATS`, ats: null }}
+            onChange={() => {}}
+            badge={<Badge variant="secondary">Optimizado · {optimized.view.percent} %</Badge>}
+          />
         </div>
       )}
     </RadioGroup>

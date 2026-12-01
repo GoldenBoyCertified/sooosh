@@ -28,7 +28,9 @@ export function cvFileDetail(file?: { type: string; size: number }, readMs?: num
  * LA tarjeta del CV de la persona: la única que se usa para mostrar su CV en cualquier pantalla (contrato en `docs/DESIGN-PATTERNS.md`,
  * «Tarjeta del CV»). Afinidad ATS arriba, archivo en medio y «Cambiar», que siempre pide confirmación antes de reemplazar el CV.
  */
-export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", className, badge, readOnly }: {
+export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", className, badge, readOnly, leading }: {
+  /** control al inicio de la tarjeta, dentro de ella (p. ej. el botón de opción para elegir con qué CV se adapta una oferta) */
+  leading?: ReactNode
   /** etiqueta junto al título del archivo (p. ej. «Validado» en la versión ATS generada) */
   badge?: ReactNode
   /** sin acciones a la derecha (ni «Cambiar CV»): la versión ATS ya generada, cuyo archivo se elige y se descarga con el botón de debajo */
@@ -44,6 +46,7 @@ export function CvFileCard({ file, onChange, changeHref, atsAlign = "center", cl
         </p>
       )}
       <Attachment state="done" className="w-full border-0">
+        {leading && <span className="flex shrink-0 items-center pr-1 pl-2">{leading}</span>}
         <AttachmentMedia>
           <FileTextIcon />
         </AttachmentMedia>
