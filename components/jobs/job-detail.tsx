@@ -1,22 +1,16 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { StickyHeader } from "@/components/common/sticky-header"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeftIcon, BookmarkIcon, LinkIcon } from "lucide-react"
 import { toast } from "sonner"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
+import { OfferHeader, OfferPage } from "@/components/offers/offer-page"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { CuratedBadge } from "@/components/magic/curated-badge"
 import { NewBadge } from "@/components/jobs/new-badge"
 import { Rise } from "@/components/motion/rise"
-import { AccountMenu } from "@/components/auth/account-menu"
-import { NotificationsBell } from "@/components/notifications/notifications-bell"
-import { Logo } from "@/components/brand/logo"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { CvRepository } from "@/components/history/cv-repository"
 import { ApplyEmailPanel } from "@/components/jobs/apply-email-panel"
 import { applyChannels, applyCta, applyHint, applyLabel, channelHref, emailsOf } from "@/lib/jobs/apply"
 import { buildFacts, companyLine, curatedDates } from "@/lib/jobs/facts"
@@ -124,35 +118,30 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
     }
   }
 
-  return (
-    <div className="flex min-h-dvh w-full flex-col">
-      {/* Cabecera igual a la de inicio y búsqueda: atrás y marca a la izquierda, acciones a la derecha, pegadas arriba. */}
-      <StickyHeader>
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-1">
-          <Link href="/ofertas" aria-label="Volver a los resultados" className={buttonVariants({ variant: "ghost", size: "icon" })}>
-            <ArrowLeftIcon aria-hidden />
-          </Link>
-          <Link href="/" className="flex items-center gap-2 px-1 text-sm font-medium">
-            <Logo className="size-5" />
-            Sooosh
-          </Link>
-        </div>
-        <div className="flex items-center">
-          <Button variant="ghost" size="icon" aria-label={isSaved ? "Quitar de guardadas" : "Guardar oferta"} aria-pressed={isSaved} onClick={save}>
-            <BookmarkIcon key={String(isSaved)} className={isSaved ? "fill-current motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200" : undefined} aria-hidden />
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Compartir esta oferta" onClick={() => void share()}>
-            <LinkIcon aria-hidden />
-          </Button>
-          <CvRepository />
-          <NotificationsBell />
-          <AccountMenu />
-        </div>
-      </div>
-      </StickyHeader>
+  // Las acciones de la oferta (postular y adaptar el CV): fijas abajo en el móvil y en la columna izquierda en pantallas anchas.
+  const actions = (
+    <>
+      {isMail && mailTo.length > 0 ? (
+        <Button onClick={openMail}>
+          {applyCta(apply)}
+        </Button>
+      ) : external && (
+        <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants()}>
+          {applyCta(apply)}
+        </a>
+      )}
+      <Button variant="outline" onClick={adapt}>
+        Adaptar mi CV
+      </Button>
+    </>
+  )
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 sm:px-6">
+  return (
+    <>
+      <OfferPage
+        header={<OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
+        right={
+          <>
         <Rise className="flex flex-col items-start gap-1">
           {(job.isNew || job.origin === "manual") && (
             <div className="flex flex-wrap items-center gap-2">
@@ -254,6 +243,11 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
           </div>
         </Rise>
 
+          </>
+        }
+        left={
+          <>
+            <div className="hidden flex-col gap-2 md:flex">{actions}</div>
         {/* CV en formato ATS para ESTA oferta, a partir del CV validado; queda guardado en «Tus CV por oferta». */}
         {profile ? (
           <>
@@ -268,22 +262,11 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
           </>
         ) : null}
 
-        <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t border-border/40 bg-background px-4 py-3 sm:mx-0 sm:flex-row-reverse sm:px-0">
-          {isMail && mailTo.length > 0 ? (
-            <Button className="sm:flex-1" onClick={openMail}>
-              {applyCta(apply)}
-            </Button>
-          ) : external && (
-            <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ className: "sm:flex-1" })}>
-              {applyCta(apply)}
-            </a>
-          )}
-          <Button variant="outline" className="sm:flex-1" onClick={adapt}>
-            Adaptar mi CV
-          </Button>
-        </div>
-      </main>
+          </>
+        }
+        bar={actions}
+      />
       {mailTo.length > 0 && <ApplyEmailPanel open={mailOpen} onOpenChange={setMailOpen} job={{ title: job.title, company: job.company, sourceName: job.sourceName }} emails={mailTo} subject={apply?.subject} covered={fit?.covered ?? []} requirements={o.requirements} asks={apply?.asks} offerLanguage={o.language} />}
-    </div>
+    </>
   )
 }

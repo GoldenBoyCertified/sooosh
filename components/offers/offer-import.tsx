@@ -1,0 +1,331 @@
+"use client"
+
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import { trackOffer } from "@/app/mis-ofertas/actions"
+import { StagesTrace } from "@/components/ats/ats-stages"
+import { ApplyIcon } from "@/components/jobs/apply-icon"
+import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
+import { OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { BookmarkletInstall } from "@/components/steps/step-offer"
+import { TailoredAts } from "@/components/steps/tailored-ats"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
+import { saveAtsEntry } from "@/lib/ats/save-entry"
+import { applyCta, applyHint, applyLabel } from "@/lib/jobs/apply"
+import type { FitSummary } from "@/lib/jobs/fit-summary"
+import { buildFacts } from "@/lib/jobs/facts"
+import type { OfferCard } from "@/lib/jobs/offer-card"
+import { offerToText, savePrefill } from "@/lib/jobs/prefill"
+import { captureImportedFromLocation, decodeImportHash, type ImportedOffer } from "@/lib/offer/imported"
+import { useSearchProfile } from "@/lib/profile/search-profile"
+import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
+import { readNdjson } from "@/lib/util/ndjson"
+
+/** Las etapas REALES del análisis (el servidor avisa en cuál va; ver `/api/offer` con `stream`). */
+const STAGES = ["Leyendo y limpiando la oferta", "Separando requisitos y funciones", "Armando el resumen"] as const
+
+type Result = { offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string }; card: OfferCard }
+type Event = ({ t: "result" } & Result) | { t: "stage"; i: number } | { t: "error"; error: string }
+type Phase = { k: "empty" } | { k: "working"; stage: number } | { k: "ready"; r: Result } | { k: "error"; message: string }
+type Source = { url?: string; label?: string }
+
+const noop = () => () => {}
+
+/**
+ * La oferta que llega del favorito (o que se escribe a mano), de una sola vez: etapas con porcentaje mientras se lee y, al terminar, la oferta ya separada en secciones a la derecha
+ * y lo que se hace con ella (postular, adaptar el CV, el CV ATS para esta oferta) a la izquierda, como en Indeed (1-dic-2026). Sustituye el paso de pegar y el de analizar. Analizar es barato
+ * (reglas + IA local); GUARDAR en «Mis ofertas» solo ocurre con el ícono de guardar: cualquier página puede abrir un enlace con un fragmento armado.
+ */
+export function OfferImport() {
+  const hydrated = useSyncExternalStore(noop, () => true, () => false)
+  // El fragmento se lee al abrir (sin efectos) y se limpia en un efecto; con él, el análisis arranca solo.
+  const [imported] = useState<ImportedOffer | null>(() => (typeof window === "undefined" ? null : decodeImportHash(window.location.hash)))
+  const [phase, setPhase] = useState<Phase>(() => (imported ? { k: "working", stage: 0 } : { k: "empty" }))
+  const [source, setSource] = useState<Source>(() => ({ url: imported?.url, label: imported?.source }))
+  const abort = useRef<AbortController | null>(null)
+  const started = useRef(false)
+
+  const analyze = async (text: string, link: string | undefined, cleaned: boolean) => {
+    abort.current?.abort()
+    const ctrl = new AbortController()
+    abort.current = ctrl
+    try {
+      const res = await fetch("/api/offer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, link, cleaned, stream: true }), signal: ctrl.signal })
+      if (!(res.headers.get("content-type") ?? "").includes("ndjson")) {
+        const j = await res.json().catch(() => ({}))
+        setPhase({ k: "error", message: j.error ?? "No se pudo leer la oferta." })
+        return
+      }
+      let done = false
+      await readNdjson<Event>(res, (e) => {
+        if (e.t === "stage") setPhase({ k: "working", stage: e.i })
+        else if (e.t === "result") {
+          done = true
+          setPhase({ k: "ready", r: e })
+        } else if (e.t === "error") {
+          done = true
+          setPhase({ k: "error", message: e.error })
+        }
+      })
+      if (!done) setPhase({ k: "error", message: "Se cortó la lectura de la oferta. Inténtalo de nuevo." })
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setPhase({ k: "error", message: "No se pudo leer la oferta. Revisa tu conexión e inténtalo de nuevo." })
+    }
+  }
+
+  useEffect(() => {
+    if (!imported || started.current) return
+    started.current = true
+    captureImportedFromLocation()
+    void analyze(imported.text, imported.url, false)
+    return () => abort.current?.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la pantalla
+  }, [])
+
+  if (!hydrated) return <div className="min-h-dvh" />
+  const header = <OfferHeader />
+  if (phase.k === "ready") return <Ready r={phase.r} source={source} />
+  return (
+    <OfferPage
+      header={header}
+      single
+      right={
+        phase.k === "working" ? (
+          <Working stage={phase.stage} from={source.label} />
+        ) : (
+          <Manual
+            error={phase.k === "error" ? phase.message : ""}
+            onRun={(text, url, cleaned) => {
+              setSource({ url })
+              setPhase({ k: "working", stage: 0 })
+              void analyze(text, url, cleaned)
+            }}
+          />
+        )
+      }
+    />
+  )
+}
+
+function Working({ stage, from }: { stage: number; from?: string }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-lg font-medium">Leyendo la oferta</h1>
+        <p className="text-sm text-muted-foreground">{from ? `La traje desde ${from}. ` : ""}Todo se lee en tu equipo.</p>
+      </div>
+      <StagesTrace labels={STAGES} current={stage} />
+    </div>
+  )
+}
+
+/** Estado vacío: sin oferta traída del navegador. Pegar el texto o el enlace, y cómo instalar el favorito. */
+function Manual({ error, onRun }: { error: string; onRun: (text: string, url: string | undefined, cleaned: boolean) => void }) {
+  const [tab, setTab] = useState<"text" | "url">("text")
+  const [text, setText] = useState("")
+  const [url, setUrl] = useState("")
+  const [fetching, setFetching] = useState(false)
+  const [problem, setProblem] = useState("")
+  const short = text.trim().length < OFFER_MIN_CHARS
+
+  const fetchUrl = async () => {
+    setFetching(true)
+    setProblem("")
+    try {
+      const res = await fetch("/api/offer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.error ?? "No se pudo traer la oferta.")
+      onRun(String(j.text), url.trim(), true)
+    } catch (e) {
+      setProblem((e as Error).message)
+    } finally {
+      setFetching(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-lg font-medium">Trae una oferta</h1>
+        <p className="text-sm text-muted-foreground">Pega el texto o trae el enlace. Todo se lee en tu equipo.</p>
+      </div>
+      {(error || problem) && (
+        <p role="alert" className="text-sm whitespace-pre-line text-destructive">
+          No pudimos continuar. {error || problem}
+        </p>
+      )}
+      <Tabs value={tab} onValueChange={(v) => setTab(v as "text" | "url")}>
+        <TabsList className="w-full">
+          <TabsTrigger value="text">Pegar texto</TabsTrigger>
+          <TabsTrigger value="url">Desde URL</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {tab === "text" ? (
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="offer-text">Texto de la oferta</FieldLabel>
+            <Textarea id="offer-text" rows={10} maxLength={OFFER_MAX_CHARS} value={text} placeholder="Pega aquí la oferta completa: requisitos, funciones y lo que se valora." onChange={(e) => setText(e.target.value)} />
+            <FieldDescription>
+              {text.trim().length} caracteres{short ? ` · mínimo ${OFFER_MIN_CHARS}` : ""}
+            </FieldDescription>
+          </Field>
+          <Button className="self-start" disabled={short} onClick={() => onRun(text.trim(), undefined, false)}>
+            Leer la oferta
+          </Button>
+        </FieldGroup>
+      ) : (
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="offer-url">Enlace de la oferta</FieldLabel>
+            <Input id="offer-url" type="url" inputMode="url" placeholder="https://empresa.com/empleos/123" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <FieldDescription>Algunos sitios (LinkedIn, Indeed) exigen iniciar sesión; en ese caso usa el favorito o pega el texto.</FieldDescription>
+          </Field>
+          <Button className="self-start" disabled={!url.trim() || fetching} onClick={fetchUrl}>
+            {fetching && <Spinner aria-label="Cargando" data-icon="inline-start" />}
+            {fetching ? "Trayendo la oferta…" : "Traer y leer"}
+          </Button>
+        </FieldGroup>
+      )}
+      <BookmarkletInstall />
+    </div>
+  )
+}
+
+function Ready({ r, source }: { r: Result; source: Source }) {
+  const router = useRouter()
+  const profile = useSearchProfile()
+  const profileCv = profile?.cv ?? null
+  const { offer, card } = r
+  const [fit, setFit] = useState<FitSummary | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!profileCv) return
+    let alive = true
+    fetch("/api/offer/fit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cv: profileCv, offer }) })
+      .then(async (res) => {
+        if (!res.ok || !alive) return
+        const f = (await res.json()) as FitSummary
+        if (typeof f.score === "number") setFit(f)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [profileCv, offer])
+
+  const covered = useMemo(() => new Set([...(fit?.covered ?? []), ...(fit?.related ?? [])].map((x) => x.toLowerCase())), [fit])
+  const facts = buildFacts({ offer, workMode: card.workMode ?? null, remoteScope: card.remoteScope ?? null, employmentType: card.employmentType ?? null, seniority: card.seniority ?? null, postedAt: null, salary: card.salary ?? null })
+  const subtitle = [offer.company, card.locationText].filter(Boolean).join(" · ")
+  const skills = card.skills.length ? card.skills : (offer.tools ?? [])
+  const apply = card.apply
+  const external = apply?.url ?? source.url
+
+  const save = async () => {
+    if (!source.url || saving || saved) return
+    setSaving(true)
+    const t = await trackOffer({ url: source.url, offer, text: r.text })
+    setSaving(false)
+    if (t.ok) {
+      setSaved(true)
+      toast.success(t.created ? "Guardada en «Mis ofertas»: vigilamos si sigue abierta" : "Ya la tenías guardada")
+    } else toast.error(t.reason === "limit" ? "Llegaste al máximo de ofertas guardadas. Quita alguna en «Mis ofertas»." : "No se pudo guardar la oferta. Inténtalo de nuevo.")
+  }
+
+  const share = async () => {
+    if (!source.url) return
+    try {
+      if (navigator.share) await navigator.share({ title: offer.title, url: source.url })
+      else {
+        await navigator.clipboard.writeText(source.url)
+        toast.success("Enlace copiado")
+      }
+    } catch {
+      /* la persona canceló */
+    }
+  }
+
+  const adapt = () => {
+    if (!savePrefill(offer, { location: card.locationText, remoteScope: card.remoteScope })) {
+      toast.error("Tu navegador no permite guardar la oferta para continuar. Cópiala a mano en el paso «Oferta».")
+      return
+    }
+    router.push("/")
+  }
+
+  const actions = (
+    <>
+      {external && (
+        <a href={external} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
+          {applyCta(apply)}
+        </a>
+      )}
+      <Button variant="outline" onClick={adapt}>
+        Adaptar mi CV
+      </Button>
+    </>
+  )
+
+  return (
+    <OfferPage
+      header={<OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
+      right={
+        <>
+          <div className="flex flex-col gap-1">
+            <h1 className="text-lg font-medium">{offer.title}</h1>
+            {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+            {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
+          </div>
+          <OfferFacts facts={facts} />
+          <section className="flex items-start gap-3" aria-label="Cómo se postula">
+            <ApplyIcon method={apply?.method} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm font-medium">{applyLabel(apply)}</p>
+              <p className="text-sm text-muted-foreground">{applyHint(apply)}</p>
+            </div>
+          </section>
+          {fit && profileCv && (
+            <section className="flex flex-col gap-1.5" aria-label="Encaje con tu CV">
+              <h2 className="text-sm font-medium">Encaje con tu CV: {fit.score} %</h2>
+              <p className="text-sm text-muted-foreground">{fit.missing && fit.missing.length > 0 ? `Tu CV no muestra: ${fit.missing.join(", ")}.` : "Tu CV cubre lo que pide."}</p>
+              <p className="text-xs text-muted-foreground">Estimado con reglas, sin IA.</p>
+            </section>
+          )}
+          <OfferSkills skills={skills} covered={profileCv ? covered : null} />
+          <OfferList title="Qué harás" items={offer.responsibilities} />
+          <OfferList title="Qué piden" items={offer.requirements} />
+          <OfferList title="Se valora" items={offer.niceToHave} />
+          <p className="text-xs text-muted-foreground">
+            {r.cleaning.removed > 0 ? `Se quitaron ${r.cleaning.removed} líneas que no eran de la oferta. ` : ""}
+            {r.dropped.length > 0 ? `Se descartaron ${r.dropped.length} datos que el modelo propuso y no estaban escritos en la oferta. ` : ""}
+            {r.cleaning.warning ?? ""}
+            {source.url && (
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                Ver publicación original
+              </a>
+            )}
+          </p>
+        </>
+      }
+      left={
+        <>
+          <div className="hidden flex-col gap-2 md:flex">{actions}</div>
+          {profile && (
+            <>
+              <TailoredAts cv={profile.cv} offer={offer} sourceText={profile.sourceText} extras={profile.extras ?? null} onGenerated={(t) => saveAtsEntry({ offer, offerText: offerToText(offer, { location: card.locationText, remoteScope: card.remoteScope }), originalCv: profile.cv, tailored: t })} />
+              {!profile.validatedAt && <p className="text-xs text-muted-foreground">Tu CV aún no está validado: valídalo desde el inicio para que este CV use los datos que confirmaste.</p>}
+            </>
+          )}
+        </>
+      }
+      bar={actions}
+    />
+  )
+}

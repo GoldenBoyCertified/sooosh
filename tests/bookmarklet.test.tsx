@@ -137,15 +137,20 @@ describe("la app: instalar y recibir", () => {
     expect(s).toContain("{!analyzed && <BookmarkletInstall />}")
     expect(s).not.toMatch(/href=\{?["']?javascript:/)
   })
-  it("el asistente recibe la oferta al abrir (sin setState en efectos): precarga el texto, va al paso «Oferta» si ya hay CV y limpia el fragmento", () => {
+  it("el asistente ya no trabaja la oferta del favorito: pasa el fragmento a /oferta (los favoritos instalados apuntan a la raíz)", () => {
     const w = src("components/wizard/wizard.tsx")
     expect(w).toContain("decodeImportHash(window.location.hash)")
-    expect(w).toMatch(/imported && typeof window !== "undefined" && getSearchProfile\(\) \? 1 : 0/)
-    expect(w).toContain("captureImportedFromLocation()")
-    expect(w).toContain("note: importNote(imported)")
+    expect(w).toContain("window.location.replace(`/oferta${window.location.hash}`)")
+    expect(w).not.toContain("importNote(")
   })
-  it("la oferta recibida NO se analiza sola: la persona revisa el texto y pulsa «Analizar oferta»", () => {
-    expect(src("components/wizard/wizard.tsx")).not.toMatch(/imported[\s\S]{0,300}\/api\/offer/)
+  it("la pantalla /oferta analiza sola lo recibido (etapas reales), limpia el fragmento y NO guarda: guardar es un gesto con el ícono", () => {
+    const o = src("components/offers/offer-import.tsx")
+    expect(o).toContain("decodeImportHash(window.location.hash)")
+    expect(o).toContain("captureImportedFromLocation()")
+    expect(o).toContain("stream: true")
+    // trackOffer solo se llama dentro de `save`, que solo dispara el ícono de la cabecera
+    expect(o.match(/trackOffer\(/g)).toHaveLength(1)
+    expect(o).toMatch(/const save = async \(\) => \{[\s\S]*trackOffer\(/)
     expect(src("lib/offer/imported.ts")).not.toContain("fetch(")
   })
 })

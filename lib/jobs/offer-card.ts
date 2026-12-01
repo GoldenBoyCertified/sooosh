@@ -1,3 +1,4 @@
+import type { Apply } from "@/lib/jobs/apply"
 import { buildDraft, type WorkMode } from "@/lib/jobs/draft"
 import type { Salary } from "@/lib/jobs/salary"
 import type { Offer } from "@/lib/schemas/offer"
@@ -15,9 +16,11 @@ export type OfferCard = {
   seniority?: string
   salary?: Salary
   skills: string[]
+  /** cómo se postula (por el enlace de la oferta o por el texto): «Se aplica en Indeed», por correo… */
+  apply?: Apply
 }
 
 export function offerCardFor(offer: Offer, text: string, url?: string): OfferCard {
   const d = buildDraft({ offer, text, url, fallbackHash: "wizard" })
-  return { locationText: d.locationText, workMode: d.workMode, remoteScope: d.remoteScope, employmentType: d.employmentType, seniority: d.seniority, salary: d.salary, skills: d.skills }
+  return { locationText: d.locationText, workMode: d.workMode, remoteScope: d.remoteScope, employmentType: d.employmentType, seniority: d.seniority, salary: d.salary, skills: d.skills, apply: d.apply }
 }

@@ -1860,3 +1860,14 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - **Sueldo:** NO aparece en ofertas como las de Indeed Colombia (`$1.500.000 - $7.800.000 por mes`): por decisión de `lib/jobs/salary.ts`, un «$» sin moneda explícita no se interpreta. Posible mejora (requiere decisión de Juan): tomar la moneda del sitio (`co.indeed.com` → COP) y marcarla como deducida.
 - 8 pruebas nuevas (`tests/offer-summary.test.tsx`: tarjeta, presentación con y sin tarjeta, componentes compartidos, y la respuesta de `/api/offer`).
 - NO verificado en pantalla: revisar «Analizar oferta» con la oferta de Indeed (que se vea como el detalle del buscador, sin desbordes a 375 px).
+
+## 1-dic-2026 — Oferta del favorito en una sola pantalla (`/oferta`)
+- Se quitó la entrada manual cuando la oferta llega del favorito; el favorito (que apunta a `/`) pasa el fragmento a `/oferta`.
+- `/oferta` lee por **etapas reales** (`/api/offer` con `stream: true`, NDJSON: leer y limpiar → separar con el modelo → resumen) con el mismo `StagesTrace` de ATS, y muestra la oferta ya separada. Sin botón «Analizar».
+- Distribución de dos columnas como Indeed (`OfferPage`): derecha, la oferta (datos, cómo se postula, encaje, habilidades, listas); izquierda, acciones y «CV ATS para esta oferta». Móvil: una columna con acciones fijas abajo. La misma cabecera (`OfferHeader`) y distribución en el detalle del buscador.
+- Guardar en «Mis ofertas» ya NO es automático: solo con el ícono de guardar (un enlace armado no puede llenar las guardadas).
+- Nuevo `/api/offer/fit` (encaje de una oferta no guardada, mismo cálculo que `/api/jobs/[id]/fit`).
+- Verificado: tsc, lint (0 errores), build, 1477 pruebas en verde.
+### Para revisar por Juan
+- Favorito en una oferta de Indeed: etapas con porcentaje y luego dos columnas (escritorio 1280 y 375 px, solo oscuro).
+- `/oferta` sin fragmento (estado vacío con pegar/enlace/instalar favorito) y el detalle del buscador con la nueva distribución.

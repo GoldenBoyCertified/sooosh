@@ -59,7 +59,7 @@ async function post<T>(body: unknown, signal: AbortSignal): Promise<T> {
  * React bloquea esas direcciones como `href`, así que se pone sobre el elemento ya montado, con el origen real de la app. El contenido del desplegable no existe mientras está cerrado:
  * por eso se usa un `ref` (se ejecuta cuando el enlace aparece) y no un efecto al montar el bloque (30-nov-2026: con el efecto, el botón nacía sin dirección y no se podía arrastrar).
  */
-function BookmarkletInstall() {
+export function BookmarkletInstall() {
   const link = useCallback((el: HTMLAnchorElement | null) => attachBookmarklet(el, window.location.origin), [])
   return (
     <Collapsible>

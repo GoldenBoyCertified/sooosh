@@ -33,6 +33,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/learning/rules", access: "sesion" },
   { route: "/api/match", access: "sesion" },
   { route: "/api/offer", access: "sesion", pesada: true },
+  { route: "/api/offer/fit", access: "sesion" },
   { route: "/api/rebuild", access: "sesion", pesada: true },
   { route: "/api/rewrite", access: "sesion", pesada: true },
   { route: "/api/search", access: "sesion" },
