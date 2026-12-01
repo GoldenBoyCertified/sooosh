@@ -87,6 +87,7 @@ export function OfferImport() {
     started.current = true
     captureImportedFromLocation()
     if (imported.v !== BOOKMARKLET_VERSION) toast.message("Tu favorito es de una versión anterior", { description: "Bórralo y arrástralo de nuevo desde «¿La oferta está en Indeed…?» para que también lea la empresa." })
+    else if (imported.url?.includes("indeed.") && !imported.apply) toast.message("No encontré el enlace directo de postulación", { description: "El botón «Postular» abrirá la página de la oferta en Indeed." })
     // Si el favorito aisló el bloque (no cayó al respaldo de «la página» entera), no se gasta el modelo en limpiar.
     void analyze(imported.text, imported.url, false, imported.source !== "la página", { company: imported.company, where: imported.where })
     // Sin limpieza que cancele: en desarrollo React ejecuta el efecto, lo limpia y lo vuelve a ejecutar; cancelar aquí dejaba la lectura abortada y sin reintento (se quedaba en 97 %).
