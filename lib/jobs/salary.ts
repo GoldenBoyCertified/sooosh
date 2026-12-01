@@ -4,7 +4,7 @@
  */
 export const CURRENCIES = ["COP", "CLP", "ARS", "MXN", "PEN", "UYU", "BRL", "USD", "EUR"] as const
 export const PERIODS = ["mes", "año", "hora"] as const
-export type Salary = { min?: number; max?: number; currency: (typeof CURRENCIES)[number]; period: (typeof PERIODS)[number] }
+export type Salary = { min?: number; max?: number; currency: (typeof CURRENCIES)[number]; period: (typeof PERIODS)[number]; /** la moneda no estaba escrita: se dedujo del país del sitio (p. ej. co.indeed.com → COP) */ assumed?: boolean }
 
 const CURRENCY_WORDS: [RegExp, Salary["currency"]][] = [
   [/\bCOP\b|pesos? colombianos?/i, "COP"],
@@ -47,7 +47,34 @@ function periodOf(window: string): Salary["period"] {
  * Busca una frase con cifra + moneda explícita cerca de una palabra de salario. Devuelve null si no hay certeza.
  * (Una cifra dentro del texto de requisitos, como «USD 10.000 de presupuesto», no cuenta: se exige la palabra de salario.)
  */
-export function detectSalary(text: string): Salary | null {
+const HOST_CURRENCY: Record<string, Salary["currency"]> = { co: "COP", mx: "MXN", pe: "PEN", ar: "ARS", cl: "CLP", uy: "UYU", br: "BRL" }
+/** Moneda del país del sitio por su dominio (`co.indeed.com` → COP, `empleos.com.mx` → MXN). Un `.com` sin país no dice nada. */
+export function currencyFromUrl(url?: string): Salary["currency"] | undefined {
+  try {
+    const host = new URL(url ?? "").hostname.split(".")
+    return HOST_CURRENCY[host.at(-1) ?? ""] ?? HOST_CURRENCY[host[0]]
+  } catch {
+    return undefined
+  }
+}
+
+// «$1.500.000 - $7.800.000 por mes»: un «$» con su período («por mes», «al año», «por hora») es un sueldo aunque no diga la moneda; esta se toma del sitio.
+const DOLLAR = new RegExp(`\\$\\s*${NUM}(?:\\s*(?:-|–|—|a|hasta)\\s*\\$?\\s*${NUM})?\\s*(?:por|al|/|x)\\s*(mes|a[nñ]o|hora)\\b`, "i")
+
+export function detectSalary(text: string, opts: { assume?: Salary["currency"] } = {}): Salary | null {
+  const found = detectExplicit(text)
+  if (found || !opts.assume) return found
+  const m = DOLLAR.exec(text)
+  if (!m || (m.index > 0 && /[A-Za-z]/.test(text[m.index - 1]))) return null
+  const period: Salary["period"] = /^a/i.test(m[5]) ? "año" : /^h/i.test(m[5]) ? "hora" : "mes"
+  const lo = parseAmount(m[1], m[2])
+  const hi = m[3] ? parseAmount(m[3], m[4]) : null
+  const floor = period === "hora" ? 2 : 100
+  if (!lo || lo < floor) return null
+  return hi && hi >= lo ? { min: lo, max: hi, currency: opts.assume, period, assumed: true } : { min: lo, currency: opts.assume, period, assumed: true }
+}
+
+function detectExplicit(text: string): Salary | null {
   for (const m of text.matchAll(new RegExp(SALARY_CUE, "gi"))) {
     const start = m.index ?? 0
     const window = text.slice(Math.max(0, start - 20), start + 140).split("\n").slice(0, 2).join(" ")
@@ -70,5 +97,5 @@ export function formatSalary(s: Salary): string {
   const f = (n: number) => new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(n)
   const amount = s.min && s.max && s.max !== s.min ? `${f(s.min)} – ${f(s.max)}` : f((s.min ?? s.max) as number)
   const per = s.period === "mes" ? "al mes" : s.period === "año" ? "al año" : "por hora"
-  return `${s.currency} ${amount} ${per}`
+  return `${s.currency} ${amount} ${per}${s.assumed ? " · moneda deducida del sitio" : ""}`
 }

@@ -6,7 +6,7 @@ import { refineIdentity, type TitleSource } from "@/lib/offer/identity"
 import { detectApply, type Apply } from "./apply"
 import { classifyRole, type Family } from "./classify"
 import { countryFromName, detectGeo, regionsFor } from "./geo"
-import { CURRENCIES, detectSalary, type Salary } from "./salary"
+import { CURRENCIES, currencyFromUrl, detectSalary, type Salary } from "./salary"
 import { ALL_REGIONS } from "./region"
 import { normalizeSourceUrl } from "./url"
 
@@ -153,7 +153,7 @@ export function buildDraft(input: { offer: Offer; text: string; url?: string; li
     skills,
     roleFamily: classifyRole({ title: id.title, skills }).family,
     apply: detectApply({ sourceUrl, text, applyUrl: input.applyUrl, resolved: input.resolved }),
-    salary: ldSalary ?? detectSalary(text) ?? undefined,
+    salary: ldSalary ?? detectSalary(text, { assume: currencyFromUrl(input.url ?? input.link) }) ?? undefined,
     postedAt: isoDate(ld?.datePosted),
     validThrough: isoDate(ld?.validThrough),
   }
