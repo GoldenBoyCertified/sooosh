@@ -519,3 +519,17 @@ Lectura: sin regresión material; las diferencias (1 prueba de 50, 0,4 puntos de
 
 ## Margen del «ajuste a la oferta» sin reescritura (CV de Juan contra 15 ofertas de diseño, 30-nov-2026)
 Medición determinista (sin IA, solo encaje léxico; no incluye la comparación semántica de la app). Dimensiones del encaje, puntaje medio: **Logros 18**, Habilidades técnicas 38, Herramientas 42, Experiencia 51, Titular y resumen 59. Confirmar 5 prácticas que la persona declara verdaderas (accesibilidad, responsive, arquitectura de la información, Jira, Miro) sube el encaje **2,0 puntos de media** (máx. +6; mejoran 9 de 15). Las 6 habilidades que más se repiten como vacío (accesibilidad, arquitectura de la información, visualización de datos, diseño responsive, Jira, HTML/CSS) subirían 3,0 de media si todas fueran verdad. Limitación: una sola persona y un solo análisis de su CV.
+
+## Margen del «ajuste a la oferta» con reescritura por IA local (30-nov-2026, `bench/offer-fit-rewrite.test.ts`)
+Modelo `qwen2.5:7b-instruct`, Ollama real. 15 pares CV–oferta (5 CV de diseño × 3 ofertas: Product, UX y UI). Por par: reordenar (`tailorCv`) y, además, reescribir con la IA el resumen y las viñetas de los dos puestos más recientes con los términos de la oferta, **aceptando todo** lo que pasa el verificador anti-invención (cota superior de «la persona acepta todo»). Una sola ejecución por par. Detalle con textos del CV fuera del repositorio.
+
+| Medida | Resultado |
+|---|---|
+| Encaje medio: original → solo reordenar → + reescritura IA | 58,9 → 59,5 → **59,8** |
+| Ganancia de la reescritura sobre reordenar | media **+0,33** (mediana 0; máx. +3, mín. −2): mejora 4, empata 8, **empeora 3** de 15 |
+| Términos de la oferta cubiertos antes → después | 81 → 80 (sin ganancia neta) |
+| Propuestas | 156; con cambio 95; 17 descartadas por el propio modelo por inventar; 0 bloqueadas por el verificador |
+| Integridad / verificación del CV completo | 0 problemas, 0 hallazgos |
+| Tiempo por par (mediana / máx.) | 112 s / 218 s |
+
+**Lectura honesta:** la reescritura con el modelo local **no mejora el encaje de forma apreciable** (+0,33 de media, con 3 casos que empeoran) y no inventa nada. Mirando los textos, en varios casos **traduce la jerga que las ofertas piden** («handoff» → «entrega de diseño», «design system» → «sistema de diseño», «QA» → «revisión de calidad»), lo que quita coincidencias; en un caso el resumen perdió su primera frase. Coincide con la medición de la fase K6 (1 mejora en 7). Las palancas que sí mueven el encaje son otras: logros con cifras reales aportadas por la persona (dimensión de peso 15 en 18/100) y confirmar prácticas verdaderas (+2,0 de media). No sirve como argumento para una pantalla de «reescribir con IA».
