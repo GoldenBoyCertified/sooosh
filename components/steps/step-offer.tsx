@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { ChevronDownIcon, LinkIcon } from "lucide-react"
 import { toast } from "sonner"
 import { trackOffer } from "@/app/mis-ofertas/actions"
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { bookmarkletHref } from "@/lib/offer/bookmarklet"
+import { attachBookmarklet } from "@/lib/offer/bookmarklet"
 import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
 
 export type OfferState = {
@@ -66,13 +66,11 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
 
 /**
  * Marcador para leer la oferta desde el navegador (Indeed y otros sitios que la app no puede leer por su cuenta). Es un enlace `javascript:` que se ARRASTRA a la barra de favoritos:
- * React bloquea esas direcciones como `href`, así que se pone sobre el elemento ya montado, con el origen real de la app.
+ * React bloquea esas direcciones como `href`, así que se pone sobre el elemento ya montado, con el origen real de la app. El contenido del desplegable no existe mientras está cerrado:
+ * por eso se usa un `ref` (se ejecuta cuando el enlace aparece) y no un efecto al montar el bloque (30-nov-2026: con el efecto, el botón nacía sin dirección y no se podía arrastrar).
  */
 function BookmarkletInstall() {
-  const link = useRef<HTMLAnchorElement>(null)
-  useEffect(() => {
-    link.current?.setAttribute("href", bookmarkletHref(window.location.origin))
-  }, [])
+  const link = useCallback((el: HTMLAnchorElement | null) => attachBookmarklet(el, window.location.origin), [])
   return (
     <Collapsible>
       <CollapsibleTrigger className="group flex min-h-11 items-center gap-1 text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50">

@@ -20,11 +20,26 @@ export const BOOKMARKLET_SITES = [
 ] as const
 
 const EXTRACT = `
-function sooooshExtract(d, host, path, search, sel) {
+function sooooshExtract(d, host, path, search, sel, depth) {
   var MAX = ${IMPORT_MAX_CHARS};
   var SITES = ${JSON.stringify(BOOKMARKLET_SITES)};
   function clean(s) { return String(s || "").replace(/\\r/g, "").replace(/[ \\t\\u00a0]+/g, " ").replace(/ ?\\n ?/g, "\\n").replace(/\\n{3,}/g, "\\n\\n").trim(); }
-  function txt(el) { return clean(el.innerText || el.textContent || ""); }
+  var BLOCK = /^(address|article|aside|blockquote|br|dd|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|tr|ul|button)$/i;
+  // Sin innerText (o con el texto oculto) se arma el texto recorriendo los nodos, con un salto de línea entre bloques: textContent pega las líneas.
+  function blockText(n) {
+    var out = "";
+    for (var c = n.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) out += c.nodeValue;
+      else if (c.nodeType === 1) {
+        var tag = c.tagName || "";
+        if (/^(script|style|noscript|svg)$/i.test(tag)) continue;
+        var b = BLOCK.test(tag);
+        out += (b ? "\\n" : "") + blockText(c) + (b ? "\\n" : "");
+      }
+    }
+    return out;
+  }
+  function txt(el) { return clean(el.innerText || blockText(el)); }
   var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", uuml: "ü", Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", Uuml: "Ü", iexcl: "¡", iquest: "¿", ordm: "º", ordf: "ª", laquo: "«", raquo: "»", ndash: "–", mdash: "—", hellip: "…", bull: "•", middot: "·", euro: "€", copy: "©", reg: "®" };
   function decode(s) {
     return String(s || "").replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, function (m, e) {
@@ -75,10 +90,45 @@ function sooooshExtract(d, host, path, search, sel) {
     var b = first(SITES[s].b);
     if (b.length >= 80) return { text: compose(first(SITES[s].t), first(SITES[s].c), first(SITES[s].l), b).slice(0, MAX), source: SITES[s].n, url: url() };
   }
-  // 4) contenido principal
+  // 4) páginas de lista + detalle (Indeed, LinkedIn…): el detalle puede vivir en un iframe del mismo sitio (su texto no aparece en el de la página)
+  if (!depth) {
+    var frames = d.querySelectorAll("iframe");
+    for (var f = 0; f < frames.length; f++) {
+      var inner = null; try { inner = frames[f].contentDocument; } catch (x) {}
+      if (!inner || !inner.body) continue;
+      var rf = sooooshExtract(inner, host, path, search, "", 1);
+      if (rf && rf.text && rf.text.length >= 400 && rf.source !== "la página") { rf.diag = "iframe " + f + "/" + frames.length; return rf; }
+    }
+  }
+  // 5) el bloque de la página que MÁS se parece a una descripción de oferta (sin selectores del sitio): palabras de requisitos y funciones, viñetas, un solo
+  // puesto (una lista de resultados repite las mismas líneas por cada tarjeta: «Postúlate rápidamente», la ciudad…) y lo más ajustado posible.
+  var KEY = /(requisitos|responsabilidades|funciones|se valora|deseable|beneficios|ofrecemos|qualifications|requirements|responsibilities|nice to have|what you|experiencia|conocimientos|habilidades|skills|sobre el (puesto|cargo|rol)|about the (role|job)|perfil)/gi;
+  var NAV = /(evaluaciones de empresa|buscar salarios|iniciar sesi|cookies|publicar empleos|centro de ayuda|pol[ií]tica de privacidad|todos los derechos|ofertas (de empleo )?(similares|relacionadas)|clasificar por)/gi;
+  var nodes = d.querySelectorAll("main, article, section, div, aside"), best = null, bestScore = 0, bestEl = null, seen = 0;
+  for (var q = 0; q < nodes.length && seen < 3000; q++) {
+    var el = nodes[q], raw = el.textContent || "";
+    if (raw.length < 400 || raw.length > 30000) continue;
+    seen++;
+    var keys = (raw.match(KEY) || []).length, navs = (raw.match(NAV) || []).length;
+    if (keys < 2) continue;
+    var lis = el.querySelectorAll("li").length, lines = {}, rep = 0, parts = raw.split(/\\n+/);
+    for (var z = 0; z < parts.length; z++) { var ln = parts[z].replace(/\\s+/g, " ").trim(); if (ln.length > 2 && ln.length < 45) { lines[ln] = (lines[ln] || 0) + 1; if (lines[ln] > rep) rep = lines[ln]; } }
+    var score = Math.min(keys, 12) * 4 + Math.min(lis, 15) * 1.5 - Math.max(0, rep - 2) * 18 - navs * 14 - raw.length / 300;
+    if (score > bestScore) { bestScore = score; bestEl = el; }
+  }
+  if (bestEl && bestScore >= 12) {
+    var chosen = txt(bestEl);
+    // el encabezado de la oferta (título, empresa, sueldo) suele estar en la tarjeta de la lista, no en el detalle: en Indeed se busca por el identificador de la oferta elegida
+    var mm = /indeed\\./.test(host) && /[?&](vjk|jk)=([0-9a-f]+)/.exec(search || ""), head = "";
+    if (mm) { var card = d.querySelector('[data-jk="' + mm[2] + '"]'); if (card) head = txt(card).split("\\n").filter(function (l) { return !/post[uú]late|r[aá]pidamente|^easily apply/i.test(l); }).slice(0, 5).join("\\n"); }
+    var first = (head.split("\\n")[0] || "");
+    if (head && first && chosen.indexOf(first) < 0) chosen = head + "\\n\\n" + chosen;
+    return { text: clean(chosen).slice(0, MAX), source: "bloque principal", url: url(), diag: (bestEl.tagName || "") + (bestEl.id ? "#" + bestEl.id : "") + " puntaje " + Math.round(bestScore) + " de " + seen + " bloques" };
+  }
+  // 6) último recurso: el contenido principal de la página
   var main = d.querySelector("main") || d.querySelector("article") || d.body;
   var t = main ? txt(main) : "";
-  return { text: t.slice(0, MAX), source: "la página", url: url() };
+  return { text: t.slice(0, MAX), source: "la página", url: url(), diag: "sin bloque claro (" + seen + " bloques, mejor puntaje " + Math.round(bestScore) + ")" };
 }`
 
 /** Código del marcador: lee la página, arma la dirección de la app con la oferta en el fragmento y la abre en otra pestaña. */
@@ -86,10 +136,10 @@ export function bookmarkletCode(origin: string): string {
   return `(function(){
 ${EXTRACT}
 var r;
-try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : "")); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
+try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : ""), 0); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
 if (!r || !r.text || r.text.length < ${IMPORT_MIN_CHARS}) { alert("No encontré el texto de la oferta. Abre la oferta completa (o selecciona su texto) y vuelve a pulsar el marcador."); return; }
 var p = btoa(unescape(encodeURIComponent(r.text))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
-var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "");
+var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160));
 var w = window.open(u, "_blank");
 if (!w) { try { navigator.clipboard.writeText(r.text); alert("Tu navegador bloqueó la ventana. Copié la oferta: pégala en Sooosh, en «Pegar texto»."); } catch (e) { alert("Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio y vuelve a pulsar."); } }
 })();`
@@ -97,6 +147,11 @@ if (!w) { try { navigator.clipboard.writeText(r.text); alert("Tu navegador bloqu
 
 /** Dirección `javascript:` lista para arrastrar a la barra de favoritos. */
 export const bookmarkletHref = (origin: string) => "javascript:" + encodeURIComponent(bookmarkletCode(origin))
+
+/** Pone la dirección del marcador en el enlace arrastrable. Se usa como `ref` del elemento: el contenido del desplegable NO existe en la página hasta que se abre, así que hay que aplicarla cuando el enlace aparece. */
+export function attachBookmarklet(el: HTMLElement | null, origin: string) {
+  el?.setAttribute("href", bookmarkletHref(origin))
+}
 
 /** Solo pruebas: la función de lectura sola, para ejecutarla con un DOM simulado. */
 export const bookmarkletExtractSource = EXTRACT

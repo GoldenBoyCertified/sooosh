@@ -350,5 +350,5 @@ describe("la línea de contacto del PDF no parte una URL en dos líneas (30-nov-
     const { pdf } = await renderAtsPdf(buildAtsDoc(withLinks))
     const { text } = await extractText(await getDocumentProxy(new Uint8Array(pdf)), { mergePages: true })
     expect(text).toContain("github.com/santiago-herrera-fe")
-  })
+  }, 90_000) // genera un PDF real con Chromium: con la máquina cargada (banco con IA) pasa de los 30 s por defecto
 })

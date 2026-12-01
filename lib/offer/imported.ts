@@ -1,7 +1,7 @@
 import { IMPORT_MAX_CHARS, IMPORT_MIN_CHARS } from "./bookmarklet"
 
 /** Oferta que llegó desde el marcador (ver `bookmarklet.ts`), ya validada. */
-export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string }
+export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string }
 
 const MAX_ENCODED = 60_000
 
@@ -31,7 +31,8 @@ export function decodeImportHash(hash: string): ImportedOffer | null {
   } catch {
     /* sin enlace válido */
   }
-  return { text, source, url }
+  const diag = (params.get("diag") ?? "").replace(/[^\p{L}\p{N} #._:/()-]/gu, "").slice(0, 160) || undefined
+  return { text, source, url, diag }
 }
 
 /** Si la dirección trae una oferta, limpia el fragmento (para que no quede en el historial ni al recargar) y devuelve lo recibido (ya validado). */
@@ -40,4 +41,15 @@ export function captureImportedFromLocation(): ImportedOffer | null {
   if (!window.location.hash.includes("oferta=")) return null
   window.history.replaceState(null, "", window.location.pathname + window.location.search)
   return o
+}
+
+/**
+ * Lo que se le dice a la persona al recibir la oferta: qué detectó (la primera línea suele ser el cargo) y, si no pudo aislar la oferta de la página, qué hacer.
+ * La «nota técnica» (cómo se eligió el bloque) solo se agrega cuando algo salió mal, para poder diagnosticarlo.
+ */
+export function importNote(o: ImportedOffer): string {
+  const title = o.text.split("\n").map((l) => l.trim()).find((l) => l.length > 3)?.slice(0, 90)
+  const head = `Traída desde ${o.source}${title ? `: «${title}»` : ""}.`
+  if (o.source === "la página") return `${head} No pude aislar la oferta del resto de la página: selecciona su texto en Indeed y vuelve a pulsar el favorito, o edita este texto.${o.diag ? ` (${o.diag})` : ""}`
+  return `${head} Revisa que sea la oferta correcta y pulsa «Analizar oferta».`
 }

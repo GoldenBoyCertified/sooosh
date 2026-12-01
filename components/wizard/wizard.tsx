@@ -8,7 +8,7 @@ import { AiWorkProvider, useAiWork } from "@/components/ai/ai-work"
 import { StepTransition } from "@/components/ai/step-transition"
 import { Button } from "@/components/ui/button"
 import { clearPrefill, readPrefill } from "@/lib/jobs/prefill"
-import { captureImportedFromLocation, decodeImportHash } from "@/lib/offer/imported"
+import { captureImportedFromLocation, decodeImportHash, importNote } from "@/lib/offer/imported"
 import { AppHeader, SkipLink } from "./app-header"
 import { LearningDialog } from "@/components/learning/learning-dialog"
 import { styleSentence } from "@/components/cv/diagnosis-card"
@@ -57,7 +57,7 @@ function Shell() {
   const profile = profileState ?? fromStored
   // Si la persona llega desde el buscador con «Adaptar mi CV a esta oferta», la oferta ya viene cargada (se borra en el efecto de abajo).
   const [offer, setOffer] = useState<OfferState>(() => {
-    if (imported) return { ...emptyOffer, text: imported.text, source: imported.url ? { url: imported.url } : undefined, note: `Traída desde ${imported.source}. Revisa el texto y pulsa «Analizar oferta».` }
+    if (imported) return { ...emptyOffer, text: imported.text, source: imported.url ? { url: imported.url } : undefined, note: importNote(imported) }
     const p = readPrefill()
     return p ? { text: p.text, offer: p.offer, analyzedText: p.text, cleaned: true, note: "Oferta cargada desde el buscador." } : emptyOffer
   })

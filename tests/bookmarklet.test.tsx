@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs"
+import { renderToStaticMarkup } from "react-dom/server"
 import { parseHTML } from "linkedom"
 import { describe, expect, it } from "vitest"
-import { BOOKMARKLET_SITES, bookmarkletCode, bookmarkletExtractSource, bookmarkletHref, IMPORT_MAX_CHARS } from "@/lib/offer/bookmarklet"
-import { decodeImportHash } from "@/lib/offer/imported"
+import { attachBookmarklet, BOOKMARKLET_SITES, bookmarkletCode, bookmarkletExtractSource, bookmarkletHref, IMPORT_MAX_CHARS } from "@/lib/offer/bookmarklet"
+import { decodeImportHash, importNote } from "@/lib/offer/imported"
 import { SITES } from "@/lib/offer/extract"
 
 const fx = (f: string) => readFileSync(`tests/fixtures/offers/${f}`, "utf8")
-type Extract = (d: unknown, host: string, path: string, search: string, sel: string) => { text: string; source: string; url: string }
+type Extract = (d: unknown, host: string, path: string, search: string, sel: string, depth?: number) => { text: string; source: string; url: string; diag?: string }
 const extract = new Function(`${bookmarkletExtractSource}; return sooooshExtract;`)() as Extract
 const doc = (html: string) => parseHTML(html).document
 
@@ -129,7 +130,9 @@ describe("la app: instalar y recibir", () => {
   it("el paso «Oferta» ofrece instalar el marcador: enlace arrastrable cuyo href se pone ya montado (React bloquea `javascript:` como href) y solo mientras la oferta no está analizada", () => {
     const s = src("components/steps/step-offer.tsx")
     expect(s).toContain("function BookmarkletInstall()")
-    expect(s).toContain('link.current?.setAttribute("href", bookmarkletHref(window.location.origin))')
+    expect(s).toContain("attachBookmarklet(el, window.location.origin)")
+    expect(s).toContain("<a ref={link} draggable") // ref: se aplica cuando el enlace aparece, no al montar el bloque
+    expect(s).not.toMatch(/link\.current\?\.setAttribute/)
     expect(s).toContain("draggable")
     expect(s).toContain("{!analyzed && <BookmarkletInstall />}")
     expect(s).not.toMatch(/href=\{?["']?javascript:/)
@@ -139,10 +142,92 @@ describe("la app: instalar y recibir", () => {
     expect(w).toContain("decodeImportHash(window.location.hash)")
     expect(w).toMatch(/imported && typeof window !== "undefined" && getSearchProfile\(\) \? 1 : 0/)
     expect(w).toContain("captureImportedFromLocation()")
-    expect(w).toContain("Traída desde ${imported.source}")
+    expect(w).toContain("note: importNote(imported)")
   })
   it("la oferta recibida NO se analiza sola: la persona revisa el texto y pulsa «Analizar oferta»", () => {
     expect(src("components/wizard/wizard.tsx")).not.toMatch(/imported[\s\S]{0,300}\/api\/offer/)
     expect(src("lib/offer/imported.ts")).not.toContain("fetch(")
+  })
+})
+
+describe("el error que impedía arrastrar el botón (30-nov-2026)", () => {
+  it("el contenido de un desplegable cerrado NO está en la página: por eso un efecto al montar no encontraba el enlace", async () => {
+    const { Collapsible, CollapsibleContent, CollapsibleTrigger } = await import("@/components/ui/collapsible")
+    const closed = renderToStaticMarkup(<Collapsible><CollapsibleTrigger>t</CollapsibleTrigger><CollapsibleContent><a id="x">enlace</a></CollapsibleContent></Collapsible>)
+    expect(closed).not.toContain('id="x"')
+  })
+  it("attachBookmarklet le pone al enlace la dirección javascript: del marcador cuando aparece (y no falla con null)", () => {
+    const a = parseHTML("<html><body><a>Enviar</a></body></html>").document.querySelector("a")!
+    attachBookmarklet(a as unknown as HTMLElement, "http://localhost:3000")
+    expect(a.getAttribute("href")?.startsWith("javascript:")).toBe(true)
+    expect(decodeURIComponent(a.getAttribute("href")!.slice("javascript:".length))).toBe(bookmarkletCode("http://localhost:3000"))
+    expect(() => attachBookmarklet(null, "http://localhost:3000")).not.toThrow()
+  })
+})
+
+/** Página de resultados con lista a la izquierda y detalle a la derecha, como la de tu captura de Indeed, SIN los ids/clases que conocemos (el caso que falló en la prueba real). */
+const card = (jk: string, title: string, company: string) => `<li><div data-jk="${jk}"><span>Postúlate rápidamente</span><h2>${title}</h2><div>${company}</div><div>Bogotá, Cundinamarca</div></div></li>`
+const DETAIL = `<p>Requisitos</p><ul>${[
+  "Experiencia construyendo wireframes de baja y alta fidelidad.",
+  "Experiencia desarrollando prototipos interactivos y validando flujos de navegación.",
+  "Conocimientos de diseño responsivo y adaptación a diferentes dispositivos.",
+  "Experiencia construyendo y manteniendo Design Systems.",
+  "Experiencia realizando pruebas de usabilidad y aplicando mejoras.",
+  "Conocimientos de accesibilidad digital y estándares WCAG.",
+].map((x) => `<li>${x}</li>`).join("")}</ul><p>Responsabilidades principales</p><ul>${["Analizar las necesidades de los usuarios.", "Diseñar arquitectura de información y flujos de navegación.", "Construir wireframes, mockups y prototipos interactivos."].map((x) => `<li>${x}</li>`).join("")}</ul><p>Lugar de trabajo: Híbrido en Bogotá, Cundinamarca</p>`
+const LIST = `<header><nav><a>Inicio</a><a>Evaluaciones de empresa</a><a>Buscar salarios</a><a>Iniciar sesión</a><a>Empresas / Publicar empleos</a></nav></header>
+<div><button>Sueldo</button><button>Ubicación</button><button>Tipo de empleo</button></div>
+<div><h2>Empleos de UX en Bogotá, Cundinamarca</h2><p>Clasificar por: relevancia - fecha</p><ul>${card("aaa111", "Staff Product Designer", "Nubank")}${card("bbb222", "Desarrollador Web", "Room4 Media")}${card("ccc333", "UI/UX Designer", "SellCord")}${card("ab12cd34ef567890", "Especialista UX/UI Senior / Product Designer", "Socius Colombia SAS")}${card("ddd444", "Product Owner", "Amaris Consulting")}${card("eee555", "Product Manager", "NielsenIQ")}</ul></div>`
+
+describe("páginas de lista + detalle sin selectores conocidos (lo que falló con Indeed real)", () => {
+  const SEARCH = "?q=UX&l=Bogot%C3%A1&vjk=ab12cd34ef567890"
+  const noise = ["Desarrollador Web", "Room4 Media", "Evaluaciones de empresa", "Clasificar por", "Buscar salarios", "Iniciar sesión", "SellCord"]
+  it("elige el detalle de la oferta y deja fuera el menú, los filtros y las tarjetas de las otras ofertas", () => {
+    const html = `<html><body>${LIST.replace("</header>", "</header><main>")}<section><h1>Especialista UX/UI Senior / Product Designer</h1><div>Socius Colombia SAS</div><button>Postularse mediante Indeed</button><div>${DETAIL}</div></section></main></body></html>`
+    const r = extract(doc(html), "co.indeed.com", "/jobs", SEARCH, "")
+    expect(r.source).toBe("bloque principal")
+    expect(r.text).toContain("wireframes de baja y alta fidelidad")
+    expect(r.text).toContain("Responsabilidades principales")
+    expect(r.text).toContain("Híbrido en Bogotá")
+    for (const n of noise) expect(r.text, n).not.toContain(n)
+    expect(r.diag).toMatch(/puntaje/)
+  })
+  it("si el encabezado (título y empresa) solo está en la tarjeta de la lista, lo trae de ahí usando el identificador de la oferta elegida", () => {
+    const html = `<html><body><main>${LIST}<section><div>${DETAIL}</div></section></main></body></html>`
+    const r = extract(doc(html), "co.indeed.com", "/jobs", SEARCH, "")
+    expect(r.text.startsWith("Especialista UX/UI Senior / Product Designer")).toBe(true)
+    expect(r.text).toContain("Socius Colombia SAS")
+    expect(r.text).not.toMatch(/Postúlate rápidamente/)
+    expect(r.text).toContain("pruebas de usabilidad")
+    expect(r.text).not.toContain("Room4 Media")
+  })
+  it("si el detalle vive en un iframe del mismo sitio, lo lee de ahí", () => {
+    const top = doc(`<html><body>${LIST}<iframe id="detalle"></iframe></body></html>`)
+    const inner = doc(`<html><body><h1>Especialista UX/UI Senior</h1><div>${DETAIL}</div></body></html>`)
+    ;(top.querySelector("iframe") as unknown as { contentDocument: unknown }).contentDocument = inner
+    const r = extract(top, "co.indeed.com", "/jobs", SEARCH, "")
+    expect(r.diag).toMatch(/iframe 0\/1/)
+    expect(r.text).toContain("accesibilidad digital")
+    expect(r.text).not.toContain("Room4 Media")
+  })
+  it("una lista SIN detalle no se confunde con una oferta (se repiten líneas por tarjeta): cae al último recurso y lo dice en el diagnóstico", () => {
+    const r = extract(doc(`<html><body><main>${LIST}</main></body></html>`), "co.indeed.com", "/jobs", "?q=UX", "")
+    expect(r.source).toBe("la página")
+    expect(r.diag).toMatch(/sin bloque claro/)
+  })
+})
+
+describe("lo que se le dice a la persona al recibir la oferta", () => {
+  const T = "Especialista UX/UI Senior / Product Designer\n" + "Requisitos y funciones del puesto de diseño de producto. ".repeat(8)
+  it("dice qué detectó (el cargo) y pide confirmar que sea la oferta correcta", () => {
+    const n = importNote({ text: T, source: "bloque principal" })
+    expect(n).toContain("«Especialista UX/UI Senior / Product Designer»")
+    expect(n).toMatch(/Revisa que sea la oferta correcta/)
+  })
+  it("si no pudo aislar la oferta, lo dice claro, explica qué hacer y deja la nota técnica para diagnosticar", () => {
+    const n = importNote({ text: T, source: "la página", diag: "sin bloque claro (12 bloques, mejor puntaje 3)" })
+    expect(n).toMatch(/No pude aislar la oferta/)
+    expect(n).toMatch(/selecciona su texto/)
+    expect(n).toContain("sin bloque claro")
   })
 })
