@@ -54,7 +54,7 @@ export const SITES: Site[] = [
     match: (h) => /(^|\.)indeed\.[a-z.]+$/.test(h),
     body: ["#jobDescriptionText", ".jobsearch-JobComponent-description", "[data-testid=jobsearch-JobComponent-description]", ".jobsearch-jobDescriptionText"],
     title: [".jobsearch-JobInfoHeader-title", "[data-testid=jobsearch-JobInfoHeader-title]", "h1"],
-    company: ["[data-testid=inlineHeader-companyName]", "[data-company-name=true]", ".jobsearch-CompanyInfoContainer a"],
+    company: ["[data-testid=vj-company-name]", "[data-testid=inlineHeader-companyName]", "[data-company-name=true]", ".jobsearch-CompanyInfoContainer a"],
   },
   { name: "greenhouse", match: (h) => /greenhouse\.io$/.test(h), body: ["#content", ".job__description", ".job-post"], title: [".app-title", ".job__title", "h1"], company: [".company-name"] },
   { name: "lever", match: (h) => /(^|\.)lever\.co$/.test(h), body: [".posting-page .content", ".section-wrapper.page-full-width", ".content"], title: [".posting-headline h2", "h2"], company: [".main-header-logo img"] },

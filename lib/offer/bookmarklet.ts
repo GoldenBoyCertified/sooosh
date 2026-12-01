@@ -7,13 +7,13 @@
  * El código es una cadena (ES5) para poder ejecutarlo tal cual en el marcador y en las pruebas.
  */
 /** Sube cada vez que cambia la lectura de la página: el favorito guarda el código del momento en que se instaló, y la app avisa si el de la persona es de una versión anterior. */
-export const BOOKMARKLET_VERSION = 5
+export const BOOKMARKLET_VERSION = 6
 export const IMPORT_MIN_CHARS = 200
 export const IMPORT_MAX_CHARS = 20_000
 
 /** Selectores por sitio. Mantener alineado con `SITES` de `lib/offer/extract.ts` (lo comprueba una prueba). */
 export const BOOKMARKLET_SITES = [
-  { n: "indeed", h: "(^|\\.)indeed\\.", b: ["#jobDescriptionText", ".jobsearch-JobComponent-description", "[data-testid=jobsearch-JobComponent-description]", ".jobsearch-jobDescriptionText"], t: [".jobsearch-JobInfoHeader-title", "[data-testid=jobsearch-JobInfoHeader-title]", "h1"], c: ["[data-testid=inlineHeader-companyName]", "[data-company-name=true]", "[data-testid=jobsearch-CompanyInfoContainer] a", ".jobsearch-CompanyInfoContainer a", ".jobsearch-InlineCompanyRating a"], l: ["[data-testid=inlineHeader-companyLocation]", "[data-testid=job-location]"] },
+  { n: "indeed", h: "(^|\\.)indeed\\.", b: ["#jobDescriptionText", ".jobsearch-JobComponent-description", "[data-testid=jobsearch-JobComponent-description]", ".jobsearch-jobDescriptionText"], t: [".jobsearch-JobInfoHeader-title", "[data-testid=jobsearch-JobInfoHeader-title]", "h1"], c: ["[data-testid=vj-company-name]", "[data-testid=inlineHeader-companyName]", "[data-company-name=true]", "[data-testid=jobsearch-CompanyInfoContainer] a", ".jobsearch-CompanyInfoContainer a", ".jobsearch-InlineCompanyRating a"], l: ["[data-testid=vj-location]", "[data-testid=inlineHeader-companyLocation]", "[data-testid=job-location]"] },
   { n: "linkedin", h: "(^|\\.)linkedin\\.com$", b: [".show-more-less-html__markup", ".description__text", ".jobs-description__content", ".jobs-box__html-content", "[class*=job-details]"], t: [".top-card-layout__title", ".topcard__title", ".job-details-jobs-unified-top-card__job-title", "h1"], c: [".topcard__org-name-link", ".job-details-jobs-unified-top-card__company-name", ".jobs-unified-top-card__company-name"], l: [".topcard__flavor--bullet", ".job-details-jobs-unified-top-card__primary-description-container"] },
   { n: "greenhouse", h: "greenhouse\\.io$", b: ["#content", ".job__description", ".job-post"], t: [".app-title", ".job__title", "h1"], c: [".company-name"], l: [".location", ".job__location"] },
   { n: "lever", h: "(^|\\.)lever\\.co$", b: [".posting-page .content", ".section-wrapper.page-full-width", ".content"], t: [".posting-headline h2", "h2"], c: [], l: [".posting-categories .location"] },
@@ -30,7 +30,11 @@ function sooooshMeta(d, host, depth) {
     for (var i = 0; i < (list || []).length; i++) { try { var s = t(root.querySelector(list[i])); if (s && s.length < 120) return s; } catch (x) {} }
     return "";
   }
-  var company = "", where = "";
+  function elOf(root, list) {
+    for (var i = 0; i < (list || []).length; i++) { try { var e = root.querySelector(list[i]); if (e && t(e) && t(e).length < 120) return e; } catch (x) {} }
+    return null;
+  }
+  var company = "", where = "", companyEl = null;
   var scripts = d.querySelectorAll('script[type="application/ld+json"]');
   for (var i = 0; i < scripts.length && !company; i++) {
     var data; try { data = JSON.parse(scripts[i].textContent); } catch (x) { continue; }
@@ -51,8 +55,10 @@ function sooooshMeta(d, host, depth) {
   }
   for (var s = 0; s < SITES.length; s++) {
     if (!new RegExp(SITES[s].h).test(host)) continue;
-    company = company || firstOf(d, SITES[s].c);
+    if (!company) { companyEl = elOf(d, SITES[s].c); company = t(companyEl); }
     where = where || firstOf(d, SITES[s].l);
+    // El lugar suele ser el elemento que sigue al de la empresa en la misma cabecera (Indeed: «Socius Colombia SAS» y debajo «Bogotá, Cundinamarca»).
+    if (!where && companyEl) { var sib = companyEl.nextElementSibling, st = t(sib); if (st && st.length < 100 && !/[$]/.test(st)) where = st; }
     // Respaldo: el título de la oferta y, subiendo desde él, la cabecera que lo rodea (así no se toma la empresa de otra tarjeta de la lista). En Indeed el nombre es un enlace a la página de la empresa (/cmp/).
     if (!company) {
       var te = null;

@@ -284,6 +284,10 @@ describe("empresa y lugar de la cabecera (versión 4, 1-dic-2026)", () => {
     const d = doc('<h1>Especialista UX/UI Senior / Product Designer – Plataformas de Gestión Documental</h1><div data-testid="inlineHeader-companyName"><a>Socius Colombia SAS</a></div><div data-testid="inlineHeader-companyLocation">Bogotá, Cundinamarca</div>')
     expect(meta(d, "co.indeed.com")).toEqual({ empresa: "Socius Colombia SAS", lugar: "Bogotá, Cundinamarca" })
   })
+  it("Indeed real (1-dic-2026): la empresa es un div `vj-company-name` y el lugar es el div que le sigue", () => {
+    const d = doc('<div data-testid="company-info-metadata"><div class="a"><div class="b"><div dir="ltr" data-testid="vj-company-name">Socius Colombia SAS</div><div dir="ltr">Bogotá, Cundinamarca</div></div></div></div>')
+    expect(meta(d, "co.indeed.com")).toEqual({ empresa: "Socius Colombia SAS", lugar: "Bogotá, Cundinamarca" })
+  })
   it("Indeed con otro diseño: la empresa es el enlace a su página (/cmp/) más cercano al título, no el de otra tarjeta", () => {
     const d = doc('<div class="lista"><a href="/cmp/Otra-Empresa">Otra Empresa</a></div><div class="detalle"><div><h1 class="jobsearch-JobInfoHeader-title">Cargo X</h1><a href="/cmp/Socius-Colombia">Socius Colombia SAS</a></div></div>')
     expect(meta(d, "co.indeed.com").empresa).toBe("Socius Colombia SAS")
