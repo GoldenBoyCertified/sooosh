@@ -110,3 +110,55 @@ describe("taxonomía local", () => {
     expect(clashes).toEqual([])
   })
 })
+
+describe("habilidades de diseño y coincidencias anidadas (30-nov-2026, hallado al medir la base de ofertas de diseño)", () => {
+  const ids = (t: string) => skillsIn(t).map((s) => s.id)
+  it("«usability testing» es pruebas de usabilidad y NO también «Pruebas de software» (antes ensuciaba las 45 ofertas de diseño: 14 salían con «pruebas de software»)", () => {
+    expect(ids("Realizar usability testing con usuarios")).toEqual(["usability-testing"])
+    expect(ids("Experiencia en user testing y pruebas de usabilidad")).toEqual(["usability-testing"])
+  })
+  it("el testing de software de verdad sigue contando, también junto a una prueba de usabilidad", () => {
+    expect(ids("Unit testing con Jest")).toContain("testing")
+    expect(ids("QA y usability testing")).toEqual(expect.arrayContaining(["testing", "usability-testing"]))
+  })
+  it("«UX writing» no es «Diseño UX/UI» por contener «ux»; «UX/UI» sí", () => {
+    expect(ids("Escribir UX writing y microcopy")).toEqual(["ux-writing"])
+    expect(ids("Diseñador UX/UI")).toContain("ux")
+  })
+  it("reconoce lo que pide un puesto de diseño de producto, cada cosa por separado", () => {
+    const got = ids("Figma, design systems, prototipado, wireframes, user research, accesibilidad (WCAG), design thinking y mobile first")
+    expect(got).toEqual(expect.arrayContaining(["figma", "design-systems", "prototyping", "wireframing", "user-research", "accessibility", "design-thinking", "responsive"]))
+  })
+  it("los nombres que también son palabras comunes (Miro, Maze, Framer) solo cuentan con mayúscula inicial", () => {
+    expect(ids("Usamos Miro y Maze para validar")).toEqual(expect.arrayContaining(["miro", "maze"]))
+    expect(ids("el miro a la cara y el maze es largo")).toEqual([])
+  })
+  it("la taxonomía subió de versión (los perfiles guardados se recalculan)", async () => {
+    expect((await import("@/lib/taxonomy/skills")).TAXONOMY_VERSION).toBe(2)
+  })
+})
+
+describe("skillsIn · todas las apariciones", () => {
+  it("si «testing» aparece primero dentro de «usability testing» y después suelto, el testing de software sí cuenta", () => {
+    const ids = skillsIn("Hacemos usability testing con usuarios y también unit testing en el backend").map((s) => s.id)
+    expect(ids).toEqual(expect.arrayContaining(["usability-testing", "testing"]))
+  })
+})
+
+describe("skillsIn · lo que NO cambia", () => {
+  it("los nombres con punto siguen contando también como su lenguaje (Node.js → JavaScript) y «redes sociales» ya no es «Redes» de informática", () => {
+    const ids = (t: string) => skillsIn(t).map((s) => s.id)
+    expect(ids("Backend con Node.js")).toEqual(expect.arrayContaining(["node", "javascript"]))
+    expect(ids("Gestión de redes sociales")).not.toContain("networking")
+    expect(ids("Administración de redes y firewalls")).toContain("networking")
+  })
+})
+
+describe("skillsIn · herramientas y certificaciones implican su tecnología (no cambia)", () => {
+  const ids = (t: string) => skillsIn(t).map((s) => s.id)
+  it("«GitHub Actions» sigue contando Git, «Tailwind CSS» sigue contando HTML/CSS y «AWS Certified» sigue contando AWS", () => {
+    expect(ids("Pipelines con GitHub Actions")).toContain("git")
+    expect(ids("Estilos con Tailwind CSS")).toEqual(expect.arrayContaining(["tailwind", "html-css"]))
+    expect(ids("AWS Certified Cloud Practitioner")).toContain("aws")
+  })
+})

@@ -13,7 +13,7 @@ const s = (id: string, label: string, ...aliases: string[]): Skill => ({ id, lab
 const c = (id: string, label: string, ...aliases: string[]): Skill => ({ id, label, category: "cert", aliases: [label, ...aliases] })
 const d = (id: string, label: string, ...aliases: string[]): Skill => ({ id, label, category: "domain", aliases: [label, ...aliases] })
 
-export const TAXONOMY_VERSION = 1
+export const TAXONOMY_VERSION = 2
 
 export const SKILLS: Skill[] = [
   // Herramientas y tecnologías
@@ -50,7 +50,25 @@ export const SKILLS: Skill[] = [
   k("agile", "Metodologías ágiles", "agile", "scrum", "kanban", "agil", "metodologias agiles"),
   k("project-mgmt", "Gestión de proyectos", "project management", "gestion de proyectos", "direccion de proyectos", "administracion de proyectos"),
   k("product-mgmt", "Gestión de producto", "product management", "gestion de producto", "roadmap", "product owner"),
-  k("ux", "Diseño UX/UI", "ux", "ui", "ux/ui", "experiencia de usuario", "user experience", "diseno de interfaces", "investigacion de usuarios"),
+  k("ux", "Diseño UX/UI", "ux", "ui", "ux/ui", "experiencia de usuario", "user experience", "diseno de interfaces"),
+  // Diseño de producto (30-nov-2026): antes solo existía «Diseño UX/UI», un cajón demasiado grande para saber qué pide de verdad un puesto de diseño.
+  k("design-systems", "Design Systems", "design system", "sistema de diseno", "sistemas de diseno", "design tokens", "librerias de componentes"),
+  k("prototyping", "Prototipado", "prototyping", "prototipos", "prototipado", "prototype", "prototypes"),
+  k("wireframing", "Wireframes", "wireframe", "wireframing", "wireflows", "bocetos de baja fidelidad"),
+  k("user-research", "Investigación de usuarios", "user research", "ux research", "investigacion de usuarios", "investigacion ux", "entrevistas a usuarios", "user interviews", "entrevistas de usuario"),
+  k("usability-testing", "Pruebas de usabilidad", "usability testing", "usability test", "usability tests", "user testing", "pruebas de usabilidad", "test de usabilidad", "testeo de usabilidad", "testeos de usabilidad", "tests de usabilidad"),
+  k("accessibility", "Accesibilidad", "accessibility", "a11y", "wcag", "accesibilidad web"),
+  k("info-architecture", "Arquitectura de la información", "information architecture", "arquitectura de informacion", "card sorting", "tree testing"),
+  k("interaction-design", "Diseño de interacción", "interaction design", "diseno de interaccion", "microinteracciones", "microinteractions"),
+  k("visual-design", "Diseño visual", "visual design", "diseno visual", "ui design", "diseno ui", "diseno grafico digital"),
+  k("ux-writing", "UX Writing", "ux writing", "content design", "microcopy"),
+  k("design-thinking", "Design Thinking", "design thinking"),
+  k("journey-mapping", "Mapas de experiencia", "journey map", "journey maps", "journey mapping", "customer journey", "mapas de experiencia", "mapa de experiencia"),
+  k("service-design", "Diseño de servicios", "service design", "diseno de servicios"),
+  k("responsive", "Diseño responsive", "responsive design", "diseno responsive", "mobile first", "mobile-first", "adaptive design"),
+  k("product-discovery", "Product discovery", "product discovery", "continuous discovery"),
+  t("adobe-xd", "Adobe XD", "adobexd"), t("figjam", "FigJam"), t("miro", "Miro"), t("framer", "Framer"), t("maze", "Maze"), t("invision", "InVision"), t("zeplin", "Zeplin"),
+  t("storybook", "Storybook"), t("hotjar", "Hotjar"), t("webflow", "Webflow"), t("lottie", "Lottie"), t("after-effects", "After Effects", "adobe after effects"),
   k("seo", "SEO", "posicionamiento web", "optimizacion para buscadores"), k("sem", "SEM", "publicidad en buscadores", "ppc"),
   k("digital-marketing", "Marketing digital", "digital marketing", "marketing de contenidos", "content marketing", "email marketing"),
   k("social-media", "Redes sociales", "social media", "community management", "community manager"),
@@ -97,6 +115,6 @@ export const SKILLS: Skill[] = [
 ]
 
 /** Nombres que también son palabras comunes (swift, notion, slack…): solo cuentan si aparecen con su mayúscula inicial. */
-export const CASE_SENSITIVE = new Set(["swift", "notion", "slack", "sketch", "rust", "ruby", "scala", "flask", "looker"])
+export const CASE_SENSITIVE = new Set(["swift", "notion", "slack", "sketch", "rust", "ruby", "scala", "flask", "looker", "miro", "framer", "maze"])
 
 export const SKILL_BY_ID = new Map(SKILLS.map((x) => [x.id, x]))

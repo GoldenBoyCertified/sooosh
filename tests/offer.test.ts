@@ -71,6 +71,9 @@ describe("fetchOfferText", () => {
     await expect(fetchOfferText("https://empleo.ejemplo/r", { fetchImpl: redirect, lookup: publicLookup })).rejects.toMatchObject({ code: "blocked_host" })
   })
 
+  it("un 401 (bloqueo anti-robots, p. ej. Indeed vía Cloudflare) NO se presenta como «inicia sesión»: explica que la lectura la hace el servidor de la app", async () => {
+    await expect(fetchOfferText("https://co.indeed.com/viewjob?jk=1", { fetchImpl: page("x", { status: 401 }), lookup: publicLookup })).rejects.toThrow(/bloquea la lectura automática[\s\S]*no lo cambia[\s\S]*Pegar texto/)
+  })
   it("avisa cuando el sitio exige iniciar sesión (403, ruta de login o texto de login)", async () => {
     await expect(fetchOfferText("https://x.ejemplo/j", { fetchImpl: page("no", { status: 403 }), lookup: publicLookup })).rejects.toMatchObject({ code: "login_required" })
     await expect(fetchOfferText("https://x.ejemplo/login", { fetchImpl: page(fx("texto.txt")), lookup: publicLookup })).rejects.toMatchObject({ code: "login_required" })

@@ -66,24 +66,57 @@ const NICE = /\b(deseable|se valora|valorable|plus|nice[- ]to[- ]have|preferred|
 const escape = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const wordRe = (alias: string, flags: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(alias)}(?![\\p{L}\\p{N}])`, flags)
 
-type Alias = { skill: Skill; alias: string; re: RegExp; caseSensitive: boolean }
+type Alias = { skill: Skill; alias: string; re: RegExp; global: RegExp; caseSensitive: boolean }
 const ALIASES: Alias[] = SKILLS.flatMap((skill) =>
   skill.aliases
     .map((a) => fold(a))
     .filter((a) => a.length >= 2)
     .map((alias) => {
       const caseSensitive = CASE_SENSITIVE.has(skill.id)
-      return { skill, alias, caseSensitive, re: caseSensitive ? wordRe(skill.label, "u") : wordRe(alias, "u") }
+      const re = caseSensitive ? wordRe(skill.label, "u") : wordRe(alias, "u")
+      return { skill, alias, caseSensitive, re, global: new RegExp(re.source, "gu") }
     }),
 )
 
-/** Habilidades de la taxonomía nombradas en un texto (una sola vez cada una, en orden de aparición). */
+/**
+ * Habilidades de la taxonomía nombradas en un texto (una sola vez cada una, en orden de aparición).
+ * Una coincidencia más corta DENTRO de otra más larga de OTRA habilidad no cuenta (30-nov-2026): «usability testing» es «Pruebas de usabilidad», no además «Pruebas de software»
+ * por contener «testing»; «redes sociales» no es «Redes» (informática); «UX writing» no es «Diseño UX/UI». Se resuelve por el tramo del texto: solo un concepto de VARIAS palabras
+ * (categoría «tech») prevalece sobre las palabras sueltas que contiene; los nombres de herramientas, de certificaciones o con punto («Node.js», «Tailwind CSS», «AWS Certified») no.
+ */
 export function skillsIn(text: string): Skill[] {
-  const folded = fold(text)
+  return resolveNested(rawMatches(text))
+}
+
+/** Coincidencias sin resolver las anidadas (el comportamiento anterior a la versión 2 de la taxonomía): solo para corregir ofertas ya guardadas (`scripts/backfill-skills.mjs`). */
+export function skillsInRaw(text: string): Skill[] {
   const hits = new Map<string, { skill: Skill; at: number }>()
+  for (const f of rawMatches(text)) if (!hits.has(f.skill.id) || f.at < hits.get(f.skill.id)!.at) hits.set(f.skill.id, { skill: f.skill, at: f.at })
+  return [...hits.values()].sort((x, y) => x.at - y.at).map((h) => h.skill)
+}
+
+type Found = { skill: Skill; at: number; end: number; /** el alias es una frase de varias palabras («usability testing»), no un nombre con punto («node.js») */ phrase: boolean }
+
+function rawMatches(text: string): Found[] {
+  const folded = fold(text)
+  const found: Found[] = []
   for (const a of ALIASES) {
-    const m = (a.caseSensitive ? text : folded).match(a.re)
-    if (m && m.index !== undefined && (!hits.has(a.skill.id) || m.index < hits.get(a.skill.id)!.at)) hits.set(a.skill.id, { skill: a.skill, at: m.index })
+    // Todas las apariciones (no solo la primera): «usability testing … y unit testing» debe seguir contando como testing por la segunda.
+    for (const m of (a.caseSensitive ? text : folded).matchAll(a.global)) {
+      if (m.index !== undefined) found.push({ skill: a.skill, at: m.index, end: m.index + m[0].length, phrase: /\s/.test(m[0]) })
+    }
+  }
+  return found
+}
+
+function resolveNested(found: Found[]): Skill[] {
+  const hits = new Map<string, { skill: Skill; at: number }>()
+  for (const f of found) {
+    // Solo un CONCEPTO de varias palabras (categoría «tech»: «usability testing», «redes sociales», «UX writing») manda sobre las palabras sueltas que contiene. Los nombres con punto
+    // («node.js»), de herramienta («Tailwind CSS», «GitHub Actions», «Google Analytics») o de certificación («AWS Certified») sí implican la tecnología que contienen y no cambian.
+    const covered = found.some((g) => g.phrase && g.skill.category === "tech" && g.skill.id !== f.skill.id && g.at <= f.at && g.end >= f.end && g.end - g.at > f.end - f.at)
+    if (covered) continue
+    if (!hits.has(f.skill.id) || f.at < hits.get(f.skill.id)!.at) hits.set(f.skill.id, { skill: f.skill, at: f.at })
   }
   return [...hits.values()].sort((x, y) => x.at - y.at).map((h) => h.skill)
 }

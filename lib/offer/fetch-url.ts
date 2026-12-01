@@ -124,7 +124,8 @@ export async function fetchOffer(
   }
 
   if ([401, 403, 999].includes(res.status)) {
-    throw new OfferError("login_required", `Ese sitio no deja leer la oferta sin iniciar sesión. ${PASTE_HINT}`)
+    // 401/403/999 casi siempre es el bloqueo anti-robots del sitio (p. ej. Indeed, vía Cloudflare), no un inicio de sesión: iniciar sesión en tu navegador no cambia nada, porque la lectura la hace el servidor de la app.
+    throw new OfferError("login_required", `Ese sitio no deja que la app lea la oferta (bloquea la lectura automática o exige iniciar sesión; abrir tu sesión en el navegador no lo cambia). ${PASTE_HINT}`)
   }
   if (!res.ok) {
     throw new OfferError("unreachable", `El sitio respondió con error ${res.status}. ${PASTE_HINT}`)
