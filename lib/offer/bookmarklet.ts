@@ -7,7 +7,7 @@
  * El código es una cadena (ES5) para poder ejecutarlo tal cual en el marcador y en las pruebas.
  */
 /** Sube cada vez que cambia la lectura de la página: el favorito guarda el código del momento en que se instaló, y la app avisa si el de la persona es de una versión anterior. */
-export const BOOKMARKLET_VERSION = 4
+export const BOOKMARKLET_VERSION = 5
 export const IMPORT_MIN_CHARS = 200
 export const IMPORT_MAX_CHARS = 20_000
 
@@ -24,10 +24,10 @@ export const BOOKMARKLET_SITES = [
 const EXTRACT = `
 var SITES = ${JSON.stringify(BOOKMARKLET_SITES)};
 /** Empresa y lugar de la oferta, leídos de la CABECERA de la página con las reglas de cada sitio (no del texto del bloque, que suele empezar en el título): primero los datos estructurados, luego los selectores del sitio. */
-function sooooshMeta(d, host) {
+function sooooshMeta(d, host, depth) {
   function t(e) { return e ? String(e.textContent || "").replace(/[ \\t\\n]+/g, " ").trim() : ""; }
-  function firstOf(list) {
-    for (var i = 0; i < (list || []).length; i++) { try { var s = t(d.querySelector(list[i])); if (s && s.length < 120) return s; } catch (x) {} }
+  function firstOf(root, list) {
+    for (var i = 0; i < (list || []).length; i++) { try { var s = t(root.querySelector(list[i])); if (s && s.length < 120) return s; } catch (x) {} }
     return "";
   }
   var company = "", where = "";
@@ -51,8 +51,32 @@ function sooooshMeta(d, host) {
   }
   for (var s = 0; s < SITES.length; s++) {
     if (!new RegExp(SITES[s].h).test(host)) continue;
-    company = company || firstOf(SITES[s].c);
-    where = where || firstOf(SITES[s].l);
+    company = company || firstOf(d, SITES[s].c);
+    where = where || firstOf(d, SITES[s].l);
+    // Respaldo: el título de la oferta y, subiendo desde él, la cabecera que lo rodea (así no se toma la empresa de otra tarjeta de la lista). En Indeed el nombre es un enlace a la página de la empresa (/cmp/).
+    if (!company) {
+      var te = null;
+      for (var q = 0; q < SITES[s].t.length && !te; q++) { try { te = d.querySelector(SITES[s].t[q]); } catch (x) {} }
+      var up = te, hops = 0;
+      while (up && up !== d.body && hops < 6 && !company) {
+        try {
+          var link = up.querySelector('a[href*="/cmp/"], [data-testid*="companyName"], [data-testid*="company-name"]');
+          var cn = t(link);
+          if (cn && cn.length < 100) company = cn;
+        } catch (x) {}
+        up = up.parentNode; hops++;
+      }
+    }
+  }
+  // La oferta puede vivir en un iframe del mismo sitio (lista + detalle): se busca ahí también.
+  if (!company && !depth) {
+    var frames = d.querySelectorAll("iframe");
+    for (var f = 0; f < frames.length && !company; f++) {
+      var inner = null; try { inner = frames[f].contentDocument; } catch (x) {}
+      if (!inner || !inner.body) continue;
+      var rm = sooooshMeta(inner, host, 1);
+      company = rm.empresa; where = where || rm.lugar;
+    }
   }
   return { empresa: company.slice(0, 100), lugar: where.slice(0, 100) };
 }
@@ -196,7 +220,7 @@ ${EXTRACT}
 var r;
 try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : ""), 0); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
 if (!r || !r.text || r.text.length < ${IMPORT_MIN_CHARS}) { alert("No encontré el texto de la oferta. Abre la oferta completa (o selecciona su texto) y vuelve a pulsar el marcador."); return; }
-var m = {}; try { m = sooooshMeta(document, location.hostname); } catch (e) {}
+var m = {}; try { m = sooooshMeta(document, location.hostname, 0); } catch (e) {}
 var p = btoa(unescape(encodeURIComponent(r.text))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
 var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&empresa=" + encodeURIComponent(m.empresa || "") + "&lugar=" + encodeURIComponent(m.lugar || "") + "&v=${BOOKMARKLET_VERSION}";
 var w = window.open(u, "_blank");
