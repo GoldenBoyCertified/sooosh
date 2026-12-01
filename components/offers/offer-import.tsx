@@ -35,7 +35,7 @@ const STAGES = ["Leyendo y limpiando la oferta", "Separando requisitos y funcion
 type Result = { offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string }; card: OfferCard }
 type Event = ({ t: "result" } & Result) | { t: "stage"; i: number } | { t: "error"; error: string }
 type Phase = { k: "empty" } | { k: "working"; stage: number } | { k: "ready"; r: Result } | { k: "error"; message: string }
-type Source = { url?: string; label?: string; /** empresa y lugar de la cabecera de la página */ company?: string; where?: string }
+type Source = { url?: string; label?: string; /** empresa y lugar de la cabecera de la página */ company?: string; where?: string; /** destino directo del botón «Postularse» del sitio */ apply?: string }
 
 const noop = () => () => {}
 
@@ -49,7 +49,7 @@ export function OfferImport() {
   // El fragmento se lee al abrir (sin efectos) y se limpia en un efecto; con él, el análisis arranca solo.
   const [imported] = useState<ImportedOffer | null>(() => (typeof window === "undefined" ? null : decodeImportHash(window.location.hash)))
   const [phase, setPhase] = useState<Phase>(() => (imported ? { k: "working", stage: 0 } : { k: "empty" }))
-  const [source, setSource] = useState<Source>(() => ({ url: imported?.url, label: imported?.source, company: imported?.company, where: imported?.where }))
+  const [source, setSource] = useState<Source>(() => ({ url: imported?.url, label: imported?.source, company: imported?.company, where: imported?.where, apply: imported?.apply }))
   const abort = useRef<AbortController | null>(null)
   const started = useRef(false)
 
@@ -231,7 +231,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
   const subtitle = [offer.company, card.locationText].filter(Boolean).join(" · ")
   const skills = card.skills.length ? card.skills : (offer.tools ?? [])
   const apply = card.apply
-  const external = apply?.url ?? source.url
+  const external = source.apply ?? apply?.url ?? source.url
 
   const save = async () => {
     if (!source.url || saving || saved) return

@@ -1,7 +1,7 @@
 import { BOOKMARKLET_VERSION, IMPORT_MAX_CHARS, IMPORT_MIN_CHARS } from "./bookmarklet"
 
 /** Oferta que llegó desde el marcador (ver `bookmarklet.ts`), ya validada. */
-export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string; /** empresa y lugar leídos de la cabecera de la página con las reglas del sitio (no del texto) */ company?: string; where?: string; /** versión del marcador que la envió (los favoritos viejos no la traen) */ v?: number }
+export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string; /** empresa y lugar leídos de la cabecera de la página con las reglas del sitio (no del texto) */ company?: string; where?: string; /** destino del botón «Postularse» de la página (solo https de indeed.com) */ apply?: string; /** versión del marcador que la envió (los favoritos viejos no la traen) */ v?: number }
 
 const MAX_ENCODED = 60_000
 
@@ -34,7 +34,22 @@ export function decodeImportHash(hash: string): ImportedOffer | null {
   const diag = (params.get("diag") ?? "").replace(/[^\p{L}\p{N} #._:/()-]/gu, "").slice(0, 160) || undefined
   const field = (k: string) => (params.get(k) ?? "").replace(/[^\p{L}\p{N} .,&'()/-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 100) || undefined
   const v = Number(params.get("v"))
-  return { text, source, url, diag, company: field("empresa"), where: field("lugar"), v: Number.isInteger(v) && v > 0 ? v : undefined }
+  return { text, source, url, diag, company: field("empresa"), where: field("lugar"), apply: applyUrl(params.get("postular")), v: Number.isInteger(v) && v > 0 ? v : undefined }
+}
+
+/**
+ * El destino del botón «Postularse» que mandó el favorito. Cualquier página puede armar el fragmento a mano, así que solo se acepta un https de una lista cerrada de dominios (hoy `indeed.com`): un
+ * enlace de otro sitio se descarta y el botón usa el de la oferta. Nunca se guarda en la cuenta: puede llevar datos de la sesión de la persona y caduca.
+ */
+const APPLY_HOSTS = ["indeed.com"]
+export function applyUrl(raw: string | null): string | undefined {
+  try {
+    const u = new URL(raw ?? "")
+    const ok = u.protocol === "https:" && APPLY_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`)) && u.href.length <= 1800
+    return ok ? u.href : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** Si la dirección trae una oferta, limpia el fragmento (para que no quede en el historial ni al recargar) y devuelve lo recibido (ya validado). */

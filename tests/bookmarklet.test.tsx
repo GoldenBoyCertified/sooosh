@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { parseHTML } from "linkedom"
 import { describe, expect, it } from "vitest"
 import { attachBookmarklet, BOOKMARKLET_SITES, BOOKMARKLET_VERSION, bookmarkletCode, bookmarkletExtractSource, bookmarkletHref, IMPORT_MAX_CHARS } from "@/lib/offer/bookmarklet"
-import { decodeImportHash, importNote } from "@/lib/offer/imported"
+import { applyUrl, decodeImportHash, importNote } from "@/lib/offer/imported"
 import { SITES } from "@/lib/offer/extract"
 
 const fx = (f: string) => readFileSync(`tests/fixtures/offers/${f}`, "utf8")
@@ -316,5 +316,32 @@ describe("empresa y lugar de la cabecera (versión 4, 1-dic-2026)", () => {
     const o = decodeImportHash(`#oferta=${b64}&fuente=indeed&empresa=${encodeURIComponent("Socius Colombia SAS")}&lugar=${encodeURIComponent("Bogotá, Cundinamarca")}&v=4`)!
     expect(o.company).toBe("Socius Colombia SAS")
     expect(o.where).toBe("Bogotá, Cundinamarca")
+  })
+})
+
+describe("destino directo del botón «Postularse» (versión 8, 1-dic-2026)", () => {
+  const getApply = new Function(`${bookmarkletExtractSource}; return sooooshApplyUrl;`)() as (d: unknown, host: string) => string
+  const link = "https://smartapply.indeed.com/beta/indeedapply/applybyapplyablejobid?indeedApplyableJobId=abc&iaUid=1k8&pingbackUrl=https%3A%2F%2Fgdc.indeed.com%2Fconv"
+  it("Indeed: lee el enlace del botón del detalle abierto", () => {
+    const d = doc(`<a data-testid="viewjob-indeed-apply" href="${link.replace(/&/g, "&amp;")}"><div>Postularse mediante Indeed</div></a>`)
+    expect(getApply(d, "co.indeed.com")).toBe(link)
+  })
+  it("sin el botón, en otro sitio o con un destino que no es de indeed.com devuelve vacío", () => {
+    expect(getApply(doc("<p>x</p>"), "co.indeed.com")).toBe("")
+    expect(getApply(doc(`<a data-testid="viewjob-indeed-apply" href="${link}">x</a>`), "www.linkedin.com")).toBe("")
+    expect(getApply(doc('<a data-testid="viewjob-indeed-apply" href="https://evil.example/x">x</a>'), "co.indeed.com")).toBe("")
+  })
+  it("la app solo acepta https de indeed.com (un fragmento armado a mano no puede mandar a otro sitio)", () => {
+    expect(applyUrl(link)).toBe(link)
+    expect(applyUrl("https://evil.example/indeed.com")).toBeUndefined()
+    expect(applyUrl("https://indeed.com.evil.example/x")).toBeUndefined()
+    expect(applyUrl("http://smartapply.indeed.com/x")).toBeUndefined()
+    expect(applyUrl("javascript:alert(1)")).toBeUndefined()
+    expect(applyUrl(null)).toBeUndefined()
+  })
+  it("el favorito la envía y no se guarda en la cuenta", () => {
+    expect(bookmarkletCode("https://app.test")).toContain("&postular=")
+    const src = readFileSync("components/offers/offer-import.tsx", "utf8")
+    expect(src).toMatch(/trackOffer\(\{ url: source\.url, offer, text: r\.text \}\)/)
   })
 })

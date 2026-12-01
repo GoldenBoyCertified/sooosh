@@ -7,7 +7,7 @@
  * El código es una cadena (ES5) para poder ejecutarlo tal cual en el marcador y en las pruebas.
  */
 /** Sube cada vez que cambia la lectura de la página: el favorito guarda el código del momento en que se instaló, y la app avisa si el de la persona es de una versión anterior. */
-export const BOOKMARKLET_VERSION = 7
+export const BOOKMARKLET_VERSION = 8
 export const IMPORT_MIN_CHARS = 200
 export const IMPORT_MAX_CHARS = 20_000
 
@@ -87,6 +87,17 @@ function sooooshMeta(d, host, depth, hint) {
     }
   }
   return { empresa: company.slice(0, 100), lugar: where.slice(0, 100) };
+}
+/** Dirección del botón «Postularse» de la página (hoy solo Indeed: viewjob-indeed-apply es un enlace con el destino del formulario). Solo se acepta un https de indeed.com. */
+function sooooshApplyUrl(d, host) {
+  if (!/(^|[.])indeed[.]/.test(host)) return "";
+  try {
+    var a = d.querySelector('a[data-testid="viewjob-indeed-apply"]');
+    var h = a && a.getAttribute("href");
+    var u = h && new URL(h, "https://" + host);
+    if (u && u.protocol === "https:" && /(^|[.])indeed[.]com$/.test(u.hostname) && u.href.length < 1800) return u.href;
+  } catch (x) {}
+  return "";
 }
 function sooooshExtract(d, host, path, search, sel, depth) {
   var MAX = ${IMPORT_MAX_CHARS};
@@ -228,9 +239,10 @@ ${EXTRACT}
 var r;
 try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : ""), 0); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
 if (!r || !r.text || r.text.length < ${IMPORT_MIN_CHARS}) { alert("No encontré el texto de la oferta. Abre la oferta completa (o selecciona su texto) y vuelve a pulsar el marcador."); return; }
+var ap = ""; try { ap = sooooshApplyUrl(document, location.hostname); } catch (e) {}
 var m = {}; try { m = sooooshMeta(document, location.hostname, 0, String(r.text || "").split(String.fromCharCode(10))[0]); } catch (e) {}
 var p = btoa(unescape(encodeURIComponent(r.text))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
-var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&empresa=" + encodeURIComponent(m.empresa || "") + "&lugar=" + encodeURIComponent(m.lugar || "") + "&v=${BOOKMARKLET_VERSION}";
+var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&empresa=" + encodeURIComponent(m.empresa || "") + "&lugar=" + encodeURIComponent(m.lugar || "") + "&postular=" + encodeURIComponent(ap) + "&v=${BOOKMARKLET_VERSION}";
 var w = window.open(u, "_blank");
 if (!w) { try { navigator.clipboard.writeText(r.text); alert("Tu navegador bloqueó la ventana. Copié la oferta: pégala en Sooosh, en «Pegar texto»."); } catch (e) { alert("Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio y vuelve a pulsar."); } }
 })();`
