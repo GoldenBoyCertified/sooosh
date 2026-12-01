@@ -279,7 +279,7 @@ describe("ancla por encabezados del HTML y versión del favorito (30-nov-2026)",
 })
 
 describe("empresa y lugar de la cabecera (versión 4, 1-dic-2026)", () => {
-  const meta = new Function(`${bookmarkletExtractSource}; return sooooshMeta;`)() as (d: unknown, host: string, depth?: number) => { empresa: string; lugar: string }
+  const meta = new Function(`${bookmarkletExtractSource}; return sooooshMeta;`)() as (d: unknown, host: string, depth?: number, hint?: string) => { empresa: string; lugar: string }
   it("Indeed: la empresa y el lugar salen de la cabecera de la página, no del texto del bloque", () => {
     const d = doc('<h1>Especialista UX/UI Senior / Product Designer – Plataformas de Gestión Documental</h1><div data-testid="inlineHeader-companyName"><a>Socius Colombia SAS</a></div><div data-testid="inlineHeader-companyLocation">Bogotá, Cundinamarca</div>')
     expect(meta(d, "co.indeed.com")).toEqual({ empresa: "Socius Colombia SAS", lugar: "Bogotá, Cundinamarca" })
@@ -292,9 +292,17 @@ describe("empresa y lugar de la cabecera (versión 4, 1-dic-2026)", () => {
     const d = doc('<div class="lista"><a href="/cmp/Otra-Empresa">Otra Empresa</a></div><div class="detalle"><div><h1 class="jobsearch-JobInfoHeader-title">Cargo X</h1><a href="/cmp/Socius-Colombia">Socius Colombia SAS</a></div></div>')
     expect(meta(d, "co.indeed.com").empresa).toBe("Socius Colombia SAS")
   })
+  it("página de resultados: los datos estructurados de OTRA oferta (la primera de la lista) no se usan; manda la empresa del detalle abierto", () => {
+    const ld = '<script type="application/ld+json">{"@type":"JobPosting","title":"Staff Product Designer","hiringOrganization":{"name":"Nubank"}}</script>'
+    const d = doc(`${ld}<div class="card"><h1>Staff Product Designer</h1><div data-testid="company-name">Nubank</div></div><div><div data-testid="vj-company-name">Socius Colombia SAS</div></div>`)
+    expect(meta(d, "co.indeed.com", 0, "Especialista UX/UI Senior").empresa).toBe("Socius Colombia SAS")
+    // sin selector del detalle, tampoco se toma la empresa de la tarjeta (ni el «h1» genérico ni el JSON-LD de otro título)
+    const d2 = doc(`${ld}<div class="card"><h1>Staff Product Designer</h1><div data-testid="company-name">Nubank</div></div>`)
+    expect(meta(d2, "co.indeed.com", 0, "Especialista UX/UI Senior").empresa).toBe("")
+  })
   it("datos estructurados: hiringOrganization y la dirección", () => {
     const d = doc('<script type="application/ld+json">{"@type":"JobPosting","title":"X","hiringOrganization":{"name":"Hooli"},"jobLocation":{"address":{"addressLocality":"Lima","addressRegion":"Lima"}}}</script>')
-    expect(meta(d, "empleo.ejemplo")).toEqual({ empresa: "Hooli", lugar: "Lima, Lima" })
+    expect(meta(d, "empleo.ejemplo", 0, "X")).toEqual({ empresa: "Hooli", lugar: "Lima, Lima" })
   })
   it("si la página no la trae, queda vacía (nunca se inventa)", () => {
     expect(meta(doc("<p>nada</p>"), "co.indeed.com")).toEqual({ empresa: "", lugar: "" })
@@ -302,7 +310,7 @@ describe("empresa y lugar de la cabecera (versión 4, 1-dic-2026)", () => {
   it("el favorito la envía en el enlace y la app la valida", () => {
     const code = bookmarkletCode("https://app.test")
     expect(code).toContain("&empresa=")
-    expect(code).toContain("sooooshMeta(document, location.hostname, 0)")
+    expect(code).toContain("sooooshMeta(document, location.hostname, 0,")
     const text = "Texto de la oferta. ".repeat(20)
     const b64 = Buffer.from(text, "utf8").toString("base64url")
     const o = decodeImportHash(`#oferta=${b64}&fuente=indeed&empresa=${encodeURIComponent("Socius Colombia SAS")}&lugar=${encodeURIComponent("Bogotá, Cundinamarca")}&v=4`)!

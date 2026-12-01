@@ -7,7 +7,7 @@
  * El código es una cadena (ES5) para poder ejecutarlo tal cual en el marcador y en las pruebas.
  */
 /** Sube cada vez que cambia la lectura de la página: el favorito guarda el código del momento en que se instaló, y la app avisa si el de la persona es de una versión anterior. */
-export const BOOKMARKLET_VERSION = 6
+export const BOOKMARKLET_VERSION = 7
 export const IMPORT_MIN_CHARS = 200
 export const IMPORT_MAX_CHARS = 20_000
 
@@ -23,54 +23,56 @@ export const BOOKMARKLET_SITES = [
 
 const EXTRACT = `
 var SITES = ${JSON.stringify(BOOKMARKLET_SITES)};
-/** Empresa y lugar de la oferta, leídos de la CABECERA de la página con las reglas de cada sitio (no del texto del bloque, que suele empezar en el título): primero los datos estructurados, luego los selectores del sitio. */
-function sooooshMeta(d, host, depth) {
+/**
+ * Empresa y lugar de la oferta, leídos de la CABECERA de la página con las reglas de cada sitio (no del texto del bloque, que suele empezar en el título). Orden: 1) los selectores del sitio
+ * (lo que la persona ve en la oferta abierta); 2) los datos estructurados, SOLO si su título coincide con el de la oferta leída (hint): una página de resultados trae los de OTRAS ofertas
+ * (así salió «Nubank» en vez de la empresa de la oferta abierta); 3) el respaldo por cercanía al título propio del sitio (nunca un «h1» genérico, que en una lista es el de otra tarjeta).
+ */
+function sooooshMeta(d, host, depth, hint) {
   function t(e) { return e ? String(e.textContent || "").replace(/[ \\t\\n]+/g, " ").trim() : ""; }
-  function firstOf(root, list) {
-    for (var i = 0; i < (list || []).length; i++) { try { var s = t(root.querySelector(list[i])); if (s && s.length < 120) return s; } catch (x) {} }
-    return "";
-  }
+  function norm(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g, " ").trim(); }
   function elOf(root, list) {
     for (var i = 0; i < (list || []).length; i++) { try { var e = root.querySelector(list[i]); if (e && t(e) && t(e).length < 120) return e; } catch (x) {} }
     return null;
   }
   var company = "", where = "", companyEl = null;
-  var scripts = d.querySelectorAll('script[type="application/ld+json"]');
-  for (var i = 0; i < scripts.length && !company; i++) {
-    var data; try { data = JSON.parse(scripts[i].textContent); } catch (x) { continue; }
-    var stack = [data];
-    while (stack.length && !company) {
-      var n = stack.pop();
-      if (!n || typeof n !== "object") continue;
-      if (n.length !== undefined) { for (var k = 0; k < n.length; k++) stack.push(n[k]); continue; }
-      if (n["@graph"]) stack.push(n["@graph"]);
-      var ty = n["@type"];
-      if (ty === "JobPosting" || (ty && ty.indexOf && ty.indexOf("JobPosting") >= 0)) {
-        var org = n.hiringOrganization && (n.hiringOrganization.name || n.hiringOrganization);
-        if (typeof org === "string") company = org.replace(/[ \\t\\n]+/g, " ").trim();
-        var loc = n.jobLocation && (n.jobLocation.length ? n.jobLocation[0] : n.jobLocation), addr = loc && loc.address;
-        if (addr) where = [addr.addressLocality, addr.addressRegion].filter(function (v) { return typeof v === "string" && v; }).join(", ");
-      }
-    }
-  }
   for (var s = 0; s < SITES.length; s++) {
     if (!new RegExp(SITES[s].h).test(host)) continue;
-    if (!company) { companyEl = elOf(d, SITES[s].c); company = t(companyEl); }
-    where = where || firstOf(d, SITES[s].l);
+    companyEl = elOf(d, SITES[s].c); company = t(companyEl);
+    where = t(elOf(d, SITES[s].l));
     // El lugar suele ser el elemento que sigue al de la empresa en la misma cabecera (Indeed: «Socius Colombia SAS» y debajo «Bogotá, Cundinamarca»).
     if (!where && companyEl) { var sib = companyEl.nextElementSibling, st = t(sib); if (st && st.length < 100 && !/[$]/.test(st)) where = st; }
-    // Respaldo: el título de la oferta y, subiendo desde él, la cabecera que lo rodea (así no se toma la empresa de otra tarjeta de la lista). En Indeed el nombre es un enlace a la página de la empresa (/cmp/).
     if (!company) {
       var te = null;
-      for (var q = 0; q < SITES[s].t.length && !te; q++) { try { te = d.querySelector(SITES[s].t[q]); } catch (x) {} }
+      for (var q = 0; q < SITES[s].t.length && !te; q++) { if (SITES[s].t[q] === "h1") continue; try { te = d.querySelector(SITES[s].t[q]); } catch (x) {} }
       var up = te, hops = 0;
       while (up && up !== d.body && hops < 6 && !company) {
-        try {
-          var link = up.querySelector('a[href*="/cmp/"], [data-testid*="companyName"], [data-testid*="company-name"]');
-          var cn = t(link);
-          if (cn && cn.length < 100) company = cn;
-        } catch (x) {}
+        try { var cn = t(up.querySelector('a[href*="/cmp/"], [data-testid*="companyName"], [data-testid*="company-name"]')); if (cn && cn.length < 100) company = cn; } catch (x) {}
         up = up.parentNode; hops++;
+      }
+    }
+    break;
+  }
+  if (!company && hint) {
+    var scripts = d.querySelectorAll('script[type="application/ld+json"]');
+    for (var i = 0; i < scripts.length && !company; i++) {
+      var data; try { data = JSON.parse(scripts[i].textContent); } catch (x) { continue; }
+      var stack = [data];
+      while (stack.length && !company) {
+        var n = stack.pop();
+        if (!n || typeof n !== "object") continue;
+        if (n.length !== undefined) { for (var k = 0; k < n.length; k++) stack.push(n[k]); continue; }
+        if (n["@graph"]) stack.push(n["@graph"]);
+        if (n.itemListElement) stack.push(n.itemListElement);
+        var ty = n["@type"];
+        if (ty === "JobPosting" || (ty && ty.indexOf && ty.indexOf("JobPosting") >= 0)) {
+          var a1 = norm(n.title), b1 = norm(hint);
+          if (!a1 || !b1 || (a1.indexOf(b1) < 0 && b1.indexOf(a1) < 0)) continue;
+          var org = n.hiringOrganization && (n.hiringOrganization.name || n.hiringOrganization);
+          if (typeof org === "string") company = org.replace(/[ \\t\\n]+/g, " ").trim();
+          var loc = n.jobLocation && (n.jobLocation.length ? n.jobLocation[0] : n.jobLocation), addr = loc && loc.address;
+          if (addr && !where) where = [addr.addressLocality, addr.addressRegion].filter(function (v) { return typeof v === "string" && v; }).join(", ");
+        }
       }
     }
   }
@@ -80,7 +82,7 @@ function sooooshMeta(d, host, depth) {
     for (var f = 0; f < frames.length && !company; f++) {
       var inner = null; try { inner = frames[f].contentDocument; } catch (x) {}
       if (!inner || !inner.body) continue;
-      var rm = sooooshMeta(inner, host, 1);
+      var rm = sooooshMeta(inner, host, 1, hint);
       company = rm.empresa; where = where || rm.lugar;
     }
   }
@@ -226,7 +228,7 @@ ${EXTRACT}
 var r;
 try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : ""), 0); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
 if (!r || !r.text || r.text.length < ${IMPORT_MIN_CHARS}) { alert("No encontré el texto de la oferta. Abre la oferta completa (o selecciona su texto) y vuelve a pulsar el marcador."); return; }
-var m = {}; try { m = sooooshMeta(document, location.hostname, 0); } catch (e) {}
+var m = {}; try { m = sooooshMeta(document, location.hostname, 0, String(r.text || "").split(String.fromCharCode(10))[0]); } catch (e) {}
 var p = btoa(unescape(encodeURIComponent(r.text))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
 var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&empresa=" + encodeURIComponent(m.empresa || "") + "&lugar=" + encodeURIComponent(m.lugar || "") + "&v=${BOOKMARKLET_VERSION}";
 var w = window.open(u, "_blank");
