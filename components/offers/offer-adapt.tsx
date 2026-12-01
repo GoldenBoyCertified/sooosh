@@ -196,15 +196,36 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-const Chips = ({ items, variant = "secondary" }: { items: string[]; variant?: "secondary" | "outline" }) => (
-  <ul className="flex flex-wrap gap-2">
-    {items.map((x) => (
-      <li key={x}>
-        <Badge variant={variant}>{x}</Badge>
-      </li>
-    ))}
-  </ul>
-)
+/** Etiquetas cortas; lo que es una frase entera (un requisito completo de la oferta) va como lista, nunca como etiqueta: una etiqueta larga se saldría del panel. */
+const MAX_CHIP = 32
+const Chips = ({ items, variant = "secondary" }: { items: string[]; variant?: "secondary" | "outline" }) => {
+  const short = items.filter((x) => x.length <= MAX_CHIP)
+  const long = items.filter((x) => x.length > MAX_CHIP)
+  return (
+    <>
+      {short.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {short.map((x) => (
+            <li key={x} className="max-w-full">
+              <Badge variant={variant} className="max-w-full">
+                <span className="truncate">{x}</span>
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+      {long.length > 0 && (
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
+          {long.map((x) => (
+            <li key={x} className="break-words">
+              {x}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
 
 /** Todo lo que sabemos del CV adaptado, en un panel lateral: encaje antes y después, qué cambió, formato ATS, lectura con IA (opcional) y la descarga. */
 export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer }) {
@@ -216,6 +237,8 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
   }
   const { r, confirmed, before, after } = phase
   const diff = diffAdapted(profile.cv, r.cv)
+  // Un resumen nuevo que BAJA el encaje no ayuda: se avisa y se recomienda dejar el de la persona.
+  const worse = !confirmed && !!before && !!after && typeof before.score === "number" && typeof after.score === "number" && after.score < before.score
   const file = format === "pdf" ? r.pdf : r.docx
   const label = ATS_FORMAT_OPTIONS.find((o) => o.value === format)?.label ?? "PDF"
 
@@ -279,6 +302,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                   <p className="text-sm text-muted-foreground">{diff.summary.before || "Tu CV no traía resumen."}</p>
                   <p className="text-xs text-muted-foreground">Resumen propuesto para esta oferta</p>
                   <p className="text-sm">{diff.summary.after}</p>
+                  {worse && <p className="text-sm text-destructive">Este resumen baja el encaje ({before?.score} % → {after?.score} %): te recomendamos dejar el tuyo.</p>}
                   <p className="text-xs text-muted-foreground">{r.summary.hits.length ? `Menciona lo que pide la oferta: ${r.summary.hits.join(", ")}. ` : ""}Lo escribió la IA local solo con datos de tu CV; léelo y confirma que todo es cierto.</p>
                 </div>
               ) : (
@@ -356,9 +380,11 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                <Button onClick={adapt.useProposed}>Usar este resumen</Button>
+                <Button variant={worse ? "outline" : "default"} onClick={adapt.useProposed}>
+                  Usar este resumen
+                </Button>
                 <Button
-                  variant="outline"
+                  variant={worse ? "default" : "outline"}
                   onClick={() => {
                     adapt.setOpen(false)
                     toast.message("Dejamos tu resumen")

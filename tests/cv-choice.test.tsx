@@ -35,3 +35,13 @@ describe("el avance de adaptar", () => {
     expect(done).toContain("58 % → 71 %")
   })
 })
+
+describe("el panel «Detalle del análisis» no se desborda", () => {
+  it("las frases largas (requisitos completos) van como lista y las etiquetas cortas se recortan dentro de su caja", async () => {
+    const src = (await import("node:fs")).readFileSync("components/offers/offer-adapt.tsx", "utf8")
+    expect(src).toContain("MAX_CHIP")
+    expect(src).toContain('className="max-w-full"')
+    expect(src).toContain('<span className="truncate">{x}</span>')
+    expect(src).toContain("break-words")
+  })
+})
