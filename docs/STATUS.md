@@ -1871,3 +1871,10 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ### Para revisar por Juan
 - Favorito en una oferta de Indeed: etapas con porcentaje y luego dos columnas (escritorio 1280 y 375 px, solo oscuro).
 - `/oferta` sin fragmento (estado vacío con pegar/enlace/instalar favorito) y el detalle del buscador con la nueva distribución.
+
+## 1-dic-2026 — Adaptar el CV sin salir de la oferta
+- «Adaptar mi CV» ya no lleva al asistente: corre en la columna izquierda con etapas reales y porcentaje (`/api/ats` acción `tailor` con `stream`), y al terminar muestra «Detalle del análisis» (drawer derecho: encaje antes/después, qué cambió, formato ATS, lectura con IA opcional y descarga PDF/Word). Se quitó la tarjeta «CV ATS para esta oferta» (el motor es el mismo).
+- Selector de CV con botón de opción (misma `CvFileCard`): el subido y, si hay versión optimizada para ATS vigente, otra tarjeta «Optimizado · N %». La optimizada además usa la lectura a fondo del CV.
+- El resumen propuesto por la IA sigue pidiendo confirmación antes de descargar (nada se inventa).
+### Para revisar por Juan
+- Oferta con CV (con y sin versión ATS): elegir CV, «Adaptar mi CV», etapas, «Detalle del análisis», confirmar el resumen y descargar. 1280 y 375 px.

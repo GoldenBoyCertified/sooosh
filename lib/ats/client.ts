@@ -1,3 +1,4 @@
+import { readNdjson } from "@/lib/util/ndjson"
 import type { CV } from "@/lib/schemas/cv"
 import type { Findings } from "@/lib/ats/findings"
 import type { SavedAtsInfo } from "@/lib/ats/saved"
@@ -216,15 +217,29 @@ export type TailoredAts = {
   pdf: { blob: Blob; name: string; base64: string }
   docx: { blob: Blob; name: string; base64: string }
 }
-export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string | undefined, extras: AtsExtras | null | undefined, signal?: AbortSignal, opts: { adaptSummary?: boolean } = {}): Promise<TailoredAts> {
+export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string | undefined, extras: AtsExtras | null | undefined, signal?: AbortSignal, opts: { adaptSummary?: boolean; /** con esto el avance llega por etapas reales (0 ordenar, 1 resumen con IA, 2 armar archivos) */ onStage?: (i: number) => void } = {}): Promise<TailoredAts> {
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tailor", cv, offer, sourceText, extras: extras ?? undefined, adaptSummary: opts.adaptSummary }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tailor", cv, offer, sourceText, extras: extras ?? undefined, adaptSummary: opts.adaptSummary, stream: opts.onStage ? true : undefined }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }
-  const j = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(j.error ?? "No se pudo crear el CV para esta oferta.")
+  let j: Record<string, unknown>
+  if (opts.onStage && (res.headers.get("content-type") ?? "").includes("ndjson")) {
+    let result: Record<string, unknown> | null = null
+    let failed = ""
+    await readNdjson<Record<string, unknown>>(res, (e) => {
+      if (e.t === "stage") opts.onStage?.(Number(e.i))
+      else if (e.t === "error") failed = String(e.error ?? "")
+      else if (e.t === "result") result = e
+    })
+    if (failed) throw new Error(failed)
+    if (!result) throw new Error("La adaptación terminó sin resultado. Inténtalo de nuevo.")
+    j = result
+  } else {
+    j = (await res.json().catch(() => ({}))) as Record<string, unknown>
+    if (!res.ok) throw new Error(String(j.error ?? "No se pudo crear el CV para esta oferta."))
+  }
   const file = (b64: unknown, name: unknown, type: string) => ({ blob: toBlob(String(b64), type), name: String(name), base64: String(b64) })
-  return { cv: j.cv, percent: j.percent, label: j.label, labelText: j.labelText, meets90: !!j.meets90, coverage: j.coverage, moved: j.moved, summary: j.summary ?? { adapted: false, text: null, reason: null, hits: [] }, pages: Number(j.pages) || 1, pdf: file(j.pdf, j.pdfName, PDF), docx: file(j.docx, j.docxName, DOCX) }
+  return { cv: j.cv as CV, percent: j.percent as number, label: j.label as TailoredAts["label"], labelText: j.labelText as string, meets90: !!j.meets90, coverage: j.coverage as number, moved: j.moved as TailoredAts["moved"], summary: (j.summary as TailoredAts["summary"]) ?? { adapted: false, text: null, reason: null, hits: [] }, pages: Number(j.pages) || 1, pdf: file(j.pdf, j.pdfName, PDF), docx: file(j.docx, j.docxName, DOCX) }
 }

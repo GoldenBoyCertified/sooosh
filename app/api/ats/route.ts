@@ -16,8 +16,8 @@ import { PdfError } from "@/lib/pdf/render"
 import { tailorCv } from "@/lib/ats/tailor"
 import { lexicalCoverage } from "@/lib/match/engine"
 import { summarizeFindings } from "@/lib/ats/findings"
-import { cvSchema } from "@/lib/schemas/cv"
-import { offerSchema } from "@/lib/schemas/offer"
+import { cvSchema, type CV } from "@/lib/schemas/cv"
+import { offerSchema, type Offer } from "@/lib/schemas/offer"
 import { STORED_ID_RE } from "@/lib/uploads"
 import { getUploadStore } from "@/lib/upload-store"
 import { getCurrentUser } from "@/lib/auth/session"
@@ -30,6 +30,58 @@ export const maxDuration = 300
 
 const MAX_B64 = 8_000_000
 const MAX_SOURCE = 60_000
+
+/** El CV ATS para UNA oferta: ordena según la oferta (sin inventar), adapta el resumen con IA local si se pidió (verificado contra el CV), arma el PDF y el Word, los verifica y devuelve el porcentaje. `onStage` informa el paso real. */
+async function tailorPayload(
+  cv: CV,
+  offer: Offer,
+  o: { sourceText?: string; prior?: AtsExtras; adaptSummary: boolean; signal: AbortSignal; onStage?: (i: 0 | 1 | 2) => void },
+) {
+  o.onStage?.(0)
+  const { cv: ordered, report } = tailorCv(cv, offer)
+  // Resumen orientado a la oferta, en el idioma del CV (no el de la oferta: el resto del CV no se traduce) (IA local, verificado contra el CV: si no pasa o no hay IA, se conserva el resumen validado).
+  let tailored = ordered
+  let summaryReason: string | null = null
+  let summaryViolations: string[] = []
+  if (o.adaptSummary) {
+    o.onStage?.(1)
+    const s = await generateSummary(ordered, detectLang(ordered).lang, { focus: offer.title, signal: o.signal })
+    if (s.summary) tailored = { ...ordered, summary: s.summary }
+    else {
+      summaryReason = s.reason ?? "no-disponible"
+      summaryViolations = s.violations ?? []
+    }
+  }
+  o.onStage?.(2)
+  const terms = buildTerms(offer).map((t) => ({ key: contentKeys(t.text).join(" "), text: t.text })).filter((t) => t.key)
+  const summaryHits = tailored.summary ? termsIn(tailored.summary, terms).map((t) => t.text).slice(0, 6) : []
+  // Sin lectura profunda ya hecha no se repite aquí (es lenta): se arma con lo validado, que ya es la base correcta.
+  const g = await generateAts(tailored, { sourceText: o.sourceText, extras: o.prior, ai: !!o.prior, signal: o.signal })
+  const effective = withExtras(tailored, g.extras)
+  const expectedText = atsToText(g.doc)
+  const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc), renderAtsDocx(g.doc)])
+  const reports = await Promise.all([
+    verifyAtsFile({ file: Buffer.from(pdf), fileName: atsFileName(g.doc, "pdf"), cv: effective, expectedText, source: o.sourceText }),
+    verifyAtsFile({ file: Buffer.from(docx), fileName: atsFileName(g.doc, "docx"), cv: effective, expectedText, source: o.sourceText }),
+  ])
+  const view = combineReports(reports)
+  return {
+    cv: effective,
+    percent: view.percent,
+    label: view.label,
+    labelText: view.labelText,
+    meets90: view.percent >= 90,
+    groups: view.groups,
+    coverage: lexicalCoverage(effective, offer),
+    moved: report,
+    summary: { adapted: tailored.summary !== cv.summary, text: tailored.summary ?? null, reason: summaryReason, violations: summaryViolations, hits: summaryHits },
+    pages,
+    pdf: Buffer.from(pdf).toString("base64"),
+    docx: Buffer.from(docx).toString("base64"),
+    pdfName: atsFileName(g.doc, "pdf"),
+    docxName: atsFileName(g.doc, "docx"),
+  }
+}
 
 /**
  * Versión ATS del CV. Body `{ action, cv, ... }`:
@@ -160,54 +212,42 @@ export async function POST(request: Request) {
     const sourceText = typeof body.sourceText === "string" ? body.sourceText.slice(0, MAX_SOURCE) : undefined
     const known = atsExtrasSchema.safeParse(body.extras)
     const prior = known.success && sourceText ? regroundExtras(known.data, sourceText) : undefined
-    try {
-      const { cv: ordered, report } = tailorCv(cv.data, offer.data)
-      // Resumen orientado a la oferta, en el idioma del CV (no el de la oferta: el resto del CV no se traduce) (IA local, verificado contra el CV: si no pasa o no hay IA, se conserva el resumen validado).
-      let tailored = ordered
-      let summaryReason: string | null = null
-      let summaryViolations: string[] = []
-      if ((body as { adaptSummary?: unknown }).adaptSummary === true) {
-        const s = await generateSummary(ordered, detectLang(ordered).lang, { focus: offer.data.title, signal: request.signal })
-        if (s.summary) tailored = { ...ordered, summary: s.summary }
-        else {
-          summaryReason = s.reason ?? "no-disponible"
-          summaryViolations = s.violations ?? []
-        }
-      }
-      const terms = buildTerms(offer.data).map((t) => ({ key: contentKeys(t.text).join(" "), text: t.text })).filter((t) => t.key)
-      const summaryHits = tailored.summary ? termsIn(tailored.summary, terms).map((t) => t.text).slice(0, 6) : []
-      // Sin lectura profunda ya hecha no se repite aquí (es lenta): se arma con lo validado, que ya es la base correcta.
-      const g = await generateAts(tailored, { sourceText, extras: prior, ai: !!prior, signal: request.signal })
-      const effective = withExtras(tailored, g.extras)
-      const expectedText = atsToText(g.doc)
-      const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc), renderAtsDocx(g.doc)])
-      const reports = await Promise.all([
-        verifyAtsFile({ file: Buffer.from(pdf), fileName: atsFileName(g.doc, "pdf"), cv: effective, expectedText, source: sourceText }),
-        verifyAtsFile({ file: Buffer.from(docx), fileName: atsFileName(g.doc, "docx"), cv: effective, expectedText, source: sourceText }),
-      ])
-      const view = combineReports(reports)
-      return NextResponse.json(
-        {
-          cv: effective,
-          percent: view.percent,
-          label: view.label,
-          labelText: view.labelText,
-          meets90: view.percent >= 90,
-          groups: view.groups,
-          coverage: lexicalCoverage(effective, offer.data),
-          moved: report,
-          summary: { adapted: tailored.summary !== cv.data.summary, text: tailored.summary ?? null, reason: summaryReason, violations: summaryViolations, hits: summaryHits },
-          pages,
-          pdf: Buffer.from(pdf).toString("base64"),
-          docx: Buffer.from(docx).toString("base64"),
-          pdfName: atsFileName(g.doc, "pdf"),
-          docxName: atsFileName(g.doc, "docx"),
-        },
-        { headers: { "Cache-Control": "no-store" } },
-      )
-    } catch (e) {
+    const adaptSummary = (body as { adaptSummary?: unknown }).adaptSummary === true
+    const failure = (e: unknown) => {
       if (!(e instanceof PdfError)) console.error("[ats/tailor]", e)
-      return NextResponse.json({ error: e instanceof PdfError ? e.message : "No se pudo crear el CV para esta oferta. Inténtalo de nuevo." }, { status: 500 })
+      return e instanceof PdfError ? e.message : "No se pudo crear el CV para esta oferta. Inténtalo de nuevo."
+    }
+    // Con `stream: true` (la oferta que se adapta en la propia página) el avance sale por etapas REALES (NDJSON): 0 ordenar según la oferta, 1 resumen con IA local (si se pidió), 2 armar y verificar los archivos.
+    if ((body as { stream?: unknown }).stream === true) {
+      const enc = new TextEncoder()
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (o: unknown) => {
+            try {
+              controller.enqueue(enc.encode(JSON.stringify(o) + "\n"))
+            } catch {
+              /* el cliente cerró la conexión */
+            }
+          }
+          try {
+            send({ t: "result", ...(await tailorPayload(cv.data, offer.data, { sourceText, prior, adaptSummary, signal: request.signal, onStage: (i) => send({ t: "stage", i }) })) })
+          } catch (e) {
+            send({ t: "error", error: failure(e) })
+          } finally {
+            try {
+              controller.close()
+            } catch {
+              /* ya cerrado */
+            }
+          }
+        },
+      })
+      return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } })
+    }
+    try {
+      return NextResponse.json(await tailorPayload(cv.data, offer.data, { sourceText, prior, adaptSummary, signal: request.signal }), { headers: { "Cache-Control": "no-store" } })
+    } catch (e) {
+      return NextResponse.json({ error: failure(e) }, { status: 500 })
     }
   }
 

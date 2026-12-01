@@ -47,6 +47,17 @@ describe("CV ATS adaptado a una oferta (tailor)", () => {
     expect(r.cv.header.fullName).toBe("Ana Zapata Núñez")
     expect(r.pdf.name).toMatch(/\.pdf$/)
   }, 60_000)
+  it("con avance por etapas reales (la oferta que se adapta en la propia página): 0 ordenar → 2 armar sin resumen con IA; el resultado es el mismo", async () => {
+    const stages: number[] = []
+    const r = await tailorAtsClient(withSummary, offer, undefined, null, undefined, { onStage: (i) => stages.push(i) })
+    expect(stages).toEqual([0, 2])
+    expect(r.pdf.blob.size).toBeGreaterThan(1000)
+    expect(r.percent).toBeGreaterThanOrEqual(90)
+    expect(r.summary.adapted).toBe(false)
+  }, 60_000)
+  it("un error del servidor llega como mensaje, no como silencio", async () => {
+    await expect(tailorAtsClient(withSummary, { nada: 1 }, undefined, null, undefined, { onStage: () => {} })).rejects.toThrow(/oferta/i)
+  })
 })
 
 describe("POST /api/ats · afinidad del archivo original", () => {

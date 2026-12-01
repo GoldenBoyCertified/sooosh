@@ -1,29 +1,26 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { trackOffer } from "@/app/mis-ofertas/actions"
 import { StagesTrace } from "@/components/ats/ats-stages"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
 import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
-import { OfferCvCard } from "@/components/offers/offer-cv-card"
+import { AdaptDrawer, AdaptPanel, CvChoice, useOfferAdapt } from "@/components/offers/offer-adapt"
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { BookmarkletInstall } from "@/components/steps/step-offer"
-import { TailoredAts } from "@/components/steps/tailored-ats"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { saveAtsEntry } from "@/lib/ats/save-entry"
 import { applyCta, applyHint, applyLabel } from "@/lib/jobs/apply"
 import type { FitSummary } from "@/lib/jobs/fit-summary"
 import { buildFacts } from "@/lib/jobs/facts"
 import type { OfferCard } from "@/lib/jobs/offer-card"
-import { offerToText, savePrefill } from "@/lib/jobs/prefill"
+import { offerToText } from "@/lib/jobs/prefill"
 import { fixImportedIdentity } from "@/lib/offer/imported-identity"
 import { BOOKMARKLET_VERSION } from "@/lib/offer/bookmarklet"
 import { captureImportedFromLocation, decodeImportHash, type ImportedOffer } from "@/lib/offer/imported"
@@ -206,7 +203,6 @@ function Manual({ error, onRun }: { error: string; onRun: (text: string, url: st
 }
 
 function Ready({ r, source }: { r: Result; source: Source }) {
-  const router = useRouter()
   const profile = useSearchProfile()
   const profileCv = profile?.cv ?? null
   const { offer, card } = r
@@ -260,13 +256,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
     }
   }
 
-  const adapt = () => {
-    if (!savePrefill(offer, { location: card.locationText, remoteScope: card.remoteScope })) {
-      toast.error("Tu navegador no permite guardar la oferta para continuar. Cópiala a mano en el paso «Oferta».")
-      return
-    }
-    router.push("/")
-  }
+  const adaptation = useOfferAdapt({ offer, offerText: offerToText(offer, { location: card.locationText, remoteScope: card.remoteScope }) })
 
   const actions = (
     <>
@@ -276,7 +266,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
         </a>
       )}
       {profile && (
-        <Button variant="outline" className="flex-1" onClick={adapt}>
+        <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
           Adaptar mi CV
         </Button>
       )}
@@ -284,6 +274,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
   )
 
   return (
+    <>
     <OfferPage
       header={<OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
       right={
@@ -332,19 +323,20 @@ function Ready({ r, source }: { r: Result; source: Source }) {
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
           </div>
           <div className="hidden gap-2 md:flex">{actions}</div>
-            <OfferCvCard />
-          <OfferDescription paragraphs={card.description ?? []} />
-          {profile ? (
+          {profile && (
             <>
-              <TailoredAts cv={profile.cv} offer={offer} sourceText={profile.sourceText} extras={profile.extras ?? null} onGenerated={(t) => saveAtsEntry({ offer, offerText: offerToText(offer, { location: card.locationText, remoteScope: card.remoteScope }), originalCv: profile.cv, tailored: t })} />
+              <CvChoice adapt={adaptation} />
               {!profile.validatedAt && <p className="text-xs text-muted-foreground">Tu CV aún no está validado: valídalo desde el inicio para que este CV use los datos que confirmaste.</p>}
+              <AdaptPanel adapt={adaptation} />
             </>
-          ) : (
-            <UploadCvPrompt />
           )}
+          <OfferDescription paragraphs={card.description ?? []} />
+          {!profile && <UploadCvPrompt />}
         </>
       }
       bar={actions}
     />
+    <AdaptDrawer adapt={adaptation} offer={offer} />
+    </>
   )
 }

@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest"
 
 describe("oferta sin CV en la cuenta (1-dic-2026)", () => {
   for (const f of ["components/jobs/job-detail.tsx", "components/offers/offer-import.tsx"]) {
-    it(`${f}: sin CV no hay «Adaptar mi CV» ni versión ATS; hay una caja para subirlo`, () => {
+    it(`${f}: sin CV no hay «Adaptar mi CV» ni selector de CV; hay una caja para subirlo`, () => {
       const s = readFileSync(f, "utf8")
-      expect(s).toMatch(/\{profile && \(\s*<Button variant="outline" className="flex-1" onClick=\{adapt\}>\s*Adaptar mi CV/)
-      expect(s).toContain("<UploadCvPrompt />")
+      expect(s).toMatch(/\{profile && \(\s*<Button variant="outline" className="flex-1" disabled=\{adaptation\.busy\}/)
+      expect(s).toContain("{!profile && <UploadCvPrompt />}")
+      expect(s).not.toContain("TailoredAts")
     })
   }
 })
@@ -22,12 +23,24 @@ describe("la caja de subir el CV sube y lee el archivo en la misma página", () 
   })
 })
 
-describe("el CV de la persona en la columna izquierda", () => {
-  it("es la misma tarjeta del inicio (CvFileCard), con su «x» y confirmación, y al quitarlo se borra también de la cuenta", () => {
-    const c = readFileSync("components/offers/offer-cv-card.tsx", "utf8")
-    expect(c).toContain("<CvFileCard")
-    expect(c).toContain("clearSearchProfile()")
-    expect(c).toContain("clearCv()")
-    for (const f of ["components/jobs/job-detail.tsx", "components/offers/offer-import.tsx"]) expect(readFileSync(f, "utf8")).toContain("<OfferCvCard />")
+describe("adaptar el CV sin salir de la página (1-dic-2026)", () => {
+  const a = readFileSync("components/offers/offer-adapt.tsx", "utf8")
+  it("el motor usa etapas reales, la persona elige con qué CV (opción propia para el optimizado) y el resumen con IA pide confirmación", () => {
+    expect(a).toContain("onStage:")
+    expect(a).toContain("<RadioGroupItem")
+    expect(a).toContain('value="ats"')
+    expect(a).toContain("isLocalCurrent(profile.atsVersion")
+    expect(a).toContain("needsChoice")
+    expect(a).toContain("Detalle del análisis")
+    expect(a).not.toContain("router.push")
+  })
+  it("las dos pantallas muestran el selector de CV, el avance y el panel lateral; la de adaptar ya no navega", () => {
+    for (const f of ["components/jobs/job-detail.tsx", "components/offers/offer-import.tsx"]) {
+      const s = readFileSync(f, "utf8")
+      expect(s).toContain("<CvChoice adapt={adaptation} />")
+      expect(s).toContain("<AdaptPanel adapt={adaptation} />")
+      expect(s).toContain("<AdaptDrawer adapt={adaptation}")
+      expect(s).not.toContain("savePrefill")
+    }
   })
 })

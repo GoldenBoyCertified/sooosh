@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
 import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
-import { OfferCvCard } from "@/components/offers/offer-cv-card"
+import { AdaptDrawer, AdaptPanel, CvChoice, useOfferAdapt } from "@/components/offers/offer-adapt"
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { CuratedBadge } from "@/components/magic/curated-badge"
@@ -17,9 +17,7 @@ import { ApplyEmailPanel } from "@/components/jobs/apply-email-panel"
 import { applyChannels, applyCta, applyHint, applyLabel, channelHref, emailsOf } from "@/lib/jobs/apply"
 import { buildFacts, companyLine, curatedDates } from "@/lib/jobs/facts"
 import { eligibility, languageIssues, languageMessage } from "@/lib/jobs/gates"
-import { offerToText, savePrefill } from "@/lib/jobs/prefill"
-import { TailoredAts } from "@/components/steps/tailored-ats"
-import { saveAtsEntry } from "@/lib/ats/save-entry"
+import { offerToText } from "@/lib/jobs/prefill"
 import { track } from "@/lib/events/consent"
 import { saveJobOffer, unsaveJobOffer } from "@/app/mis-ofertas/actions"
 import { dismissJob, toggleSaved, useMarks } from "@/lib/profile/job-marks"
@@ -98,14 +96,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
     router.push("/ofertas")
   }
 
-  const adapt = () => {
-    track("adapt_cv", { jobId: job.id })
-    if (!savePrefill(job.offer, { location: job.locationText, remoteScope: job.remoteScope })) {
-      toast.error("Tu navegador no permite guardar la oferta para continuar. Cópiala a mano en el paso «Oferta».")
-      return
-    }
-    router.push("/")
-  }
+  const adaptation = useOfferAdapt({ offer: job.offer, offerText: offerToText(job.offer, { location: job.locationText, remoteScope: job.remoteScope }) })
 
   const share = async () => {
     const url = window.location.href
@@ -133,7 +124,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
         </a>
       )}
       {profile && (
-        <Button variant="outline" className="flex-1" onClick={adapt}>
+        <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
           Adaptar mi CV
         </Button>
       )}
@@ -266,28 +257,20 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
           )}
         </Rise>
             <div className="hidden gap-2 md:flex">{actions}</div>
-            <OfferCvCard />
+            {profile && (
+              <>
+                <CvChoice adapt={adaptation} />
+                {!profile.validatedAt && <p className="text-xs text-muted-foreground">Tu CV aún no está validado: valídalo desde el inicio para que este CV use los datos que confirmaste.</p>}
+                <AdaptPanel adapt={adaptation} />
+              </>
+            )}
             <OfferDescription paragraphs={job.description ?? []} />
-        {/* CV en formato ATS para ESTA oferta, a partir del CV validado; queda guardado en «Tus CV por oferta». */}
-        {profile ? (
-          <>
-            <TailoredAts
-              cv={profile.cv}
-              offer={job.offer}
-              sourceText={profile.sourceText}
-              extras={profile.extras ?? null}
-              onGenerated={(r) => saveAtsEntry({ offer: job.offer, offerText: offerToText(job.offer, { location: job.locationText, remoteScope: job.remoteScope }), originalCv: profile.cv, tailored: r })}
-            />
-            {!profile.validatedAt && <p className="text-xs text-muted-foreground">Tu CV aún no está validado: valídalo desde el inicio para que este CV use los datos que confirmaste.</p>}
-          </>
-        ) : (
-          <UploadCvPrompt />
-        )}
-
+            {!profile && <UploadCvPrompt />}
           </>
         }
         bar={actions}
       />
+      <AdaptDrawer adapt={adaptation} offer={job.offer} />
       {mailTo.length > 0 && <ApplyEmailPanel open={mailOpen} onOpenChange={setMailOpen} job={{ title: job.title, company: job.company, sourceName: job.sourceName }} emails={mailTo} subject={apply?.subject} covered={fit?.covered ?? []} requirements={o.requirements} asks={apply?.asks} offerLanguage={o.language} />}
     </>
   )
