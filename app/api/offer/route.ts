@@ -5,7 +5,8 @@ import { cacheEnabled, getCached, putCached, sha256, versionFor } from "@/lib/ca
 import { getCacheDb } from "@/lib/db/cache"
 import { cleanOfferText } from "@/lib/offer/clean"
 import { fetchOffer, OfferError } from "@/lib/offer/fetch-url"
-import { OFFER_MAX_CHARS, OFFER_MIN_CHARS } from "@/lib/schemas/offer"
+import { offerCardFor } from "@/lib/jobs/offer-card"
+import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
 
 /** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
 export const maxDuration = 300
@@ -49,7 +50,8 @@ export async function POST(request: Request) {
       const version = versionFor("offer")
       const db = cacheEnabled() ? await getCacheDb().catch(() => null) : null
       const hit = db ? await getCached<Record<string, unknown>>(db, key, "offer", version).catch(() => null) : null
-      if (hit) return NextResponse.json({ ...hit, cache: true })
+      // La tarjeta (ubicación, modalidad, contrato, sueldo, habilidades) se calcula SIEMPRE al responder (reglas, sin IA): así también la tienen las respuestas guardadas antes de que existiera.
+      if (hit) return NextResponse.json({ ...hit, cache: true, card: offerCardFor(hit.offer as Offer, String(hit.text ?? raw)) })
       const cleaning = body.cleaned === true ? { text: raw, removed: 0, llm: false, warning: undefined } : await cleanOfferText(raw, { signal: request.signal })
       const text = cleaning.text.slice(0, OFFER_MAX_CHARS)
       if (text.length < OFFER_MIN_CHARS) {
@@ -58,7 +60,7 @@ export async function POST(request: Request) {
       const { data, meta, dropped } = await parseOfferText(text, request.signal)
       const payload = { offer: data, text, dropped, meta, cleaning: { removed: cleaning.removed, llm: cleaning.llm, warning: cleaning.warning } }
       if (db) await putCached(db, key, "offer", version, payload).catch(() => {})
-      return NextResponse.json(payload)
+      return NextResponse.json({ ...payload, card: offerCardFor(data, text) })
     }
     return NextResponse.json({ error: "Envía el texto o el enlace de la oferta." }, { status: 400 })
   } catch (e) {

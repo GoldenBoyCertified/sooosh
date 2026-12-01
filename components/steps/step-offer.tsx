@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { OfferSummary } from "@/components/offers/offer-summary"
+import type { OfferCard } from "@/lib/jobs/offer-card"
 import { attachBookmarklet } from "@/lib/offer/bookmarklet"
 import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
 
@@ -27,6 +29,8 @@ export type OfferState = {
   note?: string
   /** Enlace desde el que se trajo la oferta (con lo que la página dice de sus fechas): permite guardarla y vigilarla en la cuenta. */
   source?: { url: string; postedAt?: string; validThrough?: string }
+  /** Ubicación, modalidad, contrato, sueldo y habilidades de la oferta (reglas del buscador, sin IA): con ellos el resumen se ve igual que el detalle del buscador. */
+  card?: OfferCard
 }
 
 export const emptyOffer: OfferState = { text: "", offer: null, analyzedText: "" }
@@ -48,20 +52,6 @@ async function post<T>(body: unknown, signal: AbortSignal): Promise<T> {
   const json = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(json.error ?? "No se pudo procesar la oferta.")
   return json as T
-}
-
-function ListBlock({ title, items }: { title: string; items: string[] }) {
-  if (items.length === 0) return null
-  return (
-    <div className="flex flex-col gap-1.5">
-      <h2 className="text-sm font-medium">{title}</h2>
-      <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-        {items.map((it, i) => (
-          <li key={i}>{it}</li>
-        ))}
-      </ul>
-    </div>
-  )
 }
 
 /**
@@ -130,7 +120,7 @@ export function StepOffer({ value, onChange }: { value: OfferState; onChange: (v
     setError("")
     ai.start(["Leyendo la oferta con el modelo local"], () => ctrl.abort())
     try {
-      const r = await post<{ offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string } }>({ text: value.text.trim(), cleaned: value.cleaned }, ctrl.signal)
+      const r = await post<{ offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string }; card?: OfferCard }>({ text: value.text.trim(), cleaned: value.cleaned }, ctrl.signal)
       const note = [
         r.cleaning.removed > 0 ? `Se quitaron ${r.cleaning.removed} líneas que no eran de la oferta (comentarios, menús, avisos).` : "",
         r.cleaning.warning ?? "",
@@ -139,7 +129,7 @@ export function StepOffer({ value, onChange }: { value: OfferState; onChange: (v
         .filter(Boolean)
         .join(" ")
       // El texto limpio reemplaza al pegado: es el que se analiza y el que verá el resto del flujo.
-      onChange({ text: r.text, offer: r.offer, analyzedText: r.text, cleaned: true, note, source: value.source })
+      onChange({ text: r.text, offer: r.offer, analyzedText: r.text, cleaned: true, note, source: value.source, card: r.card })
       // Con enlace, la oferta se guarda sola en la cuenta (completa) y queda bajo seguimiento automático.
       if (value.source) {
         void trackOffer({ url: value.source.url, offer: r.offer, text: r.text, postedAt: value.source.postedAt, validThrough: value.source.validThrough }).then((t) => {
@@ -229,27 +219,10 @@ export function StepOffer({ value, onChange }: { value: OfferState; onChange: (v
       {!analyzed && <BookmarkletInstall />}
 
       {o && (
-        <Collapsible>
-          <div className="flex flex-col gap-1">
-            <p className="text-base font-medium">{o.title}</p>
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              {o.company && <span>{o.company}</span>}
-              <span>
-                {LANG[o.language]} · {o.requirements.length} requisitos · {o.niceToHave.length} deseables
-              </span>
-            </p>
-          </div>
-          <CollapsibleTrigger className="group mt-3 flex min-h-11 items-center gap-1 text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-            Ver lo que entendí
-            <ChevronDownIcon className="size-4 transition-transform group-data-panel-open:rotate-180" aria-hidden />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col gap-4 pt-2">
-            <ListBlock title="Requisitos" items={o.requirements} />
-            <ListBlock title="Se valora" items={o.niceToHave} />
-            <ListBlock title="Responsabilidades" items={o.responsibilities} />
-            <p className="text-xs text-muted-foreground">Si algo está mal, edita el texto y vuelve a analizar.</p>
-          </CollapsibleContent>
-        </Collapsible>
+        <div className="flex flex-col gap-4">
+          <OfferSummary offer={o} card={value.card} subtitle={o.company ?? undefined} />
+          <p className="text-xs text-muted-foreground">Idioma de la oferta: {LANG[o.language]}. Si algo está mal, edita el texto y vuelve a analizar.</p>
+        </div>
       )}
     </div>
   )

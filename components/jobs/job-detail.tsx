@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react"
 import { StickyHeader } from "@/components/common/sticky-header"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LinkIcon } from "lucide-react"
+import { ArrowLeftIcon, BookmarkIcon, LinkIcon } from "lucide-react"
 import { toast } from "sonner"
+import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { CuratedBadge } from "@/components/magic/curated-badge"
 import { NewBadge } from "@/components/jobs/new-badge"
@@ -14,7 +15,6 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { CvRepository } from "@/components/history/cv-repository"
 import { ApplyEmailPanel } from "@/components/jobs/apply-email-panel"
@@ -31,20 +31,6 @@ import type { JobCard } from "@/lib/jobs/search"
 import { useSearchProfile } from "@/lib/profile/search-profile"
 
 type Fit = { score: number; covered: string[]; related: string[]; missing: string[] }
-
-function List({ title, items }: { title: string; items: string[] }) {
-  if (items.length === 0) return null
-  return (
-    <section className="flex flex-col gap-2" aria-label={title}>
-      <h2 className="text-sm font-medium">{title}</h2>
-      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
-        {items.map((x) => (
-          <li key={x}>{x}</li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 /**
  * Detalle de una oferta DENTRO de Sooosh: un resumen concreto con los datos que tenemos (nada de «No indica»), cómo se postula, cuánto
@@ -183,16 +169,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
         </Rise>
 
         <Rise step={1} className="flex flex-col gap-6">
-          {facts.length > 0 && (
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-y border-border/40 py-4 sm:grid-cols-3">
-              {facts.map((f) => (
-                <div key={f.key} className="flex flex-col gap-0.5">
-                  <dt className="text-xs text-muted-foreground">{f.label}</dt>
-                  <dd className="text-sm">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <OfferFacts facts={facts} />
 
           <section className="flex items-start gap-3" aria-label="Cómo se postula">
             <ApplyIcon method={apply?.method} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -251,29 +228,11 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
             </section>
           )}
 
-          {job.skills.length > 0 && (
-            <section className="flex flex-col gap-2" aria-label="Habilidades">
-              <h2 className="text-sm font-medium">Habilidades</h2>
-              <ul className="flex flex-wrap gap-2">
-                {job.skills.map((s) => {
-                  const has = !!profileCv && covered.has(s.toLowerCase())
-                  return (
-                    <li key={s}>
-                      <Badge variant={has ? "default" : "secondary"}>
-                        {has && <CheckIcon data-icon="inline-start" aria-hidden />}
-                        {s}
-                        {has && <span className="sr-only"> (tu CV lo muestra)</span>}
-                      </Badge>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          )}
+          <OfferSkills skills={job.skills} covered={profileCv ? covered : null} />
 
-          <List title="Qué harás" items={o.responsibilities} />
-          <List title="Qué piden" items={o.requirements} />
-          <List title="Se valora" items={o.niceToHave} />
+          <OfferList title="Qué harás" items={o.responsibilities} />
+          <OfferList title="Qué piden" items={o.requirements} />
+          <OfferList title="Se valora" items={o.niceToHave} />
 
           <p className="text-xs text-muted-foreground">
             Fuente: {job.sourceName === "manual" ? "Sooosh" : job.sourceName}
