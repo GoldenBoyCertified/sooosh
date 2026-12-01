@@ -15,6 +15,7 @@ export const API_POLICY: ApiRule[] = [
 
   { route: "/api/ai/status", access: "sesion" },
   { route: "/api/ats", access: "sesion", pesada: true },
+  { route: "/api/bullet", access: "sesion", pesada: true },
   { route: "/api/changes", access: "sesion" },
   { route: "/api/consent", access: "sesion" },
   { route: "/api/cv/parse", access: "sesion", pesada: true },

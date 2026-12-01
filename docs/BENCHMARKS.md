@@ -552,3 +552,8 @@ Modelo `qwen2.5:7b-instruct`, Ollama real. 15 pares CV–oferta (5 CV de diseño
 - Métricas: encaje (`computeFit`) y **relevancia semántica de los 2 primeros logros de cada puesto** (coseno máximo con lo que pide la oferta; lo que ve primero quien lee el CV).
 - Relevancia (palabras → palabras + significado, α = 0,4): 0,621 → 0,629 · 0,625 → 0,647 · 0,617 → 0,625 · 0,642 → 0,658 · 0,636 → 0,671 (los 5 CV mejoran, de +0,008 a +0,035). α = 0,7 da lo mismo; α = 1,5 no aporta más y en el primer CV baja el encaje 0,4.
 - Encaje: sin cambio en 3 de 5 CV; +0,2 en dos (69,4 → 69,6 y 69,8 → 70,0). **Mejora modesta, constante y sin costo en encaje**: se adopta con α = 0,4 y respaldo al orden por palabras si no hay embeddings. Solo reordena (los textos son los mismos).
+
+## 1-dic-2026 — Logros con cifras reales (`bench/bullet-figure.test.ts`, Ollama real qwen2.5:7b, 5 CV × 4 logros sin cifra)
+- La persona escribe el dato real; la IA solo reescribe SU logro con él (verificador con el logro + el dato como únicas fuentes; deben aparecer todas sus cifras; 1 reintento con lo que falló). Aquí los datos eran de ejemplo (en el producto los escribe la persona).
+- **20/20 pasan la verificación**, **2,2 s** de media por logro, y el encaje sube **+4,4 de media por CV** con 4 logros reescritos (dimensión «logros», meta 40 % de viñetas con cifra). Cota superior: supone datos reales y bien integrados.
+- Calidad: con datos de ejemplo que no tienen relación con el logro salen frases absurdas («Diseñé el equipo de Usuarios para 12 personas»). El verificador no puede juzgar el sentido: por eso lo propuesto solo entra si la persona lo acepta («Usar este logro»), y se le pide que escriba el dato con su contexto («bajó 30 % el abandono»).

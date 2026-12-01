@@ -10,6 +10,7 @@ import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
 import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
@@ -23,6 +24,7 @@ import type { FitSummary } from "@/lib/jobs/fit-summary"
 import { clearSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
 import { clearCv } from "@/app/cuenta/actions"
 import { CONFIRMED_CATEGORY, diffAdapted } from "@/lib/offer/adapt-diff"
+import { applyBulletEdits, weakBullets } from "@/lib/offer/figure-candidates"
 import type { CV } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 
@@ -33,10 +35,10 @@ export type CvChoiceId = "original" | "ats"
 type Phase =
   | { k: "idle" }
   | { k: "working"; stage: number }
-  | { k: "done"; r: TailoredAts; /** la persona ya decidió qué resumen usar (o no había uno nuevo) */ confirmed: boolean; /** habilidades que la persona confirmó que SÍ tiene y se agregaron a este CV adaptado */ added: string[]; before?: FitSummary; after?: FitSummary }
+  | { k: "done"; r: TailoredAts; /** la persona ya decidió qué resumen usar (o no había uno nuevo) */ confirmed: boolean; /** habilidades que la persona confirmó que SÍ tiene y se agregaron a este CV adaptado */ added: string[]; /** logros que la persona reescribió con su cifra real (original → nuevo) */ edits: { from: string; to: string }[]; before?: FitSummary; after?: FitSummary }
   | { k: "error"; message: string }
 type DonePhase = Extract<Phase, { k: "done" }>
-type RunOpts = { keepMine?: boolean; /** habilidades confirmadas por la persona (se suman a las ya agregadas) */ addSkills?: string[] }
+type RunOpts = { keepMine?: boolean; /** habilidades confirmadas por la persona (se suman a las ya agregadas) */ addSkills?: string[]; /** logros reescritos con su cifra real (se suman a los ya hechos) */ edits?: { from: string; to: string }[] }
 
 
 async function fitOf(cv: CV, offer: Offer): Promise<FitSummary | undefined> {
@@ -78,7 +80,8 @@ export function useOfferAdapt({ offer, offerText }: { offer: Offer; offerText: s
       const opts: RunOpts = typeof arg === "boolean" ? { keepMine: arg } : arg
       const prev = last
       const added = [...new Set([...(prev?.added ?? []), ...(opts.addSkills ?? [])])]
-      const refine = !!opts.addSkills?.length
+      const edits = [...(prev?.edits ?? []).filter((e) => !opts.edits?.some((n) => n.from === e.from)), ...(opts.edits ?? [])]
+      const refine = !!opts.addSkills?.length || !!opts.edits?.length
       abort.current?.abort()
       const ctl = new AbortController()
       abort.current = ctl
@@ -89,7 +92,7 @@ export function useOfferAdapt({ offer, offerText }: { offer: Offer; offerText: s
       }
       try {
         const useExtras = choice === "ats"
-        let input: CV = profile.cv
+        let input: CV = applyBulletEdits(profile.cv, edits)
         // Al agregar habilidades confirmadas se parte del CV con ellas; si la persona ya decidió su resumen, se conserva tal cual (no se vuelve a pedir uno a la IA).
         const keepSummary = refine && !!prev?.confirmed
         if (keepSummary) input = { ...input, summary: prev.r.cv.summary }
@@ -103,7 +106,7 @@ export function useOfferAdapt({ offer, offerText }: { offer: Offer; offerText: s
         if (ctl.signal.aborted) return
         // Si la IA propuso un resumen nuevo, no se guarda nada hasta que la persona elija cuál usar.
         const needsChoice = r.summary.adapted && !!r.summary.text && !keepSummary
-        const done: DonePhase = { k: "done", r, confirmed: !needsChoice, added }
+        const done: DonePhase = { k: "done", r, confirmed: !needsChoice, added, edits }
         setPhase(done)
         setLast(done)
         if (!needsChoice) save(r)
@@ -255,6 +258,60 @@ const Chips = ({ items, variant = "secondary" }: { items: string[]; variant?: "s
   )
 }
 
+/** Un logro sin cifra: la persona escribe el dato real que sí tiene y la IA reescribe SU logro con él (nunca inventa cifras). Lo propuesto solo entra si ella lo acepta. */
+function FigureRow({ bullet, where, disabled, onUse }: { bullet: string; where: string; disabled: boolean; onUse: (to: string) => void }) {
+  const [datum, setDatum] = useState("")
+  const [state, setState] = useState<{ k: "idle" } | { k: "loading" } | { k: "proposal"; text: string } | { k: "error"; message: string }>({ k: "idle" })
+  const ask = async () => {
+    setState({ k: "loading" })
+    try {
+      const res = await fetch("/api/bullet", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bullet, datum, context: where }) })
+      const j = (await res.json().catch(() => ({}))) as { text?: string | null; reason?: string; error?: string }
+      if (!res.ok) throw new Error(j.error ?? "No se pudo reescribir el logro.")
+      if (j.text) setState({ k: "proposal", text: j.text })
+      else
+        setState({
+          k: "error",
+          message: j.reason === "sin-dato" ? "Escribe un dato con al menos una cifra." : j.reason === "ia-no-disponible" ? "La IA local no está disponible ahora." : "No pudimos integrar tu dato sin agregar nada que no dijiste. Reescríbelo con otras palabras.",
+        })
+    } catch (e) {
+      setState({ k: "error", message: (e as Error).message })
+    }
+  }
+  return (
+    <li className="flex flex-col gap-2">
+      <p className="text-sm">{bullet}</p>
+      <p className="text-xs text-muted-foreground">{where}</p>
+      {state.k === "proposal" ? (
+        <>
+          <p className="rounded-xl border p-3 text-sm">{state.text}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={disabled} onClick={() => onUse(state.text)}>
+              Usar este logro
+            </Button>
+            <Button variant="outline" onClick={() => setState({ k: "idle" })}>
+              Descartar
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <Input value={datum} onChange={(e) => setDatum(e.target.value)} placeholder="Tu cifra real (ej.: bajó 30 % el abandono)" aria-label={`Tu cifra real para: ${bullet}`} disabled={state.k === "loading"} />
+          {state.k === "error" && (
+            <p role="alert" className="text-xs text-destructive">
+              {state.message}
+            </p>
+          )}
+          <Button variant="outline" className="self-start" disabled={!/\d/.test(datum) || state.k === "loading"} onClick={() => void ask()}>
+            {state.k === "loading" && <Spinner data-icon="inline-start" />}
+            {state.k === "loading" ? "Reescribiendo…" : "Reescribir con mi cifra"}
+          </Button>
+        </>
+      )}
+    </li>
+  )
+}
+
 /** Todo lo que sabemos del CV adaptado, en un panel lateral: encaje antes y después, qué cambió, formato ATS, lectura con IA (opcional) y la descarga. */
 export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer }) {
   const { phase, last, profile } = adapt
@@ -265,7 +322,8 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
     return <Drawer open={false} onOpenChange={adapt.setOpen} swipeDirection="right" />
   }
   const updating = phase.k === "working"
-  const { r, confirmed, before, after, added } = last
+  const { r, confirmed, before, after, added, edits } = last
+  const weak = weakBullets(profile.cv, { skip: new Set(edits.map((e) => e.from)) })
   // Lo que la oferta pide (de la taxonomía) y el CV aún no muestra: la persona decide qué SÍ ha hecho.
   const options = (after?.confirmable ?? []).filter((x) => !added.some((a) => a.toLowerCase() === x.toLowerCase()))
   const diff = diffAdapted(profile.cv, r.cv)
@@ -361,6 +419,36 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                     <>
                       <p className="text-xs text-muted-foreground">Agregado por ti en este CV adaptado</p>
                       <Chips items={added} />
+                    </>
+                  )}
+                </Section>
+                <Separator />
+              </>
+            )}
+
+            {(weak.length > 0 || edits.length > 0) && (
+              <>
+                <Section title="Haz tus logros más sólidos">
+                  {weak.length > 0 && (
+                    <>
+                      <p className="text-xs text-muted-foreground">Estos logros no tienen ninguna cifra. Si tienes el dato real (usuarios, porcentaje, tiempo, personas), escríbelo y la IA reescribe tu logro con él. No inventa cifras: tú revisas y decides.</p>
+                      <ul className="flex flex-col gap-6">
+                        {weak.map((w) => (
+                          <FigureRow key={w.text} bullet={w.text} where={w.where} disabled={updating} onUse={(to) => void adapt.run({ edits: [{ from: w.text, to }] })} />
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {edits.length > 0 && (
+                    <>
+                      <p className="text-xs text-muted-foreground">Logros que reescribiste con tu cifra</p>
+                      <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-muted-foreground">
+                        {edits.map((e) => (
+                          <li key={e.from} className="break-words">
+                            {e.to}
+                          </li>
+                        ))}
+                      </ul>
                     </>
                   )}
                 </Section>
