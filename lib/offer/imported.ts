@@ -1,7 +1,7 @@
-import { IMPORT_MAX_CHARS, IMPORT_MIN_CHARS } from "./bookmarklet"
+import { BOOKMARKLET_VERSION, IMPORT_MAX_CHARS, IMPORT_MIN_CHARS } from "./bookmarklet"
 
 /** Oferta que llegó desde el marcador (ver `bookmarklet.ts`), ya validada. */
-export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string }
+export type ImportedOffer = { text: string; /** de dónde se leyó: «indeed», «selección», «datos de la oferta»… */ source: string; /** enlace de la oferta, si es http(s) */ url?: string; /** cómo se eligió el bloque (solo para diagnosticar cuando la lectura sale mal) */ diag?: string; /** versión del marcador que la envió (los favoritos viejos no la traen) */ v?: number }
 
 const MAX_ENCODED = 60_000
 
@@ -32,7 +32,8 @@ export function decodeImportHash(hash: string): ImportedOffer | null {
     /* sin enlace válido */
   }
   const diag = (params.get("diag") ?? "").replace(/[^\p{L}\p{N} #._:/()-]/gu, "").slice(0, 160) || undefined
-  return { text, source, url, diag }
+  const v = Number(params.get("v"))
+  return { text, source, url, diag, v: Number.isInteger(v) && v > 0 ? v : undefined }
 }
 
 /** Si la dirección trae una oferta, limpia el fragmento (para que no quede en el historial ni al recargar) y devuelve lo recibido (ya validado). */
@@ -50,6 +51,8 @@ export function captureImportedFromLocation(): ImportedOffer | null {
 export function importNote(o: ImportedOffer): string {
   const title = o.text.split("\n").map((l) => l.trim()).find((l) => l.length > 3)?.slice(0, 90)
   const head = `Traída desde ${o.source}${title ? `: «${title}»` : ""}.`
-  if (o.source === "la página") return `${head} No pude aislar la oferta del resto de la página: selecciona su texto en Indeed y vuelve a pulsar el favorito, o edita este texto.${o.diag ? ` (${o.diag})` : ""}`
-  return `${head} Revisa que sea la oferta correcta y pulsa «Analizar oferta».`
+  // El favorito guarda el código del momento en que se instaló: si es de una versión anterior, la lectura es la vieja (más ruido) aunque la app ya esté actualizada.
+  const old = o.v !== BOOKMARKLET_VERSION ? " Tu favorito es de una versión anterior: bórralo y arrastra de nuevo el botón desde «¿La oferta está en Indeed…?» para leer mejor." : ""
+  if (o.source === "la página") return `${head} No pude aislar la oferta del resto de la página: selecciona su texto en Indeed y vuelve a pulsar el favorito, o edita este texto.${o.diag ? ` (${o.diag})` : ""}${old}`
+  return `${head} Revisa que sea la oferta correcta y pulsa «Analizar oferta».${old}`
 }

@@ -88,7 +88,7 @@ function BookmarkletInstall() {
           </li>
           <li>Abre la oferta en su sitio y pulsa ese favorito. Se abre Sooosh con el texto ya cargado.</li>
         </ol>
-        <p className="text-xs text-muted-foreground">Si no encuentra el texto, selecciónalo en la página y vuelve a pulsar el favorito. Todo ocurre en tu navegador y solo cuando tú lo pulsas.</p>
+        <p className="text-xs text-muted-foreground">Si no encuentra el texto, selecciónalo en la página y vuelve a pulsar el favorito. Si ya lo tenías instalado, bórralo y arrástralo de nuevo: el favorito guarda el código del momento en que lo instalaste. Todo ocurre en tu navegador y solo cuando tú lo pulsas.</p>
       </CollapsibleContent>
     </Collapsible>
   )

@@ -6,6 +6,8 @@
  * estructurados `JobPosting`, (3) los selectores del sitio (los mismos de `lib/offer/extract.ts`), (4) el contenido principal de la página.
  * El código es una cadena (ES5) para poder ejecutarlo tal cual en el marcador y en las pruebas.
  */
+/** Sube cada vez que cambia la lectura de la página: el favorito guarda el código del momento en que se instaló, y la app avisa si el de la persona es de una versión anterior. */
+export const BOOKMARKLET_VERSION = 3
 export const IMPORT_MIN_CHARS = 200
 export const IMPORT_MAX_CHARS = 20_000
 
@@ -100,31 +102,54 @@ function sooooshExtract(d, host, path, search, sel, depth) {
       if (rf && rf.text && rf.text.length >= 400 && rf.source !== "la página") { rf.diag = "iframe " + f + "/" + frames.length; return rf; }
     }
   }
-  // 5) el bloque de la página que MÁS se parece a una descripción de oferta (sin selectores del sitio): palabras de requisitos y funciones, viñetas, un solo
+  // 5) ANCLA por encabezados del HTML: las páginas de oferta tienen un encabezado propio («Descripción completa del empleo», «Job description»…). El bloque de la oferta es el
+  // contenedor MÁS GRANDE que lo rodea sin llegar a mezclarse con la lista de resultados (que repite líneas por tarjeta) ni con el menú.
+  var NL = String.fromCharCode(10);
+  var NAV = /(evaluaciones de empresa|buscar salarios|iniciar sesi|cookies|publicar empleos|centro de ayuda|pol[ií]tica de privacidad|todos los derechos|ofertas (de empleo )?(similares|relacionadas)|clasificar por)/gi;
+  var DESC_HEAD = /^(descripci[oó]n (completa )?del (empleo|cargo|puesto|trabajo)|detalles del puesto|sobre el (puesto|cargo|empleo)|acerca del (empleo|puesto)|job description|full job description|about the (job|role)|qu[eé] har[aá]s)$/i;
+  function repeatsOf(text) {
+    var lines = {}, rep = 0, parts = text.split(NL);
+    for (var z = 0; z < parts.length; z++) { var ln = parts[z].replace(/[ \\t]+/g, " ").trim(); if (ln.length > 2 && ln.length < 45) { lines[ln] = (lines[ln] || 0) + 1; if (lines[ln] > rep) rep = lines[ln]; } }
+    return rep;
+  }
+  function finish(el, how) {
+    var chosen = txt(el);
+    // el encabezado (título, empresa, sueldo) a veces solo está en la tarjeta de la lista: en Indeed se busca por el identificador de la oferta elegida
+    var mm = /indeed[.]/.test(host) && /[?&](vjk|jk)=([0-9a-f]+)/.exec(search || ""), head = "";
+    if (mm) { var card = d.querySelector('[data-jk="' + mm[2] + '"]'); if (card) head = txt(card).split(NL).filter(function (l) { return !/post[uú]late|r[aá]pidamente|^easily apply/i.test(l); }).slice(0, 5).join(NL); }
+    var first = head.split(NL)[0] || "";
+    if (head && first && chosen.indexOf(first) < 0) chosen = head + NL + NL + chosen;
+    return { text: clean(chosen).slice(0, MAX), source: "bloque principal", url: url(), diag: how };
+  }
+  var heads = d.querySelectorAll("h1,h2,h3,h4,h5,h6,p,div,span,strong,b");
+  for (var h = 0; h < heads.length && h < 5000; h++) {
+    var he = heads[h], ht = (he.textContent || "").replace(/[ \\t\\n]+/g, " ").trim();
+    if (ht.length < 6 || ht.length > 60 || !DESC_HEAD.test(ht)) continue;
+    var up = he.parentNode, good = null;
+    while (up && up.nodeType === 1 && up !== d.body) {
+      var rt = up.textContent || "";
+      if (rt.length > 30000) break;
+      if (repeatsOf(blockText(up)) > 2 || (rt.match(NAV) || []).length > 0) break;
+      if (rt.length >= 500) good = up;
+      up = up.parentNode;
+    }
+    if (good) return finish(good, "ancla «" + ht + "» en " + (good.tagName || "") + (good.id ? "#" + good.id : ""));
+  }
+  // 5b) el bloque de la página que MÁS se parece a una descripción de oferta (sin selectores del sitio): palabras de requisitos y funciones, viñetas, un solo
   // puesto (una lista de resultados repite las mismas líneas por cada tarjeta: «Postúlate rápidamente», la ciudad…) y lo más ajustado posible.
   var KEY = /(requisitos|responsabilidades|funciones|se valora|deseable|beneficios|ofrecemos|qualifications|requirements|responsibilities|nice to have|what you|experiencia|conocimientos|habilidades|skills|sobre el (puesto|cargo|rol)|about the (role|job)|perfil)/gi;
-  var NAV = /(evaluaciones de empresa|buscar salarios|iniciar sesi|cookies|publicar empleos|centro de ayuda|pol[ií]tica de privacidad|todos los derechos|ofertas (de empleo )?(similares|relacionadas)|clasificar por)/gi;
-  var nodes = d.querySelectorAll("main, article, section, div, aside"), best = null, bestScore = 0, bestEl = null, seen = 0;
+  var nodes = d.querySelectorAll("main, article, section, div, aside"), bestScore = 0, bestEl = null, seen = 0;
   for (var q = 0; q < nodes.length && seen < 3000; q++) {
     var el = nodes[q], raw = el.textContent || "";
     if (raw.length < 400 || raw.length > 30000) continue;
     seen++;
     var keys = (raw.match(KEY) || []).length, navs = (raw.match(NAV) || []).length;
     if (keys < 2) continue;
-    var lis = el.querySelectorAll("li").length, lines = {}, rep = 0, parts = raw.split(/\\n+/);
-    for (var z = 0; z < parts.length; z++) { var ln = parts[z].replace(/\\s+/g, " ").trim(); if (ln.length > 2 && ln.length < 45) { lines[ln] = (lines[ln] || 0) + 1; if (lines[ln] > rep) rep = lines[ln]; } }
+    var lis = el.querySelectorAll("li").length, rep = repeatsOf(blockText(el));
     var score = Math.min(keys, 12) * 4 + Math.min(lis, 15) * 1.5 - Math.max(0, rep - 2) * 18 - navs * 14 - raw.length / 300;
     if (score > bestScore) { bestScore = score; bestEl = el; }
   }
-  if (bestEl && bestScore >= 12) {
-    var chosen = txt(bestEl);
-    // el encabezado de la oferta (título, empresa, sueldo) suele estar en la tarjeta de la lista, no en el detalle: en Indeed se busca por el identificador de la oferta elegida
-    var mm = /indeed\\./.test(host) && /[?&](vjk|jk)=([0-9a-f]+)/.exec(search || ""), head = "";
-    if (mm) { var card = d.querySelector('[data-jk="' + mm[2] + '"]'); if (card) head = txt(card).split("\\n").filter(function (l) { return !/post[uú]late|r[aá]pidamente|^easily apply/i.test(l); }).slice(0, 5).join("\\n"); }
-    var first = (head.split("\\n")[0] || "");
-    if (head && first && chosen.indexOf(first) < 0) chosen = head + "\\n\\n" + chosen;
-    return { text: clean(chosen).slice(0, MAX), source: "bloque principal", url: url(), diag: (bestEl.tagName || "") + (bestEl.id ? "#" + bestEl.id : "") + " puntaje " + Math.round(bestScore) + " de " + seen + " bloques" };
-  }
+  if (bestEl && bestScore >= 12) return finish(bestEl, (bestEl.tagName || "") + (bestEl.id ? "#" + bestEl.id : "") + " puntaje " + Math.round(bestScore) + " de " + seen + " bloques");
   // 6) último recurso: el contenido principal de la página
   var main = d.querySelector("main") || d.querySelector("article") || d.body;
   var t = main ? txt(main) : "";
@@ -139,7 +164,7 @@ var r;
 try { r = sooooshExtract(document, location.hostname, location.pathname, location.search, String(window.getSelection ? window.getSelection() : ""), 0); } catch (e) { alert("No se pudo leer la oferta de esta página."); return; }
 if (!r || !r.text || r.text.length < ${IMPORT_MIN_CHARS}) { alert("No encontré el texto de la oferta. Abre la oferta completa (o selecciona su texto) y vuelve a pulsar el marcador."); return; }
 var p = btoa(unescape(encodeURIComponent(r.text))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
-var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160));
+var u = ${JSON.stringify(origin.replace(/\/$/, ""))} + "/#oferta=" + p + "&fuente=" + encodeURIComponent(r.source) + "&url=" + encodeURIComponent(r.url || "") + "&diag=" + encodeURIComponent((r.diag || "").slice(0, 160)) + "&v=${BOOKMARKLET_VERSION}";
 var w = window.open(u, "_blank");
 if (!w) { try { navigator.clipboard.writeText(r.text); alert("Tu navegador bloqueó la ventana. Copié la oferta: pégala en Sooosh, en «Pegar texto»."); } catch (e) { alert("Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio y vuelve a pulsar."); } }
 })();`

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { renderToStaticMarkup } from "react-dom/server"
 import { parseHTML } from "linkedom"
 import { describe, expect, it } from "vitest"
-import { attachBookmarklet, BOOKMARKLET_SITES, bookmarkletCode, bookmarkletExtractSource, bookmarkletHref, IMPORT_MAX_CHARS } from "@/lib/offer/bookmarklet"
+import { attachBookmarklet, BOOKMARKLET_SITES, BOOKMARKLET_VERSION, bookmarkletCode, bookmarkletExtractSource, bookmarkletHref, IMPORT_MAX_CHARS } from "@/lib/offer/bookmarklet"
 import { decodeImportHash, importNote } from "@/lib/offer/imported"
 import { SITES } from "@/lib/offer/extract"
 
@@ -229,5 +229,45 @@ describe("lo que se le dice a la persona al recibir la oferta", () => {
     expect(n).toMatch(/No pude aislar la oferta/)
     expect(n).toMatch(/selecciona su texto/)
     expect(n).toContain("sin bloque claro")
+  })
+})
+
+describe("ancla por encabezados del HTML y versión del favorito (30-nov-2026)", () => {
+  const PANE = `<div><h1>Especialista UX/UI Senior / Product Designer – Plataformas de Gestión Documental</h1><div>Socius Colombia SAS</div><div>Bogotá, Cundinamarca</div><div>$1.500.000 - $7.800.000 por mes - Tiempo completo</div><button>Postularse mediante Indeed</button>
+<div><h2>Detalles del empleo</h2><p>$1.500.000 - $7.800.000 por mes</p><p>Tiempo completo</p><p>De Bogotá, Cundinamarca</p></div>
+<div><h2>Descripción completa del empleo</h2><h3>Descripción del cargo</h3><p>Buscamos un Especialista UX/UI Senior con experiencia en investigación, diseño de experiencia de usuario y construcción de interfaces para plataformas empresariales, idealmente en soluciones de gestión documental, sistemas bancarios o aplicaciones de gestión de información.</p><p>El profesional será responsable de diseñar experiencias digitales intuitivas, eficientes y consistentes para una plataforma de gestión documental, considerando funcionalidades de búsqueda, consulta, clasificación, carga, visualización y recuperación de documentos.</p></div></div>`
+  it("con el encabezado «Descripción completa del empleo» elige el panel de la oferta COMPLETO (título, empresa, sueldo y descripción) y deja fuera menú, filtros y las otras tarjetas", () => {
+    const html = `<html><body>${LIST.replace("</header>", "</header><main>")}<section>${PANE}</section></main></body></html>`
+    const r = extract(doc(html), "co.indeed.com", "/jobs", "?q=UX&vjk=ab12cd34ef567890", "")
+    expect(r.diag).toMatch(/^ancla «Descripción completa del empleo»/)
+    expect(r.text).toContain("Socius Colombia SAS")
+    expect(r.text).toContain("$1.500.000 - $7.800.000 por mes")
+    expect(r.text).toContain("Buscamos un Especialista UX/UI Senior")
+    expect(r.text.startsWith("Especialista UX/UI Senior / Product Designer")).toBe(true)
+    for (const n of ["Desarrollador Web", "Room4 Media", "Evaluaciones de empresa", "Clasificar por", "Buscar salarios", "SellCord"]) expect(r.text, n).not.toContain(n)
+  })
+  it("el marcador manda su versión y la app avisa cuando el favorito es de una versión anterior (los favoritos viejos no la traen)", () => {
+    const T = "Especialista UX/UI Senior\n" + "Requisitos y funciones del puesto de diseño de producto. ".repeat(8)
+    const enc = (t: string) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+    expect(bookmarkletCode("http://localhost:3000")).toContain(`&v=${BOOKMARKLET_VERSION}`)
+    const viejo = decodeImportHash(`#oferta=${enc(T)}&fuente=la%20p%C3%A1gina`)
+    expect(viejo?.v).toBeUndefined()
+    expect(importNote({ text: T, source: "bloque principal", v: viejo?.v })).toMatch(/favorito es de una versión anterior/)
+    expect(importNote({ text: T, source: "bloque principal", v: 2 })).toMatch(/versión anterior/)
+    const nuevo = decodeImportHash(`#oferta=${enc(T)}&fuente=indeed&v=${BOOKMARKLET_VERSION}`)
+    expect(nuevo?.v).toBe(BOOKMARKLET_VERSION)
+    expect(importNote({ text: T, source: "bloque principal", v: nuevo?.v })).not.toMatch(/versión anterior/)
+  })
+  it("el código completo, con una página de lista + detalle, abre la app con la oferta aislada y su versión", () => {
+    const alerts: string[] = []
+    let opened = ""
+    const html = `<html><body>${LIST.replace("</header>", "</header><main>")}<section>${PANE}</section></main></body></html>`
+    new Function("document", "location", "window", "alert", "btoa", "unescape", "encodeURIComponent", "navigator", bookmarkletCode("http://localhost:3000"))(doc(html), { hostname: "co.indeed.com", pathname: "/jobs", search: "?q=UX&vjk=ab12cd34ef567890" }, { getSelection: () => "", open: (u: string) => ((opened = u), {}) }, (m: string) => alerts.push(m), btoa, unescape, encodeURIComponent, {})
+    expect(alerts).toEqual([])
+    const got = decodeImportHash(new URL(opened).hash)
+    expect(got?.v).toBe(BOOKMARKLET_VERSION)
+    expect(got?.text).toContain("Buscamos un Especialista UX/UI Senior")
+    expect(got?.text).not.toContain("Room4 Media")
+    expect(importNote(got!)).toContain("«Especialista UX/UI Senior / Product Designer")
   })
 })
