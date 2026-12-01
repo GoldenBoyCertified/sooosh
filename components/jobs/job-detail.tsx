@@ -122,15 +122,15 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
   const actions = (
     <>
       {isMail && mailTo.length > 0 ? (
-        <Button onClick={openMail}>
+        <Button className="flex-1" onClick={openMail}>
           {applyCta(apply)}
         </Button>
       ) : external && (
-        <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants()}>
+        <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ className: "flex-1" })}>
           {applyCta(apply)}
         </a>
       )}
-      <Button variant="outline" onClick={adapt}>
+      <Button variant="outline" className="flex-1" onClick={adapt}>
         Adaptar mi CV
       </Button>
     </>
@@ -142,7 +142,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
         header={<OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
         right={
           <>
-        <Rise className="flex flex-col items-start gap-1">
+        <Rise className="flex flex-col items-start gap-1 md:hidden">
           {(job.isNew || job.origin === "manual") && (
             <div className="flex flex-wrap items-center gap-2">
               {job.origin === "manual" && <CuratedBadge />}
@@ -247,7 +247,21 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
         }
         left={
           <>
-            <div className="hidden flex-col gap-2 md:flex">{actions}</div>
+        <Rise className="hidden flex-col items-start gap-1 md:flex">
+          {(job.isNew || job.origin === "manual") && (
+            <div className="flex flex-wrap items-center gap-2">
+              {job.origin === "manual" && <CuratedBadge />}
+              {job.isNew && <NewBadge />}
+            </div>
+          )}
+          <h1 className="text-lg font-medium">{job.title}</h1>
+          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+          {job.remoteScope && <p className="text-sm text-muted-foreground">{job.remoteScope}</p>}
+          {job.origin === "manual" && (
+            <p className="text-xs text-muted-foreground">{curatedDates(job)}</p>
+          )}
+        </Rise>
+            <div className="hidden gap-2 md:flex">{actions}</div>
         {/* CV en formato ATS para ESTA oferta, a partir del CV validado; queda guardado en «Tus CV por oferta». */}
         {profile ? (
           <>

@@ -32,9 +32,9 @@ describe("UI v2 · pantalla de Entrada (criterios verificables por código)", ()
     expect(css).not.toMatch(/newsreader/i)
   })
 
-  it("botones: h-9 por defecto, radio completo y área táctil de 44 px (size-11) para punteros táctiles", () => {
+  it("botones: 36 px (min-h-9) por defecto, radio completo y área táctil de 44 px (size-11) para punteros táctiles", () => {
     const s = read("components/ui/button.tsx")
-    expect(s).toMatch(/default:\s*\n?\s*"h-9 /)
+    expect(s).toMatch(/default:\s*\n?\s*"min-h-9 /)
     expect(s).toMatch(/rounded-full/)
     expect(s).toMatch(/pointer-coarse:after:size-11/)
   })

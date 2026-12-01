@@ -68,7 +68,7 @@ export function OfferPage({ header, left, right, bar, single = false }: { header
           {!single && left && <div className="flex min-w-0 flex-col gap-6 md:order-first md:sticky md:top-20 md:col-span-2 md:col-start-1 md:self-start">{left}</div>}
         </main>
         {bar && (
-          <div className={cn("sticky bottom-0 mx-auto flex w-full flex-col gap-2 border-t border-border/40 bg-background py-3 md:hidden", PAGE_WIDTH.wide)}>{bar}</div>
+          <div className={cn("sticky bottom-0 mx-auto flex w-full gap-2 border-t border-border/40 bg-background py-3 md:hidden", PAGE_WIDTH.wide)}>{bar}</div>
         )}
       </div>
     </div>

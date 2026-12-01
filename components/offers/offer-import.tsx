@@ -264,11 +264,11 @@ function Ready({ r, source }: { r: Result; source: Source }) {
   const actions = (
     <>
       {external && (
-        <a href={external} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
+        <a href={external} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "flex-1" })}>
           {applyCta(apply)}
         </a>
       )}
-      <Button variant="outline" onClick={adapt}>
+      <Button variant="outline" className="flex-1" onClick={adapt}>
         Adaptar mi CV
       </Button>
     </>
@@ -279,7 +279,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
       header={<OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
       right={
         <>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 md:hidden">
             <h1 className="text-lg font-medium">{offer.title}</h1>
             {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
@@ -317,7 +317,12 @@ function Ready({ r, source }: { r: Result; source: Source }) {
       }
       left={
         <>
-          <div className="hidden flex-col gap-2 md:flex">{actions}</div>
+          <div className="hidden flex-col gap-1 md:flex">
+            <h1 className="text-lg font-medium">{offer.title}</h1>
+            {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+            {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
+          </div>
+          <div className="hidden gap-2 md:flex">{actions}</div>
           {profile && (
             <>
               <TailoredAts cv={profile.cv} offer={offer} sourceText={profile.sourceText} extras={profile.extras ?? null} onGenerated={(t) => saveAtsEntry({ offer, offerText: offerToText(offer, { location: card.locationText, remoteScope: card.remoteScope }), originalCv: profile.cv, tailored: t })} />
