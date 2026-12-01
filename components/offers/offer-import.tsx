@@ -51,12 +51,12 @@ export function OfferImport() {
   const abort = useRef<AbortController | null>(null)
   const started = useRef(false)
 
-  const analyze = async (text: string, link: string | undefined, cleaned: boolean) => {
+  const analyze = async (text: string, link: string | undefined, cleaned: boolean, isolated = false) => {
     abort.current?.abort()
     const ctrl = new AbortController()
     abort.current = ctrl
     try {
-      const res = await fetch("/api/offer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, link, cleaned, stream: true }), signal: ctrl.signal })
+      const res = await fetch("/api/offer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, link, cleaned, isolated, stream: true }), signal: ctrl.signal })
       if (!(res.headers.get("content-type") ?? "").includes("ndjson")) {
         const j = await res.json().catch(() => ({}))
         setPhase({ k: "error", message: j.error ?? "No se pudo leer la oferta." })
@@ -83,7 +83,8 @@ export function OfferImport() {
     if (!imported || started.current) return
     started.current = true
     captureImportedFromLocation()
-    void analyze(imported.text, imported.url, false)
+    // Si el favorito aisló el bloque (no cayó al respaldo de «la página» entera), no se gasta el modelo en limpiar.
+    void analyze(imported.text, imported.url, false, imported.source !== "la página")
     return () => abort.current?.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la pantalla
   }, [])

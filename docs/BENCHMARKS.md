@@ -533,3 +533,8 @@ Modelo `qwen2.5:7b-instruct`, Ollama real. 15 pares CV–oferta (5 CV de diseño
 | Tiempo por par (mediana / máx.) | 112 s / 218 s |
 
 **Lectura honesta:** la reescritura con el modelo local **no mejora el encaje de forma apreciable** (+0,33 de media, con 3 casos que empeoran) y no inventa nada. Mirando los textos, en varios casos **traduce la jerga que las ofertas piden** («handoff» → «entrega de diseño», «design system» → «sistema de diseño», «QA» → «revisión de calidad»), lo que quita coincidencias; en un caso el resumen perdió su primera frase. Coincide con la medición de la fase K6 (1 mejora en 7). Las palancas que sí mueven el encaje son otras: logros con cifras reales aportadas por la persona (dimensión de peso 15 en 18/100) y confirmar prácticas verdaderas (+2,0 de media). No sirve como argumento para una pantalla de «reescribir con IA».
+
+## 1-dic-2026 — Leer una oferta que llega del favorito (qwen2.5:7b local, texto de 3,8 mil caracteres, 3 corridas)
+- Antes: limpiar con el modelo 8,5–9,7 s (quitó 0 líneas) + separar con el modelo 7,5–9,2 s = **16,1–18,9 s**.
+- Ahora (bloque ya aislado por el favorito): limpieza sin modelo (ruido evidente + integridad) y separación por títulos de sección cuando son claros = **4–22 ms**.
+- Cuidado: las reglas solo se usan con texto aislado por el favorito. En los 7 casos de referencia (`bench/offer-rules-vs-model.test.ts`) se activaron en 2: igual recall que el modelo, y 1 intruso en el caso «hilo con ruido» (texto NO aislado, por eso en la ruta manual no se usan). Sin títulos claros decide el modelo como antes.

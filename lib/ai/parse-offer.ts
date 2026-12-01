@@ -87,12 +87,12 @@ export function guardOffer(offer: Offer, source: string): { offer: Offer; droppe
 /** Concilia las listas del modelo con los bloques del texto (encabezados, contacto, hashtags). `reconcile: false` solo sirve para medir el antes y el después. */
 const finish = (offer: Offer, input: string, reconcile: boolean) => tidyOffer(reconcile ? reconcileOffer(offer, input).offer : offer, input)
 
-export async function parseOfferText(text: string, signal?: AbortSignal, opts: { reconcile?: boolean } = {}): Promise<OfferParseResult & { via: "lineas" | "json" }> {
+export async function parseOfferText(text: string, signal?: AbortSignal, opts: { reconcile?: boolean; /** `true`: probar antes los títulos de sección (sin modelo); solo para texto ya aislado, donde no hay ruido que confundir */ rules?: boolean } = {}): Promise<OfferParseResult & { via: "lineas" | "json" }> {
   const reconcile = opts.reconcile ?? true
   const input = text.slice(0, OFFER_MAX_CHARS)
   // Camino rápido: el modelo etiqueta cada línea (≈ 50 tokens) y el resto se deriva sin IA. Si no es utilizable, JSON completo.
   try {
-    const r = await labelOffer(input, signal)
+    const r = await labelOffer(input, signal, { rules: opts.rules })
     if (r.offer && r.meta) {
       const g = guardOffer(r.offer, input)
       return { data: finish(g.offer, input, reconcile), meta: { ...r.meta, ms: r.ms }, dropped: g.dropped, via: "lineas" }

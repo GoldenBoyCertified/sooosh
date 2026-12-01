@@ -160,9 +160,52 @@ export function offerFromIndices(lines: string[], ix: LineIndices): Offer | null
   })
 }
 
-export async function labelOffer(text: string, signal?: AbortSignal): Promise<{ offer: Offer | null; lines: string[]; ms: number; meta?: { provider: string; model: string; ms: number; attempts: number } }> {
+type Section = "req" | "nice" | "resp" | "other"
+/**
+ * Títulos de sección SIN modelo (1-dic-2026). Una línea corta, sin punto final, que abre una sección conocida («Habilidades / Conocimientos obligatorios», «Conocimientos deseables»,
+ * «Responsabilidades», «Qué harás», «Se valora»…). Un requisito que empieza igual («Conocimientos de DocuWare») no cuenta: los títulos no llevan «de», «en», «con» ni «para».
+ */
+export function sectionOf(line: string): Section | null {
+  const t = fold(line.replace(/^[*#_\-–•\s]+/, "").replace(/[:：\s]+$/, ""))
+  if (!t || t.length > 60 || /[.;]$/.test(t) || t.split(/\s+/).length > 7) return null
+  if (/^(conocimientos |habilidades |requisitos |requerimientos )?(deseables?|opcionales?)$|^(se valora|valoramos|nice to have|es un plus|adicionales?)\b/.test(t)) return "nice"
+  if (/^(responsabilidades|funciones|actividades|que haras|tus funciones|tus responsabilidades|responsibilities|key responsibilities|what you(?:'|’)?ll do)$/.test(t)) return "resp"
+  if (/^(requisitos?|requerimientos|perfil|habilidades|conocimientos|que (?:buscamos|piden|necesitamos)|requirements|qualifications|must have)\b(?!.*\b(?:de|en|del|con|para|y)\b)|^requisitos? (?:del|para el) (?:cargo|puesto)$/.test(t)) return "req"
+  if (/^(descripcion|detalles del empleo|beneficios|ofrecemos|que ofrecemos|como postular|como aplicar|sobre|about|acerca)\b/.test(t) && !/\b(?:de|del)\s+\w+\s+\w+\s+\w+/.test(t)) return "other"
+  return null
+}
+
+/** Reparte las líneas en título, requisitos, deseables y funciones con solo los títulos de sección. `null` si el texto no los tiene claros (entonces decide el modelo). */
+export function labelByHeadings(lines: string[]): LineIndices | null {
+  if (lines.length < 4 || sectionOf(lines[0])) return null
+  const ix: LineIndices = { title: 0, company: null, requirements: [], niceToHave: [], responsibilities: [] }
+  let cur: Section | null = null
+  const seen = new Set<Section>()
+  for (let i = 1; i < lines.length; i++) {
+    const sec = sectionOf(lines[i])
+    if (sec) {
+      cur = sec
+      seen.add(sec)
+      continue
+    }
+    if (cur === "req") ix.requirements.push(i)
+    else if (cur === "nice") ix.niceToHave.push(i)
+    else if (cur === "resp") ix.responsibilities.push(i)
+  }
+  // Solo se acepta con requisitos y al menos funciones o deseables: así el reparto es el de la oferta y no un acierto casual.
+  if (ix.requirements.length === 0 || ix.responsibilities.length + ix.niceToHave.length === 0) return null
+  return ix
+}
+
+export async function labelOffer(text: string, signal?: AbortSignal, opts: { rules?: boolean } = {}): Promise<{ offer: Offer | null; lines: string[]; ms: number; meta?: { provider: string; model: string; ms: number; attempts: number } }> {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 120)
   const t0 = Date.now()
+  // Solo si se pide (`rules`, texto ya aislado por el favorito) y hay títulos de sección claros no hace falta el modelo (≈ 8 s menos): el reparto sale del propio texto.
+  if (opts.rules === true) {
+    const byRules = labelByHeadings(lines)
+    const offer = byRules ? offerFromIndices(lines, byRules) : null
+    if (offer) return { offer, lines, ms: Date.now() - t0, meta: { provider: "reglas", model: "reglas", ms: 0, attempts: 0 } }
+  }
   const numbered = lines.map((l, i) => `${i}: ${l}`).join("\n")
   const { data, meta } = await getProvider().generateStructured({ system: LABEL_PROMPT, user: `Líneas:\n${numbered}`, schema: indicesSchema, signal, options: { numPredict: 300 } })
   return { offer: offerFromIndices(lines, data), lines, ms: Date.now() - t0, meta }

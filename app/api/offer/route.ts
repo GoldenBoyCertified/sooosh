@@ -24,13 +24,13 @@ class HttpError extends Error {
 }
 
 /** El análisis de un texto (capas 2 y 3 + la tarjeta de reglas). `onStage` informa el paso real en que va. */
-async function analyzeText(rawInput: string, alreadyCleaned: boolean, signal: AbortSignal, onStage?: (i: 0 | 1 | 2) => void, link?: string) {
+async function analyzeText(rawInput: string, alreadyCleaned: boolean, signal: AbortSignal, onStage?: (i: 0 | 1 | 2) => void, link?: string, isolated = false) {
   const raw = rawInput.trim()
   if (raw.length < OFFER_MIN_CHARS) throw new HttpError(`La oferta es muy corta (${raw.length} de ${OFFER_MIN_CHARS} caracteres como mínimo). Pega el texto completo.`, 400)
   if (raw.length > OFFER_MAX_CHARS * 2) throw new HttpError(`La oferta es demasiado larga (máximo ${OFFER_MAX_CHARS} caracteres).`, 413)
   onStage?.(0)
   // ¿Ya se analizó exactamente este texto? Se reutiliza (huella = hash del texto + si ya venía limpio).
-  const key = `offer:${sha256(raw + (alreadyCleaned ? "|limpio" : ""))}`
+  const key = `offer:${sha256(raw + (alreadyCleaned ? "|limpio" : isolated ? "|aislado" : ""))}`
   const version = versionFor("offer")
   const db = cacheEnabled() ? await getCacheDb().catch(() => null) : null
   const hit = db ? await getCached<Record<string, unknown>>(db, key, "offer", version).catch(() => null) : null
@@ -39,18 +39,18 @@ async function analyzeText(rawInput: string, alreadyCleaned: boolean, signal: Ab
     onStage?.(2)
     return { ...hit, cache: true, card: offerCardFor(hit.offer as Offer, String(hit.text ?? raw), link) }
   }
-  const cleaning = alreadyCleaned ? { text: raw, removed: 0, llm: false, warning: undefined } : await cleanOfferText(raw, { signal })
+  const cleaning = alreadyCleaned ? { text: raw, removed: 0, llm: false, warning: undefined } : await cleanOfferText(raw, { signal, useLlm: !isolated })
   const text = cleaning.text.slice(0, OFFER_MAX_CHARS)
   if (text.length < OFFER_MIN_CHARS) throw new HttpError("Tras quitar comentarios y ruido quedó muy poco texto. Revisa que hayas pegado la oferta completa.", 400)
   onStage?.(1)
-  const { data, meta, dropped } = await parseOfferText(text, signal)
+  const { data, meta, dropped } = await parseOfferText(text, signal, { rules: isolated })
   const payload = { offer: data, text, dropped, meta, cleaning: { removed: cleaning.removed, llm: cleaning.llm, warning: cleaning.warning } }
   if (db) await putCached(db, key, "offer", version, payload).catch(() => {})
   onStage?.(2)
   return { ...payload, card: offerCardFor(data, text, link) }
 }
 
-function streamAnalysis(text: string, alreadyCleaned: boolean, signal: AbortSignal, link?: string) {
+function streamAnalysis(text: string, alreadyCleaned: boolean, signal: AbortSignal, link?: string, isolated = false) {
   const enc = new TextEncoder()
   const stream = new ReadableStream({
     async start(controller) {
@@ -62,7 +62,7 @@ function streamAnalysis(text: string, alreadyCleaned: boolean, signal: AbortSign
         }
       }
       try {
-        send({ t: "result", ...(await analyzeText(text, alreadyCleaned, signal, (i) => send({ t: "stage", i }), link)) })
+        send({ t: "result", ...(await analyzeText(text, alreadyCleaned, signal, (i) => send({ t: "stage", i }), link, isolated)) })
       } catch (e) {
         if (e instanceof HttpError) send({ t: "error", error: e.message, code: "invalid" })
         else if (e instanceof AIError) send({ t: "error", error: e.message, code: e.code })
@@ -93,7 +93,7 @@ function streamAnalysis(text: string, alreadyCleaned: boolean, signal: AbortSign
  * `{ text, cleaned? }` → (capa 2 si no viene ya limpio) y capa 3: devuelve `{ offer, text, dropped, cleaning }`.
  */
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { text?: unknown; url?: unknown; cleaned?: unknown; stream?: unknown; link?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { text?: unknown; url?: unknown; cleaned?: unknown; stream?: unknown; link?: unknown; isolated?: unknown } | null
   try {
     if (typeof body?.url === "string") {
       const page = await fetchOffer(body.url, { signal: request.signal })
@@ -109,8 +109,10 @@ export async function POST(request: Request) {
       // Con `stream: true` la respuesta sale por etapas REALES (NDJSON, como `/api/ats`): 0 leer y limpiar, 1 separar requisitos y funciones con el modelo, 2 armar el resumen.
       // `link`: el enlace de la oferta (si lo hay): de él sale «Se aplica en Indeed».
       const link = typeof body.link === "string" && /^https?:\/\//i.test(body.link) ? body.link.slice(0, 500) : undefined
-      if (body.stream === true) return streamAnalysis(text, cleaned, request.signal, link)
-      return NextResponse.json(await analyzeText(text, cleaned, request.signal, undefined, link))
+      // `isolated`: el favorito ya aisló el bloque de la oferta; se sigue quitando el ruido evidente y las órdenes a una IA, pero sin gastar el modelo en limpiar (medido: quitaba 0 líneas en ~8,5 s).
+      const isolated = body.isolated === true
+      if (body.stream === true) return streamAnalysis(text, cleaned, request.signal, link, isolated)
+      return NextResponse.json(await analyzeText(text, cleaned, request.signal, undefined, link, isolated))
     }
     return NextResponse.json({ error: "Envía el texto o el enlace de la oferta." }, { status: 400 })
   } catch (e) {
