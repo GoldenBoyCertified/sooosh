@@ -13,7 +13,7 @@ import { renderAtsPdf } from "@/lib/ats/pdf"
 import { atsToText } from "@/lib/ats/text"
 import { combineReports, verifyAtsFile } from "@/lib/ats/verify"
 import { PdfError } from "@/lib/pdf/render"
-import { tailorCv } from "@/lib/ats/tailor"
+import { tailorCvHybrid } from "@/lib/ats/tailor-semantic"
 import { lexicalCoverage } from "@/lib/match/engine"
 import { summarizeFindings } from "@/lib/ats/findings"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
@@ -38,7 +38,8 @@ async function tailorPayload(
   o: { sourceText?: string; prior?: AtsExtras; adaptSummary: boolean; signal: AbortSignal; onStage?: (i: 0 | 1 | 2) => void },
 ) {
   o.onStage?.(0)
-  const { cv: ordered, report } = tailorCv(cv, offer)
+  // Orden por palabras + significado (bge-m3 local); sin embeddings, solo por palabras. Solo reordena.
+  const { cv: ordered, report } = await tailorCvHybrid(cv, offer, { signal: o.signal, alpha: 0.4 })
   // Resumen orientado a la oferta, en el idioma del CV (no el de la oferta: el resto del CV no se traduce) (IA local, verificado contra el CV: si no pasa o no hay IA, se conserva el resumen validado).
   let tailored = ordered
   let summaryReason: string | null = null

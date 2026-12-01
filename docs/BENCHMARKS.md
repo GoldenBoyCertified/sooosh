@@ -547,3 +547,8 @@ Modelo `qwen2.5:7b-instruct`, Ollama real. 15 pares CV–oferta (5 CV de diseño
 ## 1-dic-2026 — Confirmar lo que la persona sí ha hecho (`bench/confirm-gain.test.ts`, 1 CV × 5 ofertas de diseño, sin IA)
 - Cota superior: se suponen confirmadas TODAS las habilidades de la taxonomía que la oferta pide y el CV no muestra (`fit.gaps` con `canonical`). El encaje pasó de 49/53/51/58/42 a 52/55/54/59/49: **+3,2 de media** (1 a 7 puntos). Lo real depende de lo que la persona confirme.
 - Defecto encontrado y corregido: el cálculo por reglas del encaje solo miraba las primeras 80 «unidades» del CV (`MAX_UNITS`); en un CV largo, las habilidades (que van al final) quedaban fuera y agregar una no cambiaba nada (+0,0). El cálculo por reglas ahora mira hasta 250 (`MAX_UNITS_RULES`); la comparación semántica (con modelo) sigue en 80. Efecto colateral: el encaje de algunos CV largos sube 1–2 puntos (antes subestimaba sus habilidades).
+
+## 1-dic-2026 — Orden por significado (bge-m3) frente a orden por palabras (`bench/tailor-semantic.test.ts`, Ollama real, 5 CV × 5 ofertas de diseño)
+- Métricas: encaje (`computeFit`) y **relevancia semántica de los 2 primeros logros de cada puesto** (coseno máximo con lo que pide la oferta; lo que ve primero quien lee el CV).
+- Relevancia (palabras → palabras + significado, α = 0,4): 0,621 → 0,629 · 0,625 → 0,647 · 0,617 → 0,625 · 0,642 → 0,658 · 0,636 → 0,671 (los 5 CV mejoran, de +0,008 a +0,035). α = 0,7 da lo mismo; α = 1,5 no aporta más y en el primer CV baja el encaje 0,4.
+- Encaje: sin cambio en 3 de 5 CV; +0,2 en dos (69,4 → 69,6 y 69,8 → 70,0). **Mejora modesta, constante y sin costo en encaje**: se adopta con α = 0,4 y respaldo al orden por palabras si no hay embeddings. Solo reordena (los textos son los mismos).

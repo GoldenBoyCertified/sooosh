@@ -10,15 +10,34 @@ import type { Offer } from "@/lib/schemas/offer"
  */
 export type TailorReport = { skillsMoved: number; bulletsMoved: number }
 
-export function tailorCv(cv: CV, offer: Offer): { cv: CV; report: TailorReport } {
+export type TailorOpts = {
+  /** puntaje por SIGNIFICADO (0–1) de cada texto del CV frente a lo que pide la oferta (embeddings); se suma al puntaje por palabras ya normalizado. Solo cambia el orden. */
+  semantic?: Map<string, number>
+  /** peso del significado frente al de las palabras (por defecto 0,7) */
+  alpha?: number
+}
+
+export function tailorCv(cv: CV, offer: Offer, opts: TailorOpts = {}): { cv: CV; report: TailorReport } {
   const terms = buildTerms(offer)
     .map((t) => ({ key: contentKeys(t.text).join(" "), weight: t.weight }))
     .filter((t) => t.key)
-  const score = (text: string) => termsIn(text, terms).reduce((n, t) => n + t.weight, 0)
+  const lex = (text: string) => termsIn(text, terms).reduce((n, t) => n + t.weight, 0)
+  // Con significado: palabras normalizadas al máximo del CV + el puntaje semántico (así ninguno de los dos domina por su escala).
+  const sem = opts.semantic
+  const maxLex = sem ? Math.max(1e-9, ...[...cv.skills.flatMap((g) => g.items), ...cv.experience.flatMap((e) => e.bullets)].map(lex)) : 1
+  const alpha = opts.alpha ?? 0.7
+  const score = sem ? (text: string) => lex(text) / maxLex + alpha * (sem.get(text) ?? 0) : lex
 
   /** Orden estable por puntaje descendente; devuelve la lista y cuántos elementos cambiaron de lugar. */
   const rank = <T>(list: T[], textOf: (x: T) => string): { list: T[]; moved: number } => {
     const scored = list.map((x, i) => ({ x, i, s: score(textOf(x)) }))
+    scored.sort((a, b) => b.s - a.s || a.i - b.i)
+    return { list: scored.map((e) => e.x), moved: scored.filter((e, pos) => e.i !== pos).length }
+  }
+
+  /** Igual que `rank`, pero con el puntaje ya calculado (el del grupo es el de su mejor habilidad). */
+  const rankByMax = <T>(list: T[], valueOf: (x: T) => number): { list: T[]; moved: number } => {
+    const scored = list.map((x, i) => ({ x, i, s: valueOf(x) }))
     scored.sort((a, b) => b.s - a.s || a.i - b.i)
     return { list: scored.map((e) => e.x), moved: scored.filter((e, pos) => e.i !== pos).length }
   }
@@ -31,7 +50,7 @@ export function tailorCv(cv: CV, offer: Offer): { cv: CV; report: TailorReport }
     skillsMoved += r.moved
     return { ...g, items: r.list }
   })
-  const g = rank(groups, (grp) => grp.items.join(" "))
+  const g = sem ? rankByMax(groups, (grp) => Math.max(...grp.items.map(score))) : rank(groups, (grp) => grp.items.join(" "))
   skillsMoved += g.moved
 
   const experience = cv.experience.map((e) => {
