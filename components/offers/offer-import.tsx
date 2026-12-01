@@ -7,7 +7,8 @@ import { trackOffer } from "@/app/mis-ofertas/actions"
 import { StagesTrace } from "@/components/ats/ats-stages"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
-import { OfferDescription, OfferHeader, OfferPage, UploadCvPrompt } from "@/components/offers/offer-page"
+import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { BookmarkletInstall } from "@/components/steps/step-offer"
 import { TailoredAts } from "@/components/steps/tailored-ats"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -337,7 +338,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
               {!profile.validatedAt && <p className="text-xs text-muted-foreground">Tu CV aún no está validado: valídalo desde el inicio para que este CV use los datos que confirmaste.</p>}
             </>
           ) : (
-            <UploadCvPrompt onUpload={adapt} />
+            <UploadCvPrompt />
           )}
         </>
       }

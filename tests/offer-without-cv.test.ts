@@ -6,7 +6,18 @@ describe("oferta sin CV en la cuenta (1-dic-2026)", () => {
     it(`${f}: sin CV no hay «Adaptar mi CV» ni versión ATS; hay una caja para subirlo`, () => {
       const s = readFileSync(f, "utf8")
       expect(s).toMatch(/\{profile && \(\s*<Button variant="outline" className="flex-1" onClick=\{adapt\}>\s*Adaptar mi CV/)
-      expect(s).toContain("<UploadCvPrompt onUpload={adapt} />")
+      expect(s).toContain("<UploadCvPrompt />")
     })
   }
+})
+
+describe("la caja de subir el CV sube y lee el archivo en la misma página", () => {
+  const s = readFileSync("components/offers/upload-cv-prompt.tsx", "utf8")
+  it("el botón abre el selector del sistema y el CV pasa a ser el perfil sin salir de la oferta", () => {
+    expect(s).toContain("input.current?.click()")
+    expect(s).toContain('type="file"')
+    expect(s).toContain("parseCvFileSafe(")
+    expect(s).toContain("setSearchProfile(")
+    expect(s).not.toContain("router.push")
+  })
 })

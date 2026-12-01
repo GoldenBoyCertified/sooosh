@@ -94,20 +94,3 @@ export function OfferDescription({ paragraphs }: { paragraphs: string[] }) {
   )
 }
 
-/**
- * Sin CV en la cuenta no hay nada que adaptar ni versión ATS que generar: en vez de esos botones, una caja para subir el CV desde aquí (1-dic-2026). `onUpload` lleva a la pantalla de subir
- * el CV con ESTA oferta ya cargada, para continuar donde se quedó.
- */
-export function UploadCvPrompt({ onUpload }: { onUpload: () => void }) {
-  return (
-    <section aria-labelledby="upload-cv-title" className="flex flex-col gap-3 rounded-2xl border p-4">
-      <h2 id="upload-cv-title" className="text-sm font-medium">
-        Sube tu CV para esta oferta
-      </h2>
-      <p className="text-sm text-muted-foreground">Con tu CV medimos qué tanto encaja, lo adaptamos a lo que pide la oferta y generamos la versión ATS. Te guardamos la oferta para que sigas donde estás.</p>
-      <Button className="self-start" onClick={onUpload}>
-        Subir mi CV
-      </Button>
-    </section>
-  )
-}
