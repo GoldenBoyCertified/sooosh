@@ -6,6 +6,7 @@ import { refineIdentity, type TitleSource } from "@/lib/offer/identity"
 import { detectApply, type Apply } from "./apply"
 import { classifyRole, type Family } from "./classify"
 import { countryFromName, detectGeo, regionsFor } from "./geo"
+import { extractDescription } from "@/lib/offer/description"
 import { CURRENCIES, currencyFromUrl, detectSalary, type Salary } from "./salary"
 import { ALL_REGIONS } from "./region"
 import { normalizeSourceUrl } from "./url"
@@ -41,6 +42,8 @@ export type JobDraft = {
   roleFamily?: Family
   postedAt?: string
   validThrough?: string
+  /** la descripción de la oferta (párrafos literales del texto); se guarda dentro de `offer.description` */
+  description?: string[]
 }
 
 /** Palabras sueltas que las reglas confunden con herramientas («Trabajo», «Systems»): no son habilidades. */
@@ -154,6 +157,7 @@ export function buildDraft(input: { offer: Offer; text: string; url?: string; li
     roleFamily: classifyRole({ title: id.title, skills }).family,
     apply: detectApply({ sourceUrl, text, applyUrl: input.applyUrl, resolved: input.resolved }),
     salary: ldSalary ?? detectSalary(text, { assume: currencyFromUrl(input.url ?? input.link) }) ?? undefined,
+    description: extractDescription(text, offer),
     postedAt: isoDate(ld?.datePosted),
     validThrough: isoDate(ld?.validThrough),
   }

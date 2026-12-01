@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
-import { OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { CuratedBadge } from "@/components/magic/curated-badge"
 import { NewBadge } from "@/components/jobs/new-badge"
@@ -262,6 +262,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
           )}
         </Rise>
             <div className="hidden gap-2 md:flex">{actions}</div>
+            <OfferDescription paragraphs={job.description ?? []} />
         {/* CV en formato ATS para ESTA oferta, a partir del CV validado; queda guardado en «Tus CV por oferta». */}
         {profile ? (
           <>

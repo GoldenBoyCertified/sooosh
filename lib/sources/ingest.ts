@@ -53,7 +53,7 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       employmentType: d.employmentType ?? null,
       seniority: d.seniority ?? null,
       language: d.language,
-      offer: d.offer,
+      offer: d.description?.length ? { ...d.offer, description: d.description } : d.offer,
       skills: d.skills,
       apply: d.apply,
       salary: d.salary ?? null,

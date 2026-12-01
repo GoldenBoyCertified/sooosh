@@ -57,7 +57,7 @@ export async function upsertJob(db: Db, d: JobDraft): Promise<{ id: string; crea
     employmentType: d.employmentType ?? null,
     seniority: d.seniority ?? null,
     language: d.language,
-    offer: { ...d.offer, title: d.title },
+    offer: { ...d.offer, title: d.title, ...(d.description?.length ? { description: d.description } : {}) },
     skills: d.skills,
     apply: d.apply,
     salary: d.salary ?? null,

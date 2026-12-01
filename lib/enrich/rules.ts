@@ -1,3 +1,4 @@
+import { keepDescription } from "@/lib/offer/description"
 import { and, eq, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobEnrichment, jobs } from "@/lib/db/schema"
@@ -35,7 +36,7 @@ export async function drainByRules(db: Db, limit = 600, dryRun = false): Promise
     if (!res) continue
     resolved++
     if (dryRun) continue
-    await db.update(jobs).set({ offer: res.offer, embedding: null }).where(eq(jobs.id, r.jobId))
+    await db.update(jobs).set({ offer: keepDescription(r.offer, res.offer), embedding: null }).where(eq(jobs.id, r.jobId))
     await db.update(jobEnrichment).set({ status: "hecho", text: null, processedAt: sql`now()`, ms: 0, error: null }).where(eq(jobEnrichment.jobId, r.jobId))
   }
   return { checked: rows.length, resolved }

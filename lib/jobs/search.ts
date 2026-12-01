@@ -1,3 +1,4 @@
+import { descriptionOf } from "@/lib/offer/description"
 import { and, desc, eq, gt, inArray, isNull, or, sql, type SQL } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
@@ -35,6 +36,8 @@ export type JobCard = {
   roleFamily: string | null
   isTech: boolean
   offer: Offer
+  /** la descripción de la oferta (viene dentro de `offer.description` en la base) */
+  description?: string[]
 }
 
 /** `tecnologia` = solo cargos de tecnología (desarrollo, datos, diseño digital, producto, infraestructura…); `todas` = sin filtro. */
@@ -106,8 +109,8 @@ const SEARCH = sql.raw("jobs.search")
 
 const unaccent = (v: SQL | string) => sql`public.f_unaccent(${v})`
 
-type Row = Omit<JobCard, "workMode" | "offer" | "apply" | "salary"> & { workMode: string | null; offer: unknown; apply: unknown; salary: unknown }
-export const toCard = (r: Row): JobCard => ({ ...r, workMode: r.workMode as WorkMode | null, offer: r.offer as Offer, apply: (r.apply as Apply | null) ?? null, salary: (r.salary as Salary | null) ?? null })
+type Row = Omit<JobCard, "workMode" | "offer" | "apply" | "salary" | "description"> & { workMode: string | null; offer: unknown; apply: unknown; salary: unknown }
+export const toCard = (r: Row): JobCard => ({ ...r, description: descriptionOf(r.offer), workMode: r.workMode as WorkMode | null, offer: r.offer as Offer, apply: (r.apply as Apply | null) ?? null, salary: (r.salary as Salary | null) ?? null })
 
 /**
  * Una sola tarjeta por vacante repetida: mismo cargo, empresa, país, regiones y CIUDAD (p. ej. 11 «Vendedores Terreno» de la misma empresa en la misma ciudad, o 9 «Picker» de

@@ -1,3 +1,4 @@
+import { extractDescription } from "@/lib/offer/description"
 import { skillsIn } from "@/lib/analysis/offer-profile"
 import { detectLanguage } from "@/lib/cv/diagnosis"
 import { detectApply } from "@/lib/jobs/apply"
@@ -108,6 +109,7 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
     apply: detectApply({ sourceUrl: url, applyUrl: e.applyUrl }),
     salary: e.salary ?? detectSalary(text) ?? undefined,
     postedAt: e.postedAt,
+    description: extractDescription(text, offer, { hasTitle: false }),
     validThrough: e.validThrough,
   }
   return { draft, dedupe: dedupeKey(offer.title, offer.company, country), text }

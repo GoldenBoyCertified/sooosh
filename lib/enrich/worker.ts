@@ -1,3 +1,4 @@
+import { keepDescription } from "@/lib/offer/description"
 import { eq, sql } from "drizzle-orm"
 import { AIError } from "@/lib/ai"
 import type { Db } from "@/lib/db"
@@ -41,7 +42,7 @@ export async function enrichPending(db: Db, limit = 10, signal?: AbortSignal): P
         const skills = [...new Set([...row.skills, ...(final.tools ?? []), ...skillsIn(item.text).filter((s) => s.category === "tool" || s.category === "tech").map((s) => s.label)])].slice(0, 20)
         await db
           .update(jobs)
-          .set({ offer: final, skills, seniority: row.seniority ?? (final.seniority && final.seniority !== "no-especificado" ? final.seniority : null), embedding: null })
+          .set({ offer: keepDescription(current, final), skills, seniority: row.seniority ?? (final.seniority && final.seniority !== "no-especificado" ? final.seniority : null), embedding: null })
           .where(eq(jobs.id, item.jobId))
         rep.improved++
       } else rep.omitted++
