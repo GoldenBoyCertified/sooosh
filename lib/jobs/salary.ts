@@ -97,5 +97,17 @@ export function formatSalary(s: Salary): string {
   const f = (n: number) => new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(n)
   const amount = s.min && s.max && s.max !== s.min ? `${f(s.min)} – ${f(s.max)}` : f((s.min ?? s.max) as number)
   const per = s.period === "mes" ? "al mes" : s.period === "año" ? "al año" : "por hora"
-  return `${s.currency} ${amount} ${per}${s.assumed ? " · moneda deducida del sitio" : ""}`
+  return `${s.currency} ${amount} ${per}`
+}
+
+/** Versión corta para una caja angosta: «COP 1,5–7,8 M/mes». */
+export function formatSalaryShort(s: Salary): string {
+  const nf = (d: number) => new Intl.NumberFormat("es-CO", { maximumFractionDigits: d })
+  const lo = s.min ?? s.max ?? 0
+  const hi = s.max ?? s.min ?? 0
+  const per = s.period === "mes" ? "mes" : s.period === "año" ? "año" : "h"
+  const millions = (n: number) => nf(1).format(n / 1_000_000)
+  const amount =
+    lo >= 1_000_000 && hi >= 1_000_000 ? (hi !== lo ? `${millions(lo)}–${millions(hi)} M` : `${millions(lo)} M`) : hi >= 10_000 && lo >= 10_000 ? (hi !== lo ? `${Math.round(lo / 1000)}–${Math.round(hi / 1000)} mil` : `${Math.round(lo / 1000)} mil`) : hi !== lo ? `${nf(0).format(lo)}–${nf(0).format(hi)}` : nf(0).format(lo)
+  return `${s.currency} ${amount}/${per}`
 }

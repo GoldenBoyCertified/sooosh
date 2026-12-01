@@ -227,7 +227,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
   }, [profileCv, offer])
 
   const covered = useMemo(() => new Set([...(fit?.covered ?? []), ...(fit?.related ?? [])].map((x) => x.toLowerCase())), [fit])
-  const facts = buildFacts({ offer, workMode: card.workMode ?? null, remoteScope: card.remoteScope ?? null, employmentType: card.employmentType ?? null, seniority: card.seniority ?? null, postedAt: null, salary: card.salary ?? null })
+  const facts = buildFacts({ offer, workMode: card.workMode ?? null, remoteScope: card.remoteScope ?? null, employmentType: card.employmentType ?? null, seniority: card.seniority ?? null, postedAt: null, salary: card.salary ?? null }, new Date(), { compact: true })
   const subtitle = [offer.company, card.locationText].filter(Boolean).join(" · ")
   const skills = card.skills.length ? card.skills : (offer.tools ?? [])
   const apply = card.apply

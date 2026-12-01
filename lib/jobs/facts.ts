@@ -1,4 +1,4 @@
-import { formatSalary, type Salary } from "./salary"
+import { formatSalary, formatSalaryShort, type Salary } from "./salary"
 import type { JobCard } from "./search"
 
 /**
@@ -48,11 +48,11 @@ export function ago(iso: string | null | undefined, now = new Date()): string | 
   return months < 12 ? `hace ${months} ${months === 1 ? "mes" : "meses"}` : null
 }
 
-export function buildFacts(job: Pick<JobCard, "offer" | "workMode" | "remoteScope" | "employmentType" | "seniority" | "postedAt"> & { salary?: Salary | null }, now = new Date()): Fact[] {
+export function buildFacts(job: Pick<JobCard, "offer" | "workMode" | "remoteScope" | "employmentType" | "seniority" | "postedAt"> & { salary?: Salary | null }, now = new Date(), opts: { /** caja angosta del detalle: sueldo corto y «moneda deducida» en la etiqueta */ compact?: boolean } = {}): Fact[] {
   const out: Fact[] = []
   const exp = yearsLabel(job.offer.yearsExperience)
   if (exp) out.push({ key: "exp", label: "Experiencia", value: exp })
-  if (job.salary && (job.salary.min || job.salary.max)) out.push({ key: "salario", label: "Salario", value: formatSalary(job.salary) })
+  if (job.salary && (job.salary.min || job.salary.max)) out.push(opts.compact ? { key: "salario", label: "Salario", value: formatSalaryShort(job.salary) } : { key: "salario", label: "Salario", value: formatSalary(job.salary) })
   if (job.workMode) out.push({ key: "modalidad", label: "Modalidad", value: MODE[job.workMode] })
   if (job.employmentType) out.push({ key: "contrato", label: "Contrato", value: job.employmentType })
   if (job.seniority && LEVEL[job.seniority]) out.push({ key: "nivel", label: "Nivel", value: LEVEL[job.seniority] })

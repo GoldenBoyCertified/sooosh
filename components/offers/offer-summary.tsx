@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils"
 import { CheckIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { buildFacts, type Fact } from "@/lib/jobs/facts"
@@ -29,9 +28,9 @@ export function OfferList({ title, items, as: Heading = "h2" }: { title: string;
 export function OfferFacts({ facts }: { facts: Fact[] }) {
   if (facts.length === 0) return null
   return (
-    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <dl className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3">
       {facts.map((f) => (
-        <div key={f.key} className={cn("flex min-w-0 flex-col gap-0.5 rounded-xl border px-3 py-2", f.key === "salario" && "col-span-2 sm:col-span-3")}>
+        <div key={f.key} className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border px-3 py-2">
           <dt className="text-xs text-muted-foreground">{f.label}</dt>
           <dd className="text-sm break-words">{f.value}</dd>
         </div>
@@ -66,7 +65,7 @@ export function OfferSkills({ skills, covered, as: Heading = "h2" }: { skills: s
 
 /** La oferta completa: cabecera, datos, habilidades y las tres listas. Con la «tarjeta» (`card`) trae ubicación, modalidad, contrato, nivel y sueldo; sin ella, solo lo que dice la estructura. */
 export function OfferSummary({ offer, card, subtitle, covered = null }: { offer: Offer; card?: OfferCard; subtitle?: string; covered?: ReadonlySet<string> | null }) {
-  const facts = buildFacts({ offer, workMode: card?.workMode ?? null, remoteScope: card?.remoteScope ?? null, employmentType: card?.employmentType ?? null, seniority: card?.seniority ?? null, postedAt: null, salary: card?.salary ?? null })
+  const facts = buildFacts({ offer, workMode: card?.workMode ?? null, remoteScope: card?.remoteScope ?? null, employmentType: card?.employmentType ?? null, seniority: card?.seniority ?? null, postedAt: null, salary: card?.salary ?? null }, new Date(), { compact: true })
   const where = [subtitle, card?.locationText].filter(Boolean).join(" · ")
   const skills = card?.skills.length ? card.skills : (offer.tools ?? [])
   return (

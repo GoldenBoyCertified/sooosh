@@ -36,7 +36,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
   const isSaved = marks.saved.includes(job.id)
   const [fit, setFit] = useState<Fit | null>(null)
   const [mailOpen, setMailOpen] = useState(false)
-  const facts = buildFacts(job)
+  const facts = buildFacts(job, new Date(), { compact: true })
   const o = job.offer
   const subtitle = [companyLine(job), job.locationText].filter(Boolean).join(" · ")
 
