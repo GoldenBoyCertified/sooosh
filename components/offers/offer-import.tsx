@@ -8,6 +8,7 @@ import { StagesTrace } from "@/components/ats/ats-stages"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
 import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { OfferCvCard } from "@/components/offers/offer-cv-card"
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { BookmarkletInstall } from "@/components/steps/step-offer"
 import { TailoredAts } from "@/components/steps/tailored-ats"
@@ -331,6 +332,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
           </div>
           <div className="hidden gap-2 md:flex">{actions}</div>
+            <OfferCvCard />
           <OfferDescription paragraphs={card.description ?? []} />
           {profile ? (
             <>

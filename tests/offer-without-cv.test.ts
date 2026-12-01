@@ -21,3 +21,13 @@ describe("la caja de subir el CV sube y lee el archivo en la misma página", () 
     expect(s).not.toContain("router.push")
   })
 })
+
+describe("el CV de la persona en la columna izquierda", () => {
+  it("es la misma tarjeta del inicio (CvFileCard), con su «x» y confirmación, y al quitarlo se borra también de la cuenta", () => {
+    const c = readFileSync("components/offers/offer-cv-card.tsx", "utf8")
+    expect(c).toContain("<CvFileCard")
+    expect(c).toContain("clearSearchProfile()")
+    expect(c).toContain("clearCv()")
+    for (const f of ["components/jobs/job-detail.tsx", "components/offers/offer-import.tsx"]) expect(readFileSync(f, "utf8")).toContain("<OfferCvCard />")
+  })
+})
