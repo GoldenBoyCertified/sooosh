@@ -85,7 +85,7 @@ export function OfferImport() {
     captureImportedFromLocation()
     // Si el favorito aisló el bloque (no cayó al respaldo de «la página» entera), no se gasta el modelo en limpiar.
     void analyze(imported.text, imported.url, false, imported.source !== "la página")
-    return () => abort.current?.abort()
+    // Sin limpieza que cancele: en desarrollo React ejecuta el efecto, lo limpia y lo vuelve a ejecutar; cancelar aquí dejaba la lectura abortada y sin reintento (se quedaba en 97 %).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la pantalla
   }, [])
 

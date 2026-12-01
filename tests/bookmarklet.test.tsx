@@ -151,6 +151,7 @@ describe("la app: instalar y recibir", () => {
     // trackOffer solo se llama dentro de `save`, que solo dispara el ícono de la cabecera
     expect(o.match(/trackOffer\(/g)).toHaveLength(1)
     expect(o).toMatch(/const save = async \(\) => \{[\s\S]*trackOffer\(/)
+    expect(o).not.toContain("return () => abort.current?.abort()") // en modo estricto cancelaba la lectura y no se reintentaba
     expect(src("lib/offer/imported.ts")).not.toContain("fetch(")
   })
 })
