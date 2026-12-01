@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
-import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { OfferDescription, OfferHeader, OfferPage, UploadCvPrompt } from "@/components/offers/offer-page"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { CuratedBadge } from "@/components/magic/curated-badge"
 import { NewBadge } from "@/components/jobs/new-badge"
@@ -130,9 +130,11 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
           <span className="min-w-0 truncate">{applyCta(apply)}</span>
         </a>
       )}
-      <Button variant="outline" className="flex-1" onClick={adapt}>
-        Adaptar mi CV
-      </Button>
+      {profile && (
+        <Button variant="outline" className="flex-1" onClick={adapt}>
+          Adaptar mi CV
+        </Button>
+      )}
     </>
   )
 
@@ -275,7 +277,9 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
             />
             {!profile.validatedAt && <p className="text-xs text-muted-foreground">Tu CV aún no está validado: valídalo desde el inicio para que este CV use los datos que confirmaste.</p>}
           </>
-        ) : null}
+        ) : (
+          <UploadCvPrompt onUpload={adapt} />
+        )}
 
           </>
         }
