@@ -5,8 +5,10 @@ import { fullHeadline } from "@/lib/cv/headline"
 export type Unit = { id: string; text: string; section: "Titular" | "Resumen" | "Experiencia" | "Educación" | "Habilidades" | "Idiomas" | "Proyectos" }
 
 const MAX_UNITS = 80
+/** Para el cálculo por reglas del encaje (sin modelo, sin costo por fragmento): en un CV largo, lo que va al final —las habilidades, y lo que la persona confirma— no puede quedar fuera por el tope de 80. Los 80 primeros conservan su identificador. */
+export const MAX_UNITS_RULES = 250
 
-export function buildUnits(cv: CV): Unit[] {
+export function buildUnits(cv: CV, max = MAX_UNITS): Unit[] {
   const out: Unit[] = []
   const add = (text: string | undefined, section: Unit["section"]) => {
     const t = text?.replace(/\s+/g, " ").trim()
@@ -26,5 +28,5 @@ export function buildUnits(cv: CV): Unit[] {
     p.technologies.forEach((t) => add(t, "Proyectos"))
     p.bullets.forEach((b) => add(b, "Proyectos"))
   }
-  return out.slice(0, MAX_UNITS)
+  return out.slice(0, max)
 }

@@ -2,7 +2,7 @@ import { containsKeys, contentKeys, streamOf } from "@/lib/keywords/lexical"
 import { fullHeadline } from "@/lib/cv/headline"
 import { fold } from "@/lib/keywords/normalize"
 import type { MatchResult } from "@/lib/match/types"
-import { buildUnits, type Unit } from "@/lib/match/units"
+import { MAX_UNITS_RULES, buildUnits, type Unit } from "@/lib/match/units"
 import type { CV } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 import { buildCvProfile, type CvProfile } from "./cv-profile"
@@ -95,7 +95,7 @@ export function computeFit(cv: CV, offer: Offer, opts: { match?: MatchResult; ju
   const now = opts.now ?? new Date()
   const op = buildOfferProfile(offer, opts.rawOfferText)
   const cp = buildCvProfile(cv, now)
-  const units = buildUnits(cv)
+  const units = buildUnits(cv, MAX_UNITS_RULES)
   const unitSkills = units.map((u) => new Set(skillsIn(u.text).map((s) => s.id)))
   const streams = units.map((u) => streamOf(u.text))
   const coverage = op.terms.map((t) => coverTerm(t, units, unitSkills, streams, opts.match))

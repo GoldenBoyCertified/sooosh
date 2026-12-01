@@ -9,6 +9,7 @@ import { CvFileCard, cvFileDetail } from "@/components/cv/cv-file-card"
 import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
@@ -21,7 +22,7 @@ import type { JudgedCriterion } from "@/lib/analysis/fit"
 import type { FitSummary } from "@/lib/jobs/fit-summary"
 import { clearSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
 import { clearCv } from "@/app/cuenta/actions"
-import { diffAdapted } from "@/lib/offer/adapt-diff"
+import { CONFIRMED_CATEGORY, diffAdapted } from "@/lib/offer/adapt-diff"
 import type { CV } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 
@@ -32,8 +33,11 @@ export type CvChoiceId = "original" | "ats"
 type Phase =
   | { k: "idle" }
   | { k: "working"; stage: number }
-  | { k: "done"; r: TailoredAts; /** la persona ya decidió qué resumen usar (o no había uno nuevo) */ confirmed: boolean; before?: FitSummary; after?: FitSummary }
+  | { k: "done"; r: TailoredAts; /** la persona ya decidió qué resumen usar (o no había uno nuevo) */ confirmed: boolean; /** habilidades que la persona confirmó que SÍ tiene y se agregaron a este CV adaptado */ added: string[]; before?: FitSummary; after?: FitSummary }
   | { k: "error"; message: string }
+type DonePhase = Extract<Phase, { k: "done" }>
+type RunOpts = { keepMine?: boolean; /** habilidades confirmadas por la persona (se suman a las ya agregadas) */ addSkills?: string[] }
+
 
 async function fitOf(cv: CV, offer: Offer): Promise<FitSummary | undefined> {
   try {
@@ -65,42 +69,66 @@ export function useOfferAdapt({ offer, offerText }: { offer: Offer; offerText: s
     [profile, offer, offerText],
   )
 
+  // El último resultado se conserva mientras se vuelve a calcular (p. ej. al confirmar habilidades), para que el panel lateral no desaparezca.
+  const [last, setLast] = useState<DonePhase | null>(null)
+
   const run = useCallback(
-    async (keepMine = false) => {
+    async (arg: boolean | RunOpts = false) => {
       if (!profile) return
+      const opts: RunOpts = typeof arg === "boolean" ? { keepMine: arg } : arg
+      const prev = last
+      const added = [...new Set([...(prev?.added ?? []), ...(opts.addSkills ?? [])])]
+      const refine = !!opts.addSkills?.length
       abort.current?.abort()
       const ctl = new AbortController()
       abort.current = ctl
       setPhase({ k: "working", stage: 0 })
-      setOpen(false)
+      if (!refine) {
+        setOpen(false)
+        setLast(null)
+      }
       try {
         const useExtras = choice === "ats"
-        const r = await tailorAtsClient(profile.cv, offer, useExtras ? profile.sourceText : undefined, useExtras ? profile.extras : undefined, ctl.signal, {
-          adaptSummary: !keepMine,
+        let input: CV = profile.cv
+        // Al agregar habilidades confirmadas se parte del CV con ellas; si la persona ya decidió su resumen, se conserva tal cual (no se vuelve a pedir uno a la IA).
+        const keepSummary = refine && !!prev?.confirmed
+        if (keepSummary) input = { ...input, summary: prev.r.cv.summary }
+        const have = new Set(input.skills.flatMap((g) => g.items).map((x) => x.toLowerCase()))
+        const extra = added.filter((x) => !have.has(x.toLowerCase()))
+        if (extra.length) input = { ...input, skills: [...input.skills, { category: CONFIRMED_CATEGORY, items: extra }] }
+        const r = await tailorAtsClient(input, offer, useExtras ? profile.sourceText : undefined, useExtras ? profile.extras : undefined, ctl.signal, {
+          adaptSummary: !opts.keepMine && !keepSummary,
           onStage: (i) => !ctl.signal.aborted && setPhase({ k: "working", stage: i }),
         })
         if (ctl.signal.aborted) return
         // Si la IA propuso un resumen nuevo, no se guarda nada hasta que la persona elija cuál usar.
-        const needsChoice = r.summary.adapted && !!r.summary.text
-        setPhase({ k: "done", r, confirmed: !needsChoice })
+        const needsChoice = r.summary.adapted && !!r.summary.text && !keepSummary
+        const done: DonePhase = { k: "done", r, confirmed: !needsChoice, added }
+        setPhase(done)
+        setLast(done)
         if (!needsChoice) save(r)
         const [before, after] = await Promise.all([fitOf(profile.cv, offer), fitOf(r.cv, offer)])
-        if (!ctl.signal.aborted) setPhase((p) => (p.k === "done" && p.r === r ? { ...p, before, after } : p))
+        if (!ctl.signal.aborted) {
+          setPhase((p) => (p.k === "done" && p.r === r ? { ...p, before, after } : p))
+          setLast((p) => (p && p.r === r ? { ...p, before, after } : p))
+        }
       } catch (e) {
         if (!ctl.signal.aborted) setPhase({ k: "error", message: (e as Error).message })
       }
     },
-    [profile, offer, choice, save],
+    [profile, offer, choice, save, last],
   )
 
   const useProposed = () => {
     if (phase.k !== "done") return
-    setPhase({ ...phase, confirmed: true })
+    const next = { ...phase, confirmed: true }
+    setPhase(next)
+    setLast(next)
     save(phase.r)
   }
 
   useEffect(() => () => abort.current?.abort(), [])
-  return { profile, optimized, choice, setChoice: setPicked, phase, run, useProposed, open, setOpen, busy: phase.k === "working" }
+  return { profile, optimized, choice, setChoice: setPicked, phase, last, run, useProposed, open, setOpen, busy: phase.k === "working" }
 }
 export type OfferAdapt = ReturnType<typeof useOfferAdapt>
 
@@ -229,13 +257,17 @@ const Chips = ({ items, variant = "secondary" }: { items: string[]; variant?: "s
 
 /** Todo lo que sabemos del CV adaptado, en un panel lateral: encaje antes y después, qué cambió, formato ATS, lectura con IA (opcional) y la descarga. */
 export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer }) {
-  const { phase, profile } = adapt
+  const { phase, last, profile } = adapt
   const [format, setFormat] = useState<AtsFormat>("pdf")
+  const [picked, setPicked] = useState<string[]>([])
   const [judged, setJudged] = useState<{ state: "idle" | "loading" | "error" | "ok"; items?: JudgedCriterion[]; message?: string }>({ state: "idle" })
-  if (phase.k !== "done" || !profile) {
+  if (!last || !profile) {
     return <Drawer open={false} onOpenChange={adapt.setOpen} swipeDirection="right" />
   }
-  const { r, confirmed, before, after } = phase
+  const updating = phase.k === "working"
+  const { r, confirmed, before, after, added } = last
+  // Lo que la oferta pide (de la taxonomía) y el CV aún no muestra: la persona decide qué SÍ ha hecho.
+  const options = (after?.confirmable ?? []).filter((x) => !added.some((a) => a.toLowerCase() === x.toLowerCase()))
   const diff = diffAdapted(profile.cv, r.cv)
   // Un resumen nuevo que BAJA el encaje no ayuda: se avisa y se recomienda dejar el de la persona.
   const worse = !confirmed && !!before && !!after && typeof before.score === "number" && typeof after.score === "number" && after.score < before.score
@@ -294,6 +326,47 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
               )}
             </Section>
             <Separator />
+
+            {(options.length > 0 || added.length > 0) && (
+              <>
+                <Section title="Confirma lo que sí has hecho">
+                  {options.length > 0 && (
+                    <>
+                      <p className="text-xs text-muted-foreground">La oferta pide esto y tu CV no lo muestra. Marca solo lo que realmente has hecho: se suma a tus habilidades en este CV adaptado. No escribimos logros por ti.</p>
+                      <ul className="flex flex-col gap-2">
+                        {options.map((x) => (
+                          <li key={x}>
+                            <label className="flex min-h-11 items-center gap-3 text-sm">
+                              <Checkbox checked={picked.includes(x)} disabled={updating} onCheckedChange={(v) => setPicked((p) => (v ? [...p, x] : p.filter((y) => y !== x)))} />
+                              <span className="min-w-0 break-words">Sí he trabajado con {x}</span>
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                      <Button
+                        className="self-start"
+                        disabled={picked.length === 0 || updating}
+                        onClick={() => {
+                          const items = picked
+                          setPicked([])
+                          void adapt.run({ addSkills: items })
+                        }}
+                      >
+                        {updating && <Spinner data-icon="inline-start" />}
+                        {updating ? "Actualizando tu CV…" : "Agregar a mi CV adaptado"}
+                      </Button>
+                    </>
+                  )}
+                  {added.length > 0 && (
+                    <>
+                      <p className="text-xs text-muted-foreground">Agregado por ti en este CV adaptado</p>
+                      <Chips items={added} />
+                    </>
+                  )}
+                </Section>
+                <Separator />
+              </>
+            )}
 
             <Section title="Qué cambiamos en tu CV">
               {diff.summary.changed ? (
@@ -384,7 +457,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
           <DrawerFooter className="flex flex-col gap-2 border-t border-border/40 p-4">
             {confirmed ? (
               <div className="flex flex-wrap items-center gap-2">
-                <DownloadButton format={format} label={label} onFormatChange={setFormat} onDownload={() => saveBlob(file.blob, file.name)} />
+                <DownloadButton format={format} label={label} downloading={updating} onFormatChange={setFormat} onDownload={() => saveBlob(file.blob, file.name)} />
                 <Button variant="outline" onClick={() => adapt.setOpen(false)}>
                   Cerrar
                 </Button>

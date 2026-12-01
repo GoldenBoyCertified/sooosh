@@ -29,3 +29,6 @@ export function diffAdapted(before: CV, after: CV): AdaptDiff {
   const a = after.summary?.trim() ?? ""
   return { skillsUp, bulletsUp: bulletsUp.slice(0, 4), summary: { before: b, after: a, changed: a !== b } }
 }
+
+/** Grupo de habilidades donde entra lo que la persona confirma que SÍ ha hecho; es suyo, no de la IA: nada se agrega sin que lo marque. */
+export const CONFIRMED_CATEGORY = "Prácticas y herramientas"
