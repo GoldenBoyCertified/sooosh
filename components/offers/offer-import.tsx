@@ -7,7 +7,7 @@ import { trackOffer } from "@/app/mis-ofertas/actions"
 import { StagesTrace } from "@/components/ats/ats-stages"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
-import { OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
 import { BookmarkletInstall } from "@/components/steps/step-offer"
 import { TailoredAts } from "@/components/steps/tailored-ats"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -265,7 +265,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
     <>
       {external && (
         <a href={external} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "flex-1" })}>
-          {applyCta(apply)}
+          <span className="min-w-0 truncate">{applyCta(apply)}</span>
         </a>
       )}
       <Button variant="outline" className="flex-1" onClick={adapt}>
@@ -323,6 +323,7 @@ function Ready({ r, source }: { r: Result; source: Source }) {
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
           </div>
           <div className="hidden gap-2 md:flex">{actions}</div>
+          <OfferDescription paragraphs={card.description ?? []} />
           {profile && (
             <>
               <TailoredAts cv={profile.cv} offer={offer} sourceText={profile.sourceText} extras={profile.extras ?? null} onGenerated={(t) => saveAtsEntry({ offer, offerText: offerToText(offer, { location: card.locationText, remoteScope: card.remoteScope }), originalCv: profile.cv, tailored: t })} />

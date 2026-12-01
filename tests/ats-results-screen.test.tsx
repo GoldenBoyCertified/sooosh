@@ -121,7 +121,7 @@ describe("6 · el botón de arriba dice «Volver al inicio»", () => {
         x
       </PageShell>,
     )
-    expect(html).toMatch(/<button[^>]*>.*Volver al inicio<\/button>/)
+    expect(html).toMatch(/<button[^>]*>.*Volver al inicio(<\/span>)?<\/button>/)
     expect(html).toMatch(/<h1 class="[^"]*sr-only[^"]*">Optimizar para ATS<\/h1>/)
   })
   it("sin texto, las demás pantallas siguen con la flecha sola y su título visible", () => {

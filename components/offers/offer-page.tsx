@@ -65,12 +65,31 @@ export function OfferPage({ header, left, right, bar, single = false }: { header
       <div className="flex flex-1 flex-col px-4 sm:px-6">
         <main className={cn("mx-auto grid w-full flex-1 grid-cols-1 gap-x-8 gap-y-6 pt-4 pb-6 md:grid-cols-5", PAGE_WIDTH.wide)}>
           <div className={cn("flex min-w-0 flex-col gap-6 md:col-span-3 md:col-start-3", single && "md:col-start-1")}>{right}</div>
-          {!single && left && <div className="flex min-w-0 flex-col gap-6 md:order-first md:sticky md:top-20 md:col-span-2 md:col-start-1 md:self-start">{left}</div>}
+          {!single && left && <div className="flex min-w-0 flex-col gap-6 md:order-first md:col-span-2 md:col-start-1 md:self-start">{left}</div>}
         </main>
         {bar && (
           <div className={cn("sticky bottom-0 mx-auto flex w-full gap-2 border-t border-border/40 bg-background py-3 md:hidden", PAGE_WIDTH.wide)}>{bar}</div>
         )}
       </div>
     </div>
+  )
+}
+
+/** La descripción de la oferta, en la caja con borde de la columna izquierda (la misma de «CV ATS para esta oferta»). */
+export function OfferDescription({ paragraphs }: { paragraphs: string[] }) {
+  if (paragraphs.length === 0) return null
+  return (
+    <section aria-labelledby="offer-description-title" className="flex flex-col gap-3 rounded-2xl border p-4">
+      <h2 id="offer-description-title" className="text-sm font-medium">
+        Descripción de la oferta
+      </h2>
+      <div className="flex flex-col gap-2">
+        {paragraphs.map((p) => (
+          <p key={p} className="text-sm text-muted-foreground">
+            {p}
+          </p>
+        ))}
+      </div>
+    </section>
   )
 }

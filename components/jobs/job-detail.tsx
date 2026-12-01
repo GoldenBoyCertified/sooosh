@@ -127,7 +127,7 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
         </Button>
       ) : external && (
         <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ className: "flex-1" })}>
-          {applyCta(apply)}
+          <span className="min-w-0 truncate">{applyCta(apply)}</span>
         </a>
       )}
       <Button variant="outline" className="flex-1" onClick={adapt}>
