@@ -1,4 +1,5 @@
 import type { CV } from "@/lib/schemas/cv"
+import type { AtsDesign } from "./design"
 import type { VerifyView } from "./verify"
 
 /**
@@ -10,6 +11,8 @@ export type LocalAtsVersion = {
   /** ISO 8601 */
   generatedAt: string
   cvStamp: string
+  /** huella del diseño (fuente, tamaño, márgenes…) con el que se generaron los archivos: si la persona cambia el diseño, esta versión ya no vale */
+  designStamp?: string
   pdf: { name: string; base64: string }
   docx: { name: string; base64: string }
   pages: number
@@ -27,8 +30,14 @@ export function cvStamp(cv: CV): string {
   return `${(h >>> 0).toString(16)}-${s.length}`
 }
 
-/** ¿La versión guardada en el navegador es la de ESTE CV? */
-export const isLocalCurrent = (v: LocalAtsVersion | null | undefined, cv: CV): v is LocalAtsVersion => !!v && v.cvStamp === cvStamp(cv)
+/** Huella del diseño: cualquier cambio de diseño cambia la huella. */
+export const designStamp = (d: AtsDesign): string => JSON.stringify([d.font, d.bodyPt, d.lineHeight, d.marginMm, d.sectionGap, d.headings, d.bullet, d.paper, d.pages, d.keepTogether, d.footer])
+
+/**
+ * ¿La versión guardada en el navegador es la de ESTE CV y de ESTE diseño? Los archivos guardados se generaron con el diseño de ese momento (1-dic-2026): si la persona cambia la fuente, el tamaño u otro ajuste, o la versión
+ * es anterior a que se guardara el diseño, ya no vale y hay que generarla de nuevo (si no, se seguiría viendo y descargando el diseño viejo).
+ */
+export const isLocalCurrent = (v: LocalAtsVersion | null | undefined, cv: CV, design: AtsDesign): v is LocalAtsVersion => !!v && v.cvStamp === cvStamp(cv) && v.designStamp === designStamp(design)
 
 /** Lee con cuidado lo que viene del almacenamiento: forma mínima o nada (un dato roto no debe romper la pantalla). */
 export function parseLocalVersion(x: unknown): LocalAtsVersion | undefined {

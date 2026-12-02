@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { ATS_STAGES, DOCX, PDF, generateAtsClient, savedAtsClient, toBlob, verifyAtsClient, type AtsBundle } from "@/lib/ats/client"
-import { cvStamp, type LocalAtsVersion } from "@/lib/ats/local-version"
+import { getDesign } from "@/lib/ats/design-store"
+import { cvStamp, designStamp, type LocalAtsVersion } from "@/lib/ats/local-version"
 import type { SavedAtsInfo } from "@/lib/ats/saved"
 import type { VerifyView } from "@/lib/ats/verify"
 import { setAtsStatus, setAtsVersion, setProfileExtras } from "@/lib/profile/search-profile"
@@ -89,7 +90,7 @@ export function useAtsGeneration({ cv, sourceText, savedExtras, cvValidatedAt, l
         previous.current = null
         setPhase({ k: "verified", bundle, view })
         // Se guarda en ESTE navegador (cualquier CV, validado o no) para mostrarla al recargar; si no cabe, no pasa nada.
-        setAtsVersion({ generatedAt: new Date().toISOString(), cvStamp: cvStamp(cv), pdf: { name: bundle.pdf.name, base64: bundle.pdf.base64 }, docx: { name: bundle.docx.name, base64: bundle.docx.base64 }, pages: bundle.pages, view })
+        setAtsVersion({ generatedAt: new Date().toISOString(), cvStamp: cvStamp(cv), designStamp: designStamp(getDesign()), pdf: { name: bundle.pdf.name, base64: bundle.pdf.base64 }, docx: { name: bundle.docx.name, base64: bundle.docx.base64 }, pages: bundle.pages, view })
         setAtsStatus({ at: new Date().toISOString(), validated: view.validated })
       } catch (e) {
         if (ctl.signal.aborted) return

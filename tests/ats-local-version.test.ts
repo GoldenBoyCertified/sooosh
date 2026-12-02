@@ -1,6 +1,7 @@
+import { DEFAULT_DESIGN } from "@/lib/ats/design"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
-import { cvStamp, isLocalCurrent, parseLocalVersion, type LocalAtsVersion } from "@/lib/ats/local-version"
+import { cvStamp, designStamp, isLocalCurrent, parseLocalVersion, type LocalAtsVersion } from "@/lib/ats/local-version"
 import { getSearchProfile, setAtsVersion, setSearchProfile, SEARCH_PROFILE_KEY } from "@/lib/profile/search-profile"
 import { cvSchema } from "@/lib/schemas/cv"
 
@@ -37,10 +38,17 @@ describe("la última versión ATS se guarda en el navegador (sirve aunque el CV 
     expect(getSearchProfile()!.atsVersion).toBeUndefined()
   })
   it("solo vale para el MISMO CV: si el CV cambia, la huella cambia y la versión se descarta", () => {
-    const v = version(mk("Ana"))
-    expect(isLocalCurrent(v, mk("Ana"))).toBe(true)
-    expect(isLocalCurrent(v, mk("Ana María"))).toBe(false)
-    expect(isLocalCurrent(undefined, mk("Ana"))).toBe(false)
+    const v = { ...version(mk("Ana")), designStamp: designStamp(DEFAULT_DESIGN) }
+    expect(isLocalCurrent(v, mk("Ana"), DEFAULT_DESIGN)).toBe(true)
+    expect(isLocalCurrent(v, mk("Ana María"), DEFAULT_DESIGN)).toBe(false)
+    expect(isLocalCurrent(undefined, mk("Ana"), DEFAULT_DESIGN)).toBe(false)
+  })
+  it("y para el MISMO diseño: cambiar la fuente, el tamaño u otro ajuste (o ser anterior a que se guardara el diseño) la descarta, para no seguir viendo el diseño viejo", () => {
+    const v = { ...version(mk("Ana")), designStamp: designStamp(DEFAULT_DESIGN) }
+    expect(isLocalCurrent(v, mk("Ana"), { ...DEFAULT_DESIGN, font: "Georgia" })).toBe(false)
+    expect(isLocalCurrent(v, mk("Ana"), { ...DEFAULT_DESIGN, bodyPt: 12 })).toBe(false)
+    expect(isLocalCurrent(v, mk("Ana"), { ...DEFAULT_DESIGN, footer: "pages" })).toBe(false)
+    expect(isLocalCurrent(version(mk("Ana")), mk("Ana"), DEFAULT_DESIGN)).toBe(false) // guardada sin huella de diseño (versión anterior)
   })
   it("un dato roto se ignora en vez de romper la pantalla", () => {
     expect(parseLocalVersion({ generatedAt: "x" })).toBeUndefined()
@@ -63,7 +71,7 @@ describe("la pantalla y el menú usan esa versión", () => {
   })
   it("el menú muestra la afinidad de la versión generada y la vista se recuerda al recargar", () => {
     const s = read("components/steps/step-profile.tsx")
-    expect(s).toContain("isLocalCurrent(saved?.atsVersion, data.cv)")
+    expect(s).toContain("isLocalCurrent(saved?.atsVersion, data.cv, design)")
     expect(s).toContain("currentVersion.view.percent")
     expect(s).toContain("sessionStorage.getItem(VIEW_KEY)")
     expect(s).toContain("localVersion={currentVersion}")

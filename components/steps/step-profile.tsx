@@ -11,6 +11,7 @@ import { ValidationFlow } from "@/components/cv/validation-flow"
 import { freezeSource, type Source } from "@/lib/cv/source"
 import { originalAtsClient, type OriginalAts } from "@/lib/ats/client"
 import { prefetchExtras } from "@/lib/ats/prefetch"
+import { useAtsDesign } from "@/lib/ats/design-store"
 import { isLocalCurrent } from "@/lib/ats/local-version"
 import { clearSearchProfile, getSearchProfile, refreshSearchProfile, setOriginalAts, setProfileValidated, setSearchProfile, useSearchProfile } from "@/lib/profile/search-profile"
 import { CvHub } from "@/components/cv/cv-hub"
@@ -85,6 +86,7 @@ export function StepProfile({
   const [atsState, setAtsState] = useState<{ id: string; v: OriginalAts | null } | null>(null)
   const atsKey = data && data.file.size > 0 ? data.file.id : ""
   const saved = useSearchProfile()
+  const design = useAtsDesign()
   const ats = atsState?.id === atsKey ? atsState.v : saved?.fileId === atsKey ? saved.originalAts : undefined
   useEffect(() => {
     if (!atsKey || !data) return
@@ -240,7 +242,7 @@ export function StepProfile({
   const readMs = meta?.totalMs ?? getSearchProfile()?.file?.readMs
   // Afinidad del archivo ORIGINAL (se mide al subirlo) y, si ya hay una versión ATS generada con este CV, la de ESA versión: el menú muestra siempre la más reciente (Juan, 30-nov-2026).
   const originalAtsFact = !atsKey ? null : ats === undefined ? undefined : ats ? { percent: ats.percent, labelText: ats.labelText, good: ats.label === "listo" || ats.label === "casi" } : null
-  const currentVersion = data && isLocalCurrent(saved?.atsVersion, data.cv) ? saved?.atsVersion : undefined
+  const currentVersion = data && isLocalCurrent(saved?.atsVersion, data.cv, design) ? saved?.atsVersion : undefined
   const fileFacts = {
     name: file?.name ?? "CV",
     detail: cvFileDetail(file ?? undefined, readMs),

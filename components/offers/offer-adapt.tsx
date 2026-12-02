@@ -17,6 +17,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { saveBlob, tailorAtsClient, type TailoredAts } from "@/lib/ats/client"
 import { ATS_FORMAT_OPTIONS, type AtsFormat } from "@/lib/ats/files"
+import { useAtsDesign } from "@/lib/ats/design-store"
 import { isLocalCurrent } from "@/lib/ats/local-version"
 import { saveAtsEntry } from "@/lib/ats/save-entry"
 import type { JudgedCriterion } from "@/lib/analysis/fit"
@@ -57,7 +58,8 @@ async function fitOf(cv: CV, offer: Offer): Promise<FitSummary | undefined> {
  */
 export function useOfferAdapt({ offer, offerText }: { offer: Offer; offerText: string }) {
   const profile = useSearchProfile()
-  const optimized = !!profile && isLocalCurrent(profile.atsVersion, profile.cv) ? profile.atsVersion! : null
+  const design = useAtsDesign()
+  const optimized = !!profile && isLocalCurrent(profile.atsVersion, profile.cv, design) ? profile.atsVersion! : null
   const [picked, setPicked] = useState<CvChoiceId | null>(null)
   // Con una versión optimizada, es la que se propone; sin ella, solo está el CV subido.
   const choice: CvChoiceId = picked === "original" || !optimized ? "original" : "ats"
