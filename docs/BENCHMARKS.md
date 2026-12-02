@@ -587,3 +587,14 @@ Ollama real (qwen2.5:7b). 50 pruebas = 10 CV reales × 5 ofertas reales (las mis
 - **Palancas (encaje medio, base 60,7):** A) sumar al resumen una frase «Experiencia en …» con los términos de la oferta que el CV YA cubre y el resumen no nombra: **+5,8** · B) titular = cargo propio afín: +0,06 (descartada) · C) anteponer un verbo neutro a los logros sin verbo (3 últimos puestos): **+2,6** · A + C: **+8,5**.
 - A se adopta como una versión MÁS del resumen («terms», sin IA, instantánea) que compite con las de la IA por su encaje medido. En el banco del resumen (1 CV × 5 ofertas): cambio medio de encaje +5,0 (solo IA) → **+8,4**; ganó en 3 de 5 y rescató la oferta donde la IA no ofrecía nada. C se ofrece como acción de la persona (aplicar a N logros), no automática.
 - Cautela: parte de la subida es de la propia definición del puntaje (la rúbrica premia nombrar las claves en el resumen). Los términos salen del CV y pasan el verificador anti-invención.
+
+## Plan de pruebas de punta a punta, repetido con la versión de resumen sin IA (1-dic-2026, `bench/adapt-e2e.test.ts`, mismas 50 pruebas)
+| | ANTES (30-nov) | AHORA | AHORA + CONFIRMA |
+|---|---|---|---|
+| Puntaje medio / mediana | 81,7 / 82 | **82,8 / 83** | 84,7 / 86 |
+| Puntaje ≥ 80 / ≥ 90 | 39 / 2 | 39 / 4 | 42 / 5 |
+| A+ / A / B / C / D | 2 / 37 / 9 / 2 / 0 | 4 / 35 / 9 / 2 / 0 | 5 / 37 / 7 / 1 / 0 |
+| Encaje medio (base 60,1) | 63,6 | **65,8** | 69,6 |
+
+- Integridad 50 / 50, formato ATS ≥ 90 % en 50 / 50, errores 0, resumen ofrecido 42 / 50; tiempo mediano 15 s.
+- **Corrección a lo anotado antes:** la versión de resumen sin IA («terms») sumó solo **+0,4 de encaje** sobre la corrida anterior (65,4 → 65,8) en las 50 pruebas. El +5,8 del diagnóstico era frente a NO tocar el resumen, y el +8,4 del banco de 5 ofertas era una muestra favorable (1 CV); sobre 10 CV, la IA ya capturaba casi lo mismo. Lo que de verdad mueve el encaje sigue siendo lo que la persona confirma (+3,8 sobre «AHORA») y, en su caso, las cifras y los verbos de acción (no medidos en este banco porque dependen de datos o de aceptación de la persona).
