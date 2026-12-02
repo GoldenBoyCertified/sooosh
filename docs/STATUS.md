@@ -1916,3 +1916,4 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ### Para revisar por Juan
 - `/ajustes` → «Personalizar diseño» (1280 y 375 px): cambiar cada ajuste y ver la hoja actualizarse; pasar de hoja; clic fuera del panel y de la hoja cierra; «Descargar» en PDF y Word.
 - (2-dic-2026, después) La vista previa en vivo ya no tiene botones de lado a lado: las hojas van una debajo de otra, grandes (al ancho disponible, hasta 56 rem), con scroll vertical; la hoja actual (la más cercana al centro) se indica con «Hoja 2 de 3», las hojas se asientan con `snap-proximity` y cada una entra con un deslizamiento corto (`whileInView`). Un clic en el espacio vacío cierra el panel.
+- (2-dic-2026, después) Márgenes: de 3 a 6 opciones (1,3 · 1,5 · 1,75 · 2 · 2,25 · 2,5 cm). Con 1,25 cm exactos el verificador medía un margen un poco menor y fallaba ATS-F6, por eso el mínimo es 1,3 cm. Una prueba recorre las seis con el verificador (sin reglas fallidas).

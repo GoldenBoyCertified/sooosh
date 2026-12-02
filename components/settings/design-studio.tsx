@@ -22,9 +22,12 @@ const LINE: SettingOption[] = [
   { value: "1.45", label: "1,45", hint: "Amplio: el máximo recomendado." },
 ]
 const MARGIN: SettingOption[] = [
+  { value: "13", label: "1,3 cm", hint: "El mínimo seguro para los lectores de ATS (piden 1,25 cm): el máximo de contenido por página." },
   { value: "15", label: "1,5 cm", hint: "Más contenido por página." },
+  { value: "17.5", label: "1,75 cm", hint: "Un poco más de aire que 1,5 cm." },
   { value: "20", label: "2 cm", hint: "El de siempre." },
-  { value: "25", label: "2,5 cm", hint: "Más aire en los bordes." },
+  { value: "22.5", label: "2,25 cm", hint: "Algo más de aire en los bordes." },
+  { value: "25", label: "2,5 cm", hint: "El máximo recomendado: más aire en los bordes." },
 ]
 const GAP: SettingOption[] = [
   { value: "compact", label: "Compacto", hint: "Poco espacio antes de cada título de sección." },

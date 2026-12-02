@@ -112,6 +112,16 @@ describe("vista previa del diseño", () => {
     expect(r.docxName).toMatch(/\.docx$/)
     expect(Buffer.from(r.docx, "base64").subarray(0, 2).toString()).toBe("PK") // un .docx es un zip
   }, 120_000)
+  it("las seis opciones de márgenes (de 1,3 a 2,5 cm) cumplen el formato ATS, incluida la regla de márgenes", async () => {
+    const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
+    expect(DESIGN_OPTIONS.marginMm).toEqual([13, 15, 17.5, 20, 22.5, 25])
+    for (const marginMm of DESIGN_OPTIONS.marginMm) {
+      const doc = buildAtsDoc(SAMPLE_CV)
+      const r = await renderPdfFit(doc, { ...DEFAULT_DESIGN, marginMm })
+      const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+      expect(rep.rules.filter((q) => q.status === "fail").map((q) => q.id), `${marginMm} mm`).toEqual([])
+    }
+  }, 240_000)
   it("las cinco fuentes del sistema (todas con serifas) cumplen el formato ATS (PDF y Word); las de Pangram Pangram se prueban en ats-local-fonts", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
     const system = DESIGN_OPTIONS.font.filter((f) => !f.startsWith("PP "))
