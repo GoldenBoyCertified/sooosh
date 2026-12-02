@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { atsFileName } from "@/lib/ats/filename"
 import { LOCAL_FONTS, hasLocalFont, localFontCss } from "@/lib/ats/local-fonts"
-import { DEFAULT_DESIGN } from "@/lib/ats/design"
+import { DEFAULT_DESIGN, DESIGN_OPTIONS } from "@/lib/ats/design"
 import { renderAtsDocx } from "@/lib/ats/docx"
 import { extractFile } from "@/lib/ats/extract"
 import { buildAtsDoc } from "@/lib/ats/model"
@@ -9,6 +9,12 @@ import { renderPdfFit } from "@/lib/ats/render"
 import { SAMPLE_CV } from "@/lib/ats/sample-cv"
 import { atsToText } from "@/lib/ats/text"
 import { combineReports, verifyAtsFile } from "@/lib/ats/verify"
+
+describe("fuentes de Pangram Pangram: la lista de Ajustes y la de archivos coinciden", () => {
+  it("cada fuente «PP …» que se ofrece tiene sus archivos registrados, y al revés", () => {
+    expect(DESIGN_OPTIONS.font.filter((f) => f.startsWith("PP ")).toSorted()).toEqual(Object.keys(LOCAL_FONTS).toSorted())
+  })
+})
 
 // Estas pruebas solo corren donde estén los archivos de `fonts/` (no se suben al repositorio: licencia).
 describe.skipIf(!Object.keys(LOCAL_FONTS).every(hasLocalFont))("fuentes de Pangram Pangram (solo en esta máquina)", () => {

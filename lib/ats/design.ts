@@ -7,7 +7,7 @@ import { z } from "zod"
  * Fuentes: solo las que el PDF puede incrustar tal cual (vienen con macOS y se incrustan en el archivo, así que se ven igual en cualquier lector); Calibri no se ofrece porque no viene en macOS ni en Linux. En el Word, si el equipo de quien lo abre no tiene la fuente, Word usa una parecida: el PDF es el que garantiza el aspecto.
  */
 export const DESIGN_OPTIONS = {
-  font: ["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter", "PP Altera Text", "PP Altera Serif", "PP Fragment Serif"],
+  font: ["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter", "PP Altera Text", "PP Altera Serif", "PP Altera Carve", "PP Altera Wedge", "PP Altera Sharpe", "PP Altera Ancient", "PP Altera Elegant", "PP Altera Sans", "PP Altera Sleek", "PP Fragment Serif", "PP Fragment Sans", "PP Fragment Glare", "PP Museum", "PP Neue Montreal", "PP Neue Corp Normal"],
   bodyPt: [10, 10.5, 11, 12],
   lineHeight: [1.2, 1.35, 1.45],
   marginMm: [15, 20, 25],
@@ -118,7 +118,7 @@ export function matchPreset(d: AtsDesign): DesignPreset | null {
   return DESIGN_PRESETS.find((p) => (Object.keys(p.design) as (keyof DesignPreset["design"])[]).every((k) => d[k] === p.design[k]) && (p.design.pages ? true : d.pages === "auto")) ?? null
 }
 
-/** Cómo describir cada fuente en pantalla. Todas tienen serifas (decisión de Juan, 1-dic-2026: se quitaron las fuentes sin serifas). */
+/** Cómo describir cada fuente en pantalla. Las del sistema tienen serifas (decisión de Juan, 1-dic-2026); el 2-dic-2026 sumó todas las de Pangram Pangram de `fonts/`, también las sans. */
 export const FONT_META: Record<AtsDesign["font"], { note: string }> = {
   "Times New Roman": { note: "Clásica y compacta; la más usada en CV." },
   Georgia: { note: "Cómoda de leer; algo más ancha." },
@@ -127,5 +127,17 @@ export const FONT_META: Record<AtsDesign["font"], { note: string }> = {
   Charter: { note: "Robusta y muy legible impresa." },
   "PP Altera Text": { note: "Pangram Pangram, serifa de texto. Solo en esta máquina." },
   "PP Altera Serif": { note: "Pangram Pangram, serifa humanista. Solo en esta máquina." },
+  "PP Altera Carve": { note: "Pangram Pangram, serifa de trazo tallado; más de titulares. Solo en esta máquina." },
+  "PP Altera Wedge": { note: "Pangram Pangram, serifa en cuña; más de titulares. Solo en esta máquina." },
+  "PP Altera Sharpe": { note: "Pangram Pangram, serifa de contraste; más de titulares. Solo en esta máquina." },
+  "PP Altera Ancient": { note: "Pangram Pangram, serifa antigua; más de titulares. Solo en esta máquina." },
+  "PP Altera Elegant": { note: "Pangram Pangram, gótica elegante sin serifas. Solo en esta máquina." },
+  "PP Altera Sans": { note: "Pangram Pangram, grotesca sin serifas. Solo en esta máquina." },
+  "PP Altera Sleek": { note: "Pangram Pangram, humanista sin serifas. Solo en esta máquina." },
   "PP Fragment Serif": { note: "Pangram Pangram, serifa con cursivas. Solo en esta máquina." },
+  "PP Fragment Sans": { note: "Pangram Pangram, sans grotesca. Solo en esta máquina." },
+  "PP Fragment Glare": { note: "Pangram Pangram, serifa expresiva; más de titulares. Solo en esta máquina." },
+  "PP Museum": { note: "Pangram Pangram, sans humanista de texto. Solo en esta máquina." },
+  "PP Neue Montreal": { note: "Pangram Pangram, grotesca neutra. Solo en esta máquina." },
+  "PP Neue Corp Normal": { note: "Pangram Pangram, geométrica corporativa. Solo en esta máquina." },
 }

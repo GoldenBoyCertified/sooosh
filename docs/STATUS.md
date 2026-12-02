@@ -1903,7 +1903,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - (2-dic-2026, después) Dos botones en «Diseño de tus CV»: «Elegir diseño» (panel inferior con carrusel de tarjetas SIN miniaturas) y «Vista previa» (panel lateral derecho con la hoja grande, «Cerrar» y «Descargar» PDF o Word; con el CV de ejemplo no se descarga). La acción `preview-set` se eliminó; `preview` devuelve también el Word.
 
 ## 2-dic-2026 — Fuentes de Pangram Pangram en el PDF
-- `PP Altera Text`, `PP Altera Serif` y `PP Fragment Serif` (de `fonts/`, fuera del repositorio) se ofrecen en «Fuente»; el PDF las incrusta (`lib/ats/local-fonts.ts`) y, si faltan los archivos, usa Times New Roman. Juan confirmó con Pangram Pangram que puede usarlas mientras no sea un producto comercial. Medido (`tests/ats-local-fonts.test.ts`, solo donde estén los archivos): el PDF usa de verdad la fuente y PDF y Word dan ≥ 90 % de formato.
+- (Ampliado el 2-dic-2026: ahora son 15, también las sans de Museum, Neue Montreal, Neue Corp, Altera y Fragment.) `PP Altera Text`, `PP Altera Serif` y `PP Fragment Serif` (de `fonts/`, fuera del repositorio) se ofrecen en «Fuente»; el PDF las incrusta (`lib/ats/local-fonts.ts`) y, si faltan los archivos, usa Times New Roman. Juan confirmó con Pangram Pangram que puede usarlas mientras no sea un producto comercial. Medido (`tests/ats-local-fonts.test.ts`, solo donde estén los archivos): el PDF usa de verdad la fuente y PDF y Word dan ≥ 90 % de formato.
 - El extractor ahora lee el nombre de las fuentes OpenType-CFF desde `/FontName`.
 ### Para revisar por Juan
 - Ajustes → Fuente → PP Altera Text / Serif / Fragment Serif → «Vista previa»: ver la hoja y descargar el PDF; el Word saldrá con otra fuente si no la tienes instalada.

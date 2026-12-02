@@ -3,22 +3,26 @@ import path from "node:path"
 
 /**
  * Fuentes de Pangram Pangram («Free for Personal Use») que viven en `fonts/` (NO se suben al repositorio, que es público: su licencia no permite repartirlas). Juan escribió a Pangram Pangram y confirmó el 2-dic-2026
- * que puede usarlas mientras la app no sea un producto comercial. Solo las que tienen serifas. Se incrustan en el PDF (Chromium guarda solo los caracteres usados, nunca el juego completo, como pide su licencia).
- * La licencia gratuita solo trae tres pesos: el «Extrabold» hace de negrita. Si los archivos no están en el disco, la fuente no se usa y se cae a Times New Roman.
+ * que puede usarlas mientras la app no sea un producto comercial. Se incrustan en el PDF (Chromium guarda solo los caracteres usados, nunca el juego completo, como pide su licencia).
+ * La licencia gratuita solo trae tres pesos: el más grueso (Extrabold, Ultrabold o Semibold) hace de negrita. Si los archivos no están en el disco, la fuente no se usa y se cae a Times New Roman.
  */
 export type LocalFontFile = { weight: 400 | 700; style?: "italic"; file: string }
 export const LOCAL_FONTS: Record<string, { dir: string; files: LocalFontFile[] }> = {
   "PP Altera Text": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraText-Regular.otf" }, { weight: 700, file: "PPAlteraText-Extrabold.otf" }] },
   "PP Altera Serif": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraSerif-Regular.otf" }, { weight: 700, file: "PPAlteraSerif-Extrabold.otf" }] },
-  "PP Fragment Serif": {
-    dir: "PP Fragment - Free for Personal Use v2.0/otf",
-    files: [
-      { weight: 400, file: "PPFragment-SerifRegular.otf" },
-      { weight: 700, file: "PPFragment-SerifExtraBold.otf" },
-      { weight: 400, style: "italic", file: "PPFragment-SerifRegularItalic.otf" },
-      { weight: 700, style: "italic", file: "PPFragment-SerifExtraBoldItalic.otf" },
-    ],
-  },
+  "PP Altera Carve": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraCarve-Regular.otf" }, { weight: 700, file: "PPAlteraCarve-Extrabold.otf" }] },
+  "PP Altera Wedge": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraWedge-Regular.otf" }, { weight: 700, file: "PPAlteraWedge-Extrabold.otf" }] },
+  "PP Altera Sharpe": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraSharpe-Regular.otf" }, { weight: 700, file: "PPAlteraSharpe-Extrabold.otf" }] },
+  "PP Altera Ancient": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraAncient-Regular.otf" }, { weight: 700, file: "PPAlteraAncient-Extrabold.otf" }] },
+  "PP Altera Elegant": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraElegant-Regular.otf" }, { weight: 700, file: "PPAlteraElegant-Extrabold.otf" }] },
+  "PP Altera Sans": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraSans-Regular.otf" }, { weight: 700, file: "PPAlteraSans-Extrabold.otf" }] },
+  "PP Altera Sleek": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraSleek-Regular.otf" }, { weight: 700, file: "PPAlteraSleek-Extrabold.otf" }] },
+  "PP Fragment Serif": { dir: "PP Fragment - Free for Personal Use v2.0/otf", files: [{ weight: 400, file: "PPFragment-SerifRegular.otf" }, { weight: 700, file: "PPFragment-SerifExtraBold.otf" }, { weight: 400, style: "italic", file: "PPFragment-SerifRegularItalic.otf" }, { weight: 700, style: "italic", file: "PPFragment-SerifExtraBoldItalic.otf" }] },
+  "PP Fragment Sans": { dir: "PP Fragment - Free for Personal Use v2.0/otf", files: [{ weight: 400, file: "PPFragment-SansRegular.otf" }, { weight: 700, file: "PPFragment-SansExtraBold.otf" }] },
+  "PP Fragment Glare": { dir: "PP Fragment - Free for Personal Use v2.0/otf", files: [{ weight: 400, file: "PPFragment-GlareRegular.otf" }, { weight: 700, file: "PPFragment-GlareExtraBold.otf" }] },
+  "PP Museum": { dir: "PP Museum - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPMuseum-Regular.otf" }, { weight: 700, file: "PPMuseum-Ultrabold.otf" }] },
+  "PP Neue Montreal": { dir: "PP Neue Montreal - Free for Personal Use v3.0/otf", files: [{ weight: 400, file: "PPNeueMontreal-Regular.otf" }, { weight: 700, file: "PPNeueMontreal-Semibold.otf" }] },
+  "PP Neue Corp Normal": { dir: "PP Neue Corp - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPNeueCorp-NormalMedium.otf" }, { weight: 700, file: "PPNeueCorp-NormalUltrabold.otf" }] },
 }
 
 const ROOT = path.join(process.cwd(), "fonts")
