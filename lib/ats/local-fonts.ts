@@ -6,7 +6,7 @@ import path from "node:path"
  * que puede usarlas mientras la app no sea un producto comercial. Se incrustan en el PDF (Chromium guarda solo los caracteres usados, nunca el juego completo, como pide su licencia).
  * La licencia gratuita solo trae tres pesos: el más grueso (Extrabold, Ultrabold o Semibold) hace de negrita. Si los archivos no están en el disco, la fuente no se usa y se cae a Times New Roman.
  */
-export type LocalFontFile = { weight: 400 | 700; style?: "italic"; file: string }
+export type LocalFontFile = { weight: 400 | 600 | 700; style?: "italic"; file: string }
 export const LOCAL_FONTS: Record<string, { dir: string; files: LocalFontFile[] }> = {
   "PP Altera Text": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraText-Regular.otf" }, { weight: 700, file: "PPAlteraText-Extrabold.otf" }] },
   "PP Altera Serif": { dir: "PP Altera - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPAlteraSerif-Regular.otf" }, { weight: 700, file: "PPAlteraSerif-Extrabold.otf" }] },
@@ -21,7 +21,7 @@ export const LOCAL_FONTS: Record<string, { dir: string; files: LocalFontFile[] }
   "PP Fragment Sans": { dir: "PP Fragment - Free for Personal Use v2.0/otf", files: [{ weight: 400, file: "PPFragment-SansRegular.otf" }, { weight: 700, file: "PPFragment-SansExtraBold.otf" }] },
   "PP Fragment Glare": { dir: "PP Fragment - Free for Personal Use v2.0/otf", files: [{ weight: 400, file: "PPFragment-GlareRegular.otf" }, { weight: 700, file: "PPFragment-GlareExtraBold.otf" }] },
   "PP Museum": { dir: "PP Museum - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPMuseum-Regular.otf" }, { weight: 700, file: "PPMuseum-Ultrabold.otf" }] },
-  "PP Neue Montreal": { dir: "PP Neue Montreal - Free for Personal Use v3.0/otf", files: [{ weight: 400, file: "PPNeueMontreal-Regular.otf" }, { weight: 700, file: "PPNeueMontreal-Semibold.otf" }] },
+  "PP Neue Montreal": { dir: "PP Neue Montreal - Free for Personal Use v3.0/otf", files: [{ weight: 400, file: "PPNeueMontreal-Regular.otf" }, { weight: 600, file: "PPNeueMontreal-Semibold.otf" }, { weight: 700, file: "PPNeueMontreal-Extrabold.otf" }] },
   "PP Neue Corp Normal": { dir: "PP Neue Corp - Free for Personal Use v1.0/otf", files: [{ weight: 400, file: "PPNeueCorp-NormalMedium.otf" }, { weight: 700, file: "PPNeueCorp-NormalUltrabold.otf" }] },
 }
 

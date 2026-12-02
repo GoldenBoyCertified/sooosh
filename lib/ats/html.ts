@@ -12,16 +12,17 @@ export const ATS_PDF = { fontFamily: DEFAULT_DESIGN.font, bodyPt: DEFAULT_DESIGN
 
 const css = (d: AtsDesign) => {
   const m = designMetrics(d)
+  const tw = d.titleWeight === "semibold" ? 600 : 700
   const fallback = "serif" // todas las fuentes ofrecidas tienen serifas
   return `
 @page { size: ${d.paper === "Letter" ? "Letter" : "A4"}; margin: ${d.marginMm}mm; }
 * { box-sizing: border-box; }
 html { color: #000; background: #fff; }
 body { margin: 0; font-family: ${d.font.includes(" ") ? `"${d.font}"` : d.font}, ${fallback}; font-size: ${m.bodyPt}pt; line-height: ${d.lineHeight}; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
-h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 2pt; font-weight: 700; }
-h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: 700; break-after: avoid; }
+h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 2pt; font-weight: ${tw}; }
+h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: ${tw}; break-after: avoid; }
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
-.head { font-weight: 700; margin-top: 7pt; break-after: avoid; }
+.head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: 5mm; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
 ${d.headerAlign === "center" ? ".top { text-align: center; }\n" : ""}

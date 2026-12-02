@@ -27,6 +27,10 @@ const ALIGN: SettingOption[] = [
   { value: "left", label: "Izquierda", hint: "Nombre, titular y contacto a la izquierda. El de siempre." },
   { value: "center", label: "Centrado", hint: "Nombre, titular y contacto centrados; el resto del CV sigue a la izquierda." },
 ]
+const WEIGHT: SettingOption[] = [
+  { value: "bold", label: "Negrita", hint: "El nombre, los títulos y los puestos en negrita. El de siempre." },
+  { value: "semibold", label: "Seminegrita", hint: "Más ligera que la negrita, solo en las fuentes que tienen ese peso (Baskerville y PP Neue Montreal); en las demás se ve igual. El Word siempre usa negrita." },
+]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
   { value: "1.35", label: "1,35", hint: "Estándar. El de siempre." },
@@ -113,6 +117,7 @@ export function DesignStudio() {
         <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
         <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />
         <SettingSelect label="Tamaño de los títulos" options={TITLES} value={d.titleSize} onValueChange={set("titleSize", (v) => v as AtsDesign["titleSize"])} />
+        <SettingSelect label="Grosor de los títulos" options={WEIGHT} value={d.titleWeight} onValueChange={set("titleWeight", (v) => v as AtsDesign["titleWeight"])} />
         <SettingSelect label="Alineación del encabezado" options={ALIGN} value={d.headerAlign} onValueChange={set("headerAlign", (v) => v as AtsDesign["headerAlign"])} />
         <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
         <SettingSelect label="Márgenes" options={MARGIN} value={String(d.marginMm)} onValueChange={set("marginMm", (v) => Number(v) as AtsDesign["marginMm"])} />

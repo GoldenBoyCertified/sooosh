@@ -135,6 +135,16 @@ describe("vista previa del diseño", () => {
     const rep2 = await verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
     expect(rep2.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
   }, 240_000)
+  it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
+    const { renderAtsHtml } = await import("@/lib/ats/html")
+    const doc = buildAtsDoc(SAMPLE_CV)
+    expect(renderAtsHtml(doc, { ...DEFAULT_DESIGN, titleWeight: "semibold" })).toContain("font-weight: 600")
+    expect(renderAtsHtml(doc, DEFAULT_DESIGN)).not.toContain("font-weight: 600")
+    const r = await renderPdfFit(doc, { ...DEFAULT_DESIGN, font: "Baskerville", titleWeight: "semibold" })
+    expect(Buffer.from(r.pdf).toString("latin1")).toMatch(/Baskerville-SemiBold/)
+    const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
+  }, 240_000)
   it("tamaños de texto (de 9 a 12 pt) y de títulos (pequeños, normales, grandes): los títulos siempre se reconocen y solo el texto por debajo de 10 pt incumple una regla (ATS-T2)", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
     expect(DESIGN_OPTIONS.bodyPt).toEqual([9, 9.5, 10, 10.5, 11, 12])
