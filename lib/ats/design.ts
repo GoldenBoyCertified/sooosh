@@ -8,7 +8,9 @@ import { z } from "zod"
  */
 export const DESIGN_OPTIONS = {
   font: ["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter", "PP Altera Text", "PP Altera Serif", "PP Altera Carve", "PP Altera Wedge", "PP Altera Sharpe", "PP Altera Ancient", "PP Altera Elegant", "PP Altera Sans", "PP Altera Sleek", "PP Fragment Serif", "PP Fragment Sans", "PP Fragment Glare", "PP Museum", "PP Neue Montreal", "PP Neue Corp Normal"],
-  bodyPt: [10, 10.5, 11, 12],
+  bodyPt: [9, 9.5, 10, 10.5, 11, 12],
+  /** tamaño de los títulos (el nombre y los títulos de sección) respecto al texto */
+  titleSize: ["small", "normal", "large"],
   lineHeight: [1.2, 1.35, 1.45],
   marginMm: [13, 15, 17.5, 20, 22.5, 25],
   sectionGap: ["compact", "normal", "airy"],
@@ -23,7 +25,8 @@ export const DESIGN_OPTIONS = {
 
 export const atsDesignSchema = z.object({
   font: z.enum(DESIGN_OPTIONS.font),
-  bodyPt: z.union([z.literal(10), z.literal(10.5), z.literal(11), z.literal(12)]),
+  bodyPt: z.union([z.literal(9), z.literal(9.5), z.literal(10), z.literal(10.5), z.literal(11), z.literal(12)]),
+  titleSize: z.enum(DESIGN_OPTIONS.titleSize),
   lineHeight: z.union([z.literal(1.2), z.literal(1.35), z.literal(1.45)]),
   marginMm: z.union([z.literal(13), z.literal(15), z.literal(17.5), z.literal(20), z.literal(22.5), z.literal(25)]),
   sectionGap: z.enum(DESIGN_OPTIONS.sectionGap),
@@ -38,7 +41,7 @@ export const atsDesignSchema = z.object({
 export type AtsDesign = z.infer<typeof atsDesignSchema>
 
 /** El diseño por defecto: Times New Roman 11 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4 (solo fuentes con serifas desde el 1-dic-2026; antes Arial 10,5 pt). */
-export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" }
+export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal" }
 
 /** Lee un diseño venido de fuera (navegador, petición): lo que no sea válido vuelve al valor por defecto, campo por campo. */
 export function parseDesign(raw: unknown): AtsDesign {
@@ -60,11 +63,13 @@ export const paperForCountry = (country?: string | null): AtsDesign["paper"] => 
 
 /** Derivados del diseño que usan el PDF y el Word (un solo sitio para que no se desalineen). */
 export function designMetrics(d: AtsDesign) {
+  const title = { small: { name: 3.5, heading: 1 }, normal: { name: 5.5, heading: 1.5 }, large: { name: 7.5, heading: 2.5 } }[d.titleSize]
   const gap = { compact: { pt: 10, twips: 200 }, normal: { pt: 14, twips: 280 }, airy: { pt: 20, twips: 400 } }[d.sectionGap]
   return {
     bodyPt: d.bodyPt,
-    namePt: d.bodyPt + 5.5, // 16 pt con 10,5
-    headingPt: d.bodyPt + 1.5, // 12 pt con 10,5
+    // Normal: 16 pt el nombre y 12 pt los títulos con 10,5. Los títulos de sección siempre quedan ≥ 1 pt sobre el texto (así los lectores los reconocen como títulos).
+    namePt: d.bodyPt + title.name,
+    headingPt: d.bodyPt + title.heading,
     gapPt: gap.pt,
     gapTwips: gap.twips,
     lineWord: Math.round(200 * d.lineHeight), // 270 con 1,35: lo que ya usaba el Word

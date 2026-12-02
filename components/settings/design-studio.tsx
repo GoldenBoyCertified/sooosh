@@ -11,10 +11,17 @@ import { getDesign, resetDesign, setDesign, setPaperAuto, useAtsDesign, usePaper
 
 const FONT: SettingOption[] = DESIGN_OPTIONS.font.map((f) => ({ value: f, label: f, hint: FONT_META[f].note }))
 const SIZE: SettingOption[] = [
+  { value: "9", label: "9 pt", hint: "Muy pequeño: cabe mucho más, pero por debajo de 10 pt algunos lectores de ATS lo leen como texto encogido y baja la afinidad." },
+  { value: "9.5", label: "9,5 pt", hint: "Pequeño: cabe más, pero por debajo de 10 pt baja la afinidad ATS." },
   { value: "10", label: "10 pt", hint: "Compacto: cabe más en la página. Es el mínimo recomendado." },
   { value: "10.5", label: "10,5 pt", hint: "El de siempre." },
   { value: "11", label: "11 pt", hint: "Cómodo de leer." },
   { value: "12", label: "12 pt", hint: "Amplio: ocupa más páginas." },
+]
+const TITLES: SettingOption[] = [
+  { value: "small", label: "Pequeños", hint: "El nombre y los títulos de sección, más discretos." },
+  { value: "normal", label: "Normales", hint: "El de siempre." },
+  { value: "large", label: "Grandes", hint: "El nombre y los títulos, más destacados." },
 ]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
@@ -101,6 +108,7 @@ export function DesignStudio() {
             <div className="flex flex-col gap-2">
         <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
         <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />
+        <SettingSelect label="Tamaño de los títulos" options={TITLES} value={d.titleSize} onValueChange={set("titleSize", (v) => v as AtsDesign["titleSize"])} />
         <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
         <SettingSelect label="Márgenes" options={MARGIN} value={String(d.marginMm)} onValueChange={set("marginMm", (v) => Number(v) as AtsDesign["marginMm"])} />
         <SettingSelect label="Espacio entre secciones" options={GAP} value={d.sectionGap} onValueChange={set("sectionGap", (v) => v as AtsDesign["sectionGap"])} />
