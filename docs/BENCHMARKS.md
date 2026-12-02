@@ -562,3 +562,22 @@ Modelo `qwen2.5:7b-instruct`, Ollama real. 15 pares CV–oferta (5 CV de diseño
 - 17 diseños (cada opción sola + 2 combinaciones extremas) generados en PDF y Word y verificados con las reglas ATS. **Formato 93–97 % en todos**; el único fallo propio del diseño es **ATS-F6** (1–2 páginas) cuando el CV es largo: con el diseño de siempre este CV ocupa 3 páginas; con la combinación compacta (10 pt, 1,2, márgenes de 1,5 cm, Times) cabe en 2 y cumple todo.
 - Defectos que la matriz encontró y se corrigieron (con prueba): (1) Times New Roman fallaba ATS-T1 porque el PDF nombra la fuente «TimesNewRomanPSMT» y se contaba como dos familias; (2) la viñeta «–» fallaba ATS-F3 porque el texto esperado traía siempre «•»; (3) las ligaduras de Georgia («fi», «fl») se extraen como un solo carácter: se apagan (`font-variant-ligatures: none`); (4) una palabra con guion que la hoja parte entre dos líneas («Development-» / «30%») se leía como contenido nuevo (ATS-I1): se une antes de comprobar.
 - Calibri no se ofrece: no viene en macOS ni en Linux y el PDF la sustituiría.
+
+## Plan de pruebas de la adaptación de punta a punta (1-dic-2026, `bench/adapt-e2e.test.ts`)
+Ollama real (qwen2.5:7b). 50 pruebas = 10 CV reales × 5 ofertas reales (las mismas del banco del 30-nov). Cada prueba corre tres escenarios sobre el mismo CV y oferta: **ANTES** (motor del 30-nov: orden por palabras + una sola versión del resumen siempre aplicada), **AHORA** (motor actual vía la ruta real `/api/ats`: orden por palabras + significado, resumen probado, PDF y Word reales verificados) y **AHORA + CONFIRMA** (cota superior: la persona confirma TODAS las habilidades de la oferta que su CV no muestra). Puntaje por prueba: 0 si algo se inventó o se perdió; si no, 50 % formato ATS + 50 % encaje (`computeFit`). Clasificación: A+ ≥ 90 · A 80–89 · B 70–79 · C 60–69 · D < 60.
+
+| | ANTES | AHORA | AHORA + CONFIRMA |
+|---|---|---|---|
+| Puntaje medio / mediana | 81,6 / 82 | **82,6 / 83** | 84,5 / 86 |
+| p10 / p25 / p75 / p90 | 74 / 78 / 84 / 87 | 76 / 81 / 85 / 87 | 77 / 83 / 88 / 89 |
+| Puntaje ≥ 80 | 37 / 50 (74 %) | **39 / 50 (78 %)** | 42 / 50 (84 %) |
+| Puntaje ≥ 90 | 3 / 50 | 3 / 50 | 3 / 50 |
+| Clasificación A+ / A / B / C / D | 3 / 34 / 11 / 2 / 0 | 3 / 36 / 9 / 2 / 0 | 3 / 39 / 7 / 1 / 0 |
+| Encaje medio (base del CV: 60,1) | 63,3 | **65,4** | 69,3 |
+| Encaje mediana / p90 | 64 / 73 | 66 / 74 | 71 / 77 |
+
+- Integridad (nada inventado ni perdido): **50 / 50** antes y ahora. Formato ATS ≥ 90 %: 50 / 50. Resumen ofrecido ahora: 40 / 50 (en los otros 10 ninguna versión mejoró el encaje y se dejó el de la persona). Errores: 0.
+- Por tipo de CV (antes → ahora): diseño 81,5 → 82,5; adyacente 81,9 → 82,8. Por oferta: Product 81,5 → 82,3; UX 82,0 → 82,7; UI 81,1 → 82,8.
+- Tiempo por adaptación (mediana): 17 s, medido con la máquina ocupada con otras tareas (el paso del resumen prueba 2 versiones; antes una sola llamada).
+- **Primera corrida (44 / 50 de integridad):** las 6 pruebas que fallaron traían un resumen con «años de experiencia»; la comprobación independiente del banco usaba una fecha fija (30-nov) y el motor el reloj real. Con la comprobación en el mismo día, 50 / 50. No se probó que esa fuera la causa única de las 6; se repitió la corrida completa y no volvió a ocurrir.
+- Lectura: el límite del puntaje sigue siendo el **encaje** (el motor no agrega nada que el CV no diga); lo que más sube es lo que la persona confirma (+4 de encaje). No se midió aquí «logros con cifras» (necesita datos reales de la persona).
