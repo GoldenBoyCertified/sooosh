@@ -124,7 +124,6 @@ export function DesignPreviewLayer({ open, onClose }: { open: boolean; onClose: 
               Hoja {at} de {pages}
             </Badge>
             {pending && <Spinner aria-label="Actualizando la hoja" />}
-            <span className="text-xs text-muted-foreground">CV de ejemplo</span>
           </div>
         )}
       </div>
