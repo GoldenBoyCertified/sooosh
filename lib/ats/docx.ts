@@ -9,14 +9,15 @@ import type { AtsDoc } from "./model"
 export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): Promise<Buffer> {
   const m = designMetrics(design)
   const FONT = design.font
+  const HEAD_ALIGN = design.headerAlign === "center" ? AlignmentType.CENTER : AlignmentType.LEFT
   const BODY = Math.round(m.bodyPt * 2) // medios puntos
   const NAME = Math.round(m.namePt * 2)
   const HEAD = Math.round(m.headingPt * 2)
   const run = (text: string, o: { bold?: boolean; size?: number } = {}) => new TextRun({ text, bold: o.bold, size: o.size ?? BODY, font: FONT, color: "000000" })
   const body: Paragraph[] = [
-    new Paragraph({ spacing: { after: 40 }, children: [run(doc.name, { bold: true, size: NAME })] }),
-    ...(doc.headline ? [new Paragraph({ children: [run(doc.headline)] })] : []),
-    ...(doc.contact ? [new Paragraph({ children: [run(doc.contact)] })] : []),
+    new Paragraph({ spacing: { after: 40 }, alignment: HEAD_ALIGN, children: [run(doc.name, { bold: true, size: NAME })] }),
+    ...(doc.headline ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.headline)] })] : []),
+    ...(doc.contact ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.contact)] })] : []),
   ]
   for (const s of doc.sections) {
     body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [run(s.title, { bold: true, size: HEAD })] }))

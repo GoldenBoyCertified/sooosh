@@ -82,7 +82,8 @@ describe("vista previa del diseño", () => {
     expect(studio).toContain("data-[side=left]:sm:max-w-none") // el panel de shadcn limita su ancho a max-w-sm: ocupa toda la pantalla para que la hoja tenga sitio
     expect(studio).toContain("md:w-96") // angosto
     const layer = readFileSync("components/settings/design-preview-layer.tsx", "utf8")
-    expect(layer).toContain("designPreviewClient(")
+    expect(layer).toContain("designPreviewClient(null") // la vista previa nunca usa los datos de la persona
+    expect(layer).not.toContain("useSearchProfile")
     expect(layer).not.toContain("Hoja anterior") // sin botones de lado a lado: se pasa de hoja con el scroll vertical
     expect(layer).not.toContain("Hoja siguiente")
     expect(layer).toContain("overflow-y-auto") // scroll vertical
@@ -121,6 +122,18 @@ describe("vista previa del diseño", () => {
       const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
       expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id), `${marginMm} mm`).toEqual([])
     }
+  }, 240_000)
+  it("el encabezado centrado: PDF y Word lo centran, el cuerpo sigue a la izquierda y ninguna regla falla", async () => {
+    const { renderAtsHtml } = await import("@/lib/ats/html")
+    const doc = buildAtsDoc(SAMPLE_CV)
+    expect(renderAtsHtml(doc, { ...DEFAULT_DESIGN, headerAlign: "center" })).toContain(".top { text-align: center; }")
+    expect(renderAtsHtml(doc, DEFAULT_DESIGN)).not.toContain("text-align: center")
+    const r = await renderPdfFit(doc, { ...DEFAULT_DESIGN, headerAlign: "center" })
+    const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
+    const docx = await renderAtsDocx(doc, { ...DEFAULT_DESIGN, headerAlign: "center" })
+    const rep2 = await verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    expect(rep2.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
   }, 240_000)
   it("tamaños de texto (de 9 a 12 pt) y de títulos (pequeños, normales, grandes): los títulos siempre se reconocen y solo el texto por debajo de 10 pt incumple una regla (ATS-T2)", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")

@@ -23,6 +23,10 @@ const TITLES: SettingOption[] = [
   { value: "normal", label: "Normales", hint: "El de siempre." },
   { value: "large", label: "Grandes", hint: "El nombre y los títulos, más destacados." },
 ]
+const ALIGN: SettingOption[] = [
+  { value: "left", label: "Izquierda", hint: "Nombre, titular y contacto a la izquierda. El de siempre." },
+  { value: "center", label: "Centrado", hint: "Nombre, titular y contacto centrados; el resto del CV sigue a la izquierda." },
+]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
   { value: "1.35", label: "1,35", hint: "Estándar. El de siempre." },
@@ -92,7 +96,7 @@ export function DesignStudio() {
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
             <SheetHeader className="flex flex-col gap-1 p-0">
               <SheetTitle>Personalizar diseño</SheetTitle>
-              <SheetDescription>Cada cambio se ve al instante en la hoja. Se aplica al PDF y al Word de todos tus CV.</SheetDescription>
+              <SheetDescription>Cada cambio se ve al instante en una hoja de ejemplo (en inglés, no es tu CV). Se aplica al PDF y al Word de todos tus CV.</SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-2">
               <SettingSelect
@@ -109,6 +113,7 @@ export function DesignStudio() {
         <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
         <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />
         <SettingSelect label="Tamaño de los títulos" options={TITLES} value={d.titleSize} onValueChange={set("titleSize", (v) => v as AtsDesign["titleSize"])} />
+        <SettingSelect label="Alineación del encabezado" options={ALIGN} value={d.headerAlign} onValueChange={set("headerAlign", (v) => v as AtsDesign["headerAlign"])} />
         <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
         <SettingSelect label="Márgenes" options={MARGIN} value={String(d.marginMm)} onValueChange={set("marginMm", (v) => Number(v) as AtsDesign["marginMm"])} />
         <SettingSelect label="Espacio entre secciones" options={GAP} value={d.sectionGap} onValueChange={set("sectionGap", (v) => v as AtsDesign["sectionGap"])} />

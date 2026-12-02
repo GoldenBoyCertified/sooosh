@@ -24,6 +24,7 @@ p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: 700; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: 5mm; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
+${d.headerAlign === "center" ? ".top { text-align: center; }\n" : ""}
 .entry { break-inside: avoid; }
 `
 }
@@ -39,6 +40,6 @@ export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): 
   const body = doc.sections
     .map((s) => `<section><h2>${esc(s.title)}</h2>${s.blocks.map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b))).join("")}</section>`)
     .join("")
-  const top = `<h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}`
+  const top = `<div class="top"><h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}</div>`
   return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${css(design)}</style></head><body><main>${top}${body}</main></body></html>`
 }

@@ -7,9 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
 import { designPreviewClient, type DesignPreview } from "@/lib/ats/client"
 import { useAtsDesign } from "@/lib/ats/design-store"
-import { cvStamp } from "@/lib/ats/local-version"
 import { MOTION } from "@/lib/motion"
-import { useSearchProfile } from "@/lib/profile/search-profile"
 
 /**
  * Vista previa EN VIVO (Juan, 2-dic-2026): solo las hojas (sin barra de desplazamiento y con las esquinas muy redondeadas), sin panel, borde ni fondo, UNA DEBAJO DE OTRA y GRANDES (al ancho disponible, hasta 56 rem): se ve cada hoja de cerca y, para ver el resto de una hoja o la siguiente, se
@@ -19,8 +17,7 @@ import { useSearchProfile } from "@/lib/profile/search-profile"
  */
 export function DesignPreviewLayer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const design = useAtsDesign()
-  const cv = useSearchProfile()?.cv ?? null
-  const key = JSON.stringify([design, cv ? cvStamp(cv) : "ejemplo"])
+  const key = JSON.stringify(design) // la vista previa SIEMPRE usa el CV de ejemplo en inglés (Juan, 2-dic-2026): nunca muestra los datos de la persona
   const [last, setLast] = useState<{ key: string; preview: DesignPreview } | null>(null)
   const [error, setError] = useState("")
   const [current, setCurrent] = useState(1)
@@ -32,7 +29,7 @@ export function DesignPreviewLayer({ open, onClose }: { open: boolean; onClose: 
     if (!open) return
     const ctl = new AbortController()
     const t = setTimeout(() => {
-      designPreviewClient(cv, ctl.signal)
+      designPreviewClient(null, ctl.signal)
         .then((p) => {
           if (ctl.signal.aborted) return
           setLast({ key, preview: p })
@@ -127,7 +124,7 @@ export function DesignPreviewLayer({ open, onClose }: { open: boolean; onClose: 
               Hoja {at} de {pages}
             </Badge>
             {pending && <Spinner aria-label="Actualizando la hoja" />}
-            {(shown.sample || !cv) && <span className="text-xs text-muted-foreground">CV de ejemplo</span>}
+            <span className="text-xs text-muted-foreground">CV de ejemplo</span>
           </div>
         )}
       </div>
