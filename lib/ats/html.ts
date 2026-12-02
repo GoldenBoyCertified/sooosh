@@ -24,6 +24,7 @@ p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: 700; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: 5mm; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
+.entry { break-inside: avoid; }
 `
 }
 
@@ -33,13 +34,10 @@ function contactHtml(contact: string): string {
 }
 
 export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): string {
+  const block = (b: Extract<AtsDoc["sections"][number]["blocks"][number], { kind: "entry" }>) =>
+    `<p class="head">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}`
   const body = doc.sections
-    .map(
-      (s) =>
-        `<section><h2>${esc(s.title)}</h2>${s.blocks
-          .map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : `<p class="head">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}`))
-          .join("")}</section>`,
-    )
+    .map((s) => `<section><h2>${esc(s.title)}</h2>${s.blocks.map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b))).join("")}</section>`)
     .join("")
   const top = `<h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}`
   return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${css(design)}</style></head><body><main>${top}${body}</main></body></html>`

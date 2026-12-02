@@ -1,4 +1,4 @@
-import { AlignmentType, Document, HeadingLevel, LevelFormat, Packer, Paragraph, TextRun } from "docx"
+import { AlignmentType, Document, Footer, HeadingLevel, LevelFormat, Packer, PageNumber, Paragraph, TextRun } from "docx"
 import { DEFAULT_DESIGN, designMetrics, type AtsDesign } from "./design"
 import type { AtsDoc } from "./model"
 
@@ -25,9 +25,12 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
         body.push(new Paragraph({ children: [run(b.text)] }))
         continue
       }
-      body.push(new Paragraph({ keepNext: true, spacing: { before: 120 }, children: [run(b.head, { bold: true })] }))
-      for (const l of b.lines) body.push(new Paragraph({ children: [run(l)] }))
-      for (const x of b.bullets) body.push(new Paragraph({ numbering: { reference: "vinetas", level: 0 }, children: [run(x)] }))
+      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, children: [run(b.head, { bold: true })] }))
+      // «No partir un puesto entre dos hojas»: cada párrafo se queda con el siguiente (menos el último del puesto).
+      const rest = b.lines.length + b.bullets.length
+      let n = 0
+      for (const l of b.lines) body.push(new Paragraph({ keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, children: [run(l)] }))
+      for (const x of b.bullets) body.push(new Paragraph({ keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, numbering: { reference: "vinetas", level: 0 }, children: [run(x)] }))
     }
   }
   const file = new Document({
@@ -38,7 +41,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
       paragraphStyles: [{ id: "Heading1", name: "heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: HEAD, bold: true, color: "000000" }, paragraph: { spacing: { before: m.gapTwips, after: 100 }, keepNext: true, outlineLevel: 0 } }],
     },
     numbering: { config: [{ reference: "vinetas", levels: [{ level: 0, format: LevelFormat.BULLET, text: design.bullet, alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 260 } } } }] }] },
-    sections: [{ properties: { page: { size: { width: m.page.widthTwips, height: m.page.heightTwips }, margin: { top: m.marginTwips, bottom: m.marginTwips, left: m.marginTwips, right: m.marginTwips } } }, children: body }],
+    sections: [{ properties: { page: { size: { width: m.page.widthTwips, height: m.page.heightTwips }, margin: { top: m.marginTwips, bottom: m.marginTwips, left: m.marginTwips, right: m.marginTwips } } }, children: body, ...(design.footer === "pages" ? { footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [doc.lang === "en" ? "Page " : "Página ", PageNumber.CURRENT, doc.lang === "en" ? " of " : " de ", PageNumber.TOTAL_PAGES], font: FONT, size: 20, color: "000000" })] })] }) } } : {}) }],
   })
   return Packer.toBuffer(file)
 }

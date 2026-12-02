@@ -60,7 +60,7 @@ describe("guardado de la versión: el servidor la arma, la guarda y no guarda ar
     expect(route).toContain('body?.action === "saved" || body?.action === "render-saved"')
     expect(route).toContain("Tu sesión terminó. Vuelve a entrar.")
     expect(route).toContain("savedInfo(found.version)")
-    expect(route).toContain("renderAtsPdf(found.version.doc, design), renderAtsDocx(found.version.doc, design)")
+    expect(route).toContain("renderAtsFiles(found.version.doc, design)")
   })
   it("al entrar, la pantalla pregunta por la versión guardada y solo la muestra si es la del CV actual; si no, empieza en reposo", () => {
     expect(hook).toContain('cvValidatedAt ? { k: "restoring" } : { k: "idle" }')

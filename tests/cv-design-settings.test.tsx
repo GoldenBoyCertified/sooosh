@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { DEFAULT_DESIGN } from "@/lib/ats/design"
-import { DESIGN_KEY, getDesign, resetDesign, setDesign } from "@/lib/ats/design-store"
+import { COUNTRY_KEY, DESIGN_KEY, PAPER_AUTO_KEY, getDesign, resetDesign, setDesign, setPaperAuto } from "@/lib/ats/design-store"
 
 const store = new Map<string, string>()
 beforeEach(() => {
@@ -14,9 +14,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe("diseño de los CV: ajustes", () => {
-  it("la sección muestra los 8 ajustes y vuelve al diseño de siempre", () => {
+  it("la sección muestra los 11 ajustes y vuelve al diseño de siempre", () => {
     const html = renderToStaticMarkup(<CvDesignSettings />)
-    for (const l of ["Fuente", "Tamaño del texto", "Interlineado", "Márgenes", "Espacio entre secciones", "Títulos de sección", "Viñetas", "Tamaño de hoja"]) expect(html).toContain(l)
+    for (const l of ["Fuente", "Tamaño del texto", "Interlineado", "Márgenes", "Espacio entre secciones", "Títulos de sección", "Viñetas", "Tamaño de hoja", "Número de hojas", "No partir un puesto entre hojas", "Pie de página"]) expect(html).toContain(l)
     expect(html).toContain("Volver al diseño de siempre")
   })
   it("se guarda al elegir, se valida campo por campo y se puede restablecer", () => {
@@ -28,11 +28,22 @@ describe("diseño de los CV: ajustes", () => {
     resetDesign()
     expect(getDesign()).toEqual(DEFAULT_DESIGN)
   })
+  it("«Según tu país» resuelve el tamaño de hoja con el país del perfil, antes de pedir cualquier archivo", () => {
+    store.set(COUNTRY_KEY, "MX")
+    setPaperAuto(true)
+    expect(store.get(PAPER_AUTO_KEY)).toBe("1")
+    expect(getDesign().paper).toBe("Letter")
+    store.set(COUNTRY_KEY, "ES")
+    expect(getDesign().paper).toBe("A4")
+    setPaperAuto(false)
+    store.set(COUNTRY_KEY, "MX")
+    expect(getDesign().paper).toBe("A4") // elegido a mano: A4 manda
+  })
   it("todas las pantallas que generan o descargan un CV mandan el diseño elegido", () => {
     const c = readFileSync("lib/ats/client.ts", "utf8")
     expect(c.match(/design: getDesign\(\)/g)?.length).toBeGreaterThanOrEqual(4) // generate, tailor, verify, render-saved
     const r = readFileSync("app/api/ats/route.ts", "utf8")
     expect(r).toContain("parseDesign(")
-    expect(readFileSync("app/ajustes/page.tsx", "utf8")).toContain("<CvDesignSettings />")
+    expect(readFileSync("app/ajustes/page.tsx", "utf8")).toContain("<CvDesignSettings country={profile.country} />")
   })
 })

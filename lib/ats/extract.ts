@@ -52,6 +52,9 @@ export type Extraction = {
   boldKnown: boolean
 }
 
+/** «Página 1 de 2» / «Page 1 of 2»: el pie opcional de la app. */
+export const PAGE_FOOTER = /^(p[aá]gina|page)\s+\d+\s+(de|of)\s+\d+$/i
+
 export const familyOf = (baseFont: string): string =>
   baseFont
     .replace(/^[A-Z]{6}\+/, "")
@@ -115,6 +118,8 @@ export async function extractPdf(buf: Buffer): Promise<Extraction> {
         }
         text += it.s
       })
+      // El pie «Página X de Y» que pone la app no es contenido del CV: no cuenta para el texto, el tamaño ni los márgenes.
+      if (PAGE_FOOTER.test(text.replace(/\s+/g, " ").trim())) continue
       const main = row.reduce((a, b) => (b.s.length > a.s.length ? b : a))
       for (const it of row) {
         sizeChars.set(round(it.h), (sizeChars.get(round(it.h)) ?? 0) + it.s.length)
@@ -219,7 +224,7 @@ export function extractDocx(buf: Buffer): Extraction {
     return Number.isFinite(v) ? v / 567 : null
   }
   const sizes = [...sizeChars.keys()]
-  const hf = [...zip.entries()].filter(([n]) => /^word\/(header|footer)\d*\.xml$/.test(n)).flatMap(([, b]) => [...b.toString("utf8").matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map((t) => unxml(t[1]).trim()).filter(Boolean))
+  const hf = [...zip.entries()].filter(([n]) => /^word\/(header|footer)\d*\.xml$/.test(n)).flatMap(([, b]) => [...b.toString("utf8").matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map((t) => unxml(t[1]).trim()).filter(Boolean).filter((t) => !/^(p[aá]gina|page|de|of|\d+)$/i.test(t.trim())))
   const colors = [...all.matchAll(/<w:color w:val="([0-9A-Fa-f]{6}|auto)"/g)].map((m) => m[1].toLowerCase()).concat([...all.matchAll(/<w:shd [^>]*w:fill="([0-9A-Fa-f]{6}|auto)"/g)].map((m) => `fill:${m[1].toLowerCase()}`), /<w:highlight\b/.test(all) ? ["highlight"] : [])
   const h1 = styles.match(/<w:style\b[^>]*w:styleId="Heading1"[\s\S]*?<\/w:style>/)?.[0] ?? ""
 

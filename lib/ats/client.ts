@@ -215,6 +215,8 @@ export type TailoredAts = {
   /** el resumen: `adapted` si lo reescribió la IA local para esta oferta; `hits` = lo que pide la oferta y ya dice el resumen; `reason` si se pidió y no se pudo */
   summary: { adapted: boolean; text: string | null; reason: string | null; hits: string[]; /** encaje del CV con su resumen y con el propuesto, y las versiones probadas (`score` null = no pasó la verificación) */ baseline?: number; score?: number | null; tried?: { mode: "terms" | "rewrite" | "facts"; score: number | null }[] }
   pages: number
+  /** cómo quedó la paginación (cuántas hojas, qué se pidió y si cupo) */
+  layout?: { pages: number; target: "auto" | "one" | "two"; fitted: boolean; compacted: boolean }
   pdf: { blob: Blob; name: string; base64: string }
   docx: { blob: Blob; name: string; base64: string }
 }
@@ -242,5 +244,5 @@ export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string
     if (!res.ok) throw new Error(String(j.error ?? "No se pudo crear el CV para esta oferta."))
   }
   const file = (b64: unknown, name: unknown, type: string) => ({ blob: toBlob(String(b64), type), name: String(name), base64: String(b64) })
-  return { cv: j.cv as CV, percent: j.percent as number, label: j.label as TailoredAts["label"], labelText: j.labelText as string, meets90: !!j.meets90, coverage: j.coverage as number, moved: j.moved as TailoredAts["moved"], summary: (j.summary as TailoredAts["summary"]) ?? { adapted: false, text: null, reason: null, hits: [] }, pages: Number(j.pages) || 1, pdf: file(j.pdf, j.pdfName, PDF), docx: file(j.docx, j.docxName, DOCX) }
+  return { cv: j.cv as CV, percent: j.percent as number, label: j.label as TailoredAts["label"], labelText: j.labelText as string, meets90: !!j.meets90, coverage: j.coverage as number, moved: j.moved as TailoredAts["moved"], summary: (j.summary as TailoredAts["summary"]) ?? { adapted: false, text: null, reason: null, hits: [] }, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], pdf: file(j.pdf, j.pdfName, PDF), docx: file(j.docx, j.docxName, DOCX) }
 }

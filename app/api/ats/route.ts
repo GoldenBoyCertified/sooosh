@@ -1,6 +1,5 @@
 import path from "node:path"
 import { NextResponse } from "next/server"
-import { renderAtsDocx } from "@/lib/ats/docx"
 import { atsFileName } from "@/lib/ats/filename"
 import { extractExtras, atsExtrasSchema, regroundExtras, EMPTY_EXTRAS, type AtsExtras } from "@/lib/ats/enrich"
 import { parseDesign, type AtsDesign } from "@/lib/ats/design"
@@ -10,7 +9,7 @@ import { detectLang } from "@/lib/ats/lang"
 import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
 import { buildAtsDoc, withExtras } from "@/lib/ats/model"
-import { renderAtsPdf } from "@/lib/ats/pdf"
+import { renderAtsFiles } from "@/lib/ats/render"
 import { atsToText } from "@/lib/ats/text"
 import { combineReports, verifyAtsFile } from "@/lib/ats/verify"
 import { PdfError } from "@/lib/pdf/render"
@@ -62,7 +61,7 @@ async function tailorPayload(
   const g = await generateAts(tailored, { design: o.design, sourceText: o.sourceText, extras: o.prior, ai: !!o.prior, signal: o.signal })
   const effective = withExtras(tailored, g.extras)
   const expectedText = atsToText(g.doc, o.design.bullet)
-  const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc, o.design), renderAtsDocx(g.doc, o.design)])
+  const { pdf, pages, docx, layout } = await renderAtsFiles(g.doc, o.design)
   const reports = await Promise.all([
     verifyAtsFile({ file: Buffer.from(pdf), fileName: atsFileName(g.doc, "pdf"), cv: effective, expectedText, source: o.sourceText }),
     verifyAtsFile({ file: Buffer.from(docx), fileName: atsFileName(g.doc, "docx"), cv: effective, expectedText, source: o.sourceText }),
@@ -79,6 +78,7 @@ async function tailorPayload(
     moved: report,
     summary: { adapted: tailored.summary !== cv.summary, text: tailored.summary ?? null, reason: summaryReason, violations: summaryViolations, hits: summaryHits, ...(pick ? { baseline: pick.baseline, score: pick.score, tried: pick.tried.map((t) => ({ mode: t.mode, score: t.score === null ? null : Math.round(t.score) })) } : {}) },
     pages,
+    layout,
     pdf: Buffer.from(pdf).toString("base64"),
     docx: Buffer.from(docx).toString("base64"),
     pdfName: atsFileName(g.doc, "pdf"),
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     if (body.action === "saved") return NextResponse.json({ saved: found?.version ? savedInfo(found.version) : null }, { headers: { "Cache-Control": "no-store" } })
     if (!found?.version) return NextResponse.json({ error: "No hay una versión ATS guardada." }, { status: 404 })
     try {
-      const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(found.version.doc, design), renderAtsDocx(found.version.doc, design)])
+      const { pdf, pages, docx } = await renderAtsFiles(found.version.doc, design)
       return NextResponse.json(
         { pdf: Buffer.from(pdf).toString("base64"), docx: Buffer.from(docx).toString("base64"), pdfName: found.version.pdfName, docxName: found.version.docxName, pages },
         { headers: { "Cache-Control": "no-store" } },
@@ -275,7 +275,7 @@ export async function POST(request: Request) {
         const prior = known.success && sourceText ? regroundExtras(known.data, sourceText) : undefined
         const g = await generateAts(cv.data, { design, sourceText, extras: prior, signal: request.signal, onStage: (i) => send({ t: "stage", i }) })
         send({ t: "stage", i: 2 })
-        const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc, design), renderAtsDocx(g.doc, design)])
+        const { pdf, pages, docx, layout } = await renderAtsFiles(g.doc, design)
         send({
           t: "result",
           summary: g.doc.summarySource === "ia" ? (g.doc.sections.find((s) => s.key === "summary")?.blocks[0] as { text?: string } | undefined)?.text ?? null : null,
@@ -283,6 +283,7 @@ export async function POST(request: Request) {
           summaryReason: g.summary?.reason ?? null,
           warnings: g.doc.warnings.filter((w) => w.code === "title-abbrev" || w.code === "order-kept" || w.code === "summary-cut").map((w) => w.message),
           pages,
+          layout,
           extras: g.extras,
           pdf: Buffer.from(pdf).toString("base64"),
           docx: Buffer.from(docx).toString("base64"),

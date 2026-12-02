@@ -536,6 +536,15 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">{r.meets90 ? "Cumple la meta de 90 % de formato ATS." : `No llega a la meta de 90 %: ${r.labelText.toLowerCase()}.`}</p>
+              {r.layout && r.layout.target !== "auto" && (
+                <p className="text-xs text-muted-foreground">
+                  {r.layout.fitted
+                    ? r.layout.compacted
+                      ? `Compactamos el diseño (siempre dentro de lo que aceptan los ATS) para que cupiera en ${r.layout.target === "one" ? "una hoja" : "dos hojas"}.`
+                      : `Cabe en ${r.layout.target === "one" ? "una hoja" : "dos hojas"} con tu diseño.`
+                    : `No cabe en ${r.layout.target === "one" ? "una hoja" : "dos hojas"} ni con el diseño más compacto permitido: quedó en ${r.layout.pages}. Puedes dejar fuera logros antiguos de tu CV o pedir «las hojas que haga falta» en Ajustes.`}
+                </p>
+              )}
             </Section>
             <Separator />
 

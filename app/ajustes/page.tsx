@@ -34,7 +34,7 @@ async function Settings() {
       <SettingsSection id="cuenta" title="Cuenta" description={`Entras con Google como ${user.email}.`}>
         <LogoutButton />
       </SettingsSection>
-      <CvDesignSettings />
+      <CvDesignSettings country={profile.country} />
       <SettingsSection id="dispositivos" title="Dispositivos con sesión" description="En un dispositivo nuevo siempre se pide entrar. Cierra aquí los que ya no uses.">
         <RememberSwitch initial={user.remember} />
         <DevicesList devices={devices} />

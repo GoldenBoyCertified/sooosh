@@ -18,7 +18,16 @@ export async function renderAtsPdf(doc: AtsDoc, design: AtsDesign = DEFAULT_DESI
     await page.route("**/*", (route) => (route.request().url().startsWith("data:") ? route.continue() : route.abort()))
     await page.setContent(renderAtsHtml(doc, design), { waitUntil: "load", timeout: 15_000 })
     await page.emulateMedia({ media: "print" })
-    const pdf = await page.pdf({ format: design.paper === "Letter" ? "Letter" : "A4", printBackground: false, preferCSSPageSize: true })
+    // Con estructura (tagged) y marcadores (outline) a partir de los títulos: mejor orden de lectura y accesibilidad. El pie «Página X de Y» (10 pt, el mínimo de las reglas ATS) va dentro del margen inferior.
+    const footer = doc.lang === "en" ? 'Page <span class="pageNumber"></span> of <span class="totalPages"></span>' : 'Página <span class="pageNumber"></span> de <span class="totalPages"></span>'
+    const pdf = await page.pdf({
+      format: design.paper === "Letter" ? "Letter" : "A4",
+      printBackground: false,
+      preferCSSPageSize: true,
+      tagged: true,
+      outline: true,
+      ...(design.footer === "pages" ? { displayHeaderFooter: true, headerTemplate: "<span></span>", footerTemplate: `<div style="width:100%;text-align:center;font-family:${design.font},sans-serif;font-size:10pt;color:#000">${footer}</div>` } : {}),
+    })
     const pages = (await getDocumentProxy(new Uint8Array(pdf))).numPages
     return { pdf, pages }
   } catch {
