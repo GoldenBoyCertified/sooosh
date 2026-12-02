@@ -12,7 +12,7 @@ import { MOTION } from "@/lib/motion"
 import { useSearchProfile } from "@/lib/profile/search-profile"
 
 /**
- * Vista previa EN VIVO (Juan, 2-dic-2026): solo las hojas, sin panel, borde ni fondo, UNA DEBAJO DE OTRA y GRANDES (al ancho disponible, hasta 56 rem): se ve cada hoja de cerca y, para ver el resto de una hoja o la siguiente, se
+ * Vista previa EN VIVO (Juan, 2-dic-2026): solo las hojas (sin barra de desplazamiento y con las esquinas muy redondeadas), sin panel, borde ni fondo, UNA DEBAJO DE OTRA y GRANDES (al ancho disponible, hasta 56 rem): se ve cada hoja de cerca y, para ver el resto de una hoja o la siguiente, se
  * hace scroll vertical. La hoja que se está viendo (la más cercana al centro) se indica abajo («Hoja 2 de 3»); las hojas se asientan suavemente al terminar el scroll (`snap-proximity`) y cada una aparece con un deslizamiento corto
  * al entrar en pantalla (motion: solo opacidad y desplazamiento; con «reducir movimiento», solo opacidad). Cada cambio de diseño pide el PDF real al servidor (~70–175 ms medidos con la hoja de ejemplo) y mientras llega se
  * siguen viendo las hojas anteriores, así no parpadea. Un clic en el espacio vacío cierra el panel.
@@ -98,7 +98,7 @@ export function DesignPreviewLayer({ open, onClose }: { open: boolean; onClose: 
             role="region"
             aria-label="Hojas del CV: usa el scroll o las flechas para ver todas"
             onClick={(e) => e.target === e.currentTarget || (e.target as HTMLElement).dataset.gap !== undefined ? onClose() : undefined}
-            className="pointer-events-auto flex min-h-0 w-full snap-y snap-proximity flex-col items-center overflow-y-auto overscroll-contain p-4 pb-20 outline-none md:p-6 md:pb-20"
+            className="pointer-events-auto no-scrollbar flex min-h-0 w-full snap-y snap-proximity flex-col items-center overflow-y-auto overscroll-contain p-4 pb-20 outline-none md:p-6 md:pb-20"
           >
             <div data-gap className="flex w-full max-w-4xl flex-col gap-6">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (

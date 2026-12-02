@@ -64,7 +64,7 @@ export function PdfPage({ bytes, page = 1, label }: { bytes: Uint8Array; page?: 
     <div ref={holder} className="w-full">
       {/* La altura sale de la proporción real de la hoja (A4 o Carta): se mide al dibujar, no es una clase. */}
       <div style={{ aspectRatio: `1 / ${ratio}` }}>
-        <canvas ref={canvas} aria-label={label} className="block size-full rounded-sm bg-white" />
+        <canvas ref={canvas} aria-label={label} className="block size-full rounded-4xl bg-white" />
       </div>
     </div>
   )

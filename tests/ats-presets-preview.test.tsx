@@ -86,6 +86,7 @@ describe("vista previa del diseño", () => {
     expect(layer).not.toContain("Hoja anterior") // sin botones de lado a lado: se pasa de hoja con el scroll vertical
     expect(layer).not.toContain("Hoja siguiente")
     expect(layer).toContain("overflow-y-auto") // scroll vertical
+    expect(layer).toContain("no-scrollbar") // sin barra de desplazamiento
     expect(layer).toContain("snap-y") // las hojas se asientan al terminar el scroll
     expect(layer).toContain("whileInView") // cada hoja entra con motion
     expect(layer).toContain("max-w-4xl") // hojas grandes
@@ -93,6 +94,7 @@ describe("vista previa del diseño", () => {
     expect(layer).toContain("Hoja {at} de {pages}")
     const page = readFileSync("components/settings/pdf-page.tsx", "utf8")
     expect(page).toContain('import("pdfjs-dist")')
+    expect(page).toContain("rounded-4xl") // esquinas muy redondeadas
     expect(page).toContain("drawImage") // se dibuja fuera de pantalla y se copia de una vez: sin parpadeo
     expect(page).toContain("width / base.width") // ajustada al ANCHO (la hoja se ve de cerca y se hace scroll para el resto)
     const dl = readFileSync("components/settings/design-download.tsx", "utf8")
