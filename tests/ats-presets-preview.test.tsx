@@ -83,14 +83,18 @@ describe("vista previa del diseño", () => {
     expect(studio).toContain("md:w-96") // angosto
     const layer = readFileSync("components/settings/design-preview-layer.tsx", "utf8")
     expect(layer).toContain("designPreviewClient(")
-    expect(layer).toContain("Hoja anterior")
-    expect(layer).toContain("Hoja siguiente")
-    expect(layer).toContain("AnimatePresence")
-    expect(layer).toContain("<PdfPage") // una sola hoja
-    expect(layer).not.toMatch(/pages\.map|Array\.from\(\{ length: pages/) // no se dibujan todas las hojas a la vez
+    expect(layer).not.toContain("Hoja anterior") // sin botones de lado a lado: se pasa de hoja con el scroll vertical
+    expect(layer).not.toContain("Hoja siguiente")
+    expect(layer).toContain("overflow-y-auto") // scroll vertical
+    expect(layer).toContain("snap-y") // las hojas se asientan al terminar el scroll
+    expect(layer).toContain("whileInView") // cada hoja entra con motion
+    expect(layer).toContain("max-w-4xl") // hojas grandes
+    expect(layer).toContain("data-sheet") // la hoja actual es la más cercana al centro
+    expect(layer).toContain("Hoja {at} de {pages}")
     const page = readFileSync("components/settings/pdf-page.tsx", "utf8")
     expect(page).toContain('import("pdfjs-dist")')
     expect(page).toContain("drawImage") // se dibuja fuera de pantalla y se copia de una vez: sin parpadeo
+    expect(page).toContain("width / base.width") // ajustada al ANCHO (la hoja se ve de cerca y se hace scroll para el resto)
     const dl = readFileSync("components/settings/design-download.tsx", "utf8")
     expect(dl).toContain("<DownloadButton")
     expect(dl).toContain("designPreviewClient(cv, undefined, true)")

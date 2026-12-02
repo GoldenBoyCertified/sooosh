@@ -129,7 +129,7 @@ export function DesignStudio() {
             <SheetClose render={<Button type="button" />}>Listo</SheetClose>
           </SheetFooter>
         </div>
-        <DesignPreviewLayer open={open} />
+        <DesignPreviewLayer open={open} onClose={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   )

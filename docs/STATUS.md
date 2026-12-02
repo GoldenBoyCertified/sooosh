@@ -1915,3 +1915,4 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - «Número de hojas»: «Las que haga falta» → «Las necesarias» (se cortaba).
 ### Para revisar por Juan
 - `/ajustes` → «Personalizar diseño» (1280 y 375 px): cambiar cada ajuste y ver la hoja actualizarse; pasar de hoja; clic fuera del panel y de la hoja cierra; «Descargar» en PDF y Word.
+- (2-dic-2026, después) La vista previa en vivo ya no tiene botones de lado a lado: las hojas van una debajo de otra, grandes (al ancho disponible, hasta 56 rem), con scroll vertical; la hoja actual (la más cercana al centro) se indica con «Hoja 2 de 3», las hojas se asientan con `snap-proximity` y cada una entra con un deslizamiento corto (`whileInView`). Un clic en el espacio vacío cierra el panel.
