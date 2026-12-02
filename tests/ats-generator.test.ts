@@ -212,8 +212,8 @@ describe("HTML del PDF", () => {
   it("una columna, sin tablas, imágenes, listas gráficas ni colores", () => {
     expect(html).not.toMatch(/<(table|img|svg|canvas|iframe|ul|ol|li|header|footer)\b/i)
     expect(html).not.toMatch(/display:\s*(flex|grid)|column|float|(?<!-)border(?:-\w+)?:|background:\s+(?!#fff)|#(?!000\b|fff\b)[0-9a-f]{3,6}/i)
-    expect(html).toContain("font-family: Arial")
-    expect(html).toContain("font-size: 10.5pt")
+    expect(html).toContain('font-family: "Times New Roman"')
+    expect(html).toContain("font-size: 11pt")
     expect(html).toContain("margin: 20mm")
   })
   it("escapa el contenido", () => {
@@ -235,7 +235,7 @@ describe("DOCX ATS", () => {
       const xml = execFileSync("unzip", ["-p", file, "word/document.xml"]).toString()
       expect(xml).not.toMatch(/<w:(tbl|txbxContent|drawing|pict|cols\b[^>]*w:num="[2-9]")/)
       expect(xml).not.toMatch(/<w:(headerReference|footerReference)/)
-      expect(xml).toContain('w:ascii="Arial"')
+      expect(xml).toContain('w:ascii="Times New Roman"')
       expect(xml).toContain('w:w="11906"') // A4
       expect(xml).toMatch(/w:top="1134"[^>]*w:left="1134"|w:left="1134"[^>]*w:top="1134"/)
       const { value } = await mammoth.extractRawText({ buffer: buf })

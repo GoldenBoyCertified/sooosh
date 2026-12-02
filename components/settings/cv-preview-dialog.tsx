@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { ChevronLeftIcon, ChevronRightIcon, EyeIcon } from "lucide-react"
 import { PdfCanvas } from "@/components/settings/pdf-canvas"
+import { PresetText } from "@/components/settings/preset-text"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
@@ -84,7 +85,7 @@ export function CvPreviewDialog() {
           </p>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
-            <div role="radiogroup" aria-label="Diseños" className="flex shrink-0 gap-3 overflow-auto md:w-56 md:flex-col">
+            <div role="radiogroup" aria-label="Diseños" className="flex max-h-2/5 shrink-0 flex-col gap-2 overflow-y-auto md:max-h-none md:w-80">
               {DESIGN_PRESETS.map((p) => {
                 const entry = set?.key === setKey ? set.byId[p.id] : undefined
                 const selected = current?.id === p.id
@@ -96,10 +97,13 @@ export function CvPreviewDialog() {
                     aria-checked={selected}
                     aria-label={p.name}
                     onClick={() => setDesign(applyPreset(getDesign(), p))}
-                    className={cn("flex w-28 shrink-0 flex-col gap-1 rounded-xl border p-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:w-full", selected && "border-primary")}
+                    className={cn("flex w-full min-w-0 items-start gap-3 rounded-xl border p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50", selected && "border-primary")}
                   >
-                    <span className="rounded-md bg-muted">{entry ? <PdfCanvas bytes={entry.bytes} quality={2} label={`Hoja del diseño ${p.name}`} /> : <span className="block aspect-5/7 w-full" />}</span>
-                    <span className="text-xs font-medium">{p.name}</span>
+                    {/* La hoja en miniatura, sin relleno alrededor: es el PDF real pegado a su borde. */}
+                    <span className="block w-12 shrink-0 overflow-hidden rounded-xs border">
+                      {entry ? <PdfCanvas bytes={entry.bytes} quality={2} label={`Hoja del diseño ${p.name}`} /> : <span className="block aspect-5/7 w-full bg-muted" />}
+                    </span>
+                    <PresetText preset={p} />
                   </button>
                 )
               })}

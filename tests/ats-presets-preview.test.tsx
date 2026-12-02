@@ -87,7 +87,8 @@ describe("vista previa del diseño", () => {
     expect(d).toContain('role="radiogroup"')
     expect(d).toContain('role="radio"')
     expect(d).toContain("designPresetsClient(")
-    expect(d).toContain("md:flex-col") // la lista vertical a la izquierda (en el móvil, en fila)
+    expect(d).toContain("<PresetText preset={p} />") // la misma tarjeta (título, etiqueta y descripción) que fuera del panel
+    expect(d).toContain("w-12 shrink-0 overflow-hidden") // miniatura pequeña, pegada a su borde, sin relleno
     expect(d).toContain("quality={3}") // la hoja grande, al máximo
     expect(d).toContain("Hoja anterior")
     expect(d).toContain("CV de ejemplo")
@@ -106,9 +107,9 @@ describe("vista previa del diseño", () => {
       expect(proxy.numPages).toBe(it.pages)
     }
   }, 240_000)
-  it("las diez fuentes ofrecidas cumplen el formato ATS (PDF y Word) y las serifadas son más que antes", async () => {
-    const { DESIGN_OPTIONS, FONT_META } = await import("@/lib/ats/design")
-    expect(DESIGN_OPTIONS.font.filter((f) => FONT_META[f].serif).length).toBeGreaterThanOrEqual(5)
+  it("las cinco fuentes ofrecidas (todas con serifas) cumplen el formato ATS (PDF y Word)", async () => {
+    const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
+    expect([...DESIGN_OPTIONS.font]).toEqual(["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"]) // solo fuentes con serifas
     for (const font of DESIGN_OPTIONS.font) {
       const d = { ...DEFAULT_DESIGN, font }
       const doc = buildAtsDoc(SAMPLE_CV)

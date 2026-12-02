@@ -69,7 +69,7 @@ describe("CV ATS generado por nosotros", () => {
     expect(failed(r)).toEqual([])
     expect(r.percent).toBe(100)
     expect(r.label).toBe("listo")
-    expect(r.file).toMatchObject({ format: "pdf", pages: 1, fonts: ["arial"], bodySize: 10.5 })
+    expect(r.file).toMatchObject({ format: "pdf", pages: 1, fonts: ["timesnewroman"], bodySize: 10.99 })
     expect(r.rules).toHaveLength(42)
     expect(r.readRate).toBe(100)
     expect(r.tips.map((t) => t.id)).toEqual([])
@@ -80,7 +80,7 @@ describe("CV ATS generado por nosotros", () => {
     const r = await verifyAtsFile({ file: await renderAtsDocx(doc), fileName: atsFileName(doc, "docx"), cv, expectedText })
     expect(failed(r)).toEqual([])
     expect(r.percent).toBe(100)
-    expect(r.file).toMatchObject({ format: "docx", pages: null, fonts: ["arial"] })
+    expect(r.file).toMatchObject({ format: "docx", pages: null, fonts: ["timesnewroman"] })
   })
 
   it("las reglas que no aplican no suman ni restan (CV sin enlaces ni correo)", async () => {
@@ -283,9 +283,9 @@ describe("lector de archivos", () => {
   it("el PDF generado se lee con fuente, tamaños y márgenes reales", async () => {
     const { pdf } = await renderAtsPdf(doc)
     const ex = await extractFile(pdf)
-    expect(ex).toMatchObject({ format: "pdf", pages: 1, fonts: ["arial"], bodySize: 10.5, imageCount: 0, oddAnnotations: 0 })
+    expect(ex).toMatchObject({ format: "pdf", pages: 1, fonts: ["timesnewroman"], bodySize: 10.99, imageCount: 0, oddAnnotations: 0 })
     expect(ex.margins!.left).toBeCloseTo(2, 1)
-    expect(ex.lines[0]).toMatchObject({ text: "Ana Zapata Núñez", size: 16 })
+    expect(ex.lines[0]).toMatchObject({ text: "Ana Zapata Núñez", size: 16.5 })
     expect(ex.lines.filter((l) => l.heading).map((l) => l.text)).toEqual(["Resumen profesional", "Experiencia laboral", "Educación", "Habilidades", "Idiomas"])
   }, 60_000)
 })

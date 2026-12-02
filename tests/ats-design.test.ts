@@ -23,9 +23,9 @@ const cv = cvSchema.parse({
 
 describe("diseño de los CV (Ajustes)", () => {
   it("los valores por defecto son los de siempre", () => {
-    expect(DEFAULT_DESIGN).toEqual({ font: "Arial", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" })
+    expect(DEFAULT_DESIGN).toEqual({ font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" })
     const m = designMetrics(DEFAULT_DESIGN)
-    expect([m.namePt, m.headingPt, m.lineWord, m.marginTwips, m.gapTwips]).toEqual([16, 12, 270, 1134, 280])
+    expect([m.namePt, m.headingPt, m.lineWord, m.marginTwips, m.gapTwips]).toEqual([16.5, 12.5, 270, 1134, 280])
   })
   it("lo que no es válido vuelve al valor por defecto, campo por campo", () => {
     expect(parseDesign(null)).toEqual(DEFAULT_DESIGN)

@@ -1890,3 +1890,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Fuentes: 10 (5 sin serifas: Arial, Helvetica, Verdana, Tahoma, Trebuchet MS; 5 con serifas: Times New Roman, Georgia, Palatino, Baskerville, Charter) y dos diseños nuevos con serifas (Académico, Elegante). La regla ATS-T1 se amplió; las 10 dan 100 % de formato en PDF y Word.
 ### Para revisar por Juan
 - `/ajustes` → «Diseño de tus CV» → «Vista previa»: lista de hojas a la izquierda, hoja grande a la derecha, elegir un diseño desde la miniatura; 1280 y 375 px (en el móvil la lista pasa a fila).
+
+## 1-dic-2026 — Solo fuentes con serifas y panel de vista previa con las mismas tarjetas
+- Se quitaron las fuentes sin serifas (decisión de Juan): quedan Times New Roman, Georgia, Palatino, Baskerville y Charter. **El diseño por defecto pasó de Arial 10,5 pt a Times New Roman 11 pt** (Clásico); los diseños que usaban Arial pasaron a Times New Roman o Georgia, y se agregó «Editorial» (Charter): 10 diseños. Un diseño guardado con una fuente que ya no existe vuelve a la fuente por defecto, campo por campo.
+- En el panel de vista previa cada diseño es la MISMA tarjeta que fuera (título + etiqueta «Por defecto» + descripción, `PresetText`) con la hoja en miniatura mucho más pequeña (48 px de ancho), pegada a su borde y sin relleno alrededor.

@@ -3,11 +3,11 @@
 import { RotateCcwIcon } from "lucide-react"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
 import { CvPreviewDialog } from "@/components/settings/cv-preview-dialog"
+import { PresetText } from "@/components/settings/preset-text"
 import { SettingsSection } from "@/components/settings/settings-section"
-import { Badge } from "@/components/ui/badge"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button"
-import { DEFAULT_DESIGN, DEFAULT_PRESET_ID, DESIGN_OPTIONS, DESIGN_PRESETS, FONT_META, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
+import { DEFAULT_DESIGN, DESIGN_OPTIONS, DESIGN_PRESETS, FONT_META, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
 import { useEffect } from "react"
 import { getDesign, rememberCountry, resetDesign, setDesign, setPaperAuto, useAtsDesign, usePaperAuto } from "@/lib/ats/design-store"
 
@@ -81,13 +81,7 @@ export function CvDesignSettings({ country }: { /** país de la persona (de su p
           {DESIGN_PRESETS.map((p) => (
             <label key={p.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 ${current?.id === p.id ? "border-primary" : ""}`}>
               <RadioGroupItem value={p.id} aria-label={p.name} className="mt-0.5" />
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  {p.name}
-                  {p.id === DEFAULT_PRESET_ID && <Badge variant="secondary">Por defecto</Badge>}
-                </span>
-                <span className="text-xs text-muted-foreground">{p.description}</span>
-              </span>
+              <PresetText preset={p} />
             </label>
           ))}
           <label className={`flex min-h-11 items-start gap-3 rounded-xl border p-3 ${current ? "opacity-60" : "border-primary"}`}>

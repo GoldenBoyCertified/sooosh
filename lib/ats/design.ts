@@ -7,7 +7,7 @@ import { z } from "zod"
  * Fuentes: solo las que el PDF puede incrustar tal cual (vienen con macOS y se incrustan en el archivo, así que se ven igual en cualquier lector); Calibri no se ofrece porque no viene en macOS ni en Linux. En el Word, si el equipo de quien lo abre no tiene la fuente, Word usa una parecida: el PDF es el que garantiza el aspecto.
  */
 export const DESIGN_OPTIONS = {
-  font: ["Arial", "Helvetica", "Verdana", "Tahoma", "Trebuchet MS", "Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"],
+  font: ["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"],
   bodyPt: [10, 10.5, 11, 12],
   lineHeight: [1.2, 1.35, 1.45],
   marginMm: [15, 20, 25],
@@ -37,8 +37,8 @@ export const atsDesignSchema = z.object({
 })
 export type AtsDesign = z.infer<typeof atsDesignSchema>
 
-/** El diseño de siempre: Arial 10,5 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4. */
-export const DEFAULT_DESIGN: AtsDesign = { font: "Arial", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" }
+/** El diseño por defecto: Times New Roman 11 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4 (solo fuentes con serifas desde el 1-dic-2026; antes Arial 10,5 pt). */
+export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" }
 
 /** Lee un diseño venido de fuera (navegador, petición): lo que no sea válido vuelve al valor por defecto, campo por campo. */
 export function parseDesign(raw: unknown): AtsDesign {
@@ -97,14 +97,15 @@ export function compactionSteps(d: AtsDesign): AtsDesign[] {
 export type DesignPreset = { id: string; name: string; description: string; design: Pick<AtsDesign, "font" | "bodyPt" | "lineHeight" | "marginMm" | "sectionGap" | "headings" | "bullet"> & Partial<Pick<AtsDesign, "pages">> }
 
 export const DESIGN_PRESETS: DesignPreset[] = [
-  { id: "clasico", name: "Clásico", description: "Arial 10,5 pt, márgenes de 2 cm. Equilibrado y el más compatible. El de siempre.", design: { font: "Arial", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•" } },
-  { id: "compacto", name: "Compacto", description: "Arial 10 pt, interlineado ajustado y márgenes de 1,5 cm. Cabe más en cada hoja.", design: { font: "Arial", bodyPt: 10, lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "bold", bullet: "•" } },
-  { id: "una-hoja", name: "Una hoja", description: "El más compacto permitido y pide una sola hoja: ideal si tienes poca experiencia.", design: { font: "Arial", bodyPt: 10, lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "bold", bullet: "•", pages: "one" } },
-  { id: "comodo", name: "Cómodo", description: "Arial 11 pt, más aire entre líneas y secciones. Se lee con facilidad.", design: { font: "Arial", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•" } },
-  { id: "formal", name: "Formal", description: "Times New Roman 11 pt con títulos en mayúsculas. Sobrio y tradicional.", design: { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "upper", bullet: "•" } },
+  { id: "clasico", name: "Clásico", description: "Times New Roman 11 pt, márgenes de 2 cm. Equilibrado y el más conocido.", design: { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•" } },
+  { id: "compacto", name: "Compacto", description: "Times New Roman 10 pt, interlineado ajustado y márgenes de 1,5 cm. Cabe más en cada hoja.", design: { font: "Times New Roman", bodyPt: 10, lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "bold", bullet: "•" } },
+  { id: "una-hoja", name: "Una hoja", description: "El más compacto permitido y pide una sola hoja: ideal si tienes poca experiencia.", design: { font: "Times New Roman", bodyPt: 10, lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "bold", bullet: "•", pages: "one" } },
+  { id: "comodo", name: "Cómodo", description: "Georgia 11 pt, más aire entre líneas y secciones. Se lee con facilidad.", design: { font: "Georgia", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•" } },
+  { id: "formal", name: "Formal", description: "Times New Roman 11 pt con títulos en mayúsculas y márgenes amplios. Sobrio y tradicional.", design: { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "upper", bullet: "•" } },
   { id: "moderno", name: "Moderno", description: "Georgia 10,5 pt con viñetas de guion. Cálido y legible.", design: { font: "Georgia", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "–" } },
   { id: "academico", name: "Académico", description: "Palatino 11 pt, de aire editorial. Para perfiles de investigación, docencia o escritura.", design: { font: "Palatino", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "bold", bullet: "•" } },
   { id: "elegante", name: "Elegante", description: "Baskerville 11 pt con títulos en mayúsculas. Refinado y sobrio.", design: { font: "Baskerville", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "upper", bullet: "•" } },
+  { id: "editorial", name: "Editorial", description: "Charter 11 pt, robusta y muy legible impresa.", design: { font: "Charter", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•" } },
   { id: "ejecutivo", name: "Ejecutivo", description: "Georgia 11 pt, títulos en mayúsculas y mucho espacio. Para perfiles senior.", design: { font: "Georgia", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "upper", bullet: "•" } },
 ]
 export const DEFAULT_PRESET_ID = "clasico"
@@ -117,16 +118,11 @@ export function matchPreset(d: AtsDesign): DesignPreset | null {
   return DESIGN_PRESETS.find((p) => (Object.keys(p.design) as (keyof DesignPreset["design"])[]).every((k) => d[k] === p.design[k]) && (p.design.pages ? true : d.pages === "auto")) ?? null
 }
 
-/** Cómo describir cada fuente en pantalla y qué familia genérica usar si faltara. */
-export const FONT_META: Record<AtsDesign["font"], { serif: boolean; note: string }> = {
-  Arial: { serif: false, note: "Sin serifas, la más compatible con los lectores de ATS. La de siempre." },
-  Helvetica: { serif: false, note: "Sin serifas, limpia y neutra; parecida a Arial." },
-  Verdana: { serif: false, note: "Sin serifas, ancha y muy legible en pantalla." },
-  Tahoma: { serif: false, note: "Sin serifas, algo más estrecha que Verdana." },
-  "Trebuchet MS": { serif: false, note: "Sin serifas, amable y moderna." },
-  "Times New Roman": { serif: true, note: "Con serifas, clásica y compacta." },
-  Georgia: { serif: true, note: "Con serifas, cómoda de leer; algo más ancha." },
-  Palatino: { serif: true, note: "Con serifas, elegante y de aire editorial." },
-  Baskerville: { serif: true, note: "Con serifas, refinada y de gran contraste." },
-  Charter: { serif: true, note: "Con serifas, robusta y muy legible impresa." },
+/** Cómo describir cada fuente en pantalla. Todas tienen serifas (decisión de Juan, 1-dic-2026: se quitaron las fuentes sin serifas). */
+export const FONT_META: Record<AtsDesign["font"], { note: string }> = {
+  "Times New Roman": { note: "Clásica y compacta; la más usada en CV." },
+  Georgia: { note: "Cómoda de leer; algo más ancha." },
+  Palatino: { note: "Elegante y de aire editorial." },
+  Baskerville: { note: "Refinada y de gran contraste." },
+  Charter: { note: "Robusta y muy legible impresa." },
 }
