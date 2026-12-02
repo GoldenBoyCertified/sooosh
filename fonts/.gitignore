@@ -1,0 +1,4 @@
+# Las fuentes de prueba no se suben (licencia). Se versionan solo este archivo y el README.
+*
+!.gitignore
+!README.md

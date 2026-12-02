@@ -60,19 +60,20 @@ export function CvPreviewDrawer() {
         <EyeIcon data-icon="inline-start" aria-hidden />
         Vista previa
       </DrawerTrigger>
-      <FloatingDrawerContent>
+      <FloatingDrawerContent className="sm:max-w-3xl">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4">
-            <DrawerHeader className="flex flex-col gap-1 p-0 pt-4">
+          <div className="flex min-h-0 flex-1 flex-col justify-center gap-6 overflow-y-auto p-4">
+            {/* Sin título ni descripción a la vista (Juan, 2-dic-2026): la hoja ocupa el panel y va centrada; el lector de pantalla sí los tiene. */}
+            <DrawerHeader className="sr-only">
               <DrawerTitle>Vista previa de tu CV</DrawerTitle>
-              <DrawerDescription>{preview?.sample || !cv ? "Así se ve con el diseño actual, con un CV de ejemplo: sube el tuyo para verlo con tus datos y descargarlo." : "Así se ve tu CV con el diseño actual. Es el mismo archivo que se descarga."}</DrawerDescription>
+              <DrawerDescription>Así se ve tu CV con el diseño actual. Es el mismo archivo que se descarga.</DrawerDescription>
             </DrawerHeader>
             {error ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
             ) : preview ? (
-              <div className="flex flex-col gap-2">
+              <div className="mx-auto flex w-full flex-col gap-2">
                 <PdfCanvas bytes={preview.bytes} page={at} quality={3} label={`Hoja ${at} de ${pages} del CV`} className="overflow-hidden rounded-lg border bg-muted" />
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1">
@@ -90,6 +91,7 @@ export function CvPreviewDrawer() {
                     <p className="min-w-0 truncate text-xs text-muted-foreground">{preview.layout.fitted ? (preview.layout.compacted ? "Compactado para que quepa." : "Cabe con tu diseño.") : `No cabe en ${preview.layout.target === "one" ? "una hoja" : "dos"}: quedó en ${preview.layout.pages}.`}</p>
                   )}
                 </div>
+                {(preview.sample || !cv) && <p className="text-xs text-muted-foreground">CV de ejemplo: sube el tuyo para verlo con tus datos y descargarlo.</p>}
               </div>
             ) : (
               <p className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
