@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { useReducedMotion } from "motion/react"
 import { useWatch } from "react-hook-form"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { PageStack } from "@/components/ai/page-stack"
 import { GlassPanel } from "@/components/glass-panel"
 import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"
@@ -69,6 +70,8 @@ export function ResumeProgress() {
             <SwapText id={percent}>{percent} %</SwapText>
           </Badge>
         </div>
+        {/* Una hoja nueva por cada dato esencial que completas: las más viejas se corren a la izquierda y se desvanecen. */}
+        <PageStack count={Math.max(1, done)} compact />
         <Progress value={percent} aria-label="Avance de tu perfil" className="gap-2">
           <ProgressLabel className="text-xs text-muted-foreground">Progreso</ProgressLabel>
           <ProgressValue className="text-xs">{() => <SwapText id={`${done}/${total}`}>{`${done}/${total}`}</SwapText>}</ProgressValue>

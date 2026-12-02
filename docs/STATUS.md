@@ -1894,3 +1894,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 1-dic-2026 — Solo fuentes con serifas y panel de vista previa con las mismas tarjetas
 - Se quitaron las fuentes sin serifas (decisión de Juan): quedan Times New Roman, Georgia, Palatino, Baskerville y Charter. **El diseño por defecto pasó de Arial 10,5 pt a Times New Roman 11 pt** (Clásico); los diseños que usaban Arial pasaron a Times New Roman o Georgia, y se agregó «Editorial» (Charter): 10 diseños. Un diseño guardado con una fuente que ya no existe vuelve a la fuente por defecto, campo por campo.
 - En el panel de vista previa cada diseño es la MISMA tarjeta que fuera (título + etiqueta «Por defecto» + descripción, `PresetText`) con la hoja en miniatura mucho más pequeña (48 px de ancho), pegada a su borde y sin relleno alrededor.
+
+## 2-dic-2026 — «Vista previa» en un panel inferior con carrusel y hojas en la tarjeta de avance
+- Ajustes → «Diseño de tus CV»: se quitó la lista de tarjetas con botón de opción; queda un botón «Vista previa» (y «Diseño actual: …») que abre un panel pegado abajo, a todo el ancho, con un carrusel horizontal de hojas (botón de opción, título, «Por defecto», descripción y el PDF real del diseño).
+- `PageStack` (`components/ai/page-stack.tsx`, motion: solo opacidad y desplazamiento): hojas que nacen a la derecha y empujan a las demás a la izquierda; en la tarjeta de avance de «Your resume» (una hoja por dato esencial completado). Se probó y se descartó en «Generar ATS» (los pasos avanzan demasiado rápido para verse).
+### Para revisar por Juan
+- `/ajustes` → «Vista previa» (1280 y 375 px): carrusel, elegir una hoja, cerrar arrastrando hacia abajo. «Your resume»: completar un dato y ver nacer la hoja en la tarjeta.

@@ -53,12 +53,11 @@ describe("diseños listos (botones de opción)", () => {
       expect(combineReports(reps).percent, `${p.id}: ${reps.flatMap((x) => x.rules.filter((y) => y.status === "fail").map((y) => y.id)).join(",")}`).toBeGreaterThanOrEqual(90)
     }
   }, 240_000)
-  it("la sección los muestra como botones de opción, marca el de siempre y ofrece «Personalizado»", () => {
+  it("la sección ya no lista las tarjetas: solo el botón «Vista previa» y el nombre del diseño actual", () => {
     const html = renderToStaticMarkup(<CvDesignSettings />)
-    expect(html.match(/role="radio"/g)!.length).toBeGreaterThanOrEqual(DESIGN_PRESETS.length + 1)
-    expect(html).toContain("Por defecto")
-    expect(html).toContain("Personalizado")
-    for (const p of DESIGN_PRESETS) expect(html).toContain(p.name)
+    expect(html).not.toContain('role="radio"')
+    expect(html).toContain("Vista previa")
+    expect(html).toContain("Diseño actual: Clásico")
   })
 })
 
@@ -80,23 +79,19 @@ describe("vista previa del diseño", () => {
     const img = await renderPageAsImage(new Uint8Array(Buffer.from(r.pdf, "base64")), 1, { canvasImport: () => import("@napi-rs/canvas"), scale: 2 })
     expect(img.byteLength).toBeGreaterThan(20_000)
   }, 120_000)
-  it("un solo botón «Vista previa» abre un panel centrado con las hojas A4 a la izquierda y la hoja grande a la derecha", () => {
-    const d = readFileSync("components/settings/cv-preview-dialog.tsx", "utf8")
+  it("un solo botón «Vista previa» abre un panel inferior con un carrusel de hojas: cada hoja lleva botón de opción, título, etiqueta y descripción", () => {
+    const d = readFileSync("components/settings/cv-preview-drawer.tsx", "utf8")
     expect(d).toContain("Vista previa")
-    expect(d).toContain("DialogTrigger")
-    expect(d).toContain('role="radiogroup"')
-    expect(d).toContain('role="radio"')
+    expect(d).toContain('swipeDirection="down"')
+    expect(d).toContain("<RadioGroupItem")
+    expect(d).toContain("<PresetText preset={p} />")
+    expect(d).toContain("overflow-x-auto") // carrusel horizontal
+    expect(d).toContain("aspect-5/7") // cada hoja
     expect(d).toContain("designPresetsClient(")
-    expect(d).toContain("<PresetText preset={p} />") // la misma tarjeta (título, etiqueta y descripción) que fuera del panel
-    expect(d).toContain("w-12 shrink-0 overflow-hidden") // miniatura pequeña, pegada a su borde, sin relleno
-    expect(d).toContain("quality={3}") // la hoja grande, al máximo
-    expect(d).toContain("Hoja anterior")
-    expect(d).toContain("CV de ejemplo")
     const c = readFileSync("components/settings/cv-design-settings.tsx", "utf8")
-    expect(c.match(/<CvPreviewDialog \/>/g)).toHaveLength(1) // un solo botón, no uno por diseño
-    const canvas = readFileSync("components/settings/pdf-canvas.tsx", "utf8")
-    expect(canvas).toContain('import("pdfjs-dist")')
-    expect(canvas).toContain("Math.max(2, window.devicePixelRatio")
+    expect(c.match(/<CvPreviewDrawer \/>/g)).toHaveLength(1)
+    expect(c).not.toContain("RadioGroup") // ya no hay lista de tarjetas con botón de opción en Ajustes
+    expect(readFileSync("components/settings/pdf-canvas.tsx", "utf8")).toContain('import("pdfjs-dist")')
   })
   it("las miniaturas de todos los diseños se piden juntas y cada una respeta el tamaño de hoja elegido", async () => {
     const r = await (await POST(req({ action: "preview-set", design: { paper: "Letter" } }))).json()
