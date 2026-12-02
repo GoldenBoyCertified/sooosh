@@ -1,4 +1,4 @@
-import { chromium } from "playwright"
+import { chromium, type Browser } from "playwright"
 import { getDocumentProxy } from "unpdf"
 import { PdfError } from "@/lib/pdf/render"
 import { DEFAULT_DESIGN, type AtsDesign } from "./design"
@@ -6,15 +6,29 @@ import { renderAtsHtml } from "./html"
 import type { AtsDoc } from "./model"
 
 /** PDF (A4 o Carta, según el diseño) del CV ATS con el Chromium local de Playwright, sin red. Devuelve el archivo y su número de páginas (regla ATS-F6: ≤ 2; no se encoge nada para «caber»). */
-export async function renderAtsPdf(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): Promise<{ pdf: Buffer; pages: number }> {
-  let browser
+export async function renderAtsPdf(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN, shared?: Browser): Promise<{ pdf: Buffer; pages: number }> {
+  if (shared) return renderOn(shared, doc, design)
+  return withPdfBrowser((b) => renderOn(b, doc, design))
+}
+
+/** Abre el Chromium local UNA vez para varios PDF (la vista previa de todos los diseños): arrancarlo cuesta más que dibujar cada hoja. */
+export async function withPdfBrowser<T>(fn: (browser: Browser) => Promise<T>): Promise<T> {
+  let browser: Browser
   try {
     browser = await chromium.launch()
   } catch {
     throw new PdfError("no_browser", "No se encontró el navegador local para crear el PDF. Instálalo con: pnpm exec playwright install chromium")
   }
   try {
-    const page = await browser.newPage()
+    return await fn(browser)
+  } finally {
+    await browser.close()
+  }
+}
+
+async function renderOn(browser: Browser, doc: AtsDoc, design: AtsDesign): Promise<{ pdf: Buffer; pages: number }> {
+  const page = await browser.newPage()
+  try {
     await page.route("**/*", (route) => (route.request().url().startsWith("data:") ? route.continue() : route.abort()))
     await page.setContent(renderAtsHtml(doc, design), { waitUntil: "load", timeout: 15_000 })
     await page.emulateMedia({ media: "print" })
@@ -33,6 +47,6 @@ export async function renderAtsPdf(doc: AtsDoc, design: AtsDesign = DEFAULT_DESI
   } catch {
     throw new PdfError("render_failed", "No se pudo generar el PDF. Inténtalo de nuevo.")
   } finally {
-    await browser.close()
+    await page.close()
   }
 }

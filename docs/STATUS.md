@@ -1884,3 +1884,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Vista previa: el PDF real (acción `preview` de `/api/ats`, con el CV de la persona o uno de ejemplo) dibujado con PDF.js en vectorial al doble de la resolución de la pantalla (mínimo ×3 con `devicePixelRatio` 2), con navegación por hojas y aviso de si cabe en las hojas pedidas. Dependencia directa nueva: `pdfjs-dist` 6.2.108 (Apache-2.0, ya estaba en el lockfile por `unpdf`; solo se añadió su entrada).
 ### Para revisar por Juan
 - `/ajustes` → «Diseño de tus CV»: elegir cada diseño y ver la hoja cambiar; ajustar una fila y ver «Personalizado»; probar «Una sola» con un CV largo; 1280 y 375 px.
+
+## 1-dic-2026 — Vista previa en un panel y más fuentes
+- La vista previa ya no está en línea: un solo botón «Vista previa» abre un panel centrado con los diseños como hojas A4 (miniaturas del PDF real) en lista vertical a la izquierda y la hoja grande a la derecha (PDF.js vectorial, ×3 de resolución, navegación entre hojas). Las miniaturas se piden juntas (`preview-set`, un solo Chromium).
+- Fuentes: 10 (5 sin serifas: Arial, Helvetica, Verdana, Tahoma, Trebuchet MS; 5 con serifas: Times New Roman, Georgia, Palatino, Baskerville, Charter) y dos diseños nuevos con serifas (Académico, Elegante). La regla ATS-T1 se amplió; las 10 dan 100 % de formato en PDF y Word.
+### Para revisar por Juan
+- `/ajustes` → «Diseño de tus CV» → «Vista previa»: lista de hojas a la izquierda, hoja grande a la derecha, elegir un diseño desde la miniatura; 1280 y 375 px (en el móvil la lista pasa a fila).

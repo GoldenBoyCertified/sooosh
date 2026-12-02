@@ -2,20 +2,16 @@
 
 import { RotateCcwIcon } from "lucide-react"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
-import { CvPreview } from "@/components/settings/cv-preview"
+import { CvPreviewDialog } from "@/components/settings/cv-preview-dialog"
 import { SettingsSection } from "@/components/settings/settings-section"
 import { Badge } from "@/components/ui/badge"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button"
-import { DEFAULT_DESIGN, DEFAULT_PRESET_ID, DESIGN_PRESETS, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
+import { DEFAULT_DESIGN, DEFAULT_PRESET_ID, DESIGN_OPTIONS, DESIGN_PRESETS, FONT_META, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
 import { useEffect } from "react"
 import { getDesign, rememberCountry, resetDesign, setDesign, setPaperAuto, useAtsDesign, usePaperAuto } from "@/lib/ats/design-store"
 
-const FONT: SettingOption[] = [
-  { value: "Arial", label: "Arial", hint: "Sin serifas, la más compatible con los lectores de ATS. La de siempre." },
-  { value: "Times New Roman", label: "Times New Roman", hint: "Con serifas, clásica y compacta." },
-  { value: "Georgia", label: "Georgia", hint: "Con serifas, cómoda de leer; algo más ancha." },
-]
+const FONT: SettingOption[] = DESIGN_OPTIONS.font.map((f) => ({ value: f, label: f, hint: FONT_META[f].note }))
 const SIZE: SettingOption[] = [
   { value: "10", label: "10 pt", hint: "Compacto: cabe más en la página. Es el mínimo recomendado." },
   { value: "10.5", label: "10,5 pt", hint: "El de siempre." },
@@ -103,7 +99,7 @@ export function CvDesignSettings({ country }: { /** país de la persona (de su p
           </label>
         </RadioGroup>
       </fieldset>
-      <CvPreview />
+      <CvPreviewDialog />
       <div className="flex flex-col gap-2">
         <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
         <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />

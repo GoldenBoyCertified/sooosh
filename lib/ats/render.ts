@@ -1,6 +1,7 @@
 import { compactionSteps, type AtsDesign } from "./design"
 import { renderAtsDocx } from "./docx"
 import type { AtsDoc } from "./model"
+import type { Browser } from "playwright"
 import { renderAtsPdf } from "./pdf"
 
 /** Cómo quedó la paginación: cuántas hojas, qué se pidió y si cupo (con el diseño elegido o con uno más compacto dentro de lo permitido). */
@@ -13,12 +14,12 @@ const TARGET = { auto: Number.POSITIVE_INFINITY, one: 1, two: 2 } as const
  * (`compactionSteps`), siempre dentro de lo que aceptan las reglas ATS: nunca se encoge por debajo de 10 pt, interlineado 1,2 y márgenes de 1,5 cm. Si ni así cabe, se entrega el más compacto y `fitted` es false
  * para avisar. El Word usa el mismo diseño final que el PDF.
  */
-export async function renderPdfFit(doc: AtsDoc, design: AtsDesign): Promise<{ pdf: Buffer; pages: number; design: AtsDesign; layout: LayoutInfo }> {
+export async function renderPdfFit(doc: AtsDoc, design: AtsDesign, shared?: Browser): Promise<{ pdf: Buffer; pages: number; design: AtsDesign; layout: LayoutInfo }> {
   const target = TARGET[design.pages]
   const steps = Number.isFinite(target) ? compactionSteps(design) : [design]
   let best: { pdf: Buffer; pages: number; design: AtsDesign; step: number } | null = null
   for (const [i, d] of steps.entries()) {
-    const r = await renderAtsPdf(doc, d)
+    const r = await renderAtsPdf(doc, d, shared)
     if (!best || r.pages < best.pages) best = { pdf: r.pdf, pages: r.pages, design: d, step: i }
     if (r.pages <= target) break
   }

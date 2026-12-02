@@ -58,7 +58,7 @@ export const PAGE_FOOTER = /^(p[aá]gina|page)\s+\d+\s+(de|of)\s+\d+$/i
 export const familyOf = (baseFont: string): string =>
   baseFont
     .replace(/^[A-Z]{6}\+/, "")
-    .replace(/[-,](Bold|Italic|BoldItalic|BoldOblique|Oblique|Regular|Semibold|Light|Medium).*$/i, "")
+    .replace(/[-,](Bold|Italic|BoldItalic|BoldOblique|Oblique|Regular|Roman|Semibold|Light|Medium).*$/i, "")
     .replace(/(MT|PS)+$/i, "")
     .replace(/\s+/g, "")
     .toLowerCase()

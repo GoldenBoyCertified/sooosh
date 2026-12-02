@@ -4,10 +4,10 @@ import { z } from "zod"
  * Diseño de los CV que genera la app (1-dic-2026): lo que la persona elige UNA vez en «Ajustes» y se aplica al PDF y al Word de todas las pantallas. Cada opción sale de la investigación (Butterick: 10–12 pt y
  * interlineado de 120–145 %; guías ATS: márgenes de 1,27–2,54 cm, una sola fuente estándar, títulos en negrita o mayúsculas, viñetas simples) y se queda DENTRO de lo que el verificador de reglas ATS acepta
  * (`lib/ats/rules.ts`): una prueba recorre las combinaciones extremas y comprueba que sigan sobre 90 % de formato ATS. Los valores por defecto son los de siempre.
- * Fuentes: Calibri no se ofrece porque no viene en macOS ni en Linux (el PDF la sustituiría por otra).
+ * Fuentes: solo las que el PDF puede incrustar tal cual (vienen con macOS y se incrustan en el archivo, así que se ven igual en cualquier lector); Calibri no se ofrece porque no viene en macOS ni en Linux. En el Word, si el equipo de quien lo abre no tiene la fuente, Word usa una parecida: el PDF es el que garantiza el aspecto.
  */
 export const DESIGN_OPTIONS = {
-  font: ["Arial", "Times New Roman", "Georgia"],
+  font: ["Arial", "Helvetica", "Verdana", "Tahoma", "Trebuchet MS", "Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"],
   bodyPt: [10, 10.5, 11, 12],
   lineHeight: [1.2, 1.35, 1.45],
   marginMm: [15, 20, 25],
@@ -103,6 +103,8 @@ export const DESIGN_PRESETS: DesignPreset[] = [
   { id: "comodo", name: "Cómodo", description: "Arial 11 pt, más aire entre líneas y secciones. Se lee con facilidad.", design: { font: "Arial", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•" } },
   { id: "formal", name: "Formal", description: "Times New Roman 11 pt con títulos en mayúsculas. Sobrio y tradicional.", design: { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "upper", bullet: "•" } },
   { id: "moderno", name: "Moderno", description: "Georgia 10,5 pt con viñetas de guion. Cálido y legible.", design: { font: "Georgia", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "–" } },
+  { id: "academico", name: "Académico", description: "Palatino 11 pt, de aire editorial. Para perfiles de investigación, docencia o escritura.", design: { font: "Palatino", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "bold", bullet: "•" } },
+  { id: "elegante", name: "Elegante", description: "Baskerville 11 pt con títulos en mayúsculas. Refinado y sobrio.", design: { font: "Baskerville", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "upper", bullet: "•" } },
   { id: "ejecutivo", name: "Ejecutivo", description: "Georgia 11 pt, títulos en mayúsculas y mucho espacio. Para perfiles senior.", design: { font: "Georgia", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "upper", bullet: "•" } },
 ]
 export const DEFAULT_PRESET_ID = "clasico"
@@ -113,4 +115,18 @@ export const applyPreset = (current: AtsDesign, preset: DesignPreset): AtsDesign
 /** ¿Cuál de los diseños es el actual? `null` si la persona ajustó algo a mano («Personalizado»). */
 export function matchPreset(d: AtsDesign): DesignPreset | null {
   return DESIGN_PRESETS.find((p) => (Object.keys(p.design) as (keyof DesignPreset["design"])[]).every((k) => d[k] === p.design[k]) && (p.design.pages ? true : d.pages === "auto")) ?? null
+}
+
+/** Cómo describir cada fuente en pantalla y qué familia genérica usar si faltara. */
+export const FONT_META: Record<AtsDesign["font"], { serif: boolean; note: string }> = {
+  Arial: { serif: false, note: "Sin serifas, la más compatible con los lectores de ATS. La de siempre." },
+  Helvetica: { serif: false, note: "Sin serifas, limpia y neutra; parecida a Arial." },
+  Verdana: { serif: false, note: "Sin serifas, ancha y muy legible en pantalla." },
+  Tahoma: { serif: false, note: "Sin serifas, algo más estrecha que Verdana." },
+  "Trebuchet MS": { serif: false, note: "Sin serifas, amable y moderna." },
+  "Times New Roman": { serif: true, note: "Con serifas, clásica y compacta." },
+  Georgia: { serif: true, note: "Con serifas, cómoda de leer; algo más ancha." },
+  Palatino: { serif: true, note: "Con serifas, elegante y de aire editorial." },
+  Baskerville: { serif: true, note: "Con serifas, refinada y de gran contraste." },
+  Charter: { serif: true, note: "Con serifas, robusta y muy legible impresa." },
 }

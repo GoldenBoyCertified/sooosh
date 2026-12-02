@@ -53,7 +53,7 @@ Un CV ATS es **un documento de texto real, de una sola columna, en orden cronol�
 ### 3.2 Tipografía y aspecto
 | Id | Regla | Cómo se verifica | Peso | Conf. | Fuente |
 |---|---|---|---|---|---|
-| ATS-T1 | Fuente **Arial, Calibri o Times New Roman**, una sola familia. | Fuentes declaradas en el archivo. | A | Alta | RIO, IND, GOO |
+| ATS-T1 | Fuente estándar y legible (**Arial, Helvetica, Times New Roman, Georgia, Verdana, Tahoma, Trebuchet MS, Palatino, Baskerville, Charter**; antes solo Arial, Calibri o Times New Roman), una sola familia. Ampliada el 1-dic-2026: el PDF incrusta la fuente, así que cualquiera de ellas se extrae igual (medido: 100 % de formato con las 10). | Fuentes declaradas en el archivo. | A | Alta | RIO, IND, GOO |
 | ATS-T2 | **Cuerpo entre 10 y 12 pt** (se acepta 10,5–12). Nada por debajo de 10 pt. | Tamaños en el archivo; el cuerpo es el más frecuente. | A | Alta | IND, ENH, GOO |
 | ATS-T3 | **Márgenes entre 1,25 y 2,5 cm.** | Medidas de página. | M | Media | ENH (1,25–2,5 cm), ADO (0,75–1 in = 1,9–2,5 cm) |
 | ATS-T4 | Texto oscuro sobre fondo blanco, sin sombreados. | Color de texto/fondo en el archivo. | M | Baja | GOO, SN |

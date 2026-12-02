@@ -33,7 +33,7 @@ export const ATS_RULES: RuleDef[] = [
   { id: "ATS-F6", group: "archivo", title: "1–2 páginas, sin encoger fuente ni márgenes", weight: "M", confidence: "Media", fix: "Resume el contenido para que quepa en 2 páginas sin reducir tamaños." },
   { id: "ATS-F7", group: "archivo", title: "Nombre de archivo profesional (Nombre-Apellido-Cargo)", weight: "B", confidence: "Media", fix: "Nombra el archivo «Nombre-Apellido-Cargo», sin espacios ni símbolos." },
   { id: "ATS-F8", group: "archivo", title: "El archivo pesa menos de 2,5 MB", weight: "M", confidence: "Baja", fix: "Reduce el tamaño del archivo: no incrustes imágenes ni fuentes extra." },
-  { id: "ATS-T1", group: "tipografía", title: "Una sola fuente estándar (Arial, Calibri o Times New Roman)", weight: "A", confidence: "Alta", fix: "Usa solo Arial, Calibri o Times New Roman en todo el documento." },
+  { id: "ATS-T1", group: "tipografía", title: "Una sola fuente estándar (Arial, Times New Roman, Georgia, Verdana…)", weight: "A", confidence: "Alta", fix: "Usa una sola fuente estándar y legible (Arial, Helvetica, Times New Roman, Georgia, Verdana, Tahoma, Palatino…) en todo el documento." },
   { id: "ATS-T2", group: "tipografía", title: "Cuerpo entre 10 y 12 pt, nada menor a 10 pt", weight: "A", confidence: "Alta", fix: "Usa 10–12 pt en el cuerpo y no bajes de 10 pt en ningún texto." },
   { id: "ATS-T3", group: "tipografía", title: "Márgenes entre 1,25 y 2,5 cm", weight: "M", confidence: "Media", fix: "Deja márgenes de 1,25 a 2,5 cm en los cuatro lados." },
   { id: "ATS-T4", group: "tipografía", title: "Texto negro sobre fondo blanco, sin sombreados", weight: "M", confidence: "Baja", fix: "Usa texto negro sobre blanco, sin colores ni sombreados." },

@@ -25,7 +25,7 @@ const req = (body: unknown) => new Request("http://x/api/ats", { method: "POST",
 
 describe("diseños listos (botones de opción)", () => {
   it("hay varios, uno solo va marcado por defecto y «Clásico» es el de siempre", () => {
-    expect(DESIGN_PRESETS.length).toBeGreaterThanOrEqual(6)
+    expect(DESIGN_PRESETS.length).toBeGreaterThanOrEqual(8)
     expect(new Set(DESIGN_PRESETS.map((p) => p.id)).size).toBe(DESIGN_PRESETS.length)
     expect(DEFAULT_PRESET_ID).toBe("clasico")
     expect(matchPreset(DEFAULT_DESIGN)?.id).toBe("clasico")
@@ -80,13 +80,45 @@ describe("vista previa del diseño", () => {
     const img = await renderPageAsImage(new Uint8Array(Buffer.from(r.pdf, "base64")), 1, { canvasImport: () => import("@napi-rs/canvas"), scale: 2 })
     expect(img.byteLength).toBeGreaterThan(20_000)
   }, 120_000)
-  it("la pantalla dibuja la hoja con PDF.js en vectorial, al doble de la resolución, y deja navegar entre hojas", () => {
-    const s = readFileSync("components/settings/cv-preview.tsx", "utf8")
-    expect(s).toContain('import("pdfjs-dist")')
-    expect(s).toContain("Math.max(2, window.devicePixelRatio")
-    expect(s).toContain("Hoja anterior")
-    expect(s).toContain("Hoja siguiente")
-    expect(s).toContain("CV de ejemplo")
-    expect(readFileSync("components/settings/cv-design-settings.tsx", "utf8")).toContain("<CvPreview />")
+  it("un solo botón «Vista previa» abre un panel centrado con las hojas A4 a la izquierda y la hoja grande a la derecha", () => {
+    const d = readFileSync("components/settings/cv-preview-dialog.tsx", "utf8")
+    expect(d).toContain("Vista previa")
+    expect(d).toContain("DialogTrigger")
+    expect(d).toContain('role="radiogroup"')
+    expect(d).toContain('role="radio"')
+    expect(d).toContain("designPresetsClient(")
+    expect(d).toContain("md:flex-col") // la lista vertical a la izquierda (en el móvil, en fila)
+    expect(d).toContain("quality={3}") // la hoja grande, al máximo
+    expect(d).toContain("Hoja anterior")
+    expect(d).toContain("CV de ejemplo")
+    const c = readFileSync("components/settings/cv-design-settings.tsx", "utf8")
+    expect(c.match(/<CvPreviewDialog \/>/g)).toHaveLength(1) // un solo botón, no uno por diseño
+    const canvas = readFileSync("components/settings/pdf-canvas.tsx", "utf8")
+    expect(canvas).toContain('import("pdfjs-dist")')
+    expect(canvas).toContain("Math.max(2, window.devicePixelRatio")
   })
+  it("las miniaturas de todos los diseños se piden juntas y cada una respeta el tamaño de hoja elegido", async () => {
+    const r = await (await POST(req({ action: "preview-set", design: { paper: "Letter" } }))).json()
+    expect(r.items.map((i: { id: string }) => i.id)).toEqual(DESIGN_PRESETS.map((p) => p.id))
+    for (const it of r.items as { pdf: string; pages: number }[]) {
+      const proxy = await getDocumentProxy(new Uint8Array(Buffer.from(it.pdf, "base64")))
+      expect(Math.round((await proxy.getPage(1)).view[2])).toBe(612)
+      expect(proxy.numPages).toBe(it.pages)
+    }
+  }, 240_000)
+  it("las diez fuentes ofrecidas cumplen el formato ATS (PDF y Word) y las serifadas son más que antes", async () => {
+    const { DESIGN_OPTIONS, FONT_META } = await import("@/lib/ats/design")
+    expect(DESIGN_OPTIONS.font.filter((f) => FONT_META[f].serif).length).toBeGreaterThanOrEqual(5)
+    for (const font of DESIGN_OPTIONS.font) {
+      const d = { ...DEFAULT_DESIGN, font }
+      const doc = buildAtsDoc(SAMPLE_CV)
+      const r = await renderPdfFit(doc, d)
+      const docx = await renderAtsDocx(doc, d)
+      const reps = await Promise.all([
+        verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) }),
+        verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) }),
+      ])
+      expect(combineReports(reps).percent, font).toBeGreaterThanOrEqual(90)
+    }
+  }, 300_000)
 })

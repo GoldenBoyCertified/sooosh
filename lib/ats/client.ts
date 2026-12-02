@@ -257,3 +257,13 @@ export async function designPreviewClient(cv: CV | null, signal?: AbortSignal): 
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
   return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample }
 }
+
+/** Todos los diseños listos dibujados con la hoja y el pie elegidos (miniaturas del panel de vista previa), en una sola petición. */
+export async function designPresetsClient(cv: CV | null, signal?: AbortSignal): Promise<{ byId: Record<string, DesignPreview>; sample: boolean }> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview-set", cv: cv ?? undefined, design: getDesign() }), signal })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
+  const byId: Record<string, DesignPreview> = {}
+  for (const it of j.items as { id: string; pdf: string; pages: number; layout?: TailoredAts["layout"] }[]) byId[it.id] = { bytes: Uint8Array.from(atob(it.pdf), (c) => c.charCodeAt(0)), pages: it.pages, layout: it.layout, sample: !!j.sample }
+  return { byId, sample: !!j.sample }
+}

@@ -102,7 +102,7 @@ const startsWithVerb = (text: string, lang: AtsLang): boolean => {
 const BUZZ = ["apasionado", "apasionada", "proactivo", "proactiva", "orientado a resultados", "orientada a resultados", "dinamico", "dinamica", "persona creativa", "team player", "results-driven", "results driven", "hard-working", "hardworking", "go-getter", "detail-oriented", "self-motivated", "passionate"]
 const STOP = new Set("para como con los las del por una unos unas que sus este esta entre desde sobre the and for with that this from your".split(" "))
 const SENSITIVE = /(fecha de nacimiento|date of birth|estado civil|marital status|nacionalidad|nationality|c[eé]dula|documento de identidad|pasaporte|passport)/i
-const ALLOWED_FONTS = ["arial", "calibri", "timesnewroman", "timesnewromanps", "georgia", "helvetica", "liberationsans", "liberationserif", "arimo", "tinos"]
+const ALLOWED_FONTS = ["arial", "calibri", "timesnewroman", "timesnewromanps", "georgia", "verdana", "tahoma", "trebuchetms", "palatino", "baskerville", "charter", "helvetica", "liberationsans", "liberationserif", "arimo", "tinos"]
 
 export type VerifyInput = { file: Buffer; fileName: string; cv: CV; /** texto canónico esperado (`atsToText`), para comprobar que no se perdió nada ni se desordenó */ expectedText?: string; /** texto original del CV: el contenido recuperado por la lectura profunda se rastrea hasta él */ source?: string }
 

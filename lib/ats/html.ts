@@ -1,4 +1,4 @@
-import { DEFAULT_DESIGN, designMetrics, type AtsDesign } from "./design"
+import { DEFAULT_DESIGN, FONT_META, designMetrics, type AtsDesign } from "./design"
 import type { AtsDoc } from "./model"
 
 /**
@@ -12,7 +12,7 @@ export const ATS_PDF = { fontFamily: DEFAULT_DESIGN.font, bodyPt: DEFAULT_DESIGN
 
 const css = (d: AtsDesign) => {
   const m = designMetrics(d)
-  const fallback = d.font === "Arial" ? "Helvetica, sans-serif" : "serif"
+  const fallback = FONT_META[d.font].serif ? "serif" : "Helvetica, sans-serif"
   return `
 @page { size: ${d.paper === "Letter" ? "Letter" : "A4"}; margin: ${d.marginMm}mm; }
 * { box-sizing: border-box; }
