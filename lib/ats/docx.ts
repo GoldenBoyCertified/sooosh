@@ -20,7 +20,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
     ...(doc.contact ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.contact)] })] : []),
   ]
   for (const s of doc.sections) {
-    body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, alignment: design.sectionAlign === "center" ? AlignmentType.CENTER : AlignmentType.LEFT, children: [run(s.title, { bold: true, size: HEAD })] }))
+    body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, alignment: HEAD_ALIGN, children: [run(s.title, { bold: true, size: HEAD })] }))
     for (const b of s.blocks) {
       if (b.kind === "para") {
         body.push(new Paragraph({ children: [run(b.text)] }))

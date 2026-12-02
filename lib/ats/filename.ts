@@ -12,8 +12,8 @@ const SENIORITY = new Set(["semi", "senior", "sr", "ssr", "jr", "junior", "lead"
  * `Nombre-Apellido-Cargo.pdf` (regla ATS-F7): sin tildes, espacios ni símbolos, y corto (hasta `MAX_FILE_BASE` caracteres sin la extensión): del cargo se quitan las palabras de nivel del principio y
  * entran las palabras COMPLETAS que quepan (nunca se corta una palabra por la mitad). Sin cargo (o si el nombre ya ocupa todo), solo el nombre.
  */
-export function atsFileName(doc: Pick<AtsDoc, "name" | "fileRole">, ext: "pdf" | "docx"): string {
-  const name = slug(doc.name)
+export function atsFileName(doc: Pick<AtsDoc, "name" | "plainName" | "fileRole">, ext: "pdf" | "docx"): string {
+  const name = slug(doc.plainName ?? doc.name)
   const words = slug(doc.fileRole).split("-").filter(Boolean)
   while (words.length > 1 && SENIORITY.has(words[0].toLowerCase())) words.shift()
   const room = MAX_FILE_BASE - name.length - 1

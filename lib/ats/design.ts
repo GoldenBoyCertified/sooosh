@@ -11,10 +11,8 @@ export const DESIGN_OPTIONS = {
   bodyPt: [9, 9.5, 10, 10.5, 11, 12],
   /** tamaño de los títulos (el nombre y los títulos de sección) respecto al texto */
   titleSize: ["small", "normal", "large"],
-  /** alineación del encabezado (nombre, titular y contacto); el cuerpo siempre va a la izquierda */
+  /** alineación del encabezado (nombre, titular y contacto) Y de los títulos de sección; todo lo demás (párrafos, puestos, viñetas) siempre va a la izquierda */
   headerAlign: ["left", "center"],
-  /** alineación de los títulos de sección («Experiencia laboral»…); el texto de cada sección siempre va a la izquierda */
-  sectionAlign: ["left", "center"],
   /** grosor de los títulos (nombre, títulos de sección y encabezados de puesto): negrita o seminegrita (solo cambia en las fuentes que traen ese peso; el Word siempre usa negrita) */
   titleWeight: ["bold", "semibold"],
   lineHeight: [1.2, 1.35, 1.45],
@@ -34,7 +32,6 @@ export const atsDesignSchema = z.object({
   bodyPt: z.union([z.literal(9), z.literal(9.5), z.literal(10), z.literal(10.5), z.literal(11), z.literal(12)]),
   titleSize: z.enum(DESIGN_OPTIONS.titleSize),
   headerAlign: z.enum(DESIGN_OPTIONS.headerAlign),
-  sectionAlign: z.enum(DESIGN_OPTIONS.sectionAlign),
   titleWeight: z.enum(DESIGN_OPTIONS.titleWeight),
   lineHeight: z.union([z.literal(1.2), z.literal(1.35), z.literal(1.45)]),
   marginMm: z.union([z.literal(13), z.literal(15), z.literal(17.5), z.literal(20), z.literal(22.5), z.literal(25)]),
@@ -50,7 +47,7 @@ export const atsDesignSchema = z.object({
 export type AtsDesign = z.infer<typeof atsDesignSchema>
 
 /** El diseño por defecto: Times New Roman 11 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4 (solo fuentes con serifas desde el 1-dic-2026; antes Arial 10,5 pt). */
-export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", sectionAlign: "left", titleWeight: "bold" }
+export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold" }
 
 /** Lee un diseño venido de fuera (navegador, petición): lo que no sea válido vuelve al valor por defecto, campo por campo. */
 export function parseDesign(raw: unknown): AtsDesign {

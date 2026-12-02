@@ -25,16 +25,12 @@ const TITLES: SettingOption[] = [
   { value: "large", label: "Grandes", hint: "El nombre y los títulos, más destacados." },
 ]
 const ALIGN: SettingOption[] = [
-  { value: "left", label: "Izquierda", hint: "Nombre, titular y contacto a la izquierda. El de siempre." },
-  { value: "center", label: "Centrado", hint: "Nombre, titular y contacto centrados; el resto del CV sigue a la izquierda." },
+  { value: "left", label: "Izquierda", hint: "Todo a la izquierda. El de siempre." },
+  { value: "center", label: "Centrado", hint: "Nombre, titular, contacto y títulos de sección centrados; lo demás sigue a la izquierda." },
 ]
 const WEIGHT: SettingOption[] = [
   { value: "bold", label: "Negrita", hint: "El nombre, los títulos y los puestos en negrita. El de siempre." },
   { value: "semibold", label: "Seminegrita", hint: "Más ligera que la negrita, solo en las fuentes que tienen ese peso (Baskerville y PP Neue Montreal); en las demás se ve igual. El Word siempre usa negrita." },
-]
-const SECTION_ALIGN: SettingOption[] = [
-  { value: "left", label: "Izquierda", hint: "Los títulos de sección a la izquierda. El de siempre." },
-  { value: "center", label: "Centrados", hint: "Los títulos de sección centrados; el texto de cada sección sigue a la izquierda." },
 ]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
@@ -56,7 +52,7 @@ const GAP: SettingOption[] = [
 ]
 const HEADINGS: SettingOption[] = [
   { value: "bold", label: "Negrita", hint: "«Experiencia laboral». El de siempre." },
-  { value: "upper", label: "Mayúsculas", hint: "«EXPERIENCIA LABORAL», en negrita." },
+  { value: "upper", label: "Mayúsculas", hint: "«EXPERIENCIA LABORAL» y el nombre («JORDAN ELLIS») en mayúsculas." },
 ]
 const BULLET: SettingOption[] = [
   { value: "•", label: "Punto «•»", hint: "La viñeta de siempre." },
@@ -138,8 +134,7 @@ export function DesignStudio() {
               <SettingSelect label="Tamaño de los títulos" options={TITLES} value={d.titleSize} onValueChange={set("titleSize", (v) => v as AtsDesign["titleSize"])} />
               <SettingSelect label="Grosor de los títulos" options={WEIGHT} value={d.titleWeight} onValueChange={set("titleWeight", (v) => v as AtsDesign["titleWeight"])} />
               <SettingSelect label="Títulos de sección" options={HEADINGS} value={d.headings} onValueChange={set("headings", (v) => v as AtsDesign["headings"])} />
-              <SettingSelect label="Alineación de los títulos de sección" options={SECTION_ALIGN} value={d.sectionAlign} onValueChange={set("sectionAlign", (v) => v as AtsDesign["sectionAlign"])} />
-              <SettingSelect label="Alineación del encabezado" options={ALIGN} value={d.headerAlign} onValueChange={set("headerAlign", (v) => v as AtsDesign["headerAlign"])} />
+              <SettingSelect label="Alineación del encabezado y los títulos" options={ALIGN} value={d.headerAlign} onValueChange={set("headerAlign", (v) => v as AtsDesign["headerAlign"])} />
             </section>
             <Separator />
             <section className="flex flex-col gap-2">

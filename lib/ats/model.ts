@@ -21,6 +21,8 @@ export type AtsDoc = {
   lang: AtsLang
   langDetection: LangDetection
   name: string
+  /** El nombre tal como lo escribió la persona: con los títulos en MAYÚSCULAS el `name` también va en mayúsculas, pero el nombre del archivo usa este. */
+  plainName?: string
   /** Cargo o titular del original (una línea bajo el nombre), si lo traía. */
   headline: string
   /** Línea de contacto: «Ciudad | Teléfono | correo | enlaces». */
@@ -270,5 +272,5 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
 
   const full = fullHeadline(cv.header)
   const headline = full ? title(full) : ""
-  return { lang, langDetection: detection, name: oneLine(cv.header.fullName), headline, contact, fileRole: headline || (exp.items[0] ? title(exp.items[0].role) : ""), sections, summarySource, warnings }
+  return { lang, langDetection: detection, name: opts.headings === "upper" ? oneLine(cv.header.fullName).toUpperCase() : oneLine(cv.header.fullName), plainName: oneLine(cv.header.fullName), headline, contact, fileRole: headline || (exp.items[0] ? title(exp.items[0].role) : ""), sections, summarySource, warnings }
 }
