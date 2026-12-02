@@ -213,7 +213,7 @@ export type TailoredAts = {
   coverage: number
   moved: { skillsMoved: number; bulletsMoved: number }
   /** el resumen: `adapted` si lo reescribió la IA local para esta oferta; `hits` = lo que pide la oferta y ya dice el resumen; `reason` si se pidió y no se pudo */
-  summary: { adapted: boolean; text: string | null; reason: string | null; hits: string[]; /** encaje del CV con su resumen y con el propuesto, y las versiones probadas (`score` null = no pasó la verificación) */ baseline?: number; score?: number | null; tried?: { mode: "rewrite" | "facts"; score: number | null }[] }
+  summary: { adapted: boolean; text: string | null; reason: string | null; hits: string[]; /** encaje del CV con su resumen y con el propuesto, y las versiones probadas (`score` null = no pasó la verificación) */ baseline?: number; score?: number | null; tried?: { mode: "terms" | "rewrite" | "facts"; score: number | null }[] }
   pages: number
   pdf: { blob: Blob; name: string; base64: string }
   docx: { blob: Blob; name: string; base64: string }

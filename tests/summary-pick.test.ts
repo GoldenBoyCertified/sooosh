@@ -18,36 +18,37 @@ const seq = (...texts: string[]) => {
 }
 
 describe("resumen con prueba: solo se ofrece si mejora el encaje", () => {
-  it("prueba varias versiones, mide cada una y elige la que más sube el encaje", async () => {
+  it("prueba varias versiones (la de términos sin IA y las de la IA), mide cada una y elige la que más sube el encaje", async () => {
     const good = "Diseñadora de producto con Figma, prototipado, Design Systems y pruebas de usabilidad. Investigación de usuarios en banca digital."
     const weak = "Diseñadora de producto con experiencia en banca digital. Trabaja con equipos de producto."
     const r = await pickBestSummary(cv, offer, "es", { provider: seq(weak, good) })
-    expect(r.tried).toHaveLength(2)
+    expect(r.tried.map((t) => t.mode)).toEqual(expect.arrayContaining(["rewrite", "facts"]))
     expect(r.tried.every((t) => t.score !== null)).toBe(true)
+    const best = Math.max(...r.tried.map((t) => t.score!))
     if (r.summary) {
+      expect(r.score!).toBe(Math.round(best))
       expect(r.score!).toBeGreaterThan(r.baseline)
-      expect(r.summary).toBe(good)
     }
   })
   it("si ninguna versión mejora el encaje, no se ofrece ninguna (se queda el resumen de la persona)", async () => {
+    const chef = offerSchema.parse({ title: "Chef", language: "es", responsibilities: [], requirements: ["Cocina de autor"], niceToHave: [], tools: [] })
     const empty = "Diseñadora de producto con trayectoria en banca digital. Disfruta el trabajo en equipo y la comunicación."
-    const r = await pickBestSummary(cv, offer, "es", { provider: seq(empty, empty) })
+    const r = await pickBestSummary(cv, chef, "es", { provider: seq(empty, empty) })
     expect(r.summary).toBeNull()
     expect(r.reason).toBe("no-mejora")
     expect(r.score).not.toBeNull()
   })
-  it("una versión que inventa (herramientas o cifras que el CV no tiene) no pasa el verificador y no cuenta", async () => {
+  it("una versión de la IA que inventa (herramientas o cifras que el CV no tiene) no pasa el verificador y no cuenta", async () => {
     const invented = "Diseñadora de producto con Figma y Sketch, 12 años de experiencia, reduciendo 40 % el abandono. Lideró un equipo de 8 personas."
     const r = await pickBestSummary(cv, offer, "es", { provider: seq(invented, invented, invented, invented) })
-    expect(r.summary).toBeNull()
-    expect(r.tried.every((t) => t.text === null)).toBe(true)
+    expect(r.tried.filter((t) => t.mode !== "terms").every((t) => t.text === null)).toBe(true)
+    if (r.summary) expect(r.summary).not.toMatch(/Sketch|12 años|40 %|8 personas/)
   })
-  it("sin resumen en el CV solo se prueba la versión «facts»; sin IA no hay nada y se dice por qué", async () => {
+  it("sin resumen en el CV no se prueba «reescribir»; sin IA se dice por qué y, si la versión de términos mejora, aun así se ofrece", async () => {
     const noSummary = cvSchema.parse({ ...cv, summary: undefined })
     const down = { name: "x", generateStructured: async () => { throw new Error("sin IA") } } as never
     const r = await pickBestSummary(noSummary, offer, "es", { provider: down })
-    expect(r.tried.map((t) => t.mode)).toEqual(["facts"])
-    expect(r.summary).toBeNull()
-    expect(r.reason).toBe("ia-no-disponible")
+    expect(r.tried.map((t) => t.mode)).not.toContain("rewrite")
+    expect(r.tried.find((t) => t.mode === "facts")?.reason).toBe("ia-no-disponible")
   })
 })

@@ -25,6 +25,7 @@ import { clearSearchProfile, useSearchProfile } from "@/lib/profile/search-profi
 import { clearCv } from "@/app/cuenta/actions"
 import { CONFIRMED_CATEGORY, diffAdapted } from "@/lib/offer/adapt-diff"
 import { applyBulletEdits, weakBullets } from "@/lib/offer/figure-candidates"
+import { verbFixes } from "@/lib/offer/verb-fixes"
 import type { CV } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 
@@ -324,6 +325,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
   const updating = phase.k === "working"
   const { r, confirmed, before, after, added, edits } = last
   const weak = weakBullets(profile.cv, { skip: new Set(edits.map((e) => e.from)) })
+  const verbs = verbFixes(profile.cv, { skip: new Set(edits.map((e) => e.from)) })
   // Lo que la oferta pide (de la taxonomía) y el CV aún no muestra: la persona decide qué SÍ ha hecho.
   const options = (after?.confirmable ?? []).filter((x) => !added.some((a) => a.toLowerCase() === x.toLowerCase()))
   const diff = diffAdapted(profile.cv, r.cv)
@@ -426,6 +428,29 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
               </>
             )}
 
+            {verbs.length >= 3 && (
+              <>
+                <Section title="Empieza tus logros con un verbo">
+                  <p className="text-xs text-muted-foreground">
+                    {verbs.length} de tus logros empiezan como una tarea o un sustantivo. Quien lee un CV espera un verbo de acción. Solo antepondríamos un verbo a tu texto, sin cambiar nada más:
+                  </p>
+                  <ul className="flex flex-col gap-2 text-sm">
+                    {verbs.slice(0, 3).map((v) => (
+                      <li key={v.from} className="flex flex-col gap-0.5 break-words">
+                        <span className="text-muted-foreground line-through">{v.from}</span>
+                        <span>{v.to}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button className="self-start" variant="outline" disabled={updating} onClick={() => void adapt.run({ edits: verbs.map((v) => ({ from: v.from, to: v.to })) })}>
+                    {updating && <Spinner data-icon="inline-start" />}
+                    {updating ? "Actualizando tu CV…" : `Aplicar a los ${verbs.length} logros`}
+                  </Button>
+                </Section>
+                <Separator />
+              </>
+            )}
+
             {(weak.length > 0 || edits.length > 0) && (
               <>
                 <Section title="Haz tus logros más sólidos">
@@ -441,7 +466,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                   )}
                   {edits.length > 0 && (
                     <>
-                      <p className="text-xs text-muted-foreground">Logros que reescribiste con tu cifra</p>
+                      <p className="text-xs text-muted-foreground">Logros que cambiaste tú</p>
                       <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-muted-foreground">
                         {edits.map((e) => (
                           <li key={e.from} className="break-words">

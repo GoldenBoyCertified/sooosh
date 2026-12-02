@@ -3,6 +3,7 @@ import { computeFit } from "@/lib/analysis/fit"
 import type { CV } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 import { cvCorpus, verifyNoInvention } from "@/lib/rewrite/verify"
+import { termsSummary } from "./summary-terms"
 import { generateSummary, type SummaryResult } from "./summary"
 import type { AtsLang } from "./headings"
 
@@ -13,7 +14,7 @@ import type { AtsLang } from "./headings"
  */
 export const MIN_GAIN = 1
 
-export type SummaryTry = { mode: "rewrite" | "facts"; text: string | null; score: number | null; reason?: SummaryResult["reason"] }
+export type SummaryTry = { mode: "terms" | "rewrite" | "facts"; text: string | null; score: number | null; reason?: SummaryResult["reason"] }
 export type SummaryPick = { summary: string | null; /** encaje del CV con su resumen actual */ baseline: number; /** encaje con el resumen elegido */ score: number | null; tried: SummaryTry[]; reason: "no-mejora" | NonNullable<SummaryResult["reason"]> | null }
 
 export async function pickBestSummary(cv: CV, offer: Offer, lang: AtsLang, opts: { provider?: AIProvider; signal?: AbortSignal; now?: Date } = {}): Promise<SummaryPick> {
@@ -23,8 +24,11 @@ export async function pickBestSummary(cv: CV, offer: Offer, lang: AtsLang, opts:
   // Solo los que el verificador aceptaría tal cual: la etiqueta de la oferta («Diseño UX/UI») puede traer palabras o siglas que el CV no escribe así, y el modelo las copiaría y el resumen se rechazaría.
   const corpus = cvCorpus({ ...cv, sectionOrder: undefined })
   const priorityTerms = base.coverage.filter((c) => c.status !== "ausente" && verifyNoInvention(corpus, c.term.label).ok).map((c) => c.term.label).slice(0, 10)
-  const modes: SummaryTry["mode"][] = cv.summary?.trim() ? ["rewrite", "facts"] : ["facts"]
+  const modes: ("rewrite" | "facts")[] = cv.summary?.trim() ? ["rewrite", "facts"] : ["facts"]
   const tried: SummaryTry[] = []
+  // Sin IA y al instante: el resumen de la persona + lo que la oferta pide y su CV ya cubre. Compite con las versiones de la IA por su encaje medido.
+  const byTerms = termsSummary(cv, offer, { now: opts.now })
+  if (byTerms) tried.push({ mode: "terms", text: byTerms, score: computeFit({ ...cv, summary: byTerms }, offer).overall })
   for (const mode of modes) {
     const s = await generateSummary(cv, lang, { focus: offer.title, mode, priorityTerms, provider: opts.provider, signal: opts.signal, now: opts.now })
     if (s.summary) tried.push({ mode, text: s.summary, score: computeFit({ ...cv, summary: s.summary }, offer).overall })
