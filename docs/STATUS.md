@@ -1907,3 +1907,11 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - El extractor ahora lee el nombre de las fuentes OpenType-CFF desde `/FontName`.
 ### Para revisar por Juan
 - Ajustes → Fuente → PP Altera Text / Serif / Fragment Serif → «Vista previa»: ver la hoja y descargar el PDF; el Word saldrá con otra fuente si no la tienes instalada.
+
+## 2-dic-2026 — «Personalizar diseño» con vista previa en vivo
+- Ajustes → «Diseño de tus CV» queda con dos botones: «Personalizar diseño» (panel izquierdo angosto, `md:w-96`, con el diseño listo como desplegable y los 11 ajustes) y «Descargar» (PDF/Word con el diseño actual; desactivado sin CV). Se quitaron «Elegir diseño», «Vista previa» y sus paneles.
+- Vista previa en vivo a la derecha del panel (`DesignPreviewLayer`): solo la hoja, sin fondo, borde ni relleno; una hoja a la vez con botones izquierda/derecha y deslizamiento (motion: opacidad y desplazamiento). Cada cambio (con 120 ms de espera) pide el PDF real; mientras llega se ve la hoja anterior y se dibuja fuera de pantalla para no parpadear.
+- Servidor: la acción `preview` usa un Chromium que se queda abierto (`withWarmBrowser`, se cierra tras 60 s sin uso) y solo genera el Word si se pide (`files`). Medido con la hoja de ejemplo (Mac local): ~175 ms con el navegador recién abierto, ~70 ms con el abierto; no medido todavía con un CV de 4 páginas ni la red de producción.
+- «Número de hojas»: «Las que haga falta» → «Las necesarias» (se cortaba).
+### Para revisar por Juan
+- `/ajustes` → «Personalizar diseño» (1280 y 375 px): cambiar cada ajuste y ver la hoja actualizarse; pasar de hoja; clic fuera del panel y de la hoja cierra; «Descargar» en PDF y Word.

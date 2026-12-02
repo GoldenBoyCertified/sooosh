@@ -2,6 +2,7 @@ import path from "node:path"
 import { NextResponse } from "next/server"
 import { atsFileName } from "@/lib/ats/filename"
 import { renderAtsDocx } from "@/lib/ats/docx"
+import { withWarmBrowser } from "@/lib/ats/pdf"
 import { extractExtras, atsExtrasSchema, regroundExtras, EMPTY_EXTRAS, type AtsExtras } from "@/lib/ats/enrich"
 import { parseDesign, type AtsDesign } from "@/lib/ats/design"
 import { generateAts } from "@/lib/ats/generate"
@@ -97,7 +98,7 @@ async function tailorPayload(
  *  - `verify` (`{ cv, summary?, pdf, docx, cvValidatedAt? }` en base64; con `cvValidatedAt` guarda la versión en la cuenta) → `{ percent, label, labelText, validated, groups, formats, disclaimer }`, sin el detalle de reglas.
  */
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown; files?: unknown } | null
   // El diseño que la persona eligió en Ajustes (PDF y Word); lo que falte o no sea válido vuelve al de siempre.
   const design = parseDesign((body as { design?: unknown } | null)?.design)
   // Vista previa del diseño (Ajustes): el PDF REAL con el diseño elegido y el CV de la persona (o uno de ejemplo), sin IA ni verificación, para mostrarlo en pantalla.
@@ -106,10 +107,11 @@ export async function POST(request: Request) {
     const cvForPreview = mine.success ? mine.data : SAMPLE_CV
     try {
       const doc = buildAtsDoc(cvForPreview, { headings: design.headings })
-      const r = await renderPdfFit(doc, design)
-      const docx = await renderAtsDocx(doc, r.design)
+      // Con el navegador ya abierto (vista previa en vivo); el Word solo si se pide (`files`: el botón «Descargar»).
+      const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
+      const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
       return NextResponse.json(
-        { pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: Buffer.from(docx).toString("base64"), docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout, sample: !mine.success },
+        { pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: docx ? Buffer.from(docx).toString("base64") : undefined, docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout, sample: !mine.success },
         { headers: { "Cache-Control": "no-store" } },
       )
     } catch (e) {

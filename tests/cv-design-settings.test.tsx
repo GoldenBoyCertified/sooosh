@@ -14,10 +14,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe("diseño de los CV: ajustes", () => {
-  it("la sección muestra los 11 ajustes y vuelve al diseño de siempre", () => {
+  it("la sección de Ajustes solo muestra «Personalizar diseño» y «Descargar»; los 11 ajustes y el diseño listo viven en el panel", () => {
     const html = renderToStaticMarkup(<CvDesignSettings />)
-    for (const l of ["Fuente", "Tamaño del texto", "Interlineado", "Márgenes", "Espacio entre secciones", "Títulos de sección", "Viñetas", "Tamaño de hoja", "Número de hojas", "No partir un puesto entre hojas", "Pie de página"]) expect(html).toContain(l)
-    expect(html).toContain("Volver al diseño de siempre")
+    expect(html).toContain("Personalizar diseño")
+    expect(html).toContain("Diseño actual: Clásico")
+    expect(html).not.toContain("Interlineado")
+    const studio = readFileSync("components/settings/design-studio.tsx", "utf8")
+    for (const l of ["Diseño", "Fuente", "Tamaño del texto", "Interlineado", "Márgenes", "Espacio entre secciones", "Títulos de sección", "Viñetas", "Tamaño de hoja", "Número de hojas", "No partir un puesto entre hojas", "Pie de página"]) expect(studio, l).toContain(`label="${l}"`)
+    expect(studio).toContain("resetDesign")
   })
   it("se guarda al elegir, se valida campo por campo y se puede restablecer", () => {
     expect(getDesign()).toEqual(DEFAULT_DESIGN)

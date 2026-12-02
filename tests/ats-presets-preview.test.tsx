@@ -53,12 +53,6 @@ describe("diseños listos (botones de opción)", () => {
       expect(combineReports(reps).percent, `${p.id}: ${reps.flatMap((x) => x.rules.filter((y) => y.status === "fail").map((y) => y.id)).join(",")}`).toBeGreaterThanOrEqual(90)
     }
   }, 240_000)
-  it("la sección ya no lista las tarjetas: solo el botón «Vista previa» y el nombre del diseño actual", () => {
-    const html = renderToStaticMarkup(<CvDesignSettings />)
-    expect(html).not.toContain('role="radio"')
-    expect(html).toContain("Vista previa")
-    expect(html).toContain("Diseño actual: Clásico")
-  })
 })
 
 describe("vista previa del diseño", () => {
@@ -79,28 +73,34 @@ describe("vista previa del diseño", () => {
     const img = await renderPageAsImage(new Uint8Array(Buffer.from(r.pdf, "base64")), 1, { canvasImport: () => import("@napi-rs/canvas"), scale: 2 })
     expect(img.byteLength).toBeGreaterThan(20_000)
   }, 120_000)
-  it("«Elegir diseño» es un panel inferior con un carrusel de tarjetas SIN miniaturas, y «Vista previa» es otro panel, lateral, con «Cerrar» y «Descargar»", () => {
-    const pick = readFileSync("components/settings/design-picker-drawer.tsx", "utf8")
-    expect(pick).toContain('swipeDirection="down"')
-    expect(pick).toContain("<RadioGroupItem")
-    expect(pick).toContain("<PresetText preset={p} />")
-    expect(pick).toContain("overflow-x-auto")
-    expect(pick).not.toContain("PdfCanvas") // las tarjetas no llevan vista previa
-    const view = readFileSync("components/settings/cv-preview-drawer.tsx", "utf8")
-    expect(view).toContain('swipeDirection="right"')
-    expect(view).toContain("DrawerClose")
-    expect(view).toContain("Cerrar")
-    expect(view).toContain("<DownloadButton")
-    expect(view).toContain("quality={3}")
-    expect(view).toContain("preview.sample") // con el CV de ejemplo no se descarga
+  it("«Personalizar diseño» es un panel a la izquierda con todos los ajustes y, a su derecha, la vista previa en vivo: solo la hoja, una a la vez, con botones y movimiento al pasar de hoja", () => {
+    const studio = readFileSync("components/settings/design-studio.tsx", "utf8")
+    expect(studio).toContain('side="left"')
+    expect(studio).toContain("<DesignPreviewLayer")
+    expect(studio).toContain("pointer-events-none") // transparente fuera de la columna de ajustes
+    expect(studio).toContain("bg-transparent")
+    expect(studio).toContain("md:w-96") // angosto
+    const layer = readFileSync("components/settings/design-preview-layer.tsx", "utf8")
+    expect(layer).toContain("designPreviewClient(")
+    expect(layer).toContain("Hoja anterior")
+    expect(layer).toContain("Hoja siguiente")
+    expect(layer).toContain("AnimatePresence")
+    expect(layer).toContain("<PdfPage") // una sola hoja
+    expect(layer).not.toMatch(/pages\.map|Array\.from\(\{ length: pages/) // no se dibujan todas las hojas a la vez
+    const page = readFileSync("components/settings/pdf-page.tsx", "utf8")
+    expect(page).toContain('import("pdfjs-dist")')
+    expect(page).toContain("drawImage") // se dibuja fuera de pantalla y se copia de una vez: sin parpadeo
+    const dl = readFileSync("components/settings/design-download.tsx", "utf8")
+    expect(dl).toContain("<DownloadButton")
+    expect(dl).toContain("designPreviewClient(cv, undefined, true)")
     const c = readFileSync("components/settings/cv-design-settings.tsx", "utf8")
-    expect(c).toContain("<DesignPickerDrawer />")
-    expect(c.match(/<CvPreviewDrawer \/>/g)).toHaveLength(1)
-    expect(c).not.toContain("RadioGroup")
-    expect(readFileSync("components/settings/pdf-canvas.tsx", "utf8")).toContain('import("pdfjs-dist")')
+    expect(c).toContain("<DesignStudio />")
+    expect(c).toContain("<DesignDownload />")
   })
-  it("la vista previa trae también el Word del mismo diseño, con nombre, para el botón «Descargar»", async () => {
-    const r = await (await POST(req({ action: "preview", design: { font: "Georgia" } }))).json()
+  it("la vista previa trae el Word del mismo diseño solo si se pide (el botón «Descargar»); la vista en vivo no lo genera", async () => {
+    const live = await (await POST(req({ action: "preview", design: { font: "Georgia" } }))).json()
+    expect(live.docx).toBeUndefined()
+    const r = await (await POST(req({ action: "preview", design: { font: "Georgia" }, files: true }))).json()
     expect(r.pdfName).toMatch(/\.pdf$/)
     expect(r.docxName).toMatch(/\.docx$/)
     expect(Buffer.from(r.docx, "base64").subarray(0, 2).toString()).toBe("PK") // un .docx es un zip

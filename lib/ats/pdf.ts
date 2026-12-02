@@ -27,6 +27,43 @@ export async function withPdfBrowser<T>(fn: (browser: Browser) => Promise<T>): P
   }
 }
 
+/**
+ * Un Chromium que se queda abierto entre peticiones para la vista previa EN VIVO (Juan, 2-dic-2026): arrancarlo cuesta ~100 ms y la vista previa pide una hoja nueva cada vez que se toca un ajuste. Se cierra solo tras 60 s sin uso
+ * y se vuelve a abrir si se cae. Medido (hoja de ejemplo, Mac local): ~175 ms con el navegador recién abierto y ~70 ms con el navegador ya abierto.
+ */
+let warm: Promise<Browser> | null = null
+let warmTimer: ReturnType<typeof setTimeout> | undefined
+export async function withWarmBrowser<T>(fn: (browser: Browser) => Promise<T>): Promise<T> {
+  clearTimeout(warmTimer)
+  if (!warm) {
+    warm = chromium.launch().then((b) => {
+      b.on("disconnected", () => {
+        warm = null
+      })
+      return b
+    })
+    warm.catch(() => {
+      warm = null
+    })
+  }
+  let browser: Browser
+  try {
+    browser = await warm
+  } catch {
+    throw new PdfError("no_browser", "No se encontró el navegador local para crear el PDF. Instálalo con: pnpm exec playwright install chromium")
+  }
+  try {
+    return await fn(browser)
+  } finally {
+    warmTimer = setTimeout(() => {
+      const w = warm
+      warm = null
+      void w?.then((b) => b.close()).catch(() => {})
+    }, 60_000)
+    warmTimer.unref?.()
+  }
+}
+
 async function renderOn(browser: Browser, doc: AtsDoc, design: AtsDesign): Promise<{ pdf: Buffer; pages: number }> {
   const page = await browser.newPage()
   try {
