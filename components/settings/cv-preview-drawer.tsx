@@ -1,105 +1,108 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { EyeIcon } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ChevronLeftIcon, ChevronRightIcon, EyeIcon } from "lucide-react"
+import { DownloadButton } from "@/components/ats/download-button"
+import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import { PdfCanvas } from "@/components/settings/pdf-canvas"
-import { PresetText } from "@/components/settings/preset-text"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Drawer, DrawerClose, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
 import { Spinner } from "@/components/ui/spinner"
-import { designPresetsClient, type DesignPreview } from "@/lib/ats/client"
-import { DESIGN_PRESETS, applyPreset, matchPreset } from "@/lib/ats/design"
-import { getDesign, setDesign, useAtsDesign } from "@/lib/ats/design-store"
+import { designPreviewClient, saveBlob, type DesignPreview } from "@/lib/ats/client"
+import { useAtsDesign } from "@/lib/ats/design-store"
+import { ATS_FORMAT_OPTIONS, type AtsFormat } from "@/lib/ats/files"
 import { cvStamp } from "@/lib/ats/local-version"
 import { useSearchProfile } from "@/lib/profile/search-profile"
-import { cn } from "@/lib/utils"
 
 /**
- * UN botón «Vista previa» (Juan, 2-dic-2026) en lugar de la lista de tarjetas: abre un panel pegado al borde inferior, a todo el ancho, con un carrusel horizontal de hojas. Cada hoja lleva por dentro
- * lo que antes tenía cada tarjeta (botón de opción, título, etiqueta «Por defecto» y descripción) y, debajo, el PDF real de ese diseño con tu CV (o uno de ejemplo). Elegir una hoja elige el diseño.
- * Las hojas se piden juntas (un solo Chromium) y se guardan mientras no cambie el tamaño de hoja, el pie, «no partir puestos» ni el CV.
+ * «Vista previa» (Juan, 2-dic-2026): un panel lateral derecho con la hoja grande del diseño actual (el PDF real, dibujado en vectorial a la máxima resolución, con tu CV o uno de ejemplo) y dos botones fijos
+ * abajo: «Cerrar» y «Descargar» (PDF o Word, el mismo botón con chevron de la versión ATS). Con el CV de ejemplo no se descarga: no es de la persona. Espaciado de drawer: 24 px entre bloques, 8 px dentro de uno.
  */
-type SetState = { key: string; byId: Record<string, DesignPreview>; sample: boolean }
-
 export function CvPreviewDrawer() {
   const [open, setOpen] = useState(false)
   const design = useAtsDesign()
   const cv = useSearchProfile()?.cv ?? null
-  const who = cv ? cvStamp(cv) : "ejemplo"
-  const setKey = JSON.stringify([design.paper, design.footer, design.keepTogether, who])
-  const current = matchPreset(design)
-  const [set, setSet] = useState<SetState | null>(null)
+  const key = JSON.stringify([design, cv ? cvStamp(cv) : "ejemplo"])
+  const [shown, setShown] = useState<{ key: string; preview: DesignPreview } | null>(null)
   const [error, setError] = useState("")
-  const track = useRef<HTMLDivElement>(null)
+  const [page, setPage] = useState(1)
+  const [format, setFormat] = useState<AtsFormat>("pdf")
 
+  // Se pide al abrir y cada vez que cambia el diseño o el CV (con una pausa corta para no pedir en cada clic).
   useEffect(() => {
-    if (!open || set?.key === setKey) return
+    if (!open || shown?.key === key) return
     const ctl = new AbortController()
-    designPresetsClient(cv, ctl.signal)
-      .then((r) => !ctl.signal.aborted && (setSet({ key: setKey, byId: r.byId, sample: r.sample }), setError("")))
-      .catch((e: Error) => !ctl.signal.aborted && e.name !== "AbortError" && setError(e.message))
-    return () => ctl.abort()
+    const t = setTimeout(() => {
+      designPreviewClient(cv, ctl.signal)
+        .then((preview) => !ctl.signal.aborted && (setShown({ key, preview }), setError("")))
+        .catch((e: Error) => !ctl.signal.aborted && e.name !== "AbortError" && setError(e.message))
+    }, 200)
+    return () => {
+      clearTimeout(t)
+      ctl.abort()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- se pide al abrir o al cambiar la llave
-  }, [open, setKey])
+  }, [open, key])
 
-  // Al abrir, el carrusel se centra en la hoja del diseño elegido.
-  useEffect(() => {
-    if (!open) return
-    const t = setTimeout(() => track.current?.querySelector<HTMLElement>("[data-selected=true]")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }), 350)
-    return () => clearTimeout(t)
-  }, [open])
+  const preview = shown?.key === key ? shown.preview : null
+  const pages = preview?.pages ?? 1
+  const at = Math.min(page, pages)
+  const label = ATS_FORMAT_OPTIONS.find((o) => o.value === format)!.label
+  const download = () => {
+    if (!preview || preview.sample) return
+    const f = format === "pdf" ? preview.pdf : preview.docx
+    saveBlob(f.blob, f.name)
+  }
 
-  const ready = set?.key === setKey ? set : null
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <Drawer open={open} onOpenChange={setOpen} swipeDirection="down">
-        <DrawerTrigger render={<Button type="button" variant="outline" />}>
-          <EyeIcon data-icon="inline-start" aria-hidden />
-          Vista previa
-        </DrawerTrigger>
-        <DrawerContent>
-          <div className="flex min-h-0 flex-col gap-6 overflow-hidden py-4">
-            <DrawerHeader className="flex flex-col gap-1 p-0 px-4">
-              <DrawerTitle>Elige un diseño</DrawerTitle>
-              <DrawerDescription>
-                Desliza para ver cada diseño y toca el que quieras. {ready && (ready.sample || !cv) ? "Se ven con un CV de ejemplo: sube el tuyo para verlos con tus datos." : "Se ven con tu CV."}
-              </DrawerDescription>
+    <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+      <DrawerTrigger render={<Button type="button" variant="outline" />}>
+        <EyeIcon data-icon="inline-start" aria-hidden />
+        Vista previa
+      </DrawerTrigger>
+      <FloatingDrawerContent>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4">
+            <DrawerHeader className="flex flex-col gap-1 p-0 pt-4">
+              <DrawerTitle>Vista previa de tu CV</DrawerTitle>
+              <DrawerDescription>{preview?.sample || !cv ? "Así se ve con el diseño actual, con un CV de ejemplo: sube el tuyo para verlo con tus datos y descargarlo." : "Así se ve tu CV con el diseño actual. Es el mismo archivo que se descarga."}</DrawerDescription>
             </DrawerHeader>
             {error ? (
-              <p role="alert" className="px-4 text-sm text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
+            ) : preview ? (
+              <div className="flex flex-col gap-2">
+                <PdfCanvas bytes={preview.bytes} page={at} quality={3} label={`Hoja ${at} de ${pages} del CV`} className="overflow-hidden rounded-lg border bg-muted" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1">
+                    <Button type="button" variant="ghost" size="icon" aria-label="Hoja anterior" disabled={at <= 1} onClick={() => setPage(at - 1)}>
+                      <ChevronLeftIcon />
+                    </Button>
+                    <span className="text-xs text-muted-foreground" aria-live="polite">
+                      Hoja {at} de {pages}
+                    </span>
+                    <Button type="button" variant="ghost" size="icon" aria-label="Hoja siguiente" disabled={at >= pages} onClick={() => setPage(at + 1)}>
+                      <ChevronRightIcon />
+                    </Button>
+                  </div>
+                  {preview.layout && preview.layout.target !== "auto" && (
+                    <p className="min-w-0 truncate text-xs text-muted-foreground">{preview.layout.fitted ? (preview.layout.compacted ? "Compactado para que quepa." : "Cabe con tu diseño.") : `No cabe en ${preview.layout.target === "one" ? "una hoja" : "dos"}: quedó en ${preview.layout.pages}.`}</p>
+                  )}
+                </div>
+              </div>
             ) : (
-              <RadioGroup
-                ref={track}
-                value={current?.id ?? ""}
-                onValueChange={(id) => {
-                  const p = DESIGN_PRESETS.find((x) => x.id === id)
-                  if (p) setDesign(applyPreset(getDesign(), p))
-                }}
-                aria-label="Diseño de los CV"
-                className="flex snap-x snap-mandatory flex-row gap-3 overflow-x-auto px-4 pb-2"
-              >
-                {DESIGN_PRESETS.map((p) => {
-                  const entry = ready?.byId[p.id]
-                  const selected = current?.id === p.id
-                  return (
-                    <label key={p.id} data-selected={selected} className={cn("flex aspect-5/7 w-56 shrink-0 cursor-pointer snap-center flex-col gap-3 overflow-hidden rounded-xl border bg-card p-3 transition-colors", selected ? "border-primary" : "border-border")}>
-                      <span className="flex items-start gap-3">
-                        <RadioGroupItem value={p.id} aria-label={p.name} className="mt-0.5" />
-                        <PresetText preset={p} />
-                      </span>
-                      <span className="min-h-0 flex-1 overflow-hidden rounded-md border bg-muted">{entry ? <PdfCanvas bytes={entry.bytes} quality={2} label={`Hoja del diseño ${p.name}`} /> : <span className="flex h-full min-h-11 items-center justify-center"><Spinner /></span>}</span>
-                    </label>
-                  )
-                })}
-              </RadioGroup>
+              <p className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
+                <Spinner /> Preparando la vista previa…
+              </p>
             )}
           </div>
-        </DrawerContent>
-      </Drawer>
-      <p className="text-xs text-muted-foreground">Diseño actual: {current?.name ?? "Personalizado"}</p>
-    </div>
+          <DrawerFooter className="flex flex-row items-center justify-between gap-2 border-t border-border/40 p-4">
+            <DrawerClose render={<Button type="button" variant="outline" />}>Cerrar</DrawerClose>
+            <DownloadButton format={format} label={label} onFormatChange={setFormat} onDownload={download} downloading={!preview} disabled={!preview || preview.sample} />
+          </DrawerFooter>
+        </div>
+      </FloatingDrawerContent>
+    </Drawer>
   )
 }

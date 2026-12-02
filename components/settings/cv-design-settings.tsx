@@ -3,6 +3,7 @@
 import { RotateCcwIcon } from "lucide-react"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
 import { CvPreviewDrawer } from "@/components/settings/cv-preview-drawer"
+import { DesignPickerDrawer } from "@/components/settings/design-picker-drawer"
 import { SettingsSection } from "@/components/settings/settings-section"
 import { Button } from "@/components/ui/button"
 import { DEFAULT_DESIGN, DESIGN_OPTIONS, FONT_META, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
@@ -73,7 +74,11 @@ export function CvDesignSettings({ country }: { /** país de la persona (de su p
   const current = matchPreset(d)
   return (
     <SettingsSection id="diseno-cv" title="Diseño de tus CV" description="Se elige una vez y se aplica al PDF y al Word de todos tus CV. Cada opción mantiene el formato que piden los lectores de ATS.">
-      <CvPreviewDrawer />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <DesignPickerDrawer />
+        <CvPreviewDrawer />
+        <p className="text-xs text-muted-foreground">Diseño actual: {current?.name ?? "Personalizado"}</p>
+      </div>
       <div className="flex flex-col gap-2">
         <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
         <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />

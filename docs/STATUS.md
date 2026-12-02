@@ -1900,3 +1900,4 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - `PageStack` (`components/ai/page-stack.tsx`, motion: solo opacidad y desplazamiento): hojas que nacen a la derecha y empujan a las demás a la izquierda; en la tarjeta de avance de «Your resume» (una hoja por dato esencial completado). Se probó y se descartó en «Generar ATS» (los pasos avanzan demasiado rápido para verse).
 ### Para revisar por Juan
 - `/ajustes` → «Vista previa» (1280 y 375 px): carrusel, elegir una hoja, cerrar arrastrando hacia abajo. «Your resume»: completar un dato y ver nacer la hoja en la tarjeta.
+- (2-dic-2026, después) Dos botones en «Diseño de tus CV»: «Elegir diseño» (panel inferior con carrusel de tarjetas SIN miniaturas) y «Vista previa» (panel lateral derecho con la hoja grande, «Cerrar» y «Descargar» PDF o Word; con el CV de ejemplo no se descarga). La acción `preview-set` se eliminó; `preview` devuelve también el Word.

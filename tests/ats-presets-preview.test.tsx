@@ -79,29 +79,32 @@ describe("vista previa del diseño", () => {
     const img = await renderPageAsImage(new Uint8Array(Buffer.from(r.pdf, "base64")), 1, { canvasImport: () => import("@napi-rs/canvas"), scale: 2 })
     expect(img.byteLength).toBeGreaterThan(20_000)
   }, 120_000)
-  it("un solo botón «Vista previa» abre un panel inferior con un carrusel de hojas: cada hoja lleva botón de opción, título, etiqueta y descripción", () => {
-    const d = readFileSync("components/settings/cv-preview-drawer.tsx", "utf8")
-    expect(d).toContain("Vista previa")
-    expect(d).toContain('swipeDirection="down"')
-    expect(d).toContain("<RadioGroupItem")
-    expect(d).toContain("<PresetText preset={p} />")
-    expect(d).toContain("overflow-x-auto") // carrusel horizontal
-    expect(d).toContain("aspect-5/7") // cada hoja
-    expect(d).toContain("designPresetsClient(")
+  it("«Elegir diseño» es un panel inferior con un carrusel de tarjetas SIN miniaturas, y «Vista previa» es otro panel, lateral, con «Cerrar» y «Descargar»", () => {
+    const pick = readFileSync("components/settings/design-picker-drawer.tsx", "utf8")
+    expect(pick).toContain('swipeDirection="down"')
+    expect(pick).toContain("<RadioGroupItem")
+    expect(pick).toContain("<PresetText preset={p} />")
+    expect(pick).toContain("overflow-x-auto")
+    expect(pick).not.toContain("PdfCanvas") // las tarjetas no llevan vista previa
+    const view = readFileSync("components/settings/cv-preview-drawer.tsx", "utf8")
+    expect(view).toContain('swipeDirection="right"')
+    expect(view).toContain("DrawerClose")
+    expect(view).toContain("Cerrar")
+    expect(view).toContain("<DownloadButton")
+    expect(view).toContain("quality={3}")
+    expect(view).toContain("preview.sample") // con el CV de ejemplo no se descarga
     const c = readFileSync("components/settings/cv-design-settings.tsx", "utf8")
+    expect(c).toContain("<DesignPickerDrawer />")
     expect(c.match(/<CvPreviewDrawer \/>/g)).toHaveLength(1)
-    expect(c).not.toContain("RadioGroup") // ya no hay lista de tarjetas con botón de opción en Ajustes
+    expect(c).not.toContain("RadioGroup")
     expect(readFileSync("components/settings/pdf-canvas.tsx", "utf8")).toContain('import("pdfjs-dist")')
   })
-  it("las miniaturas de todos los diseños se piden juntas y cada una respeta el tamaño de hoja elegido", async () => {
-    const r = await (await POST(req({ action: "preview-set", design: { paper: "Letter" } }))).json()
-    expect(r.items.map((i: { id: string }) => i.id)).toEqual(DESIGN_PRESETS.map((p) => p.id))
-    for (const it of r.items as { pdf: string; pages: number }[]) {
-      const proxy = await getDocumentProxy(new Uint8Array(Buffer.from(it.pdf, "base64")))
-      expect(Math.round((await proxy.getPage(1)).view[2])).toBe(612)
-      expect(proxy.numPages).toBe(it.pages)
-    }
-  }, 240_000)
+  it("la vista previa trae también el Word del mismo diseño, con nombre, para el botón «Descargar»", async () => {
+    const r = await (await POST(req({ action: "preview", design: { font: "Georgia" } }))).json()
+    expect(r.pdfName).toMatch(/\.pdf$/)
+    expect(r.docxName).toMatch(/\.docx$/)
+    expect(Buffer.from(r.docx, "base64").subarray(0, 2).toString()).toBe("PK") // un .docx es un zip
+  }, 120_000)
   it("las cinco fuentes ofrecidas (todas con serifas) cumplen el formato ATS (PDF y Word)", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
     expect([...DESIGN_OPTIONS.font]).toEqual(["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"]) // solo fuentes con serifas

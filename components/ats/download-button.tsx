@@ -12,10 +12,10 @@ import { ATS_FORMAT_OPTIONS, type AtsFormat } from "@/lib/ats/files"
  * (el botón principal pierde el borde derecho redondo y el chevron el izquierdo). SIN línea entre ambos (Juan, 30-nov-2026): los dos pierden también el borde pegado; el `Button` tiene un borde transparente de
  * 1 px con el fondo recortado al relleno, y dos botones juntos dejaban pasar el fondo de la página como una raya oscura.
  */
-export function DownloadButton({ format, label, onFormatChange, onDownload, downloading = false }: { format: AtsFormat; /** «PDF» o «Word» */ label: string; onFormatChange: (format: AtsFormat) => void; onDownload: () => void; downloading?: boolean }) {
+export function DownloadButton({ format, label, onFormatChange, onDownload, downloading = false, disabled = false }: { format: AtsFormat; /** «PDF» o «Word» */ label: string; onFormatChange: (format: AtsFormat) => void; onDownload: () => void; downloading?: boolean; /** sin archivo que descargar (p. ej. la vista previa con el CV de ejemplo) */ disabled?: boolean }) {
   return (
     <div className="inline-flex">
-      <Button className="rounded-r-none border-r-0" disabled={downloading} onClick={onDownload}>
+      <Button className="rounded-r-none border-r-0" disabled={downloading || disabled} onClick={onDownload}>
         {downloading ? <Spinner data-icon="inline-start" /> : <DownloadIcon data-icon="inline-start" aria-hidden />}
         Descargar {label}
       </Button>

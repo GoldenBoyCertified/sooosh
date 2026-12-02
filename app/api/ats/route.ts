@@ -1,9 +1,9 @@
 import path from "node:path"
 import { NextResponse } from "next/server"
 import { atsFileName } from "@/lib/ats/filename"
+import { renderAtsDocx } from "@/lib/ats/docx"
 import { extractExtras, atsExtrasSchema, regroundExtras, EMPTY_EXTRAS, type AtsExtras } from "@/lib/ats/enrich"
-import { DESIGN_PRESETS, applyPreset, parseDesign, type AtsDesign } from "@/lib/ats/design"
-import { withPdfBrowser } from "@/lib/ats/pdf"
+import { parseDesign, type AtsDesign } from "@/lib/ats/design"
 import { generateAts } from "@/lib/ats/generate"
 import { pickBestSummary, type SummaryPick } from "@/lib/ats/summary-pick"
 import { detectLang } from "@/lib/ats/lang"
@@ -107,27 +107,11 @@ export async function POST(request: Request) {
     try {
       const doc = buildAtsDoc(cvForPreview, { headings: design.headings })
       const r = await renderPdfFit(doc, design)
-      return NextResponse.json({ pdf: Buffer.from(r.pdf).toString("base64"), pages: r.pages, layout: r.layout, sample: !mine.success }, { headers: { "Cache-Control": "no-store" } })
-    } catch (e) {
-      return NextResponse.json({ error: e instanceof PdfError ? e.message : "No se pudo preparar la vista previa." }, { status: 500 })
-    }
-  }
-
-  // Vista previa de TODOS los diseños listos con la hoja y el pie elegidos: un solo Chromium para todos (las miniaturas del panel de vista previa).
-  if (body?.action === "preview-set") {
-    const mine = cvSchema.safeParse(body.cv)
-    const cvForPreview = mine.success ? mine.data : SAMPLE_CV
-    try {
-      const items = await withPdfBrowser(async (browser) => {
-        const out: { id: string; pdf: string; pages: number; layout: unknown }[] = []
-        for (const p of DESIGN_PRESETS) {
-          const d = applyPreset(design, p)
-          const r = await renderPdfFit(buildAtsDoc(cvForPreview, { headings: d.headings }), d, browser)
-          out.push({ id: p.id, pdf: Buffer.from(r.pdf).toString("base64"), pages: r.pages, layout: r.layout })
-        }
-        return out
-      })
-      return NextResponse.json({ items, sample: !mine.success }, { headers: { "Cache-Control": "no-store" } })
+      const docx = await renderAtsDocx(doc, r.design)
+      return NextResponse.json(
+        { pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: Buffer.from(docx).toString("base64"), docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout, sample: !mine.success },
+        { headers: { "Cache-Control": "no-store" } },
+      )
     } catch (e) {
       return NextResponse.json({ error: e instanceof PdfError ? e.message : "No se pudo preparar la vista previa." }, { status: 500 })
     }

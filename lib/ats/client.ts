@@ -248,22 +248,12 @@ export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string
 }
 
 /** Vista previa del diseño: el PDF real con el diseño elegido (en Ajustes) y el CV de la persona, o uno de ejemplo si no hay. */
-export type DesignPreview = { bytes: Uint8Array; pages: number; layout?: TailoredAts["layout"]; sample: boolean }
+export type DesignPreview = { bytes: Uint8Array; pages: number; layout?: TailoredAts["layout"]; sample: boolean; pdf: { blob: Blob; name: string }; docx: { blob: Blob; name: string } }
 export async function designPreviewClient(cv: CV | null, signal?: AbortSignal): Promise<DesignPreview> {
   const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview", cv: cv ?? undefined, design: getDesign() }), signal })
   const j = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
   const bin = atob(String(j.pdf))
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
-  return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample }
-}
-
-/** Todos los diseños listos dibujados con la hoja y el pie elegidos (miniaturas del panel de vista previa), en una sola petición. */
-export async function designPresetsClient(cv: CV | null, signal?: AbortSignal): Promise<{ byId: Record<string, DesignPreview>; sample: boolean }> {
-  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview-set", cv: cv ?? undefined, design: getDesign() }), signal })
-  const j = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
-  const byId: Record<string, DesignPreview> = {}
-  for (const it of j.items as { id: string; pdf: string; pages: number; layout?: TailoredAts["layout"] }[]) byId[it.id] = { bytes: Uint8Array.from(atob(it.pdf), (c) => c.charCodeAt(0)), pages: it.pages, layout: it.layout, sample: !!j.sample }
-  return { byId, sample: !!j.sample }
+  return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample, pdf: { blob: toBlob(String(j.pdf), PDF), name: String(j.pdfName) }, docx: { blob: toBlob(String(j.docx), DOCX), name: String(j.docxName) } }
 }
