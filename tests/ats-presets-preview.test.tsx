@@ -79,6 +79,7 @@ describe("vista previa del diseño", () => {
     expect(studio).toContain("<DesignPreviewLayer")
     expect(studio).toContain("pointer-events-none") // transparente fuera de la columna de ajustes
     expect(studio).toContain("bg-transparent")
+    expect(studio).toContain("data-[side=left]:sm:max-w-none") // el panel de shadcn limita su ancho a max-w-sm: ocupa toda la pantalla para que la hoja tenga sitio
     expect(studio).toContain("md:w-96") // angosto
     const layer = readFileSync("components/settings/design-preview-layer.tsx", "utf8")
     expect(layer).toContain("designPreviewClient(")

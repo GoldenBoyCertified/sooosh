@@ -77,7 +77,7 @@ export function DesignStudio() {
         <SlidersHorizontalIcon data-icon="inline-start" aria-hidden />
         Personalizar diseño
       </SheetTrigger>
-      <SheetContent side="left" showCloseButton={false} className="pointer-events-none inset-0 h-full max-w-none flex-col gap-0 border-0 bg-transparent shadow-none data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:border-0 md:flex-row">
+      <SheetContent side="left" showCloseButton={false} className="pointer-events-none inset-0 h-full max-w-none flex-col gap-0 border-0 bg-transparent shadow-none data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none md:flex-row">
         <div className="pointer-events-auto flex h-1/2 min-h-0 w-full shrink-0 flex-col border-border/40 bg-popover md:h-full md:w-96 md:border-r">
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
             <SheetHeader className="flex flex-col gap-1 p-0">
