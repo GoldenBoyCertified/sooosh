@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     const mine = cvSchema.safeParse(body.cv)
     const cvForPreview = mine.success ? mine.data : SAMPLE_CV
     try {
-      const doc = buildAtsDoc(cvForPreview, { headings: design.headings })
+      const doc = buildAtsDoc(cvForPreview, { headings: design.headings, groupRoles: design.groupRoles === "on" })
       // Con el navegador ya abierto (vista previa en vivo); el Word solo si se pide (`files`: el botón «Descargar»).
       const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
       const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
@@ -208,7 +208,7 @@ export async function POST(request: Request) {
     const parsed = atsExtrasSchema.safeParse(body.extras)
     const extras: AtsExtras = parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
     try {
-      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings })
+      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on" })
       const effective = withExtras(cv.data, extras)
       const expectedText = atsToText(doc, design.bullet)
       const reports = await Promise.all([

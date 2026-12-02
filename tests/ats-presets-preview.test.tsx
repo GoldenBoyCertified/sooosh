@@ -160,6 +160,38 @@ describe("vista previa del diseño", () => {
     const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(up, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(up) })
     expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
   }, 240_000)
+  it("sangría de las viñetas: «al borde» pega la viñeta al margen en PDF y Word, y ninguna regla falla", async () => {
+    const { renderAtsHtml } = await import("@/lib/ats/html")
+    const doc = buildAtsDoc(SAMPLE_CV)
+    const d = { ...DEFAULT_DESIGN, bulletIndent: "flush" as const }
+    expect(renderAtsHtml(doc, d)).toContain(".bullet { padding-left: 3.5mm; text-indent: -3.5mm; }")
+    expect(renderAtsHtml(doc, DEFAULT_DESIGN)).toContain(".bullet { padding-left: 5mm; text-indent: -3.5mm; }")
+    const r = await renderPdfFit(doc, d)
+    const a = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    const b = await verifyAtsFile({ file: await renderAtsDocx(doc, d), fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    for (const rep of [a, b]) expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
+  }, 240_000)
+  it("cargos de una misma empresa agrupados: la empresa una vez y los cargos sangrados; solo se agrupan los consecutivos con el mismo nombre", async () => {
+    const { renderAtsHtml } = await import("@/lib/ats/html")
+    const flat = buildAtsDoc(SAMPLE_CV)
+    const grouped = buildAtsDoc(SAMPLE_CV, { groupRoles: true })
+    const heads = (d: typeof flat) => d.sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b.head] : []))
+    expect(heads(flat).filter((h) => h.includes("Harbor Mobility"))).toHaveLength(2)
+    const g = heads(grouped)
+    expect(g.filter((h) => h.startsWith("Harbor Mobility"))).toHaveLength(1)
+    expect(g.length).toBe(heads(flat).length + 1) // una línea de empresa más; los demás cargos siguen cada uno con su empresa
+    const html = renderAtsHtml(grouped, { ...DEFAULT_DESIGN, groupRoles: "on" })
+    expect(html).toContain('class="head in"')
+    expect(renderAtsHtml(flat, DEFAULT_DESIGN)).not.toContain('class="head in"')
+    const d = { ...DEFAULT_DESIGN, groupRoles: "on" as const }
+    const r = await renderPdfFit(grouped, d)
+    const a = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(grouped, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(grouped) })
+    const b = await verifyAtsFile({ file: await renderAtsDocx(grouped, d), fileName: atsFileName(grouped, "docx"), cv: SAMPLE_CV, expectedText: atsToText(grouped) })
+    // Agrupar rompe a propósito la regla ATS-E1 («Cargo — Empresa | fechas» en cada puesto): es lo único que falla, y por eso el ajuste lo advierte.
+    for (const rep of [a, b]) expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual(["ATS-E1"])
+    const flatRep = await verifyAtsFile({ file: (await renderPdfFit(flat, DEFAULT_DESIGN)).pdf, fileName: atsFileName(flat, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(flat) })
+    expect(a.percent).toBeLessThan(flatRep.percent)
+  }, 240_000)
   it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")
     const doc = buildAtsDoc(SAMPLE_CV)

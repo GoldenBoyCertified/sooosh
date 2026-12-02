@@ -23,8 +23,9 @@ h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 6pt; font-weight: $
 h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: ${tw}; break-after: avoid; }
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
-.bullet { padding-left: 5mm; text-indent: -3.5mm; }
+.bullet { padding-left: ${d.bulletIndent === "flush" ? "3.5mm" : "5mm"}; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
+.in { margin-left: 6mm; }
 ${d.headerAlign === "center" ? ".top { text-align: center; }\n" : ""}${d.headerAlign === "center" ? "h2 { text-align: center; }\n" : ""}
 .entry { break-inside: avoid; }
 `
@@ -37,7 +38,7 @@ function contactHtml(contact: string): string {
 
 export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): string {
   const block = (b: Extract<AtsDoc["sections"][number]["blocks"][number], { kind: "entry" }>) =>
-    `<p class="head">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}`
+    `<p class="head${b.indent ? " in" : ""}">${esc(b.head)}</p>${b.lines.map((l) => `<p${b.indent ? ' class="in"' : ""}>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet${b.indent ? " in" : ""}">${design.bullet} ${esc(x)}</p>`).join("")}`
   const body = doc.sections
     .map((s) => `<section><h2>${esc(s.title)}</h2>${s.blocks.map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b))).join("")}</section>`)
     .join("")

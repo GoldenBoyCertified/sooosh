@@ -32,6 +32,14 @@ const WEIGHT: SettingOption[] = [
   { value: "bold", label: "Negrita", hint: "El nombre, los títulos y los puestos en negrita. El de siempre." },
   { value: "semibold", label: "Seminegrita", hint: "Más ligera que la negrita, solo en las fuentes que tienen ese peso (Baskerville y PP Neue Montreal); en las demás se ve igual. El Word siempre usa negrita." },
 ]
+const INDENT: SettingOption[] = [
+  { value: "indent", label: "Con sangría", hint: "La viñeta un poco adentro del margen. La de siempre." },
+  { value: "flush", label: "Al borde", hint: "La viñeta pegada al margen, alineada con los títulos de los puestos." },
+]
+const GROUP: SettingOption[] = [
+  { value: "off", label: "Separados", hint: "Cada cargo con su empresa, uno debajo de otro. El de siempre." },
+  { value: "on", label: "Agrupados", hint: "Si tienes varios cargos seguidos en una misma empresa: la empresa una vez y los cargos sangrados debajo. Solo se agrupan los que tienen el mismo nombre de empresa. Ojo: los lectores de ATS esperan «Cargo — Empresa» en cada puesto, así que agrupar baja la afinidad ATS." },
+]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
   { value: "1.35", label: "1,35", hint: "Estándar. El de siempre." },
@@ -124,6 +132,8 @@ export function DesignStudio() {
               <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />
               <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
               <SettingSelect label="Viñetas" options={BULLET} value={d.bullet} onValueChange={set("bullet", (v) => v as AtsDesign["bullet"])} />
+              <SettingSelect label="Cargos de una misma empresa" options={GROUP} value={d.groupRoles} onValueChange={set("groupRoles", (v) => v as AtsDesign["groupRoles"])} />
+              <SettingSelect label="Sangría de las viñetas" options={INDENT} value={d.bulletIndent} onValueChange={set("bulletIndent", (v) => v as AtsDesign["bulletIndent"])} />
             </section>
             <Separator />
             <section className="flex flex-col gap-2">

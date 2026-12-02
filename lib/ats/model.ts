@@ -11,7 +11,8 @@ import { detectLang, type LangDetection } from "./lang"
  * fechas «Mes Año», habilidades separadas por comas y viñetas simples. Todo el contenido sale del CV que subió la persona; lo único que se
  * añade son los textos fijos de `ATS_HEADINGS`/`ATS_LABELS`. Ver docs/CONOCIMIENTO-ATS.md (§3 reglas, §5 plantilla).
  */
-export type AtsBlock = { kind: "entry"; head: string; lines: string[]; bullets: string[] } | { kind: "para"; text: string }
+/** `indent`: el bloque va sangrado bajo el nombre de la empresa (cargos de una misma empresa agrupados). */
+export type AtsBlock = { kind: "entry"; head: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string }
 export type AtsSection = { key: AtsSectionKey; title: string; blocks: AtsBlock[] }
 
 export type AtsWarningCode = "lang-undetermined" | "lang-other" | "date-year-only" | "date-unparsed" | "order-kept" | "no-experience" | "no-contact" | "summary-missing" | "title-abbrev" | "summary-cut" | "extras-used"
@@ -161,7 +162,7 @@ export function withExtras(cv: CV, extras: AtsExtras | undefined): CV {
   return { ...cv, experience, skills, projects }
 }
 
-export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper" } = {}): AtsDoc {
+export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean } = {}): AtsDoc {
   const cv = withExtras(original, opts.extras)
   const detection = detectLang(cv)
   const lang = opts.lang ?? detection.lang
@@ -202,17 +203,43 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   // Lectura profunda (A5): lo que `withExtras` ya puso en el CV, más lo que el CV no tiene dónde guardar (nota de empresa, certificaciones, voluntariado).
   const extras = opts.extras
   const usedNotes = new Set<string>()
-  const experienceBlocks = exp.items.map((e) => {
+  const experienceEntries = exp.items.map((e) => {
     const hits = companyHits(extras, e.company).filter((h) => h.companyNote && !usedNotes.has(comparable(h.companyNote)))
     const note = (hits.find((h) => roleMatches(h, e.role)) ?? hits[0])?.companyNote
     if (note) usedNotes.add(comparable(note))
     return {
-      kind: "entry" as const,
-      head: withDate(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)),
-      lines: note ? [dashRanges(oneLine(note))] : [],
-      bullets: e.bullets.map(cleanBullet).filter(Boolean),
+      e,
+      block: {
+        kind: "entry" as const,
+        head: withDate(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)),
+        lines: note ? [dashRanges(oneLine(note))] : [],
+        bullets: e.bullets.map(cleanBullet).filter(Boolean),
+      } as AtsBlock,
     }
   })
+  // Cargos consecutivos de una misma empresa (mismo nombre, sin distinguir mayúsculas ni signos): «Empresa, Lugar» y debajo cada cargo con sus fechas, sangrado. Solo se reordena lo que ya decía el CV.
+  const experienceBlocks: AtsBlock[] = []
+  for (let i = 0; i < experienceEntries.length; i++) {
+    const cur = experienceEntries[i]
+    if (!opts.groupRoles) {
+      experienceBlocks.push(cur.block)
+      continue
+    }
+    const key = comparable(cur.e.company)
+    let j = i
+    while (j + 1 < experienceEntries.length && key && comparable(experienceEntries[j + 1].e.company) === key) j++
+    if (j === i) {
+      experienceBlocks.push(cur.block)
+      continue
+    }
+    experienceBlocks.push({ kind: "entry", head: clean([cur.e.company, cur.e.location]).join(", "), lines: [], bullets: [] })
+    for (let k = i; k <= j; k++) {
+      const { e, block } = experienceEntries[k]
+      if (block.kind !== "entry") continue
+      experienceBlocks.push({ ...block, head: withDate(title(e.role), range(e.startDate, e.endDate)), indent: true })
+    }
+    i = j
+  }
   const eduText = comparable(cv.education.map((e) => `${e.institution} ${e.degree ?? ""} ${e.field ?? ""}`).join(" "))
   // Una certificación que ya figura en Educación (casi todas sus palabras) no se repite.
   const inEducation = (c: string) => {

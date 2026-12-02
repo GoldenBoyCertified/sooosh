@@ -26,12 +26,12 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
         body.push(new Paragraph({ children: [run(b.text)] }))
         continue
       }
-      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, children: [run(b.head, { bold: true })] }))
+      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, indent: b.indent ? { left: 340 } : undefined, children: [run(b.head, { bold: true })] }))
       // «No partir un puesto entre dos hojas»: cada párrafo se queda con el siguiente (menos el último del puesto).
       const rest = b.lines.length + b.bullets.length
       let n = 0
-      for (const l of b.lines) body.push(new Paragraph({ keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, children: [run(l)] }))
-      for (const x of b.bullets) body.push(new Paragraph({ keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, numbering: { reference: "vinetas", level: 0 }, children: [run(x)] }))
+      for (const l of b.lines) body.push(new Paragraph({ indent: b.indent ? { left: 340 } : undefined, keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, children: [run(l)] }))
+      for (const x of b.bullets) body.push(new Paragraph({ keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, numbering: { reference: b.indent ? "vinetas-in" : "vinetas", level: 0 }, children: [run(x)] }))
     }
   }
   const file = new Document({
@@ -41,7 +41,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
       default: { document: { run: { font: FONT, size: BODY, color: "000000" }, paragraph: { alignment: AlignmentType.LEFT, spacing: { after: 60, line: m.lineWord } } } },
       paragraphStyles: [{ id: "Heading1", name: "heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: HEAD, bold: true, color: "000000" }, paragraph: { spacing: { before: m.gapTwips, after: 100 }, keepNext: true, outlineLevel: 0 } }],
     },
-    numbering: { config: [{ reference: "vinetas", levels: [{ level: 0, format: LevelFormat.BULLET, text: design.bullet, alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 260 } } } }] }] },
+    numbering: { config: [0, 340].map((extra, i) => ({ reference: i === 0 ? "vinetas" : "vinetas-in", levels: [{ level: 0, format: LevelFormat.BULLET, text: design.bullet, alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: (design.bulletIndent === "flush" ? 260 : 360) + extra, hanging: 260 } } } }] })) },
     sections: [{ properties: { page: { size: { width: m.page.widthTwips, height: m.page.heightTwips }, margin: { top: m.marginTwips, bottom: m.marginTwips, left: m.marginTwips, right: m.marginTwips } } }, children: body, ...(design.footer === "pages" ? { footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [doc.lang === "en" ? "Page " : "Página ", PageNumber.CURRENT, doc.lang === "en" ? " of " : " de ", PageNumber.TOTAL_PAGES], font: FONT, size: 20, color: "000000" })] })] }) } } : {}) }],
   })
   return Packer.toBuffer(file)

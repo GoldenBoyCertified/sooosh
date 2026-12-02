@@ -39,11 +39,23 @@ export const SAMPLE_CV = cvSchema.parse({
       ],
     },
     {
+      company: "Harbor Mobility",
+      role: "Product Designer",
+      location: "San Francisco, CA",
+      startDate: "2020-05",
+      endDate: "2022-02",
+      bullets: [
+        "Reworked the driver onboarding experience, cutting the time to start accepting trips from 9 days to 3 and lifting activation by 14%.",
+        "Assembled the first component library for the driver app with 3 engineers, later extended into the company-wide Harbor design system.",
+        "Interviewed 35 drivers about earnings transparency and shipped an earnings breakdown screen that reduced pay-related support contacts by 19%.",
+      ],
+    },
+    {
       company: "Lumen Health",
       role: "Product Designer",
       location: "Austin, TX",
-      startDate: "2019-06",
-      endDate: "2022-02",
+      startDate: "2017-09",
+      endDate: "2020-04",
       bullets: [
         "Designed the patient onboarding and appointment experience for a telehealth app with 2.4M members, increasing completed first visits by 18%.",
         "Created a clinician dashboard that reduced charting time by 14 minutes per shift, validated with 60 nurses and physicians over three research rounds.",
@@ -57,8 +69,8 @@ export const SAMPLE_CV = cvSchema.parse({
       company: "Fabrikam Pay",
       role: "UX/UI Designer",
       location: "Chicago, IL",
-      startDate: "2017-02",
-      endDate: "2019-05",
+      startDate: "2015-02",
+      endDate: "2017-08",
       bullets: [
         "Redesigned the mobile money-transfer experience for 1.8M customers, cutting drop-off at the verification step by 26%.",
         "Designed an expense-splitting feature that reached 400K active users within six months of launch.",
@@ -72,7 +84,7 @@ export const SAMPLE_CV = cvSchema.parse({
       role: "Interaction Designer",
       location: "Portland, OR",
       startDate: "2014-08",
-      endDate: "2017-01",
+      endDate: "2015-01",
       bullets: [
         "Delivered websites and mobile apps for 20+ clients in retail, education and nonprofit sectors, from wireframes to high-fidelity prototypes.",
         "Led client workshops and stakeholder interviews, translating business goals into information architecture and user flows.",
