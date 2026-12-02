@@ -1,3 +1,4 @@
+import { getDesign } from "@/lib/ats/design-store"
 import { readNdjson } from "@/lib/util/ndjson"
 import type { CV } from "@/lib/schemas/cv"
 import type { Findings } from "@/lib/ats/findings"
@@ -62,7 +63,7 @@ export async function generateAtsClient(cv: CV, sourceText: string | undefined, 
   if (waiting) priorExtras = await waiting
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "generate", cv, sourceText, extras: priorExtras ?? undefined }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "generate", cv, sourceText, extras: priorExtras ?? undefined, design: getDesign() }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }
@@ -110,7 +111,7 @@ export async function generateAtsClient(cv: CV, sourceText: string | undefined, 
 export async function verifyAtsClient(cv: CV, sourceText: string | undefined, bundle: AtsBundle, signal?: AbortSignal, cvValidatedAt?: string): Promise<VerifyView> {
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verify", cv, summary: bundle.summary ?? undefined, sourceText, extras: bundle.extras ?? undefined, pdf: bundle.pdf.base64, docx: bundle.docx.base64, cvValidatedAt }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verify", design: getDesign(), cv, summary: bundle.summary ?? undefined, sourceText, extras: bundle.extras ?? undefined, pdf: bundle.pdf.base64, docx: bundle.docx.base64, cvValidatedAt }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }
@@ -134,7 +135,7 @@ export async function savedAtsClient(signal?: AbortSignal): Promise<SavedAtsInfo
 export async function renderSavedAtsClient(signal?: AbortSignal): Promise<{ pdf: AtsBundle["pdf"]; docx: AtsBundle["docx"]; pages: number }> {
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-saved" }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-saved", design: getDesign() }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }
@@ -220,7 +221,7 @@ export type TailoredAts = {
 export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string | undefined, extras: AtsExtras | null | undefined, signal?: AbortSignal, opts: { adaptSummary?: boolean; /** con esto el avance llega por etapas reales (0 ordenar, 1 resumen con IA, 2 armar archivos) */ onStage?: (i: number) => void } = {}): Promise<TailoredAts> {
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tailor", cv, offer, sourceText, extras: extras ?? undefined, adaptSummary: opts.adaptSummary, stream: opts.onStage ? true : undefined }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tailor", design: getDesign(), cv, offer, sourceText, extras: extras ?? undefined, adaptSummary: opts.adaptSummary, stream: opts.onStage ? true : undefined }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }

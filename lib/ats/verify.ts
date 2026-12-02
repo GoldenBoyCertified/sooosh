@@ -102,7 +102,7 @@ const startsWithVerb = (text: string, lang: AtsLang): boolean => {
 const BUZZ = ["apasionado", "apasionada", "proactivo", "proactiva", "orientado a resultados", "orientada a resultados", "dinamico", "dinamica", "persona creativa", "team player", "results-driven", "results driven", "hard-working", "hardworking", "go-getter", "detail-oriented", "self-motivated", "passionate"]
 const STOP = new Set("para como con los las del por una unos unas que sus este esta entre desde sobre the and for with that this from your".split(" "))
 const SENSITIVE = /(fecha de nacimiento|date of birth|estado civil|marital status|nacionalidad|nationality|c[eé]dula|documento de identidad|pasaporte|passport)/i
-const ALLOWED_FONTS = ["arial", "calibri", "timesnewroman", "helvetica", "liberationsans", "liberationserif", "arimo", "tinos"]
+const ALLOWED_FONTS = ["arial", "calibri", "timesnewroman", "timesnewromanps", "georgia", "helvetica", "liberationsans", "liberationserif", "arimo", "tinos"]
 
 export type VerifyInput = { file: Buffer; fileName: string; cv: CV; /** texto canónico esperado (`atsToText`), para comprobar que no se perdió nada ni se desordenó */ expectedText?: string; /** texto original del CV: el contenido recuperado por la lectura profunda se rastrea hasta él */ source?: string }
 
@@ -349,7 +349,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   R["ATS-E4"] = () => {
     if (!allBullets.length) return na("No hay viñetas.")
     const chars = allBullets.map((l) => (l.bullet != null ? l.bullet || "•" : l.text[0]))
-    const bad = chars.filter((c) => c !== "•" && c !== "–")
+    const bad = chars.filter((c) => c !== "•" && c !== "–" && c !== "-") // la extracción de un PDF a veces devuelve el guion largo como «-»
     return bad.length ? fail(`Viñetas no estándar: ${[...new Set(bad)].join(" ")}.`) : pass()
   }
   R["ATS-E5"] = () => {
@@ -408,7 +408,12 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     const guard = `${cvCorpus({ ...cv, sectionOrder: undefined })}\n${input.source ?? ""}\n${extras}\n${years != null ? Math.floor(years) : ""}`
     // «03/2021» es un formato de fecha nuestro: se comprueba el año; el mes numérico lo genera la plantilla.
     const text = bodyLines.map((l) => stripBullet(l.text).replace(/\b(?:0[1-9]|1[0-2])\/((?:19|20)\d{2})\b/g, "$1")).join("\n")
-    const v = verifyNoInvention(guard, text)
+    let v = verifyNoInvention(guard, text)
+    // Una palabra con guion que el renderizador partió entre dos líneas («Development-» / «30%») la partió el ancho de la hoja, no el CV: si así deja de haber datos nuevos, es válido.
+    if (!v.ok) {
+      const joined = verifyNoInvention(guard, text.replace(/(\S)-\n(?=\S)/g, "$1-"))
+      if (joined.ok) v = joined
+    }
     return v.ok ? pass("Todo el contenido se rastrea al CV original.") : fail("Contenido que no está en el CV original.", v.violations.slice(0, 5).map((x) => x.value))
   }
   R["ATS-I2"] = () => {

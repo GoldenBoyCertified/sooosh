@@ -1,3 +1,4 @@
+import { DEFAULT_DESIGN, designMetrics, type AtsDesign } from "./design"
 import type { AtsDoc } from "./model"
 
 /**
@@ -7,35 +8,39 @@ import type { AtsDoc } from "./model"
  */
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
-export const ATS_PDF = { fontFamily: "Arial", bodyPt: 10.5, marginMm: 20 } as const
+export const ATS_PDF = { fontFamily: DEFAULT_DESIGN.font, bodyPt: DEFAULT_DESIGN.bodyPt, marginMm: DEFAULT_DESIGN.marginMm } as const
 
-const CSS = `
-@page { size: A4; margin: ${ATS_PDF.marginMm}mm; }
+const css = (d: AtsDesign) => {
+  const m = designMetrics(d)
+  const fallback = d.font === "Arial" ? "Helvetica, sans-serif" : "serif"
+  return `
+@page { size: ${d.paper === "Letter" ? "Letter" : "A4"}; margin: ${d.marginMm}mm; }
 * { box-sizing: border-box; }
 html { color: #000; background: #fff; }
-body { margin: 0; font-family: ${ATS_PDF.fontFamily}, Helvetica, sans-serif; font-size: ${ATS_PDF.bodyPt}pt; line-height: 1.35; }
-h1 { font-size: 16pt; line-height: 1.2; margin: 0 0 2pt; font-weight: 700; }
-h2 { font-size: 12pt; margin: 14pt 0 5pt; font-weight: 700; break-after: avoid; }
+body { margin: 0; font-family: ${d.font.includes(" ") ? `"${d.font}"` : d.font}, ${fallback}; font-size: ${m.bodyPt}pt; line-height: ${d.lineHeight}; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 2pt; font-weight: 700; }
+h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: 700; break-after: avoid; }
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: 700; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: 5mm; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
 `
+}
 
 /** La línea de contacto solo puede saltar de línea ENTRE sus datos: una URL con guiones («github.com/ana-perez») nunca se parte en dos líneas (el lector la vería como dos textos). El texto no cambia. */
 function contactHtml(contact: string): string {
   return contact.split(" | ").map((x) => `<span class="nb">${esc(x)}</span>`).join(" | ")
 }
 
-export function renderAtsHtml(doc: AtsDoc): string {
+export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): string {
   const body = doc.sections
     .map(
       (s) =>
         `<section><h2>${esc(s.title)}</h2>${s.blocks
-          .map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : `<p class="head">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">• ${esc(x)}</p>`).join("")}`))
+          .map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : `<p class="head">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}`))
           .join("")}</section>`,
     )
     .join("")
   const top = `<h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}`
-  return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${CSS}</style></head><body><main>${top}${body}</main></body></html>`
+  return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${css(design)}</style></head><body><main>${top}${body}</main></body></html>`
 }

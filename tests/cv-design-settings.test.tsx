@@ -1,0 +1,38 @@
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { readFileSync } from "node:fs"
+import { CvDesignSettings } from "@/components/settings/cv-design-settings"
+import { DEFAULT_DESIGN } from "@/lib/ats/design"
+import { DESIGN_KEY, getDesign, resetDesign, setDesign } from "@/lib/ats/design-store"
+
+const store = new Map<string, string>()
+beforeEach(() => {
+  store.clear()
+  vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) })
+  vi.stubGlobal("window", { dispatchEvent: () => true, addEventListener: () => {}, removeEventListener: () => {} })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe("diseño de los CV: ajustes", () => {
+  it("la sección muestra los 8 ajustes y vuelve al diseño de siempre", () => {
+    const html = renderToStaticMarkup(<CvDesignSettings />)
+    for (const l of ["Fuente", "Tamaño del texto", "Interlineado", "Márgenes", "Espacio entre secciones", "Títulos de sección", "Viñetas", "Tamaño de hoja"]) expect(html).toContain(l)
+    expect(html).toContain("Volver al diseño de siempre")
+  })
+  it("se guarda al elegir, se valida campo por campo y se puede restablecer", () => {
+    expect(getDesign()).toEqual(DEFAULT_DESIGN)
+    expect(setDesign({ font: "Georgia", bodyPt: 11 })).toBe(true)
+    expect(getDesign()).toMatchObject({ font: "Georgia", bodyPt: 11, marginMm: 20 })
+    store.set(DESIGN_KEY, JSON.stringify({ font: "Comic Sans", paper: "Letter", marginMm: 12 })) // dato roto o manipulado
+    expect(getDesign()).toEqual({ ...DEFAULT_DESIGN, paper: "Letter" })
+    resetDesign()
+    expect(getDesign()).toEqual(DEFAULT_DESIGN)
+  })
+  it("todas las pantallas que generan o descargan un CV mandan el diseño elegido", () => {
+    const c = readFileSync("lib/ats/client.ts", "utf8")
+    expect(c.match(/design: getDesign\(\)/g)?.length).toBeGreaterThanOrEqual(4) // generate, tailor, verify, render-saved
+    const r = readFileSync("app/api/ats/route.ts", "utf8")
+    expect(r).toContain("parseDesign(")
+    expect(readFileSync("app/ajustes/page.tsx", "utf8")).toContain("<CvDesignSettings />")
+  })
+})

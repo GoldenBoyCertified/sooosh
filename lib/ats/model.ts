@@ -159,7 +159,7 @@ export function withExtras(cv: CV, extras: AtsExtras | undefined): CV {
   return { ...cv, experience, skills, projects }
 }
 
-export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras } = {}): AtsDoc {
+export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper" } = {}): AtsDoc {
   const cv = withExtras(original, opts.extras)
   const detection = detectLang(cv)
   const lang = opts.lang ?? detection.lang
@@ -261,7 +261,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   }
 
   const headings = ATS_HEADINGS[lang]
-  const sections = ATS_ORDER.map((key) => ({ key, title: headings[key], blocks: bodies[key] })).filter((s) => s.blocks.length)
+  const sections = ATS_ORDER.map((key) => ({ key, title: opts.headings === "upper" ? headings[key].toUpperCase() : headings[key], blocks: bodies[key] })).filter((s) => s.blocks.length)
 
   const contact = dedupe(clean([cv.header.location, cv.header.phone, cv.header.email, ...cv.header.links.map((l) => l.url)])).join(" | ")
   if (!contact) warn("no-contact", "El CV no trae datos de contacto (correo, teléfono o ciudad).")

@@ -56,7 +56,7 @@ export const familyOf = (baseFont: string): string =>
   baseFont
     .replace(/^[A-Z]{6}\+/, "")
     .replace(/[-,](Bold|Italic|BoldItalic|BoldOblique|Oblique|Regular|Semibold|Light|Medium).*$/i, "")
-    .replace(/(MT|PS)$/i, "")
+    .replace(/(MT|PS)+$/i, "")
     .replace(/\s+/g, "")
     .toLowerCase()
 

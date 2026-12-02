@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { renderAtsDocx } from "@/lib/ats/docx"
 import { atsFileName } from "@/lib/ats/filename"
 import { extractExtras, atsExtrasSchema, regroundExtras, EMPTY_EXTRAS, type AtsExtras } from "@/lib/ats/enrich"
+import { parseDesign, type AtsDesign } from "@/lib/ats/design"
 import { generateAts } from "@/lib/ats/generate"
 import { pickBestSummary, type SummaryPick } from "@/lib/ats/summary-pick"
 import { detectLang } from "@/lib/ats/lang"
@@ -35,7 +36,7 @@ const MAX_SOURCE = 60_000
 async function tailorPayload(
   cv: CV,
   offer: Offer,
-  o: { sourceText?: string; prior?: AtsExtras; adaptSummary: boolean; signal: AbortSignal; onStage?: (i: 0 | 1 | 2) => void },
+  o: { design: AtsDesign; sourceText?: string; prior?: AtsExtras; adaptSummary: boolean; signal: AbortSignal; onStage?: (i: 0 | 1 | 2) => void },
 ) {
   o.onStage?.(0)
   // Orden por palabras + significado (bge-m3 local); sin embeddings, solo por palabras. Solo reordena.
@@ -58,10 +59,10 @@ async function tailorPayload(
   const terms = buildTerms(offer).map((t) => ({ key: contentKeys(t.text).join(" "), text: t.text })).filter((t) => t.key)
   const summaryHits = tailored.summary ? termsIn(tailored.summary, terms).map((t) => t.text).slice(0, 6) : []
   // Sin lectura profunda ya hecha no se repite aquí (es lenta): se arma con lo validado, que ya es la base correcta.
-  const g = await generateAts(tailored, { sourceText: o.sourceText, extras: o.prior, ai: !!o.prior, signal: o.signal })
+  const g = await generateAts(tailored, { design: o.design, sourceText: o.sourceText, extras: o.prior, ai: !!o.prior, signal: o.signal })
   const effective = withExtras(tailored, g.extras)
-  const expectedText = atsToText(g.doc)
-  const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc), renderAtsDocx(g.doc)])
+  const expectedText = atsToText(g.doc, o.design.bullet)
+  const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc, o.design), renderAtsDocx(g.doc, o.design)])
   const reports = await Promise.all([
     verifyAtsFile({ file: Buffer.from(pdf), fileName: atsFileName(g.doc, "pdf"), cv: effective, expectedText, source: o.sourceText }),
     verifyAtsFile({ file: Buffer.from(docx), fileName: atsFileName(g.doc, "docx"), cv: effective, expectedText, source: o.sourceText }),
@@ -95,6 +96,8 @@ async function tailorPayload(
  */
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown } | null
+  // El diseño que la persona eligió en Ajustes (PDF y Word); lo que falte o no sea válido vuelve al de siempre.
+  const design = parseDesign((body as { design?: unknown } | null)?.design)
   // La última versión ATS guardada en la cuenta (sin el documento: solo lo que la pantalla muestra) y, al descargar, sus archivos vueltos a armar a partir de ese documento (sin IA).
   if (body?.action === "saved" || body?.action === "render-saved") {
     const user = await getCurrentUser()
@@ -103,7 +106,7 @@ export async function POST(request: Request) {
     if (body.action === "saved") return NextResponse.json({ saved: found?.version ? savedInfo(found.version) : null }, { headers: { "Cache-Control": "no-store" } })
     if (!found?.version) return NextResponse.json({ error: "No hay una versión ATS guardada." }, { status: 404 })
     try {
-      const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(found.version.doc), renderAtsDocx(found.version.doc)])
+      const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(found.version.doc, design), renderAtsDocx(found.version.doc, design)])
       return NextResponse.json(
         { pdf: Buffer.from(pdf).toString("base64"), docx: Buffer.from(docx).toString("base64"), pdfName: found.version.pdfName, docxName: found.version.docxName, pages },
         { headers: { "Cache-Control": "no-store" } },
@@ -184,9 +187,9 @@ export async function POST(request: Request) {
     const parsed = atsExtrasSchema.safeParse(body.extras)
     const extras: AtsExtras = parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
     try {
-      const doc = buildAtsDoc(cv.data, { summary, extras })
+      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings })
       const effective = withExtras(cv.data, extras)
-      const expectedText = atsToText(doc)
+      const expectedText = atsToText(doc, design.bullet)
       const reports = await Promise.all([
         verifyAtsFile({ file: pdf, fileName: atsFileName(doc, "pdf"), cv: effective, expectedText, source }),
         verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: effective, expectedText, source }),
@@ -232,7 +235,7 @@ export async function POST(request: Request) {
             }
           }
           try {
-            send({ t: "result", ...(await tailorPayload(cv.data, offer.data, { sourceText, prior, adaptSummary, signal: request.signal, onStage: (i) => send({ t: "stage", i }) })) })
+            send({ t: "result", ...(await tailorPayload(cv.data, offer.data, { design, sourceText, prior, adaptSummary, signal: request.signal, onStage: (i) => send({ t: "stage", i }) })) })
           } catch (e) {
             send({ t: "error", error: failure(e) })
           } finally {
@@ -247,7 +250,7 @@ export async function POST(request: Request) {
       return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } })
     }
     try {
-      return NextResponse.json(await tailorPayload(cv.data, offer.data, { sourceText, prior, adaptSummary, signal: request.signal }), { headers: { "Cache-Control": "no-store" } })
+      return NextResponse.json(await tailorPayload(cv.data, offer.data, { design, sourceText, prior, adaptSummary, signal: request.signal }), { headers: { "Cache-Control": "no-store" } })
     } catch (e) {
       return NextResponse.json({ error: failure(e) }, { status: 500 })
     }
@@ -270,9 +273,9 @@ export async function POST(request: Request) {
         // Si ya se leyó a fondo en esta sesión, el cliente devuelve lo recuperado (se vuelve a comprobar contra el texto) y no se repite la lectura.
         const known = atsExtrasSchema.safeParse(body?.extras)
         const prior = known.success && sourceText ? regroundExtras(known.data, sourceText) : undefined
-        const g = await generateAts(cv.data, { sourceText, extras: prior, signal: request.signal, onStage: (i) => send({ t: "stage", i }) })
+        const g = await generateAts(cv.data, { design, sourceText, extras: prior, signal: request.signal, onStage: (i) => send({ t: "stage", i }) })
         send({ t: "stage", i: 2 })
-        const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc), renderAtsDocx(g.doc)])
+        const [{ pdf, pages }, docx] = await Promise.all([renderAtsPdf(g.doc, design), renderAtsDocx(g.doc, design)])
         send({
           t: "result",
           summary: g.doc.summarySource === "ia" ? (g.doc.sections.find((s) => s.key === "summary")?.blocks[0] as { text?: string } | undefined)?.text ?? null : null,

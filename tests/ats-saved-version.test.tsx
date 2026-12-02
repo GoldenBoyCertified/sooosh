@@ -51,7 +51,7 @@ describe("guardado de la versión: el servidor la arma, la guarda y no guarda ar
     expect(migration).not.toMatch(/bytea|storage|create table/i)
   })
   it("al verificar, el SERVIDOR guarda el documento que él mismo armó (no uno enviado por el navegador) y un fallo no rompe la verificación", () => {
-    expect(route).toContain("const doc = buildAtsDoc(cv.data, { summary, extras })")
+    expect(route).toContain("const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings })")
     expect(route).toMatch(/saveAtsVersion\(db, user\.id, \{ generatedAt: new Date\(\)\.toISOString\(\), cvValidatedAt, doc,/)
     expect(route).toContain('.catch((e) => console.error("[ats/verify] no se pudo guardar la versión", e))')
     expect(route).not.toMatch(/body\.doc\b/)
@@ -60,7 +60,7 @@ describe("guardado de la versión: el servidor la arma, la guarda y no guarda ar
     expect(route).toContain('body?.action === "saved" || body?.action === "render-saved"')
     expect(route).toContain("Tu sesión terminó. Vuelve a entrar.")
     expect(route).toContain("savedInfo(found.version)")
-    expect(route).toContain("renderAtsPdf(found.version.doc), renderAtsDocx(found.version.doc)")
+    expect(route).toContain("renderAtsPdf(found.version.doc, design), renderAtsDocx(found.version.doc, design)")
   })
   it("al entrar, la pantalla pregunta por la versión guardada y solo la muestra si es la del CV actual; si no, empieza en reposo", () => {
     expect(hook).toContain('cvValidatedAt ? { k: "restoring" } : { k: "idle" }')
