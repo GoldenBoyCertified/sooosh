@@ -33,7 +33,7 @@ describe.skipIf(!Object.keys(LOCAL_FONTS).every(hasLocalFont))("fuentes de Pangr
         verifyAtsFile({ file: await renderAtsDocx(doc, d), fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) }),
       ])
       const c = combineReports(reps)
-      expect(c.percent, `${font}: ${JSON.stringify(reps.flatMap((x) => x.rules.filter((q) => q.status === "fail").map((q) => q.id)))}`).toBeGreaterThanOrEqual(90)
+      expect(c.percent, `${font}: ${JSON.stringify(reps.flatMap((x) => x.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)))}`).toBeGreaterThanOrEqual(90)
     }, 120_000)
   }
 })

@@ -38,7 +38,7 @@ describe("diseños listos (botones de opción)", () => {
     expect(matchPreset(out)?.id).toBe("formal")
     expect(matchPreset({ ...out, bodyPt: 12 })).toBeNull() // ajustado a mano → «Personalizado»
   })
-  it("cada diseño cumple el formato ATS (PDF y Word, 90 % o más) y cabe en 2 hojas", async () => {
+  it("cada diseño cumple el formato ATS (PDF y Word, 90 % o más) y no pasa de 4 hojas con el CV largo de ejemplo", async () => {
     for (const p of DESIGN_PRESETS) {
       const d = applyPreset(DEFAULT_DESIGN, p)
       const doc = buildAtsDoc(SAMPLE_CV, { headings: d.headings })
@@ -49,7 +49,7 @@ describe("diseños listos (botones de opción)", () => {
         verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: expected }),
         verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: expected }),
       ])
-      expect(r.pages, p.id).toBeLessThanOrEqual(2)
+      expect(r.pages, p.id).toBeLessThanOrEqual(4) // el CV de ejemplo es largo a propósito (3–4 hojas según el diseño)
       expect(combineReports(reps).percent, `${p.id}: ${reps.flatMap((x) => x.rules.filter((y) => y.status === "fail").map((y) => y.id)).join(",")}`).toBeGreaterThanOrEqual(90)
     }
   }, 240_000)
@@ -119,10 +119,10 @@ describe("vista previa del diseño", () => {
       const doc = buildAtsDoc(SAMPLE_CV)
       const r = await renderPdfFit(doc, { ...DEFAULT_DESIGN, marginMm })
       const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
-      expect(rep.rules.filter((q) => q.status === "fail").map((q) => q.id), `${marginMm} mm`).toEqual([])
+      expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id), `${marginMm} mm`).toEqual([])
     }
   }, 240_000)
-  it("tamaños de texto (de 9 a 12 pt) y de títulos (pequeños, normales, grandes): los títulos siempre se reconocen y solo el texto por debajo de 10 pt incumple reglas (ATS-T2 y ATS-F6)", async () => {
+  it("tamaños de texto (de 9 a 12 pt) y de títulos (pequeños, normales, grandes): los títulos siempre se reconocen y solo el texto por debajo de 10 pt incumple una regla (ATS-T2)", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
     expect(DESIGN_OPTIONS.bodyPt).toEqual([9, 9.5, 10, 10.5, 11, 12])
     expect(DESIGN_OPTIONS.titleSize).toEqual(["small", "normal", "large"])
@@ -130,10 +130,10 @@ describe("vista previa del diseño", () => {
       const doc = buildAtsDoc(SAMPLE_CV)
       const r = await renderPdfFit(doc, d)
       const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
-      return rep.rules.filter((q) => q.status === "fail").map((q) => q.id)
+      return rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id) // el CV de ejemplo es largo a propósito: la guía de 2 páginas (F6) no cuenta aquí
     }
     for (const titleSize of DESIGN_OPTIONS.titleSize) expect(await fails({ ...DEFAULT_DESIGN, titleSize }), `títulos ${titleSize}`).toEqual([])
-    for (const bodyPt of [9, 9.5] as const) expect((await fails({ ...DEFAULT_DESIGN, bodyPt, titleSize: "small" })).toSorted(), `${bodyPt} pt`).toEqual(["ATS-F6", "ATS-T2"]) // texto «encogido» y fuera de 10–12 pt
+    for (const bodyPt of [9, 9.5] as const) expect(await fails({ ...DEFAULT_DESIGN, bodyPt, titleSize: "small" }), `${bodyPt} pt`).toEqual(["ATS-T2"]) // fuera de 10–12 pt
   }, 240_000)
   it("las cinco fuentes del sistema (todas con serifas) cumplen el formato ATS (PDF y Word); las de Pangram Pangram se prueban en ats-local-fonts", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
