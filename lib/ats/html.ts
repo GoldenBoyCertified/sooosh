@@ -19,7 +19,7 @@ const css = (d: AtsDesign) => {
 * { box-sizing: border-box; }
 html { color: #000; background: #fff; }
 body { margin: 0; font-family: ${d.font.includes(" ") ? `"${d.font}"` : d.font}, ${fallback}; font-size: ${m.bodyPt}pt; line-height: ${d.lineHeight}; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
-h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 2pt; font-weight: ${tw}; }
+h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 6pt; font-weight: ${tw}; }
 h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: ${tw}; break-after: avoid; }
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }

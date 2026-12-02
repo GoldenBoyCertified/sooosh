@@ -15,7 +15,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
   const HEAD = Math.round(m.headingPt * 2)
   const run = (text: string, o: { bold?: boolean; size?: number } = {}) => new TextRun({ text, bold: o.bold, size: o.size ?? BODY, font: FONT, color: "000000" })
   const body: Paragraph[] = [
-    new Paragraph({ spacing: { after: 40 }, alignment: HEAD_ALIGN, children: [run(doc.name, { bold: true, size: NAME })] }),
+    new Paragraph({ spacing: { after: 120 }, alignment: HEAD_ALIGN, children: [run(doc.name, { bold: true, size: NAME })] }),
     ...(doc.headline ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.headline)] })] : []),
     ...(doc.contact ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.contact)] })] : []),
   ]
