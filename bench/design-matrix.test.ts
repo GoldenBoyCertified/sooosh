@@ -14,8 +14,8 @@ it("matriz de diseños", { timeout: 3_000_000 }, async () => {
   const cv = cvSchema.parse(JSON.parse(readFileSync(process.env.BENCH_CV_JSON!, "utf8")))
   const combos: [string, AtsDesign][] = [["por defecto", DEFAULT_DESIGN], ["pie de página", { ...DEFAULT_DESIGN, footer: "pages" }], ["no partir puestos", { ...DEFAULT_DESIGN, keepTogether: true }]]
   for (const key of Object.keys(DESIGN_OPTIONS) as (keyof typeof DESIGN_OPTIONS)[]) for (const v of DESIGN_OPTIONS[key]) if (v !== DEFAULT_DESIGN[key]) combos.push([`${key}=${v}`, { ...DEFAULT_DESIGN, [key]: v } as AtsDesign])
-  combos.push(["extremo compacto", { font: "Times New Roman", bodyPt: 10, titleSize: "normal", headerAlign: "left", titleWeight: "bold", lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "upper", bullet: "–", paper: "Letter", pages: "auto", keepTogether: true, footer: "pages" }])
-  combos.push(["extremo amplio", { font: "Georgia", bodyPt: 12, titleSize: "normal", headerAlign: "left", titleWeight: "bold", lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "pages" }])
+  combos.push(["extremo compacto", { font: "Times New Roman", bodyPt: 10, titleSize: "normal", headerAlign: "left", sectionAlign: "left", titleWeight: "bold", lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "upper", bullet: "–", paper: "Letter", pages: "auto", keepTogether: true, footer: "pages" }])
+  combos.push(["extremo amplio", { font: "Georgia", bodyPt: 12, titleSize: "normal", headerAlign: "left", sectionAlign: "left", titleWeight: "bold", lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "pages" }])
   for (const [name, design] of combos) {
     const doc = buildAtsDoc(cv, { headings: design.headings })
     const expected = atsToText(doc, design.bullet)

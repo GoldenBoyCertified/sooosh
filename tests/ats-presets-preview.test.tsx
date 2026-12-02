@@ -135,6 +135,17 @@ describe("vista previa del diseño", () => {
     const rep2 = await verifyAtsFile({ file: docx, fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
     expect(rep2.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
   }, 240_000)
+  it("títulos de sección centrados: PDF y Word los centran y ninguna regla falla", async () => {
+    const { renderAtsHtml } = await import("@/lib/ats/html")
+    const doc = buildAtsDoc(SAMPLE_CV)
+    const d = { ...DEFAULT_DESIGN, sectionAlign: "center" as const }
+    expect(renderAtsHtml(doc, d)).toContain("h2 { text-align: center; }")
+    expect(renderAtsHtml(doc, DEFAULT_DESIGN)).not.toContain("h2 { text-align: center; }")
+    const r = await renderPdfFit(doc, d)
+    const a = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    const b = await verifyAtsFile({ file: await renderAtsDocx(doc, d), fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    for (const rep of [a, b]) expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual([])
+  }, 240_000)
   it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")
     const doc = buildAtsDoc(SAMPLE_CV)

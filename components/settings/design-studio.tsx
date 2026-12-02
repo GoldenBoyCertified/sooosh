@@ -5,6 +5,7 @@ import { RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
 import { DesignPreviewLayer } from "@/components/settings/design-preview-layer"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { DEFAULT_DESIGN, DESIGN_OPTIONS, DESIGN_PRESETS, FONT_META, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
 import { getDesign, resetDesign, setDesign, setPaperAuto, useAtsDesign, usePaperAuto } from "@/lib/ats/design-store"
@@ -30,6 +31,10 @@ const ALIGN: SettingOption[] = [
 const WEIGHT: SettingOption[] = [
   { value: "bold", label: "Negrita", hint: "El nombre, los títulos y los puestos en negrita. El de siempre." },
   { value: "semibold", label: "Seminegrita", hint: "Más ligera que la negrita, solo en las fuentes que tienen ese peso (Baskerville y PP Neue Montreal); en las demás se ve igual. El Word siempre usa negrita." },
+]
+const SECTION_ALIGN: SettingOption[] = [
+  { value: "left", label: "Izquierda", hint: "Los títulos de sección a la izquierda. El de siempre." },
+  { value: "center", label: "Centrados", hint: "Los títulos de sección centrados; el texto de cada sección sigue a la izquierda." },
 ]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
@@ -113,18 +118,36 @@ export function DesignStudio() {
                 }}
               />
             </div>
-            <div className="flex flex-col gap-2">
-        <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
-        <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />
-        <SettingSelect label="Tamaño de los títulos" options={TITLES} value={d.titleSize} onValueChange={set("titleSize", (v) => v as AtsDesign["titleSize"])} />
-        <SettingSelect label="Grosor de los títulos" options={WEIGHT} value={d.titleWeight} onValueChange={set("titleWeight", (v) => v as AtsDesign["titleWeight"])} />
-        <SettingSelect label="Alineación del encabezado" options={ALIGN} value={d.headerAlign} onValueChange={set("headerAlign", (v) => v as AtsDesign["headerAlign"])} />
-        <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
-        <SettingSelect label="Márgenes" options={MARGIN} value={String(d.marginMm)} onValueChange={set("marginMm", (v) => Number(v) as AtsDesign["marginMm"])} />
-        <SettingSelect label="Espacio entre secciones" options={GAP} value={d.sectionGap} onValueChange={set("sectionGap", (v) => v as AtsDesign["sectionGap"])} />
-        <SettingSelect label="Títulos de sección" options={HEADINGS} value={d.headings} onValueChange={set("headings", (v) => v as AtsDesign["headings"])} />
-        <SettingSelect label="Viñetas" options={BULLET} value={d.bullet} onValueChange={set("bullet", (v) => v as AtsDesign["bullet"])} />
-        <SettingSelect
+            <Separator />
+            <section className="flex flex-col gap-2">
+              <div className="flex flex-col gap-0.5">
+                <h3 className="text-sm font-medium">Texto</h3>
+                <p className="text-xs text-muted-foreground">La fuente y el cuerpo del CV.</p>
+              </div>
+              <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
+              <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />
+              <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
+              <SettingSelect label="Viñetas" options={BULLET} value={d.bullet} onValueChange={set("bullet", (v) => v as AtsDesign["bullet"])} />
+            </section>
+            <Separator />
+            <section className="flex flex-col gap-2">
+              <div className="flex flex-col gap-0.5">
+                <h3 className="text-sm font-medium">Títulos</h3>
+                <p className="text-xs text-muted-foreground">El nombre, los títulos de sección y los puestos.</p>
+              </div>
+              <SettingSelect label="Tamaño de los títulos" options={TITLES} value={d.titleSize} onValueChange={set("titleSize", (v) => v as AtsDesign["titleSize"])} />
+              <SettingSelect label="Grosor de los títulos" options={WEIGHT} value={d.titleWeight} onValueChange={set("titleWeight", (v) => v as AtsDesign["titleWeight"])} />
+              <SettingSelect label="Títulos de sección" options={HEADINGS} value={d.headings} onValueChange={set("headings", (v) => v as AtsDesign["headings"])} />
+              <SettingSelect label="Alineación de los títulos de sección" options={SECTION_ALIGN} value={d.sectionAlign} onValueChange={set("sectionAlign", (v) => v as AtsDesign["sectionAlign"])} />
+              <SettingSelect label="Alineación del encabezado" options={ALIGN} value={d.headerAlign} onValueChange={set("headerAlign", (v) => v as AtsDesign["headerAlign"])} />
+            </section>
+            <Separator />
+            <section className="flex flex-col gap-2">
+              <div className="flex flex-col gap-0.5">
+                <h3 className="text-sm font-medium">Página</h3>
+                <p className="text-xs text-muted-foreground">La hoja, los márgenes y cuántas hojas ocupa.</p>
+              </div>
+              <SettingSelect
           label="Tamaño de hoja"
           options={PAPER}
           value={auto ? "auto" : d.paper}
@@ -136,10 +159,12 @@ export function DesignStudio() {
             }
           }}
         />
-        <SettingSelect label="Número de hojas" options={PAGES} value={d.pages} onValueChange={set("pages", (v) => v as AtsDesign["pages"])} />
-        <SettingSelect label="No partir un puesto entre hojas" options={KEEP} value={d.keepTogether ? "yes" : "no"} onValueChange={set("keepTogether", (v) => v === "yes")} />
-        <SettingSelect label="Pie de página" options={FOOTER} value={d.footer} onValueChange={set("footer", (v) => v as AtsDesign["footer"])} />
-      </div>
+              <SettingSelect label="Márgenes" options={MARGIN} value={String(d.marginMm)} onValueChange={set("marginMm", (v) => Number(v) as AtsDesign["marginMm"])} />
+              <SettingSelect label="Espacio entre secciones" options={GAP} value={d.sectionGap} onValueChange={set("sectionGap", (v) => v as AtsDesign["sectionGap"])} />
+              <SettingSelect label="Número de hojas" options={PAGES} value={d.pages} onValueChange={set("pages", (v) => v as AtsDesign["pages"])} />
+              <SettingSelect label="No partir un puesto entre hojas" options={KEEP} value={d.keepTogether ? "yes" : "no"} onValueChange={set("keepTogether", (v) => v === "yes")} />
+              <SettingSelect label="Pie de página" options={FOOTER} value={d.footer} onValueChange={set("footer", (v) => v as AtsDesign["footer"])} />
+            </section>
             <p className="text-xs text-muted-foreground">Con «Una sola» o «Hasta dos», si el CV no cabe ni con el diseño más compacto permitido, se avisa al generarlo.</p>
           </div>
           <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border/40 p-4">

@@ -25,7 +25,7 @@ p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: 5mm; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
-${d.headerAlign === "center" ? ".top { text-align: center; }\n" : ""}
+${d.headerAlign === "center" ? ".top { text-align: center; }\n" : ""}${d.sectionAlign === "center" ? "h2 { text-align: center; }\n" : ""}
 .entry { break-inside: avoid; }
 `
 }
