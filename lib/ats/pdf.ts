@@ -3,6 +3,7 @@ import { getDocumentProxy } from "unpdf"
 import { PdfError } from "@/lib/pdf/render"
 import { DEFAULT_DESIGN, type AtsDesign } from "./design"
 import { renderAtsHtml } from "./html"
+import { LOCAL_FONTS, localFontCss } from "./local-fonts"
 import type { AtsDoc } from "./model"
 
 /** PDF (A4 o Carta, según el diseño) del CV ATS con el Chromium local de Playwright, sin red. Devuelve el archivo y su número de páginas (regla ATS-F6: ≤ 2; no se encoge nada para «caber»). */
@@ -30,7 +31,11 @@ async function renderOn(browser: Browser, doc: AtsDoc, design: AtsDesign): Promi
   const page = await browser.newPage()
   try {
     await page.route("**/*", (route) => (route.request().url().startsWith("data:") ? route.continue() : route.abort()))
-    await page.setContent(renderAtsHtml(doc, design), { waitUntil: "load", timeout: 15_000 })
+    const face = localFontCss(design.font)
+    // Una fuente de `fonts/` se incrusta en el HTML; si sus archivos no están, se usa Times New Roman (para no generar un PDF con una fuente que el verificador no reconoce).
+    const effective = LOCAL_FONTS[design.font] && !face ? { ...design, font: "Times New Roman" as const } : design
+    const html = renderAtsHtml(doc, effective)
+    await page.setContent(face ? html.replace("</head>", `<style>${face}</style></head>`) : html, { waitUntil: "load", timeout: 15_000 })
     await page.emulateMedia({ media: "print" })
     // Con estructura (tagged) y marcadores (outline) a partir de los títulos: mejor orden de lectura y accesibilidad. El pie «Página X de Y» (10 pt, el mínimo de las reglas ATS) va dentro del margen inferior.
     const footer = doc.lang === "en" ? 'Page <span class="pageNumber"></span> of <span class="totalPages"></span>' : 'Página <span class="pageNumber"></span> de <span class="totalPages"></span>'

@@ -105,10 +105,11 @@ describe("vista previa del diseño", () => {
     expect(r.docxName).toMatch(/\.docx$/)
     expect(Buffer.from(r.docx, "base64").subarray(0, 2).toString()).toBe("PK") // un .docx es un zip
   }, 120_000)
-  it("las cinco fuentes ofrecidas (todas con serifas) cumplen el formato ATS (PDF y Word)", async () => {
+  it("las cinco fuentes del sistema (todas con serifas) cumplen el formato ATS (PDF y Word); las de Pangram Pangram se prueban en ats-local-fonts", async () => {
     const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
-    expect([...DESIGN_OPTIONS.font]).toEqual(["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"]) // solo fuentes con serifas
-    for (const font of DESIGN_OPTIONS.font) {
+    const system = DESIGN_OPTIONS.font.filter((f) => !f.startsWith("PP "))
+    expect(system).toEqual(["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"]) // solo fuentes con serifas
+    for (const font of system) {
       const d = { ...DEFAULT_DESIGN, font }
       const doc = buildAtsDoc(SAMPLE_CV)
       const r = await renderPdfFit(doc, d)

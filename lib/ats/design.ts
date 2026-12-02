@@ -7,7 +7,7 @@ import { z } from "zod"
  * Fuentes: solo las que el PDF puede incrustar tal cual (vienen con macOS y se incrustan en el archivo, así que se ven igual en cualquier lector); Calibri no se ofrece porque no viene en macOS ni en Linux. En el Word, si el equipo de quien lo abre no tiene la fuente, Word usa una parecida: el PDF es el que garantiza el aspecto.
  */
 export const DESIGN_OPTIONS = {
-  font: ["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter"],
+  font: ["Times New Roman", "Georgia", "Palatino", "Baskerville", "Charter", "PP Altera Text", "PP Altera Serif", "PP Fragment Serif"],
   bodyPt: [10, 10.5, 11, 12],
   lineHeight: [1.2, 1.35, 1.45],
   marginMm: [15, 20, 25],
@@ -125,4 +125,7 @@ export const FONT_META: Record<AtsDesign["font"], { note: string }> = {
   Palatino: { note: "Elegante y de aire editorial." },
   Baskerville: { note: "Refinada y de gran contraste." },
   Charter: { note: "Robusta y muy legible impresa." },
+  "PP Altera Text": { note: "Pangram Pangram, serifa de texto. Solo en esta máquina." },
+  "PP Altera Serif": { note: "Pangram Pangram, serifa humanista. Solo en esta máquina." },
+  "PP Fragment Serif": { note: "Pangram Pangram, serifa con cursivas. Solo en esta máquina." },
 }

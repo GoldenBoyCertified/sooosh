@@ -58,7 +58,8 @@ export const PAGE_FOOTER = /^(p[aá]gina|page)\s+\d+\s+(de|of)\s+\d+$/i
 export const familyOf = (baseFont: string): string =>
   baseFont
     .replace(/^[A-Z]{6}\+/, "")
-    .replace(/[-,](Bold|Italic|BoldItalic|BoldOblique|Oblique|Regular|Roman|Semibold|Light|Medium).*$/i, "")
+    .replace(/[-,](Bold|Italic|BoldItalic|BoldOblique|Oblique|Regular|Roman|Semibold|Light|Medium|Extrabold|Ultrabold|Thin).*$/i, "")
+    .replace(/-([A-Za-z]+?)(Extra|Ultra|Semi)?(Bold|Light|Regular|Medium|Thin)(Italic|Oblique)?$/i, "$1") // «PPFragment-SerifExtraBold» → «PPFragmentSerif»
     .replace(/(MT|PS)+$/i, "")
     .replace(/\s+/g, "")
     .toLowerCase()
@@ -70,7 +71,10 @@ export async function extractPdf(buf: Buffer): Promise<Extraction> {
   const OPS = pdfjs.OPS as Record<string, number>
   const doc = await getDocumentProxy(new Uint8Array(buf))
   // Nombres reales de fuente, en el orden en que el PDF las declara (los ids del texto son g_d1_f1, f2…).
-  const names = [...new Set([...buf.toString("latin1").matchAll(/\/BaseFont\s*\/([A-Za-z0-9+\-,_]+)/g)].map((m) => m[1]))]
+  // Las fuentes OpenType con contorno CFF (p. ej. las de Pangram Pangram) no traen /BaseFont: su nombre está en el descriptor (/FontName).
+  const rawText = buf.toString("latin1")
+  const baseNames = [...rawText.matchAll(/\/BaseFont\s*\/([A-Za-z0-9+\-,_]+)/g)].map((m) => m[1])
+  const names = [...new Set(baseNames.length ? baseNames : [...rawText.matchAll(/\/FontName\s*\/([A-Za-z0-9+\-,_]+)/g)].map((m) => m[1]))]
   const nameOf = (id: string): string | null => {
     const n = Number(id.match(/_f(\d+)$/)?.[1])
     return Number.isFinite(n) && names[n - 1] ? names[n - 1] : null
