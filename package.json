@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "check:build": "CHECK_BUILD=1 next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
