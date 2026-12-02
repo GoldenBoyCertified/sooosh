@@ -9,7 +9,8 @@ import { detectLang } from "@/lib/ats/lang"
 import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
 import { buildAtsDoc, withExtras } from "@/lib/ats/model"
-import { renderAtsFiles } from "@/lib/ats/render"
+import { renderAtsFiles, renderPdfFit } from "@/lib/ats/render"
+import { SAMPLE_CV } from "@/lib/ats/sample-cv"
 import { atsToText } from "@/lib/ats/text"
 import { combineReports, verifyAtsFile } from "@/lib/ats/verify"
 import { PdfError } from "@/lib/pdf/render"
@@ -98,6 +99,19 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown } | null
   // El diseño que la persona eligió en Ajustes (PDF y Word); lo que falte o no sea válido vuelve al de siempre.
   const design = parseDesign((body as { design?: unknown } | null)?.design)
+  // Vista previa del diseño (Ajustes): el PDF REAL con el diseño elegido y el CV de la persona (o uno de ejemplo), sin IA ni verificación, para mostrarlo en pantalla.
+  if (body?.action === "preview") {
+    const mine = cvSchema.safeParse(body.cv)
+    const cvForPreview = mine.success ? mine.data : SAMPLE_CV
+    try {
+      const doc = buildAtsDoc(cvForPreview, { headings: design.headings })
+      const r = await renderPdfFit(doc, design)
+      return NextResponse.json({ pdf: Buffer.from(r.pdf).toString("base64"), pages: r.pages, layout: r.layout, sample: !mine.success }, { headers: { "Cache-Control": "no-store" } })
+    } catch (e) {
+      return NextResponse.json({ error: e instanceof PdfError ? e.message : "No se pudo preparar la vista previa." }, { status: 500 })
+    }
+  }
+
   // La última versión ATS guardada en la cuenta (sin el documento: solo lo que la pantalla muestra) y, al descargar, sus archivos vueltos a armar a partir de ese documento (sin IA).
   if (body?.action === "saved" || body?.action === "render-saved") {
     const user = await getCurrentUser()

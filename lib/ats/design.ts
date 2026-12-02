@@ -89,3 +89,28 @@ export function compactionSteps(d: AtsDesign): AtsDesign[] {
   push({ bodyPt: Math.min(d.bodyPt, 10) as AtsDesign["bodyPt"] })
   return steps
 }
+
+/**
+ * Diseños listos para elegir con un botón de opción (1-dic-2026). Cada uno fija la tipografía y el espaciado (y, el de «Una hoja», el número de hojas); el tamaño de hoja, el pie y «no partir puestos» los elige la persona
+ * aparte y un diseño no los toca. «Clásico» es el de siempre y el que viene marcado. Todos se mantienen dentro de lo que aceptan las reglas ATS (una prueba los recorre con el verificador).
+ */
+export type DesignPreset = { id: string; name: string; description: string; design: Pick<AtsDesign, "font" | "bodyPt" | "lineHeight" | "marginMm" | "sectionGap" | "headings" | "bullet"> & Partial<Pick<AtsDesign, "pages">> }
+
+export const DESIGN_PRESETS: DesignPreset[] = [
+  { id: "clasico", name: "Clásico", description: "Arial 10,5 pt, márgenes de 2 cm. Equilibrado y el más compatible. El de siempre.", design: { font: "Arial", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•" } },
+  { id: "compacto", name: "Compacto", description: "Arial 10 pt, interlineado ajustado y márgenes de 1,5 cm. Cabe más en cada hoja.", design: { font: "Arial", bodyPt: 10, lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "bold", bullet: "•" } },
+  { id: "una-hoja", name: "Una hoja", description: "El más compacto permitido y pide una sola hoja: ideal si tienes poca experiencia.", design: { font: "Arial", bodyPt: 10, lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "bold", bullet: "•", pages: "one" } },
+  { id: "comodo", name: "Cómodo", description: "Arial 11 pt, más aire entre líneas y secciones. Se lee con facilidad.", design: { font: "Arial", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•" } },
+  { id: "formal", name: "Formal", description: "Times New Roman 11 pt con títulos en mayúsculas. Sobrio y tradicional.", design: { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 25, sectionGap: "normal", headings: "upper", bullet: "•" } },
+  { id: "moderno", name: "Moderno", description: "Georgia 10,5 pt con viñetas de guion. Cálido y legible.", design: { font: "Georgia", bodyPt: 10.5, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "–" } },
+  { id: "ejecutivo", name: "Ejecutivo", description: "Georgia 11 pt, títulos en mayúsculas y mucho espacio. Para perfiles senior.", design: { font: "Georgia", bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "upper", bullet: "•" } },
+]
+export const DEFAULT_PRESET_ID = "clasico"
+
+/** Aplica un diseño sobre el actual: cambia la tipografía y el espaciado; el tamaño de hoja, el pie y «no partir puestos» se quedan. El número de hojas solo cambia si el diseño lo fija; los demás lo devuelven a «las que haga falta». */
+export const applyPreset = (current: AtsDesign, preset: DesignPreset): AtsDesign => ({ ...current, ...preset.design, pages: preset.design.pages ?? "auto" })
+
+/** ¿Cuál de los diseños es el actual? `null` si la persona ajustó algo a mano («Personalizado»). */
+export function matchPreset(d: AtsDesign): DesignPreset | null {
+  return DESIGN_PRESETS.find((p) => (Object.keys(p.design) as (keyof DesignPreset["design"])[]).every((k) => d[k] === p.design[k]) && (p.design.pages ? true : d.pages === "auto")) ?? null
+}

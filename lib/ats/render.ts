@@ -13,7 +13,7 @@ const TARGET = { auto: Number.POSITIVE_INFINITY, one: 1, two: 2 } as const
  * (`compactionSteps`), siempre dentro de lo que aceptan las reglas ATS: nunca se encoge por debajo de 10 pt, interlineado 1,2 y márgenes de 1,5 cm. Si ni así cabe, se entrega el más compacto y `fitted` es false
  * para avisar. El Word usa el mismo diseño final que el PDF.
  */
-export async function renderAtsFiles(doc: AtsDoc, design: AtsDesign): Promise<{ pdf: Buffer; pages: number; docx: Buffer; layout: LayoutInfo }> {
+export async function renderPdfFit(doc: AtsDoc, design: AtsDesign): Promise<{ pdf: Buffer; pages: number; design: AtsDesign; layout: LayoutInfo }> {
   const target = TARGET[design.pages]
   const steps = Number.isFinite(target) ? compactionSteps(design) : [design]
   let best: { pdf: Buffer; pages: number; design: AtsDesign; step: number } | null = null
@@ -23,6 +23,11 @@ export async function renderAtsFiles(doc: AtsDoc, design: AtsDesign): Promise<{ 
     if (r.pages <= target) break
   }
   const chosen = best!
-  const docx = await renderAtsDocx(doc, chosen.design)
-  return { pdf: chosen.pdf, pages: chosen.pages, docx, layout: { pages: chosen.pages, target: design.pages, fitted: chosen.pages <= target, compacted: chosen.step > 0 } }
+  return { pdf: chosen.pdf, pages: chosen.pages, design: chosen.design, layout: { pages: chosen.pages, target: design.pages, fitted: chosen.pages <= target, compacted: chosen.step > 0 } }
+}
+
+/** El PDF y el Word: el Word usa el mismo diseño final que el PDF. */
+export async function renderAtsFiles(doc: AtsDoc, design: AtsDesign): Promise<{ pdf: Buffer; pages: number; docx: Buffer; layout: LayoutInfo }> {
+  const r = await renderPdfFit(doc, design)
+  return { pdf: r.pdf, pages: r.pages, docx: await renderAtsDocx(doc, r.design), layout: r.layout }
 }

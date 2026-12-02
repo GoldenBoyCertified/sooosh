@@ -1878,3 +1878,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - El resumen propuesto por la IA sigue pidiendo confirmación antes de descargar (nada se inventa).
 ### Para revisar por Juan
 - Oferta con CV (con y sin versión ATS): elegir CV, «Adaptar mi CV», etapas, «Detalle del análisis», confirmar el resumen y descargar. 1280 y 375 px.
+
+## 1-dic-2026 — Diseños listos (botones de opción) y vista previa del PDF en Ajustes
+- «Diseño de tus CV» ahora empieza con 7 diseños con botón de opción (Clásico —por defecto—, Compacto, Una hoja, Cómodo, Formal, Moderno, Ejecutivo) más «Personalizado», que se marca solo cuando se ajusta algo a mano. Un diseño cambia tipografía y espaciado; el tamaño de hoja, el pie y «no partir puestos» no se tocan.
+- Vista previa: el PDF real (acción `preview` de `/api/ats`, con el CV de la persona o uno de ejemplo) dibujado con PDF.js en vectorial al doble de la resolución de la pantalla (mínimo ×3 con `devicePixelRatio` 2), con navegación por hojas y aviso de si cabe en las hojas pedidas. Dependencia directa nueva: `pdfjs-dist` 6.2.108 (Apache-2.0, ya estaba en el lockfile por `unpdf`; solo se añadió su entrada).
+### Para revisar por Juan
+- `/ajustes` → «Diseño de tus CV»: elegir cada diseño y ver la hoja cambiar; ajustar una fila y ver «Personalizado»; probar «Una sola» con un CV largo; 1280 y 375 px.

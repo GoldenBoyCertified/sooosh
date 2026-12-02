@@ -2,11 +2,14 @@
 
 import { RotateCcwIcon } from "lucide-react"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
+import { CvPreview } from "@/components/settings/cv-preview"
 import { SettingsSection } from "@/components/settings/settings-section"
+import { Badge } from "@/components/ui/badge"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button"
-import { DEFAULT_DESIGN, type AtsDesign } from "@/lib/ats/design"
+import { DEFAULT_DESIGN, DEFAULT_PRESET_ID, DESIGN_PRESETS, applyPreset, matchPreset, type AtsDesign } from "@/lib/ats/design"
 import { useEffect } from "react"
-import { rememberCountry, resetDesign, setDesign, setPaperAuto, useAtsDesign, usePaperAuto } from "@/lib/ats/design-store"
+import { getDesign, rememberCountry, resetDesign, setDesign, setPaperAuto, useAtsDesign, usePaperAuto } from "@/lib/ats/design-store"
 
 const FONT: SettingOption[] = [
   { value: "Arial", label: "Arial", hint: "Sin serifas, la más compatible con los lectores de ATS. La de siempre." },
@@ -73,8 +76,34 @@ export function CvDesignSettings({ country }: { /** país de la persona (de su p
   }, [country])
   const isDefault = (Object.keys(DEFAULT_DESIGN) as (keyof AtsDesign)[]).every((k) => d[k] === DEFAULT_DESIGN[k])
   const set = <K extends keyof AtsDesign>(key: K, parse: (v: string) => AtsDesign[K]) => (v: string) => setDesign({ [key]: parse(v) } as Partial<AtsDesign>)
+  const current = matchPreset(d)
   return (
     <SettingsSection id="diseno-cv" title="Diseño de tus CV" description="Se elige una vez y se aplica al PDF y al Word de todos tus CV. Cada opción mantiene el formato que piden los lectores de ATS.">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">Elige un diseño</legend>
+        <RadioGroup value={current?.id ?? "custom"} onValueChange={(id) => { const p = DESIGN_PRESETS.find((x) => x.id === id); if (p) setDesign(applyPreset(getDesign(), p)) }} aria-label="Diseño de los CV">
+          {DESIGN_PRESETS.map((p) => (
+            <label key={p.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 ${current?.id === p.id ? "border-primary" : ""}`}>
+              <RadioGroupItem value={p.id} aria-label={p.name} className="mt-0.5" />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                  {p.name}
+                  {p.id === DEFAULT_PRESET_ID && <Badge variant="secondary">Por defecto</Badge>}
+                </span>
+                <span className="text-xs text-muted-foreground">{p.description}</span>
+              </span>
+            </label>
+          ))}
+          <label className={`flex min-h-11 items-start gap-3 rounded-xl border p-3 ${current ? "opacity-60" : "border-primary"}`}>
+            <RadioGroupItem value="custom" aria-label="Personalizado" disabled className="mt-0.5" />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-sm font-medium">Personalizado</span>
+              <span className="text-xs text-muted-foreground">Se marca solo cuando ajustas algo a mano, abajo.</span>
+            </span>
+          </label>
+        </RadioGroup>
+      </fieldset>
+      <CvPreview />
       <div className="flex flex-col gap-2">
         <SettingSelect label="Fuente" options={FONT} value={d.font} onValueChange={set("font", (v) => v as AtsDesign["font"])} />
         <SettingSelect label="Tamaño del texto" options={SIZE} value={String(d.bodyPt)} onValueChange={set("bodyPt", (v) => Number(v) as AtsDesign["bodyPt"])} />

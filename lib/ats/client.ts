@@ -246,3 +246,14 @@ export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string
   const file = (b64: unknown, name: unknown, type: string) => ({ blob: toBlob(String(b64), type), name: String(name), base64: String(b64) })
   return { cv: j.cv as CV, percent: j.percent as number, label: j.label as TailoredAts["label"], labelText: j.labelText as string, meets90: !!j.meets90, coverage: j.coverage as number, moved: j.moved as TailoredAts["moved"], summary: (j.summary as TailoredAts["summary"]) ?? { adapted: false, text: null, reason: null, hits: [] }, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], pdf: file(j.pdf, j.pdfName, PDF), docx: file(j.docx, j.docxName, DOCX) }
 }
+
+/** Vista previa del diseño: el PDF real con el diseño elegido (en Ajustes) y el CV de la persona, o uno de ejemplo si no hay. */
+export type DesignPreview = { bytes: Uint8Array; pages: number; layout?: TailoredAts["layout"]; sample: boolean }
+export async function designPreviewClient(cv: CV | null, signal?: AbortSignal): Promise<DesignPreview> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview", cv: cv ?? undefined, design: getDesign() }), signal })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
+  const bin = atob(String(j.pdf))
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+  return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample }
+}
