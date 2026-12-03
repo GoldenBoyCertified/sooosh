@@ -25,7 +25,7 @@ p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: ${d.bulletIndent === "flush" ? "3.5mm" : "5mm"}; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
-${d.roleLine === "on" ? ".in { margin-left: 1.5mm; padding-left: 4.5mm; border-left: 0.75pt solid #000; }" : ".in { margin-left: 6mm; }"}
+${d.roleLine === "on" ? `.roles { margin-left: 1.5mm; padding-left: 4.5mm; border-left: 0.5pt solid #999; }\n.in { position: relative; }\n.in::before { content: ""; position: absolute; left: calc(-4.5mm - 2.75pt); top: calc(${(d.lineHeight / 2).toFixed(3)}em - 2.5pt); width: 5pt; height: 5pt; border-radius: 50%; background: #999; }` : ".in { margin-left: 6mm; }"}
 ${d.headerAlign === "center" ? ".top { text-align: center; }\n" : ""}${d.headerAlign === "center" ? "h2 { text-align: center; }\n" : ""}
 .entry { break-inside: avoid; }
 `
@@ -39,9 +39,20 @@ function contactHtml(contact: string): string {
 export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): string {
   const block = (b: Extract<AtsDoc["sections"][number]["blocks"][number], { kind: "entry" }>) =>
     (b.indent ? '<div class="in">' : "") + `<p class="head">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}` + (b.indent ? "</div>" : "")
-  const body = doc.sections
-    .map((s) => `<section><h2>${esc(s.title)}</h2>${s.blocks.map((b) => (b.kind === "para" ? `<p>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b))).join("")}</section>`)
-    .join("")
+  // Los cargos sangrados de una misma empresa van juntos en un contenedor `.roles` (así la línea vertical es continua y cada cargo marca su inicio con un punto).
+  const blocksHtml = (blocks: AtsDoc["sections"][number]["blocks"]) => {
+    let out = ""
+    let open = false
+    for (const b of blocks) {
+      const isRole = b.kind === "entry" && !!b.indent
+      if (isRole && !open) out += '<div class="roles">'
+      if (!isRole && open) out += "</div>"
+      open = isRole
+      out += b.kind === "para" ? `<p>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b)
+    }
+    return out + (open ? "</div>" : "")
+  }
+  const body = doc.sections.map((s) => `<section><h2>${esc(s.title)}</h2>${blocksHtml(s.blocks)}</section>`).join("")
   const top = `<div class="top"><h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}</div>`
   return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${css(design)}</style></head><body><main>${top}${body}</main></body></html>`
 }

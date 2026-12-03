@@ -193,12 +193,13 @@ describe("vista previa del diseño", () => {
     const flatRep = await verifyAtsFile({ file: (await renderPdfFit(flat, DEFAULT_DESIGN)).pdf, fileName: atsFileName(flat, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(flat) })
     expect(a.percent).toBeLessThan(flatRep.percent)
   }, 240_000)
-  it("línea vertical de los cargos agrupados: es un trazo del PDF y un borde del Word que no cambia el texto ni baja el formato ATS más que agrupar", async () => {
+  it("línea vertical gris de los cargos agrupados: es un trazo del PDF y un borde del Word que no cambia el texto, pero el gris cuesta puntos de formato (ATS-T4)", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")
     const doc = buildAtsDoc(SAMPLE_CV, { groupRoles: true })
     const off = { ...DEFAULT_DESIGN, groupRoles: "on" as const }
     const on = { ...off, roleLine: "on" as const }
-    expect(renderAtsHtml(doc, on)).toContain("border-left: 0.75pt solid #000")
+    expect(renderAtsHtml(doc, on)).toContain("border-left: 0.5pt solid #999") // fina y gris
+    expect(renderAtsHtml(doc, on)).toContain(".in::before") // un punto al inicio de cada cargo
     expect(renderAtsHtml(doc, off)).not.toContain("border-left")
     const pdfOff = await renderPdfFit(doc, off)
     const pdfOn = await renderPdfFit(doc, on)
@@ -208,8 +209,10 @@ describe("vista previa del diseño", () => {
     const a = await verifyAtsFile({ file: pdfOn.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
     const base = await verifyAtsFile({ file: pdfOff.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
     const w = await verifyAtsFile({ file: await renderAtsDocx(doc, on), fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
-    expect(a.percent).toBe(base.percent)
-    for (const rep of [a, w]) expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual(["ATS-E1"])
+    // El gris (#999) de la línea y el punto incumple ATS-T4 («texto negro sobre fondo blanco, sin colores»): cuesta algunos puntos de formato y el ajuste lo advierte.
+    expect(a.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id).sort()).toEqual(["ATS-E1", "ATS-T4"])
+    expect(a.percent).toBeLessThan(base.percent)
+    expect(w.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toContain("ATS-E1")
   }, 240_000)
   it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")
