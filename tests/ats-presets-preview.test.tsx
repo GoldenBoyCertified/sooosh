@@ -9,6 +9,7 @@ import { renderAtsDocx } from "@/lib/ats/docx"
 import { atsFileName } from "@/lib/ats/filename"
 import { buildAtsDoc } from "@/lib/ats/model"
 import { renderPdfFit } from "@/lib/ats/render"
+import { extractFile } from "@/lib/ats/extract"
 import { SAMPLE_CV } from "@/lib/ats/sample-cv"
 import { atsToText } from "@/lib/ats/text"
 import { combineReports, verifyAtsFile } from "@/lib/ats/verify"
@@ -181,8 +182,8 @@ describe("vista previa del diseño", () => {
     expect(g.filter((h) => h.startsWith("Harbor Mobility"))).toHaveLength(1)
     expect(g.length).toBe(heads(flat).length + 1) // una línea de empresa más; los demás cargos siguen cada uno con su empresa
     const html = renderAtsHtml(grouped, { ...DEFAULT_DESIGN, groupRoles: "on" })
-    expect(html).toContain('class="head in"')
-    expect(renderAtsHtml(flat, DEFAULT_DESIGN)).not.toContain('class="head in"')
+    expect(html).toContain('<div class="in">')
+    expect(renderAtsHtml(flat, DEFAULT_DESIGN)).not.toContain('<div class="in">')
     const d = { ...DEFAULT_DESIGN, groupRoles: "on" as const }
     const r = await renderPdfFit(grouped, d)
     const a = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(grouped, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(grouped) })
@@ -191,6 +192,24 @@ describe("vista previa del diseño", () => {
     for (const rep of [a, b]) expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual(["ATS-E1"])
     const flatRep = await verifyAtsFile({ file: (await renderPdfFit(flat, DEFAULT_DESIGN)).pdf, fileName: atsFileName(flat, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(flat) })
     expect(a.percent).toBeLessThan(flatRep.percent)
+  }, 240_000)
+  it("línea vertical de los cargos agrupados: es un trazo del PDF y un borde del Word que no cambia el texto ni baja el formato ATS más que agrupar", async () => {
+    const { renderAtsHtml } = await import("@/lib/ats/html")
+    const doc = buildAtsDoc(SAMPLE_CV, { groupRoles: true })
+    const off = { ...DEFAULT_DESIGN, groupRoles: "on" as const }
+    const on = { ...off, roleLine: "on" as const }
+    expect(renderAtsHtml(doc, on)).toContain("border-left: 0.75pt solid #000")
+    expect(renderAtsHtml(doc, off)).not.toContain("border-left")
+    const pdfOff = await renderPdfFit(doc, off)
+    const pdfOn = await renderPdfFit(doc, on)
+    const exOn = await extractFile(pdfOn.pdf)
+    expect(exOn.imageCount).toBe(0)
+    expect(exOn.lines.map((l) => l.text).join("\n")).toBe((await extractFile(pdfOff.pdf)).lines.map((l) => l.text).join("\n")) // el mismo texto, en el mismo orden
+    const a = await verifyAtsFile({ file: pdfOn.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    const base = await verifyAtsFile({ file: pdfOff.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    const w = await verifyAtsFile({ file: await renderAtsDocx(doc, on), fileName: atsFileName(doc, "docx"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+    expect(a.percent).toBe(base.percent)
+    for (const rep of [a, w]) expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toEqual(["ATS-E1"])
   }, 240_000)
   it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")

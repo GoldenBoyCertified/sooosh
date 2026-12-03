@@ -40,6 +40,10 @@ const GROUP: SettingOption[] = [
   { value: "off", label: "Separados", hint: "Cada cargo con su empresa, uno debajo de otro. El de siempre." },
   { value: "on", label: "Agrupados", hint: "Si tienes varios cargos seguidos en una misma empresa: la empresa una vez y los cargos sangrados debajo. Solo se agrupan los que tienen el mismo nombre de empresa. Ojo: los lectores de ATS esperan «Cargo — Empresa» en cada puesto, así que agrupar baja la afinidad ATS." },
 ]
+const ROLE_LINE: SettingOption[] = [
+  { value: "off", label: "Sin línea", hint: "Los cargos agrupados solo van sangrados. Se aplica si agrupas los cargos." },
+  { value: "on", label: "Con línea", hint: "Una línea vertical fina a la izquierda de los cargos agrupados, como en LinkedIn. Se aplica si agrupas los cargos." },
+]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
   { value: "1.35", label: "1,35", hint: "Estándar. El de siempre." },
@@ -133,6 +137,7 @@ export function DesignStudio() {
               <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
               <SettingSelect label="Viñetas" options={BULLET} value={d.bullet} onValueChange={set("bullet", (v) => v as AtsDesign["bullet"])} />
               <SettingSelect label="Cargos de una misma empresa" options={GROUP} value={d.groupRoles} onValueChange={set("groupRoles", (v) => v as AtsDesign["groupRoles"])} />
+              <SettingSelect label="Línea vertical de los cargos" options={ROLE_LINE} value={d.roleLine} onValueChange={set("roleLine", (v) => v as AtsDesign["roleLine"])} />
               <SettingSelect label="Sangría de las viñetas" options={INDENT} value={d.bulletIndent} onValueChange={set("bulletIndent", (v) => v as AtsDesign["bulletIndent"])} />
             </section>
             <Separator />

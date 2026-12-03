@@ -1,4 +1,4 @@
-import { AlignmentType, Document, Footer, HeadingLevel, LevelFormat, Packer, PageNumber, Paragraph, TextRun } from "docx"
+import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, LevelFormat, Packer, PageNumber, Paragraph, TextRun } from "docx"
 import { DEFAULT_DESIGN, designMetrics, type AtsDesign } from "./design"
 import type { AtsDoc } from "./model"
 
@@ -9,6 +9,8 @@ import type { AtsDoc } from "./model"
 export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): Promise<Buffer> {
   const m = designMetrics(design)
   const FONT = design.font
+  // Línea vertical a la izquierda de los cargos agrupados (los bordes de párrafos seguidos con el mismo borde se unen en una sola línea).
+  const roleBorder = (indent?: boolean) => (indent && design.roleLine === "on" ? { left: { style: BorderStyle.SINGLE, size: 6, color: "000000", space: 8 } } : undefined)
   const HEAD_ALIGN = design.headerAlign === "center" ? AlignmentType.CENTER : AlignmentType.LEFT
   const BODY = Math.round(m.bodyPt * 2) // medios puntos
   const NAME = Math.round(m.namePt * 2)
@@ -26,12 +28,12 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
         body.push(new Paragraph({ children: [run(b.text)] }))
         continue
       }
-      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, indent: b.indent ? { left: 340 } : undefined, children: [run(b.head, { bold: true })] }))
+      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, indent: b.indent ? { left: 340 } : undefined, border: roleBorder(b.indent), children: [run(b.head, { bold: true })] }))
       // «No partir un puesto entre dos hojas»: cada párrafo se queda con el siguiente (menos el último del puesto).
       const rest = b.lines.length + b.bullets.length
       let n = 0
-      for (const l of b.lines) body.push(new Paragraph({ indent: b.indent ? { left: 340 } : undefined, keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, children: [run(l)] }))
-      for (const x of b.bullets) body.push(new Paragraph({ keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, numbering: { reference: b.indent ? "vinetas-in" : "vinetas", level: 0 }, children: [run(x)] }))
+      for (const l of b.lines) body.push(new Paragraph({ indent: b.indent ? { left: 340 } : undefined, border: roleBorder(b.indent), keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, children: [run(l)] }))
+      for (const x of b.bullets) body.push(new Paragraph({ border: roleBorder(b.indent), keepNext: design.keepTogether && ++n < rest, keepLines: design.keepTogether, numbering: { reference: b.indent ? "vinetas-in" : "vinetas", level: 0 }, children: [run(x)] }))
     }
   }
   const file = new Document({
