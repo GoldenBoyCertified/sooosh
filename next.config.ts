@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Las comprobaciones de «pnpm check:build» salen a OTRA carpeta: así no tocan los archivos del servidor de desarrollo de Juan (`next dev` y `next build` comparten `.next`; la guía de Next recomienda un `distDir` aparte para una compilación aislada). Vercel no define esta variable y sigue usando `.next`.
-  distDir: process.env.CHECK_BUILD ? ".next-check" : ".next",
   /* config options here */
   cacheComponents: true,
   // Sin el indicador circular "N" de `next dev` (los errores de compilación y de ejecución se siguen mostrando).

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "check:build": "CHECK_BUILD=1 next build",
+    "check:build": "bash scripts/check-build.sh",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
