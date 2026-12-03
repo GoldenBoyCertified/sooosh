@@ -106,7 +106,8 @@ describe("3 · bloques de texto quitados", () => {
 describe("5 · debajo de los botones ya no hay encabezado, avisos ni «Lo que cambiamos» (Juan, 30-nov-2026)", () => {
   it("la pantalla termina en los botones: el resto del bloque de resultados se quitó", () => {
     const screen = read("components/ats/ats-screen.tsx")
-    for (const t of ["Lo que cambiamos", "AtsChanges", "AtsResult", "ats-changes", "ats-result"]) expect(screen, t).not.toContain(t)
+    for (const t of ["Lo que cambiamos", "AtsChanges", "ats-changes"]) expect(screen, t).not.toContain(t)
+    expect(screen).not.toMatch(/\bAtsResult\b|ats-result["']/) // el bloque viejo; «AtsResultStudio» (la pantalla con vista previa) es otra cosa
   })
   it("si la verificación falla (ready), queda el reintento junto a los botones", () => {
     const screen = read("components/ats/ats-screen.tsx")

@@ -135,7 +135,7 @@ export async function savedAtsClient(signal?: AbortSignal): Promise<SavedAtsInfo
 export async function renderSavedAtsClient(signal?: AbortSignal): Promise<{ pdf: AtsBundle["pdf"]; docx: AtsBundle["docx"]; pages: number }> {
   let res: Response
   try {
-    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-saved", design: getDesign() }), signal })
+    res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-saved", design: getDesign(), files: true }), signal })
   } catch (e) {
     throw new Error(friendly((e as Error).message))
   }
@@ -256,4 +256,24 @@ export async function designPreviewClient(cv: CV | null, signal?: AbortSignal, f
   const bin = atob(String(j.pdf))
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
   return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample, pdf: { blob: toBlob(String(j.pdf), PDF), name: String(j.pdfName) }, docx: j.docx ? { blob: toBlob(String(j.docx), DOCX), name: String(j.docxName) } : undefined }
+}
+
+/** Lo que necesita la pantalla de resultado para dibujar el CV (optimizado u original) con el diseño ACTUAL. */
+export type RenderDocInput = { cv: CV; sourceText?: string; extras?: AtsExtras | null; summary?: string | null; /** el CV tal cual, sin lo que agregó la optimización */ plain?: boolean }
+function previewFrom(j: Record<string, unknown>): DesignPreview {
+  const bytes = Uint8Array.from(atob(String(j.pdf)), (c) => c.charCodeAt(0))
+  return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: false, pdf: { blob: toBlob(String(j.pdf), PDF), name: String(j.pdfName) }, docx: j.docx ? { blob: toBlob(String(j.docx), DOCX), name: String(j.docxName) } : undefined }
+}
+export async function renderDocClient(input: RenderDocInput, signal?: AbortSignal, files = false): Promise<DesignPreview> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-doc", cv: input.cv, sourceText: input.sourceText, extras: input.extras ?? undefined, summary: input.summary ?? undefined, plain: input.plain === true, design: getDesign(), files }), signal })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
+  return previewFrom(j)
+}
+/** La versión ATS guardada en la cuenta, dibujada con el diseño actual (cuando la pantalla no tiene la generación a mano). */
+export async function renderSavedPreviewClient(signal?: AbortSignal): Promise<DesignPreview> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-saved", design: getDesign() }), signal })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
+  return previewFrom(j)
 }

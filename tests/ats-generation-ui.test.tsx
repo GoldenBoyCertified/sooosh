@@ -66,6 +66,7 @@ describe("título al terminar de generar: «Tu versión ATS está lista» con el
     expect(() => readFileSync("components/ats/ats-result.tsx", "utf8")).toThrow()
     expect(() => readFileSync("components/ats/ats-changes.tsx", "utf8")).toThrow()
     const screen = readFileSync("components/ats/ats-screen.tsx", "utf8")
-    for (const t of ["AtsResult", "AtsChanges", "Lo que cambiamos", "Tu versión ATS está lista</p>"]) expect(screen, t).not.toContain(t)
+    for (const t of ["AtsChanges", "Lo que cambiamos", "Tu versión ATS está lista</p>"]) expect(screen, t).not.toContain(t)
+    expect(screen).not.toMatch(/\bAtsResult\b/) // el bloque viejo; «AtsResultStudio» (la pantalla con vista previa) es otra cosa
   })
 })

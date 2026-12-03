@@ -5,6 +5,7 @@ import { CheckIcon } from "lucide-react"
 import { LayoutGroup } from "motion/react"
 import { toast } from "sonner"
 import { AtsContext, AtsHero } from "@/components/ats/ats-context"
+import { AtsResultStudio } from "@/components/ats/ats-result-studio"
 import { AtsStages } from "@/components/ats/ats-stages"
 import { DownloadButton } from "@/components/ats/download-button"
 import { isBusy, useAtsGeneration } from "@/components/ats/use-ats-generation"
@@ -87,6 +88,25 @@ export function AtsScreen({ cv, file, sourceText, savedExtras, cvValidatedAt, lo
     } finally {
       setDownloading(false)
     }
+  }
+  // Con una versión lista (recién generada o guardada) la pantalla es la de «Personalizar diseño»: panel a la izquierda y vista previa en vivo a la derecha, con pestañas entre el CV optimizado y el original.
+  if (!busy && picked && meta && view) {
+    return (
+      <AtsResultStudio
+        cv={cv}
+        sourceText={sourceText}
+        fresh={fresh}
+        view={view}
+        meta={meta}
+        validatedBadge={validatedBadge}
+        onBack={onBack}
+        onChangeFile={onChangeFile}
+        onGenerate={start}
+        onReverify={phase.k === "ready" ? () => reverify(phase.bundle) : undefined}
+        format={format}
+        onFormatChange={setFormat}
+      />
+    )
   }
   return (
     <PageShell width="narrow" title="Optimizar para ATS" back={{ onClick: onBack, text: "Volver al inicio" }} className="relative gap-6">

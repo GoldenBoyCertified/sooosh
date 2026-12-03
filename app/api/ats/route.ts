@@ -98,7 +98,7 @@ async function tailorPayload(
  *  - `verify` (`{ cv, summary?, pdf, docx, cvValidatedAt? }` en base64; con `cvValidatedAt` guarda la versión en la cuenta) → `{ percent, label, labelText, validated, groups, formats, disclaimer }`, sin el detalle de reglas.
  */
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown; files?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { action?: unknown; cv?: unknown; summary?: unknown; sourceText?: unknown; extras?: unknown; pdf?: unknown; docx?: unknown; cvValidatedAt?: unknown; files?: unknown; plain?: unknown } | null
   // El diseño que la persona eligió en Ajustes (PDF y Word); lo que falte o no sea válido vuelve al de siempre.
   const design = parseDesign((body as { design?: unknown } | null)?.design)
   // Vista previa del diseño (Ajustes): el PDF REAL con el diseño elegido y el CV de la persona (o uno de ejemplo), sin IA ni verificación, para mostrarlo en pantalla.
@@ -127,6 +127,11 @@ export async function POST(request: Request) {
     if (body.action === "saved") return NextResponse.json({ saved: found?.version ? savedInfo(found.version) : null }, { headers: { "Cache-Control": "no-store" } })
     if (!found?.version) return NextResponse.json({ error: "No hay una versión ATS guardada." }, { status: 404 })
     try {
+      // Con `files: true` (descargar) salen el PDF y el Word; sin él (vista previa en vivo) solo el PDF, con el navegador ya abierto.
+      if (body.files !== true) {
+        const r = await withWarmBrowser((browser) => renderPdfFit(found.version!.doc, design, browser))
+        return NextResponse.json({ pdf: Buffer.from(r.pdf).toString("base64"), pdfName: found.version.pdfName, docxName: found.version.docxName, pages: r.pages, layout: r.layout }, { headers: { "Cache-Control": "no-store" } })
+      }
       const { pdf, pages, docx } = await renderAtsFiles(found.version.doc, design)
       return NextResponse.json(
         { pdf: Buffer.from(pdf).toString("base64"), docx: Buffer.from(docx).toString("base64"), pdfName: found.version.pdfName, docxName: found.version.docxName, pages },
@@ -194,6 +199,28 @@ export async function POST(request: Request) {
     } catch (e) {
       console.error("[ats/original]", e)
       return NextResponse.json({ percent: null, reason: "unreadable" }, { headers: { "Cache-Control": "no-store" } })
+    }
+  }
+
+  // El CV de la persona con el diseño actual, para la vista previa en vivo y la descarga de la pantalla de resultado: `plain` = el CV tal cual (sin resumen de la IA ni lectura profunda); si no, el optimizado (con lo que
+  // devolvió la generación: resumen y lectura profunda, esta última vuelta a comprobar contra el texto original). `files: true` agrega el Word. El diseño NO se toca (docs/REGLAS-DISENO-ATS.md).
+  if (body?.action === "render-doc") {
+    const source = typeof body.sourceText === "string" ? body.sourceText.slice(0, MAX_SOURCE) : undefined
+    const plain = body.plain === true
+    const parsed = atsExtrasSchema.safeParse(body.extras)
+    const extras: AtsExtras = !plain && parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
+    const summary = !plain && typeof body.summary === "string" && body.summary.trim() ? body.summary.slice(0, 1200) : undefined
+    try {
+      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on" })
+      const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
+      const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
+      return NextResponse.json(
+        { pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: docx ? Buffer.from(docx).toString("base64") : undefined, docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout },
+        { headers: { "Cache-Control": "no-store" } },
+      )
+    } catch (e) {
+      console.error("[ats/render-doc]", e)
+      return NextResponse.json({ error: "No se pudo preparar la vista previa." }, { status: 500 })
     }
   }
 

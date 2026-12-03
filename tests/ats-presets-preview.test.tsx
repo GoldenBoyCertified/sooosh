@@ -85,15 +85,17 @@ describe("vista previa del diseño", () => {
     const layer = readFileSync("components/settings/design-preview-layer.tsx", "utf8")
     expect(layer).toContain("designPreviewClient(null") // la vista previa nunca usa los datos de la persona
     expect(layer).not.toContain("useSearchProfile")
-    expect(layer).not.toContain("Hoja anterior") // sin botones de lado a lado: se pasa de hoja con el scroll vertical
-    expect(layer).not.toContain("Hoja siguiente")
-    expect(layer).toContain("overflow-y-auto") // scroll vertical
-    expect(layer).toContain("no-scrollbar") // sin barra de desplazamiento
-    expect(layer).toContain("snap-y") // las hojas se asientan al terminar el scroll
-    expect(layer).toContain("whileInView") // cada hoja entra con motion
-    expect(layer).toContain("max-w-4xl") // hojas grandes
-    expect(layer).toContain("data-sheet") // la hoja actual es la más cercana al centro
-    expect(layer).toContain("Hoja {at} de {pages}")
+    expect(layer).toContain("<SheetsViewer")
+    const viewer = readFileSync("components/settings/sheets-viewer.tsx", "utf8")
+    expect(viewer).not.toContain("Hoja anterior") // sin botones de lado a lado: se pasa de hoja con el scroll vertical
+    expect(viewer).not.toContain("Hoja siguiente")
+    expect(viewer).toContain("overflow-y-auto") // scroll vertical
+    expect(viewer).toContain("no-scrollbar") // sin barra de desplazamiento
+    expect(viewer).toContain("snap-y") // las hojas se asientan al terminar el scroll
+    expect(viewer).toContain("whileInView") // cada hoja entra con motion
+    expect(viewer).toContain("max-w-4xl") // hojas grandes
+    expect(viewer).toContain("data-sheet") // la hoja actual es la más cercana al centro
+    expect(viewer).toContain("Hoja {at} de {pages}")
     const page = readFileSync("components/settings/pdf-page.tsx", "utf8")
     expect(page).toContain('import("pdfjs-dist")')
     expect(page).toContain("rounded-4xl") // esquinas muy redondeadas
@@ -224,6 +226,28 @@ describe("vista previa del diseño", () => {
       expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id).sort(), roleDot).toEqual(["ATS-E1", "ATS-T4"])
     }
   }, 300_000)
+  it("pantalla de resultado ATS: panel izquierdo con los mismos ajustes, vista previa en vivo y pestañas entre el CV optimizado y el original", async () => {
+    const studio = readFileSync("components/ats/ats-result-studio.tsx", "utf8")
+    expect(studio).toContain("<DesignControls />") // los mismos ajustes que «Personalizar diseño»
+    expect(studio).toContain("<SheetsViewer") // el mismo visor de hojas
+    expect(studio).toContain("CV optimizado (ATS)")
+    expect(studio).toContain("CV original")
+    expect(studio).toContain("renderDocClient(")
+    expect(studio).toContain("md:w-96")
+    expect(readFileSync("components/ats/ats-screen.tsx", "utf8")).toContain("<AtsResultStudio")
+    // El servidor dibuja tu CV con el diseño ACTUAL, sin tocarlo: «original» = el CV tal cual; «optimizado» = con el resumen de la generación.
+    const cv = { header: { fullName: "Ana Zapata", location: "Lima" }, experience: [{ company: "Acme", role: "Analista", startDate: "Mar 2020", bullets: ["Redujo el tiempo de los reportes."] }], education: [], skills: [], languages: [] }
+    const design = { font: "Georgia", bodyPt: 11, titleSize: "large" }
+    const plain = await (await POST(req({ action: "render-doc", cv, plain: true, summary: "Resumen de la IA que no debe salir", design }))).json()
+    const opt = await (await POST(req({ action: "render-doc", cv, summary: "Resumen de la IA que sí sale", design, files: true }))).json()
+    const text = async (j: { pdf: string }) => (await extractFile(Buffer.from(j.pdf, "base64"))).lines.map((l) => l.text).join("\n")
+    expect(await text(plain)).not.toContain("Resumen de la IA")
+    expect(await text(opt)).toContain("Resumen de la IA que sí sale")
+    expect((await extractFile(Buffer.from(opt.pdf, "base64"))).fonts).toEqual(["georgia"]) // el diseño elegido, tal cual
+    expect(plain.docx).toBeUndefined()
+    expect(Buffer.from(opt.docx, "base64").subarray(0, 2).toString()).toBe("PK")
+    expect(opt.layout).toMatchObject({ compacted: false })
+  }, 240_000)
   it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")
     const doc = buildAtsDoc(SAMPLE_CV)

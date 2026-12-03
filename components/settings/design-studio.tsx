@@ -100,31 +100,15 @@ const FOOTER: SettingOption[] = [
 ]
 
 
-/**
- * «Personalizar diseño» (Juan, 2-dic-2026): un panel a la izquierda, angosto, con TODOS los ajustes del diseño del CV (el diseño listo es un desplegable más), y a su derecha la vista previa EN VIVO (`DesignPreviewLayer`):
- * cada cambio vuelve a dibujar la hoja. La vista previa no es un panel: solo se ve la hoja, sin fondo, borde ni relleno. Todo el panel es transparente salvo la columna de ajustes; lo que queda fuera de ella y de la hoja cierra el panel.
- */
-export function DesignStudio() {
-  const [open, setOpen] = useState(false)
+/** Los ajustes del diseño del CV agrupados (Diseño, Texto, Títulos, Página): los usan «Personalizar diseño» y la pantalla de resultado ATS. Cada cambio se guarda al instante (y en la cuenta). */
+export function DesignControls() {
   const d = useAtsDesign()
   const auto = usePaperAuto()
-  const isDefault = (Object.keys(DEFAULT_DESIGN) as (keyof AtsDesign)[]).every((k) => d[k] === DEFAULT_DESIGN[k])
   const set = <K extends keyof AtsDesign>(key: K, parse: (v: string) => AtsDesign[K]) => (v: string) => setDesign({ [key]: parse(v) } as Partial<AtsDesign>)
   const current = matchPreset(d)
   const presetOptions: SettingOption[] = [...DESIGN_PRESETS.map((p) => ({ value: p.id, label: p.name, hint: p.description })), ...(current ? [] : [{ value: "custom", label: "Personalizado", hint: "Se marca solo cuando ajustas algo a mano, abajo." }])]
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button type="button" variant="outline" />}>
-        <SlidersHorizontalIcon data-icon="inline-start" aria-hidden />
-        Personalizar diseño
-      </SheetTrigger>
-      <SheetContent side="left" showCloseButton={false} className="pointer-events-none inset-0 h-full max-w-none flex-col gap-0 border-0 p-3 bg-transparent shadow-none data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none md:flex-row">
-        <div className="pointer-events-auto flex h-1/2 min-h-0 w-full shrink-0 flex-col rounded-2xl border border-border/40 bg-popover/60 backdrop-blur-xl md:h-full md:w-96">
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
-            <SheetHeader className="flex flex-col gap-1 p-0">
-              <SheetTitle>Personalizar diseño</SheetTitle>
-              <SheetDescription>Cada cambio se ve al instante en una hoja de ejemplo (en inglés, no es tu CV). Se aplica al PDF y al Word de todos tus CV.</SheetDescription>
-            </SheetHeader>
+    <>
             <div className="flex flex-col gap-2">
               <SettingSelect
                 label="Diseño"
@@ -188,6 +172,32 @@ export function DesignStudio() {
               <SettingSelect label="Pie de página" options={FOOTER} value={d.footer} onValueChange={set("footer", (v) => v as AtsDesign["footer"])} />
             </section>
             <p className="text-xs text-muted-foreground">Con «Una sola» o «Hasta dos», si el CV no cabe ni con el diseño más compacto permitido, se avisa al generarlo.</p>
+    </>
+  )
+}
+
+/**
+ * «Personalizar diseño» (Juan, 2-dic-2026): un panel a la izquierda, angosto, con TODOS los ajustes del diseño del CV (el diseño listo es un desplegable más), y a su derecha la vista previa EN VIVO (`DesignPreviewLayer`):
+ * cada cambio vuelve a dibujar la hoja. La vista previa no es un panel: solo se ve la hoja, sin fondo, borde ni relleno. Todo el panel es transparente salvo la columna de ajustes; lo que queda fuera de ella y de la hoja cierra el panel.
+ */
+export function DesignStudio() {
+  const [open, setOpen] = useState(false)
+  const d = useAtsDesign()
+  const isDefault = (Object.keys(DEFAULT_DESIGN) as (keyof AtsDesign)[]).every((k) => d[k] === DEFAULT_DESIGN[k])
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger render={<Button type="button" variant="outline" />}>
+        <SlidersHorizontalIcon data-icon="inline-start" aria-hidden />
+        Personalizar diseño
+      </SheetTrigger>
+      <SheetContent side="left" showCloseButton={false} className="pointer-events-none inset-0 h-full max-w-none flex-col gap-0 border-0 p-3 bg-transparent shadow-none data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none md:flex-row">
+        <div className="pointer-events-auto flex h-1/2 min-h-0 w-full shrink-0 flex-col rounded-2xl border border-border/40 bg-popover/60 backdrop-blur-xl md:h-full md:w-96">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
+            <SheetHeader className="flex flex-col gap-1 p-0">
+              <SheetTitle>Personalizar diseño</SheetTitle>
+              <SheetDescription>Cada cambio se ve al instante en una hoja de ejemplo (en inglés, no es tu CV). Se aplica al PDF y al Word de todos tus CV.</SheetDescription>
+            </SheetHeader>
+            <DesignControls />
           </div>
           <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border/40 p-4">
             <Button type="button" variant="outline" disabled={isDefault} onClick={resetDesign}>
