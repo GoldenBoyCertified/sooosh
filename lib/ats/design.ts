@@ -26,6 +26,8 @@ export const DESIGN_OPTIONS = {
   groupRoles: ["off", "on"],
   /** línea vertical a la izquierda de los cargos agrupados (solo si «agrupados» está activo) */
   roleLine: ["off", "on"],
+  /** estilo del punto que marca el inicio de cada cargo sobre la línea: relleno, anillo, anillo con centro o rombo */
+  roleDot: ["filled", "ring", "target", "diamond"],
   paper: ["A4", "Letter"],
   /** cuántas hojas: las que haga falta, una sola o hasta dos (se compacta el diseño, siempre dentro de lo permitido) */
   pages: ["auto", "one", "two"],
@@ -47,6 +49,7 @@ export const atsDesignSchema = z.object({
   bulletIndent: z.enum(DESIGN_OPTIONS.bulletIndent),
   groupRoles: z.enum(DESIGN_OPTIONS.groupRoles),
   roleLine: z.enum(DESIGN_OPTIONS.roleLine),
+  roleDot: z.enum(DESIGN_OPTIONS.roleDot),
   paper: z.enum(DESIGN_OPTIONS.paper),
   pages: z.enum(DESIGN_OPTIONS.pages),
   /** no partir un puesto (cargo, lugar y logros) entre dos hojas */
@@ -56,7 +59,7 @@ export const atsDesignSchema = z.object({
 export type AtsDesign = z.infer<typeof atsDesignSchema>
 
 /** El diseño por defecto: Times New Roman 11 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4 (solo fuentes con serifas desde el 1-dic-2026; antes Arial 10,5 pt). */
-export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off" }
+export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled" }
 
 /** Lee un diseño venido de fuera (navegador, petición): lo que no sea válido vuelve al valor por defecto, campo por campo. */
 export function parseDesign(raw: unknown): AtsDesign {

@@ -23,16 +23,16 @@ const cv = cvSchema.parse({
 
 describe("diseño de los CV (Ajustes)", () => {
   it("los valores por defecto son los de siempre", () => {
-    expect(DEFAULT_DESIGN).toEqual({ font: "Times New Roman", bodyPt: 11, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" })
+    expect(DEFAULT_DESIGN).toEqual({ font: "Times New Roman", bodyPt: 11, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled", lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none" })
     const m = designMetrics(DEFAULT_DESIGN)
     expect([m.namePt, m.headingPt, m.lineWord, m.marginTwips, m.gapTwips]).toEqual([16.5, 12.5, 270, 1134, 280])
   })
   it("lo que no es válido vuelve al valor por defecto, campo por campo", () => {
     expect(parseDesign(null)).toEqual(DEFAULT_DESIGN)
-    expect(parseDesign({ font: "Comic Sans", bodyPt: 11, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", marginMm: 99, paper: "Letter" })).toEqual({ ...DEFAULT_DESIGN, bodyPt: 11, paper: "Letter" })
+    expect(parseDesign({ font: "Comic Sans", bodyPt: 11, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled", marginMm: 99, paper: "Letter" })).toEqual({ ...DEFAULT_DESIGN, bodyPt: 11, paper: "Letter" })
   })
   it("el HTML del PDF y el XML del Word aplican el diseño elegido", async () => {
-    const d: AtsDesign = { font: "Times New Roman", bodyPt: 11, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "upper", bullet: "–", paper: "Letter", pages: "auto", keepTogether: true, footer: "pages" }
+    const d: AtsDesign = { font: "Times New Roman", bodyPt: 11, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled", lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "upper", bullet: "–", paper: "Letter", pages: "auto", keepTogether: true, footer: "pages" }
     const doc = buildAtsDoc(cv, { headings: d.headings })
     const html = renderAtsHtml(doc, d)
     expect(html).toContain('font-family: "Times New Roman"')
@@ -55,8 +55,8 @@ describe("diseño de los CV (Ajustes)", () => {
   it("las combinaciones extremas siguen cumpliendo el formato ATS (PDF y Word) y caben en 1–2 páginas", async () => {
     const combos: AtsDesign[] = [
       DEFAULT_DESIGN,
-      { font: "Times New Roman", bodyPt: 10, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "upper", bullet: "–", paper: "Letter", pages: "auto", keepTogether: true, footer: "pages" },
-      { font: "Georgia", bodyPt: 12, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "pages" },
+      { font: "Times New Roman", bodyPt: 10, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled", lineHeight: 1.2, marginMm: 15, sectionGap: "compact", headings: "upper", bullet: "–", paper: "Letter", pages: "auto", keepTogether: true, footer: "pages" },
+      { font: "Georgia", bodyPt: 12, titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled", lineHeight: 1.45, marginMm: 25, sectionGap: "airy", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "pages" },
       ...DESIGN_OPTIONS.font.map((font) => ({ ...DEFAULT_DESIGN, font })),
     ]
     for (const d of combos) {

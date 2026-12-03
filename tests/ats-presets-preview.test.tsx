@@ -214,6 +214,16 @@ describe("vista previa del diseño", () => {
     expect(a.percent).toBeLessThan(base.percent)
     expect(w.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id)).toContain("ATS-E1")
   }, 240_000)
+  it("estilos del punto de los cargos (punto, anillo, anillo con centro, rombo): todos con un hueco en la línea y sin más reglas fallidas que ATS-E1 y ATS-T4", async () => {
+    const { DESIGN_OPTIONS } = await import("@/lib/ats/design")
+    expect(DESIGN_OPTIONS.roleDot).toEqual(["filled", "ring", "target", "diamond"])
+    const doc = buildAtsDoc(SAMPLE_CV, { groupRoles: true })
+    for (const roleDot of DESIGN_OPTIONS.roleDot) {
+      const r = await renderPdfFit(doc, { ...DEFAULT_DESIGN, groupRoles: "on", roleLine: "on", roleDot })
+      const rep = await verifyAtsFile({ file: r.pdf, fileName: atsFileName(doc, "pdf"), cv: SAMPLE_CV, expectedText: atsToText(doc) })
+      expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id).sort(), roleDot).toEqual(["ATS-E1", "ATS-T4"])
+    }
+  }, 300_000)
   it("«Seminegrita»: los títulos usan peso 600 (en Baskerville sale la fuente SemiBold real) y el verificador no falla", async () => {
     const { renderAtsHtml } = await import("@/lib/ats/html")
     const doc = buildAtsDoc(SAMPLE_CV)

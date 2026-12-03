@@ -44,6 +44,12 @@ const ROLE_LINE: SettingOption[] = [
   { value: "off", label: "Sin línea", hint: "Los cargos agrupados solo van sangrados. Se aplica si agrupas los cargos." },
   { value: "on", label: "Con línea", hint: "Una línea vertical fina y casi imperceptible (gris claro) a la izquierda de los cargos agrupados, con un punto al inicio de cada cargo (el punto solo sale en el PDF; el Word lleva la línea). El gris baja un poco la afinidad ATS (piden texto negro sobre fondo blanco). Se aplica si agrupas los cargos." },
 ]
+const ROLE_DOT: SettingOption[] = [
+  { value: "filled", label: "Punto", hint: "Un punto relleno al inicio de cada cargo." },
+  { value: "ring", label: "Anillo", hint: "Un círculo hueco al inicio de cada cargo." },
+  { value: "target", label: "Anillo con centro", hint: "Un círculo con un punto dentro. Solo sale en el PDF." },
+  { value: "diamond", label: "Rombo", hint: "Un rombo al inicio de cada cargo. Solo sale en el PDF." },
+]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
   { value: "1.35", label: "1,35", hint: "Estándar. El de siempre." },
@@ -138,6 +144,7 @@ export function DesignStudio() {
               <SettingSelect label="Viñetas" options={BULLET} value={d.bullet} onValueChange={set("bullet", (v) => v as AtsDesign["bullet"])} />
               <SettingSelect label="Cargos de una misma empresa" options={GROUP} value={d.groupRoles} onValueChange={set("groupRoles", (v) => v as AtsDesign["groupRoles"])} />
               <SettingSelect label="Línea vertical de los cargos" options={ROLE_LINE} value={d.roleLine} onValueChange={set("roleLine", (v) => v as AtsDesign["roleLine"])} />
+              <SettingSelect label="Estilo del punto de los cargos" options={ROLE_DOT} value={d.roleDot} onValueChange={set("roleDot", (v) => v as AtsDesign["roleDot"])} />
               <SettingSelect label="Sangría de las viñetas" options={INDENT} value={d.bulletIndent} onValueChange={set("bulletIndent", (v) => v as AtsDesign["bulletIndent"])} />
             </section>
             <Separator />
