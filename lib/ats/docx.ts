@@ -10,7 +10,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
   const m = designMetrics(design)
   const FONT = design.font
   // Línea vertical a la izquierda de los cargos agrupados (los bordes de párrafos seguidos con el mismo borde se unen en una sola línea).
-  const roleBorder = (indent?: boolean) => (indent && design.roleLine === "on" ? { left: { style: BorderStyle.SINGLE, size: 4, color: "999999", space: 8 } } : undefined)
+  const roleBorder = (indent?: boolean) => (indent && design.roleLine === "on" ? { left: { style: BorderStyle.SINGLE, size: 4, color: "CCCCCC", space: 8 } } : undefined)
   const HEAD_ALIGN = design.headerAlign === "center" ? AlignmentType.CENTER : AlignmentType.LEFT
   const BODY = Math.round(m.bodyPt * 2) // medios puntos
   const NAME = Math.round(m.namePt * 2)

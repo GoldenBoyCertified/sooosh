@@ -42,7 +42,7 @@ const GROUP: SettingOption[] = [
 ]
 const ROLE_LINE: SettingOption[] = [
   { value: "off", label: "Sin línea", hint: "Los cargos agrupados solo van sangrados. Se aplica si agrupas los cargos." },
-  { value: "on", label: "Con línea", hint: "Una línea vertical fina y gris a la izquierda de los cargos agrupados, con un punto al inicio de cada cargo (el punto solo sale en el PDF; el Word lleva la línea). El gris baja un poco la afinidad ATS (piden texto negro sobre fondo blanco). Se aplica si agrupas los cargos." },
+  { value: "on", label: "Con línea", hint: "Una línea vertical fina y casi imperceptible (gris claro) a la izquierda de los cargos agrupados, con un punto al inicio de cada cargo (el punto solo sale en el PDF; el Word lleva la línea). El gris baja un poco la afinidad ATS (piden texto negro sobre fondo blanco). Se aplica si agrupas los cargos." },
 ]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
