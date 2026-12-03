@@ -16,7 +16,8 @@ const TARGET = { auto: Number.POSITIVE_INFINITY, one: 1, two: 2 } as const
  */
 export async function renderPdfFit(doc: AtsDoc, design: AtsDesign, shared?: Browser): Promise<{ pdf: Buffer; pages: number; design: AtsDesign; layout: LayoutInfo }> {
   const target = TARGET[design.pages]
-  const steps = Number.isFinite(target) ? compactionSteps(design) : [design]
+  // Solo se compacta si la persona lo activó («Ajustar para que quepan las hojas»): por defecto el diseño elegido se respeta tal cual y, si no cabe, se avisa.
+  const steps = Number.isFinite(target) && design.compact === "on" ? compactionSteps(design) : [design]
   let best: { pdf: Buffer; pages: number; design: AtsDesign; step: number } | null = null
   for (const [i, d] of steps.entries()) {
     const r = await renderAtsPdf(doc, d, shared)

@@ -60,15 +60,25 @@ describe("papel, hojas y pie de página", () => {
     const doc = buildAtsDoc(cv(6))
     const loose = await renderAtsFiles(doc, { ...DEFAULT_DESIGN, bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy" })
     expect(loose.pages).toBeGreaterThan(2)
-    const two = await renderAtsFiles(doc, { ...DEFAULT_DESIGN, bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", pages: "two" })
+    const two = await renderAtsFiles(doc, { ...DEFAULT_DESIGN, bodyPt: 11, lineHeight: 1.45, marginMm: 25, sectionGap: "airy", pages: "two", compact: "on" })
     expect(two.pages).toBeLessThan(loose.pages)
     expect(two.layout).toMatchObject({ target: "two", compacted: true })
     expect(two.layout.fitted).toBe(two.pages <= 2)
     expect(await pagesOf(two.pdf)).toBe(two.pages)
   }, 180_000)
+  it("con «Ajustar para que quepan las hojas» en NO (lo normal), el diseño elegido no se toca: si no cabe, entrega las hojas que salen y avisa", async () => {
+    const doc = buildAtsDoc(cv(6))
+    const mine = { ...DEFAULT_DESIGN, bodyPt: 11 as const, lineHeight: 1.45 as const, marginMm: 25 as const, sectionGap: "airy" as const, pages: "two" as const }
+    const r = await renderAtsFiles(doc, mine)
+    expect(r.layout).toMatchObject({ target: "two", compacted: false })
+    expect(r.layout.fitted).toBe(false)
+    expect(r.pages).toBeGreaterThan(2)
+    const loose = await renderAtsFiles(doc, { ...mine, pages: "auto" })
+    expect(r.pages).toBe(loose.pages) // las mismas hojas que sin pedir límite: nada se ajustó
+  }, 180_000)
   it("si no cabe ni con lo más compacto permitido, entrega el más compacto y avisa (fitted: false)", async () => {
     const doc = buildAtsDoc(cv(14))
-    const one = await renderAtsFiles(doc, { ...DEFAULT_DESIGN, pages: "one" })
+    const one = await renderAtsFiles(doc, { ...DEFAULT_DESIGN, pages: "one", compact: "on" })
     expect(one.layout.fitted).toBe(false)
     expect(one.pages).toBeGreaterThan(1)
     const all = await renderAtsFiles(doc, { ...DEFAULT_DESIGN, pages: "auto" })

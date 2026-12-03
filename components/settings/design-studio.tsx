@@ -50,6 +50,10 @@ const ROLE_DOT: SettingOption[] = [
   { value: "target", label: "Anillo con centro", hint: "Un círculo con un punto dentro. Solo sale en el PDF." },
   { value: "diamond", label: "Rombo", hint: "Un rombo al inicio de cada cargo. Solo sale en el PDF." },
 ]
+const COMPACT: SettingOption[] = [
+  { value: "off", label: "No", hint: "Se respeta tu diseño tal cual; si no cabe en las hojas pedidas, solo te avisamos." },
+  { value: "on", label: "Sí", hint: "Si no cabe en las hojas pedidas, se ajustan espacios, interlineado, márgenes y hasta el tamaño del texto (sin bajar de lo que piden los ATS). Cambia tu diseño." },
+]
 const LINE: SettingOption[] = [
   { value: "1.2", label: "1,2", hint: "Ajustado: el mínimo de lectura cómoda." },
   { value: "1.35", label: "1,35", hint: "Estándar. El de siempre." },
@@ -179,6 +183,7 @@ export function DesignStudio() {
               <SettingSelect label="Márgenes" options={MARGIN} value={String(d.marginMm)} onValueChange={set("marginMm", (v) => Number(v) as AtsDesign["marginMm"])} />
               <SettingSelect label="Espacio entre secciones" options={GAP} value={d.sectionGap} onValueChange={set("sectionGap", (v) => v as AtsDesign["sectionGap"])} />
               <SettingSelect label="Número de hojas" options={PAGES} value={d.pages} onValueChange={set("pages", (v) => v as AtsDesign["pages"])} />
+              <SettingSelect label="Ajustar para que quepan las hojas" options={COMPACT} value={d.compact} onValueChange={set("compact", (v) => v as AtsDesign["compact"])} />
               <SettingSelect label="No partir un puesto entre hojas" options={KEEP} value={d.keepTogether ? "yes" : "no"} onValueChange={set("keepTogether", (v) => v === "yes")} />
               <SettingSelect label="Pie de página" options={FOOTER} value={d.footer} onValueChange={set("footer", (v) => v as AtsDesign["footer"])} />
             </section>

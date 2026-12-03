@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { DesignSync } from "@/components/settings/design-sync";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { geistMono, geistSans } from "./fonts";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full font-sans">
         <ThemeProvider>
           {children}
+          <DesignSync />
           <Toaster position="bottom-center" />
         </ThemeProvider>
       </body>

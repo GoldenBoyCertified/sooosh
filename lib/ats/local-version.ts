@@ -31,7 +31,7 @@ export function cvStamp(cv: CV): string {
 }
 
 /** Huella del diseño: cualquier cambio de diseño cambia la huella. */
-export const designStamp = (d: AtsDesign): string => JSON.stringify([d.font, d.bodyPt, d.titleSize, d.headerAlign, d.titleWeight, d.lineHeight, d.marginMm, d.sectionGap, d.headings, d.bullet, d.bulletIndent, d.groupRoles, d.roleLine, d.roleDot, d.paper, d.pages, d.keepTogether, d.footer])
+export const designStamp = (d: AtsDesign): string => JSON.stringify([d.font, d.bodyPt, d.titleSize, d.headerAlign, d.titleWeight, d.lineHeight, d.marginMm, d.sectionGap, d.headings, d.bullet, d.bulletIndent, d.groupRoles, d.roleLine, d.roleDot, d.paper, d.pages, d.compact, d.keepTogether, d.footer])
 
 /**
  * ¿La versión guardada en el navegador es la de ESTE CV y de ESTE diseño? Los archivos guardados se generaron con el diseño de ese momento (1-dic-2026): si la persona cambia la fuente, el tamaño u otro ajuste, o la versión

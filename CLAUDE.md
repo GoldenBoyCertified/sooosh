@@ -63,6 +63,7 @@ Cada fase deja en `docs/STATUS.md` qué se hizo, qué se verificó con resultado
 - No se borran despliegues a mano: en el plan gratis Vercel ya elimina los viejos y conserva los 3 últimos.
 
 ## Flujo
+- **Diseño de los CV intocable** (Juan, 3-dic-2026): la optimización ATS y la adaptación a una oferta cambian el contenido, nunca el diseño elegido en Ajustes (se guarda en la cuenta). La única excepción es el ajuste «Ajustar para que quepan las hojas», que la persona activa. Lee `docs/REGLAS-DISENO-ATS.md` antes de tocar cómo se arma un CV.
 - **Leer páginas de otros sitios desde el navegador de la persona** (ofertas de Indeed y similares, que el servidor no puede leer): el patrón favorito → fragmento de la dirección → validación → precarga está documentado en `docs/LECTURA-DE-OFERTAS-DEL-NAVEGADOR.md` (cómo elige el bloque, errores que costaron tiempo, cómo probarlo y dónde reutilizarlo). Léelo antes de tocar el marcador o de leer páginas de otros sitios.
 - **Fase UI-2** (rediseño v2, 17-nov-2026) se inserta antes de la Fase G; se rediseña una pantalla por vez y se espera la aprobación de Juan antes de pasar a la siguiente.
 - **Fase K** (análisis profundo, 18-nov-2026) tiene prioridad sobre G y H; se avanza K1→K8 un paso por vez (ver `docs/PLAN.md`, rúbrica en `docs/RUBRICA.md`). Ya no se busca reproducir el diseño del CV original: se reconstruye con plantilla propia y se muestra una vista previa antes de descargar (PDF, Word, TXT, Markdown).

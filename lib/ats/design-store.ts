@@ -12,6 +12,36 @@ export const COUNTRY_KEY = "sooosh:diseno-cv:pais"
 const EVENT = "sooosh:diseno-cv-cambio"
 let cache: { raw: string | null; value: AtsDesign } = { raw: null, value: DEFAULT_DESIGN }
 
+/** Quien guarda en la cuenta: se avisa cada vez que la persona cambia el diseño aquí (no cuando llega de la cuenta). */
+let onLocalChange: (() => void) | null = null
+export function setDesignChangeListener(fn: (() => void) | null) {
+  onLocalChange = fn
+}
+const changed = () => onLocalChange?.()
+
+/** Lo que está guardado en este navegador, tal cual (sin resolver «según tu país»): es lo que se guarda en la cuenta. */
+export function readStoredDesign(): { design: AtsDesign; paperAuto: boolean } {
+  let design = DEFAULT_DESIGN
+  try {
+    design = parseDesign(JSON.parse(localStorage.getItem(DESIGN_KEY) ?? "null"))
+  } catch {
+    /* sin almacenamiento o dato roto: el de siempre */
+  }
+  return { design, paperAuto: isPaperAuto() }
+}
+
+/** Pone en este navegador el diseño que viene de la cuenta, sin volver a guardarlo en ella. */
+export function applyRemoteDesign(design: AtsDesign, paperAuto: boolean) {
+  try {
+    localStorage.setItem(DESIGN_KEY, JSON.stringify(parseDesign(design)))
+    if (paperAuto) localStorage.setItem(PAPER_AUTO_KEY, "1")
+    else localStorage.removeItem(PAPER_AUTO_KEY)
+    window.dispatchEvent(new Event(EVENT))
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
 export function getDesign(): AtsDesign {
   if (typeof window === "undefined") return DEFAULT_DESIGN
   let raw: string | null = null
@@ -60,6 +90,7 @@ export function setPaperAuto(on: boolean) {
     if (on) localStorage.setItem(PAPER_AUTO_KEY, "1")
     else localStorage.removeItem(PAPER_AUTO_KEY)
     window.dispatchEvent(new Event(EVENT))
+    changed()
   } catch {
     /* sin almacenamiento */
   }
@@ -81,6 +112,7 @@ export function setDesign(patch: Partial<AtsDesign>): boolean {
   try {
     localStorage.setItem(DESIGN_KEY, JSON.stringify(parseDesign({ ...getDesign(), ...patch })))
     window.dispatchEvent(new Event(EVENT))
+    changed()
     return true
   } catch {
     return false
@@ -92,6 +124,7 @@ export function resetDesign() {
     localStorage.removeItem(DESIGN_KEY)
     localStorage.removeItem(PAPER_AUTO_KEY)
     window.dispatchEvent(new Event(EVENT))
+    changed()
   } catch {
     /* sin almacenamiento */
   }

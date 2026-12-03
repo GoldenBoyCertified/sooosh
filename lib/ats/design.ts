@@ -31,6 +31,8 @@ export const DESIGN_OPTIONS = {
   paper: ["A4", "Letter"],
   /** cuántas hojas: las que haga falta, una sola o hasta dos (se compacta el diseño, siempre dentro de lo permitido) */
   pages: ["auto", "one", "two"],
+  /** con «Una sola» o «Hasta dos» hojas: ajustar el diseño (espacios, interlineado, márgenes y tamaño) para que quepa (sí) o respetarlo tal cual y solo avisar (no) */
+  compact: ["off", "on"],
   /** pie de página: ninguno o «Página X de Y» */
   footer: ["none", "pages"],
 } as const
@@ -52,6 +54,7 @@ export const atsDesignSchema = z.object({
   roleDot: z.enum(DESIGN_OPTIONS.roleDot),
   paper: z.enum(DESIGN_OPTIONS.paper),
   pages: z.enum(DESIGN_OPTIONS.pages),
+  compact: z.enum(DESIGN_OPTIONS.compact),
   /** no partir un puesto (cargo, lugar y logros) entre dos hojas */
   keepTogether: z.boolean(),
   footer: z.enum(DESIGN_OPTIONS.footer),
@@ -59,7 +62,7 @@ export const atsDesignSchema = z.object({
 export type AtsDesign = z.infer<typeof atsDesignSchema>
 
 /** El diseño por defecto: Times New Roman 11 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4 (solo fuentes con serifas desde el 1-dic-2026; antes Arial 10,5 pt). */
-export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled" }
+export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleLine: "off", roleDot: "filled", compact: "off" }
 
 /** Lee un diseño venido de fuera (navegador, petición): lo que no sea válido vuelve al valor por defecto, campo por campo. */
 export function parseDesign(raw: unknown): AtsDesign {

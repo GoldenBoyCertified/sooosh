@@ -232,6 +232,8 @@ export const profiles = pgTable("profiles", {
   roleInterests: text("role_interests").array().notNull().default([]),
   /** la alerta inicial ya se creó (una sola vez; si la persona la borra, no vuelve) */
   alertsSeeded: boolean("alerts_seeded").notNull().default(false),
+  /** diseño de los CV (migración 0033): `{ design, paperAuto }`; nunca datos del CV */
+  cvDesign: jsonb("cv_design"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 })
