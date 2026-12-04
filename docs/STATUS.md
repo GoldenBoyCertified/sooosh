@@ -2094,3 +2094,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 4-dic-2026 — El encabezado vuelve a nombre, título, titulares y contacto
 - Juan prefirió el orden anterior (nombre → título profesional → titulares → contacto): se revirtió el cambio `f597008`. Queda pendiente decidir el separador de la línea de contacto (hoy « | »; Juan propuso comas; ATS-K2 exige «|» y la ciudad ya trae una coma, «Bogotá, CO»).
 - Verificado: tsc, lint 0 errores, check:build, 1671 pruebas. NO visto en pantalla.
+
+## 4-dic-2026 — Ajuste «Fechas de cada puesto» (al final / arriba)
+- Nuevo ajuste de diseño `roleDates` en «Personalizar diseño» (se guarda en la cuenta con el resto): «Al final» (por defecto: `Cargo — Empresa | fechas`) o «Arriba» (una línea con las fechas y, debajo, `Cargo — Empresa`). Aplica a los cargos sueltos, a los agrupados (con la línea vertical) y a los de un grupo con empresa global, en el PDF y el Word. `AtsBlock` trae `dateLine`; `buildAtsDoc` recibe `datesAbove`; los documentos guardados antes siguen igual.
+- ATS-E1: una línea que son solo fechas antes de «Cargo — Empresa» cuenta como las fechas de ese puesto (y no como descripción). Probado con un PDF y un Word reales. La ayuda del ajuste avisa que algunos lectores ATS esperan las fechas al final (no hay fuente que pruebe que falle).
+- Verificado: tsc, lint 0 errores, check:build, 1675 pruebas. NO visto en pantalla.

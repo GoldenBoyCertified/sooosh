@@ -21,15 +21,15 @@ const CATALOG: Record<AdjustmentId, { title: string; improves: string; source: s
 const lines = (doc: AtsDoc): string[] => [
   doc.headline,
   doc.contact,
-  ...doc.sections.flatMap((s) => [s.title, ...s.blocks.flatMap((b: AtsBlock) => (b.kind === "para" ? [b.text] : [b.head, ...b.lines, ...b.bullets]))]),
+  ...doc.sections.flatMap((s) => [s.title, ...s.blocks.flatMap((b: AtsBlock) => (b.kind === "para" ? [b.text] : [...(b.dateLine ? [b.dateLine] : []), b.head, ...b.lines, ...b.bullets]))]),
 ]
 const short = (s: string) => (s.length > 90 ? `${s.slice(0, 87)}…` : s)
 
-export type AdjustmentInput = { cv: CV; extras?: AtsExtras; summary?: string; headings?: "bold" | "upper"; groupRoles?: boolean }
+export type AdjustmentInput = { cv: CV; extras?: AtsExtras; summary?: string; headings?: "bold" | "upper"; groupRoles?: boolean; datesAbove?: boolean }
 
 /** Los ajustes que cambian algo en este CV, con un antes y un después reales. */
 export function detectAdjustments(input: AdjustmentInput): AdjustmentView[] {
-  const base = { extras: input.extras, summary: input.summary, headings: input.headings, groupRoles: input.groupRoles }
+  const base = { extras: input.extras, summary: input.summary, headings: input.headings, groupRoles: input.groupRoles, datesAbove: input.datesAbove }
   const withAll = lines(buildAtsDoc(input.cv, base))
   return ADJUSTMENT_IDS.flatMap((id) => {
     const without = lines(buildAtsDoc(input.cv, { ...base, skip: new Set([id]) }))

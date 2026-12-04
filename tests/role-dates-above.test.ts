@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest"
+import { renderAtsDocx } from "@/lib/ats/docx"
+import { DEFAULT_DESIGN, parseDesign } from "@/lib/ats/design"
+import { atsFileName } from "@/lib/ats/filename"
+import { renderAtsHtml } from "@/lib/ats/html"
+import { buildAtsDoc } from "@/lib/ats/model"
+import { renderAtsPdf } from "@/lib/ats/pdf"
+import { atsToText } from "@/lib/ats/text"
+import { verifyAtsFile } from "@/lib/ats/verify"
+import { cvSchema } from "@/lib/schemas/cv"
+
+const cv = cvSchema.parse({
+  header: { fullName: "Ana Pérez", email: "ana@mail.com", phone: "+57 300 000 0000", location: "Bogotá, CO", headline: "Product Designer" },
+  summary: "Diseñadora de producto con experiencia en productos digitales.",
+  experience: [
+    { company: "Itti", role: "Senior Product Designer", startDate: "2024", endDate: "Actual", bullets: ["Lideré el rediseño del checkout."], groupId: "g", groupName: "Grupo Itti" },
+    { company: "Monchis", role: "Product Designer", startDate: "2022", endDate: "2024", bullets: ["Diseñé el sistema de componentes."], groupId: "g", groupName: "Grupo Itti" },
+    { company: "Gopass", role: "Diseñadora", startDate: "2020", endDate: "2022", bullets: ["Rediseñé la app móvil."] },
+  ],
+})
+
+describe("fechas de cada puesto arriba", () => {
+  it("el diseño por defecto las deja al final y el ajuste nuevo es válido", () => {
+    expect(DEFAULT_DESIGN.roleDates).toBe("inline")
+    expect(parseDesign({ roleDates: "above" }).roleDates).toBe("above")
+    expect(parseDesign({ roleDates: "otra" }).roleDates).toBe("inline")
+  })
+  it("con «arriba»: las fechas en su línea y debajo «Cargo — Empresa»; sin él, como siempre", () => {
+    const above = buildAtsDoc(cv, { datesAbove: true }).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
+    expect(above[0].dateLine).toMatch(/^2024 – /)
+    expect(above[0].head).toBe("Senior Product Designer — Itti")
+    const inline = buildAtsDoc(cv).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
+    expect(inline[0].dateLine).toBeUndefined()
+    expect(inline[0].head).toMatch(/^Senior Product Designer — Itti \| 2024 – /)
+  })
+  it("también en los cargos agrupados (sangrados, con la línea vertical)", () => {
+    const doc = buildAtsDoc(cv, { datesAbove: true, groupRoles: true })
+    const blocks = doc.sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
+    expect(blocks[0].head).toBe("Grupo Itti")
+    expect(blocks[1].indent).toBe(true)
+    expect(blocks[1].dateLine).toMatch(/^2024 – /)
+    expect(blocks[1].head).toBe("Senior Product Designer — Itti")
+    const html = renderAtsHtml(doc, { ...DEFAULT_DESIGN, groupRoles: "on", roleLine: "on", roleDates: "above" })
+    expect(html).toContain('<p class="head when">2024')
+    expect(html).toContain('<p class="head sub">Senior Product Designer — Itti</p>')
+    expect(atsToText(doc)).toMatch(/Grupo Itti\n2024 – [^\n]+\nSenior Product Designer — Itti\n/)
+  })
+  it("un PDF y un Word reales con las fechas arriba cumplen ATS-E1 (fechas del puesto) y ATS-E2", async () => {
+    const doc = buildAtsDoc(cv, { datesAbove: true })
+    const { pdf } = await renderAtsPdf(doc)
+    const docx = await renderAtsDocx(doc, DEFAULT_DESIGN)
+    for (const [file, fmt] of [[pdf, "pdf"], [docx, "docx"]] as const) {
+      const r = await verifyAtsFile({ file, fileName: atsFileName(doc, fmt), cv, expectedText: atsToText(doc) })
+      expect(r.rules.find((x) => x.id === "ATS-E1")?.status, fmt).toBe("pass")
+      expect(r.rules.find((x) => x.id === "ATS-E2")?.status, fmt).not.toBe("fail")
+    }
+  }, 90_000)
+})

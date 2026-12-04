@@ -7,7 +7,7 @@ export function atsLines(doc: AtsDoc, bullet = "•"): string[] {
     out.push("", s.title)
     for (const b of s.blocks) {
       if (b.kind === "para") out.push(b.text)
-      else out.push(b.head, ...b.lines, ...b.bullets.map((x) => `${bullet} ${x}`))
+      else out.push(...(b.dateLine ? [b.dateLine] : []), b.head, ...b.lines, ...b.bullets.map((x) => `${bullet} ${x}`))
     }
   }
   return out

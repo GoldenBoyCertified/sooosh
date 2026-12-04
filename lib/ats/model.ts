@@ -12,7 +12,7 @@ import { detectLang, type LangDetection } from "./lang"
  * añade son los textos fijos de `ATS_HEADINGS`/`ATS_LABELS`. Ver docs/CONOCIMIENTO-ATS.md (§3 reglas, §5 plantilla).
  */
 /** `indent`: el bloque va sangrado bajo el nombre de la empresa (cargos de una misma empresa agrupados). */
-export type AtsBlock = { kind: "entry"; head: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
+export type AtsBlock = { kind: "entry"; head: string; /** las fechas del puesto en su propia línea, ARRIBA del cargo y la empresa (diseño «Fechas arriba»); entonces `head` va sin fechas */ dateLine?: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
 export type AtsSection = { key: AtsSectionKey; title: string; blocks: AtsBlock[] }
 
 /** Los ajustes que la persona puede aceptar o rechazar (lib/ats/adjustments.ts). `skip` en `buildAtsDoc` deja ese ajuste sin aplicar: con todos saltados sale el contenido tal como venía. */
@@ -173,7 +173,7 @@ export function withExtras(cv: CV, extras: AtsExtras | undefined): CV {
   return { ...cv, experience, skills, projects }
 }
 
-export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
+export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** las fechas de cada puesto en su propia línea, arriba (diseño «Fechas de cada puesto: arriba») */ datesAbove?: boolean; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
   const skip = opts.skip ?? new Set<AdjustmentId>()
   const dd = skip.has("dedupe") ? (xs: string[]) => xs : dedupe
   const cv = withExtras(original, skip.has("extras") ? undefined : opts.extras)
@@ -200,6 +200,8 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     return r.text
   }
   const withDate = (head: string, date: string) => (date ? `${head} | ${date}` : head)
+  /** El encabezado de un puesto: con las fechas al final («Cargo — Empresa | fechas») o, con `datesAbove`, sin ellas y con la línea de fechas aparte. */
+  const roleHead = (head: string, date: string): { head: string; dateLine?: string } => (opts.datesAbove && date ? { head, dateLine: date } : { head: withDate(head, date) })
 
   // Experiencia y educación en orden cronológico inverso
   const exp = skip.has("order") ? { items: cv.experience, kept: false } : reverseChrono(cv.experience, (e) => e.startDate, (e) => e.endDate)
@@ -228,7 +230,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       e,
       block: {
         kind: "entry" as const,
-        head: withDate(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)),
+        ...roleHead(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)),
         lines: e.description?.trim() ? [oneLine(e.description)] : note ? [dashRanges(oneLine(note))] : [],
         bullets: e.bullets.map(cleanBullet).filter(Boolean),
       } as AtsBlock,
@@ -258,7 +260,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       for (let k = i; k <= j; k++) {
         const { e, block } = experienceEntries[k]
         if (block.kind !== "entry") continue
-        experienceBlocks.push({ ...block, head: withDate(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)), indent: true })
+        experienceBlocks.push({ ...block, ...roleHead(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)), indent: true })
       }
       i = j
       continue
@@ -267,7 +269,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     for (let k = i; k <= j; k++) {
       const { e, block } = experienceEntries[k]
       if (block.kind !== "entry") continue
-      experienceBlocks.push({ ...block, head: withDate(title(e.role), range(e.startDate, e.endDate)), indent: true })
+      experienceBlocks.push({ ...block, ...roleHead(title(e.role), range(e.startDate, e.endDate)), indent: true })
     }
     i = j
   }

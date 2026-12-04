@@ -40,6 +40,10 @@ const GROUP: SettingOption[] = [
   { value: "off", label: "Separados", hint: "El de siempre." },
   { value: "on", label: "Agrupados", hint: "La empresa una vez; baja la afinidad ATS." },
 ]
+const ROLE_DATES: SettingOption[] = [
+  { value: "inline", label: "Al final", hint: "Cargo — Empresa | fechas. El de siempre." },
+  { value: "above", label: "Arriba", hint: "Fechas en su línea; algunos ATS las esperan al final." },
+]
 const ROLE_LINE: SettingOption[] = [
   { value: "off", label: "Sin línea", hint: "Solo sangrados." },
   { value: "on", label: "Con línea", hint: "Línea gris clara; baja un poco la afinidad ATS." },
@@ -131,6 +135,7 @@ export function DesignControls() {
               <SettingSelect label="Interlineado" options={LINE} value={String(d.lineHeight)} onValueChange={set("lineHeight", (v) => Number(v) as AtsDesign["lineHeight"])} />
               <SettingSelect label="Viñetas" options={BULLET} value={d.bullet} onValueChange={set("bullet", (v) => v as AtsDesign["bullet"])} />
               <SettingSelect label="Cargos de una misma empresa" options={GROUP} value={d.groupRoles} onValueChange={set("groupRoles", (v) => v as AtsDesign["groupRoles"])} />
+              <SettingSelect label="Fechas de cada puesto" options={ROLE_DATES} value={d.roleDates} onValueChange={set("roleDates", (v) => v as AtsDesign["roleDates"])} />
               <SettingSelect label="Línea vertical de los cargos" options={ROLE_LINE} value={d.roleLine} onValueChange={set("roleLine", (v) => v as AtsDesign["roleLine"])} />
               <SettingSelect label="Estilo del punto de los cargos" options={ROLE_DOT} value={d.roleDot} onValueChange={set("roleDot", (v) => v as AtsDesign["roleDot"])} />
               <SettingSelect label="Sangría de las viñetas" options={INDENT} value={d.bulletIndent} onValueChange={set("bulletIndent", (v) => v as AtsDesign["bulletIndent"])} />

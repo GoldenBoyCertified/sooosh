@@ -18,6 +18,9 @@ export { GROUP_LABEL }
  * Porcentaje = puntos de reglas cumplidas ÷ puntos de reglas aplicables (pesos C=5, A=3, M=2, B=1). Si falla una regla crítica, el
  * máximo mostrado es 69 %. Mide el formato según guías públicas; NO garantiza que un ATS concreto lo acepte.
  */
+/** Una línea que son solo fechas («09/2026 – 11/2026», «Mar 2021 – Presente», «2018 – 2021»): la línea de fechas del diseño «Fechas arriba». */
+const DATE_ONLY = /^(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+|\d{1,2}[/.-])?(?:19|20)\d{2}(?:\s*[–-]\s*(?:(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+|\d{1,2}[/.-])?(?:19|20)\d{2}|[A-Za-zÀ-ÿ]+))?$/
+
 export type Status = "pass" | "fail" | "na"
 export type RuleResult = RuleDef & { status: Status; detail: string; evidence?: string[] }
 export type ReadbackItem = { label: string; value: string; ok: boolean }
@@ -314,12 +317,15 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
 
   // ---------- experiencia ----------
   // Un puesto empieza en una línea sin viñeta que trae « — »; lo demás (descripción, líneas partidas, viñetas) pertenece al puesto.
-  const entries: { head: Line; bullets: number; desc: number }[] = []
+  // Con el diseño «Fechas arriba» el puesto lleva una línea solo de fechas ANTES de la línea «Cargo — Empresa»: esa línea se anota como las fechas del puesto y no cuenta como descripción.
+  const entries: { head: Line; bullets: number; desc: number; dates?: string }[] = []
+  let pendingDates: string | undefined
   for (const l of sec("experience")?.lines ?? []) {
     if (isBullet(l)) {
       if (entries.length) entries[entries.length - 1].bullets++
     }
-    else if (l.text.includes(" — ")) entries.push({ head: l, bullets: 0, desc: 0 })
+    else if (DATE_ONLY.test(l.text.trim())) pendingDates = l.text.trim()
+    else if (l.text.includes(" — ")) (entries.push({ head: l, bullets: 0, desc: 0, dates: pendingDates }), (pendingDates = undefined))
     else if (entries.length) entries[entries.length - 1].desc++
   }
   const expHeads = entries.map((e) => e.head)
@@ -327,7 +333,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   R["ATS-E1"] = () => {
     if (!expHeads.length) return strayHeads.length ? fail("Puestos que no siguen «Cargo — Empresa | fechas».", strayHeads.slice(0, 3).map((h) => h.text.slice(0, 80))) : na("No hay puestos.")
     const noShape = expHeads.filter((h) => !/^.+ — .+/.test(h.text))
-    const withYear = expHeads.filter((h) => /(?:19|20)\d{2}/.test(h.text)).length
+    const withYear = entries.filter((e) => /(?:19|20)\d{2}/.test(`${e.head.text} ${e.dates ?? ""}`)).length
     const wantYear = cv.experience.filter((e) => /\d{4}/.test(e.startDate)).length
     if (noShape.length) return fail("Puestos que no siguen «Cargo — Empresa | fechas».", noShape.map((h) => h.text.slice(0, 80)))
     return withYear < wantYear ? fail(`Faltan fechas en ${wantYear - withYear} puesto(s).`) : pass(`${expHeads.length} puesto(s).`)

@@ -28,7 +28,8 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
         body.push(new Paragraph({ spacing: b.gap ? { after: 160 } : undefined, children: [run(b.text)] }))
         continue
       }
-      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, indent: b.indent ? { left: 340 } : undefined, border: roleBorder(b.indent), children: [run(b.head, { bold: true })] }))
+      if (b.dateLine) body.push(new Paragraph({ keepNext: true, keepLines: true, spacing: { before: 120, after: 0 }, indent: b.indent ? { left: 340 } : undefined, border: roleBorder(b.indent), children: [run(b.dateLine, { bold: true })] }))
+      body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: b.dateLine ? 0 : 120 }, indent: b.indent ? { left: 340 } : undefined, border: roleBorder(b.indent), children: [run(b.head, { bold: true })] }))
       // «No partir un puesto entre dos hojas»: cada párrafo se queda con el siguiente (menos el último del puesto).
       const rest = b.lines.length + b.bullets.length
       let n = 0
