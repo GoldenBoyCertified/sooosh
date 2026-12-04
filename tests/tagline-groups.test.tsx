@@ -16,21 +16,16 @@ function Harness({ initial }: { initial: CV }) {
 }
 
 describe("grupos de titulares", () => {
-  it("un perfil de antes aparece como un grupo en uso; con grupos guardados se ven todos y el activo está marcado", () => {
+  it("con un solo grupo se ve como siempre (campo y fichas) y sin selector; con dos aparece el selector con los nombres", () => {
     const old = cvSchema.parse({ header: { fullName: "Ana", taglines: ["Design Systems"] } })
     const html = renderToStaticMarkup(<Harness initial={old} />)
-    expect(html).toContain("Grupo 1")
-    expect(html).toContain("En uso")
     expect(html).toContain("Design Systems")
-    expect(html).toContain("Nuevo grupo")
-    const many = cvSchema.parse({ header: { fullName: "Ana", taglines: ["Producto"], taglineGroups: [["Diseño"], ["Producto"]], taglineActive: 1 } })
-    const h2 = renderToStaticMarkup(<Harness initial={many} />)
-    expect(h2).toContain("Grupo 2")
-    expect(h2).toContain("Quitar Grupo 1")
-    expect(h2).toContain('aria-label="Usar Grupo 2"')
-    expect(h2).toContain('aria-label="Grupo al que se agrega"') // un solo campo y un selector del grupo destino
-    const named = cvSchema.parse({ header: { fullName: "Ana", taglines: ["Diseño"], taglineGroups: [["Diseño"], ["Producto"]], taglineGroupNames: ["Diseño", "Producto"], taglineActive: 0 } })
-    expect(renderToStaticMarkup(<Harness initial={named} />)).toContain('value="Producto"')
+    expect(html).toContain("Grupos de titulares") // el menú «⋯»
+    expect(html).not.toContain("el que usa tu CV") // sin selector con un solo grupo
+    const named = cvSchema.parse({ header: { fullName: "Ana", taglines: ["Producto"], taglineGroups: [["Diseño"], ["Producto"]], taglineGroupNames: ["Diseño", "Producto"], taglineActive: 1 } })
+    const h2 = renderToStaticMarkup(<Harness initial={named} />)
+    expect(h2).toContain("el que usa tu CV") // selector del grupo (que es el que usa el CV)
+    expect(h2).toContain("Producto")
   })
   it("el esquema guarda los grupos y el CV usa el grupo en uso", () => {
     const cv = cvSchema.parse({ header: { fullName: "Ana", headline: "Diseñadora", taglines: ["Producto", "Estrategia"], taglineGroups: [["Diseño", "Figma"], ["Producto", "Estrategia"]], taglineActive: 1 } })

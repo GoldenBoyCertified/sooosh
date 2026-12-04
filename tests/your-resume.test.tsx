@@ -18,8 +18,8 @@ describe("Your resume", () => {
     // Título profesional y titulares son dos campos; los titulares son etiquetas (campo + botón «+»), no texto con comas.
     expect(html).toContain("Título profesional")
     expect(html).toContain("Titulares")
-    expect(html).toContain("El círculo marca el que usa tu CV") // titulares en grupos, cada uno con su círculo
-    expect(html).toContain("Nuevo grupo")
+    expect(html).toContain("Frases que complementan tu título") // titulares en grupos, cada uno con su círculo
+    expect(html).toContain("Grupos de titulares")
     // Tarjeta de avance (esquina inferior derecha): perfil vacío = 0/10 y el botón lleva al primer pendiente.
     expect(html).toContain("Completa tu perfil")
     expect(html).toContain("Continúa con Nombre")

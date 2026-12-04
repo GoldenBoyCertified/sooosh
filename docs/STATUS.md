@@ -1989,3 +1989,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 3-dic-2026 — Titulares en grupos: UI minimalista
 - Un solo campo para escribir + `CompactSelect` con el grupo destino (aparece con 2 o más grupos) + «+»; debajo, cada grupo es una fila: círculo (el que usa el CV), nombre editable, insignia «En uso», quitar (ícono) y sus frases como fichas. «Nuevo grupo» agrega otro. Nombres en `header.taglineGroupNames`.
 - Verificado: tsc, lint 0 errores, check:build, pruebas. NO visto en pantalla ni probado con clics.
+
+## 3-dic-2026 — Titulares en grupos: selector compacto (una sola idea)
+- Decidido con Juan: un solo concepto, «el grupo que ves es el que edita y el que usa el CV». En la fila del título: selector compacto con los nombres (solo con 2 o más grupos) y menú «⋯» con Nuevo grupo, Renombrar (diálogo) y Quitar. Debajo, el campo y las fichas de siempre. Se quitaron el círculo, la insignia y el selector de destino.
+- Verificado: tsc, lint 0 errores, check:build, pruebas. NO visto en pantalla ni probado con clics.
