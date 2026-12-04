@@ -76,7 +76,7 @@ Orden fijo de la plantilla `[SN]` apoyado en `[IND]`, `[ENH]` y `[GOO]`: **Conta
 | Id | Regla | Cómo se verifica | Peso | Conf. | Fuente |
 |---|---|---|---|---|---|
 | ATS-K1 | Primera línea: **nombre completo** en texto. | Primera línea no vacía = nombre del CV. | C | Alta | IND, GOO, ENH |
-| ATS-K2 | Una línea de **ciudad, país | teléfono | correo | enlaces**, con el separador `|`, entre las 4 primeras líneas tras el nombre (4-dic-2026: el título profesional va en su propia línea y los titulares en la siguiente, por lo que el contacto puede quedar en la línea 4; ninguna fuente fija un número de línea). | Esa línea tiene el correo y el teléfono (o los que existan en el CV). | A | Alta | IND, GOO, ENH |
+| ATS-K2 | Una línea de **ciudad, país | teléfono | correo | enlaces**, con el separador `|`, entre las 4 primeras líneas tras el nombre (4-dic-2026: el orden del encabezado es nombre → contacto → título profesional → titulares; el contacto queda en la línea 2. Ninguna fuente fija un número de línea; las que hablan del orden piden nombre y contacto primero y no ponen el contacto en encabezado, pie ni cuadro de texto). | Esa línea tiene el correo y el teléfono (o los que existan en el CV). | A | Alta | IND, GOO, ENH |
 | ATS-K3 | El correo es válido y está como texto (no solo como ícono o enlace). | Expresión regular sobre el texto extraído. | A | Media | GOO, SN |
 | ATS-K4 | LinkedIn/portafolio, **solo si estaban en el CV**, como URL completa en texto. | URL presente y con esquema o dominio completo. | B | Media | ENH, GOO |
 | ATS-K5 | **Sin foto ni datos personales sensibles** (fecha de nacimiento, estado civil, nacionalidad, documento). | Sin imagen; sin esas etiquetas en el texto. | M | Baja | SN (C4) |

@@ -99,8 +99,8 @@ describe("buildAtsDoc · estructura", () => {
   const text = atsToText(doc)
   const lines = text.split("\n")
 
-  it("primera línea el nombre, luego el cargo y la línea de contacto con separador «|»", () => {
-    expect(lines.slice(0, 3)).toEqual(["Ana Zapata Núñez", "Analista de datos", "Lima, Perú | +00 000 000 000 | ana@ejemplo.com | github.com/ana-ejemplo"])
+  it("primera línea el nombre, luego la línea de contacto con separador «|» y después el cargo", () => {
+    expect(lines.slice(0, 3)).toEqual(["Ana Zapata Núñez", "Lima, Perú | +00 000 000 000 | ana@ejemplo.com | github.com/ana-ejemplo", "Analista de datos"])
   })
   it("secciones con encabezados estándar y en el orden de la plantilla", () => {
     const h = ATS_HEADINGS.es

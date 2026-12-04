@@ -19,9 +19,10 @@ describe("título profesional y titulares en líneas distintas", () => {
   it("el documento trae el título en su línea y los titulares en la siguiente", () => {
     const doc = buildAtsDoc(cv)
     expect(headLines(doc)).toEqual(["Product Designer", "Design Systems | UX Research | Figma"])
-    expect(atsToText(doc).split("\n").slice(0, 4)).toEqual(["Ana Pérez", "Product Designer", "Design Systems | UX Research | Figma", doc.contact])
+    expect(atsToText(doc).split("\n").slice(0, 4)).toEqual(["Ana Pérez", doc.contact, "Product Designer", "Design Systems | UX Research | Figma"])
     const html = renderAtsHtml(doc, DEFAULT_DESIGN)
     expect(html).toContain("<p>Product Designer</p><p>Design Systems | UX Research | Figma</p>")
+    expect(html.indexOf("<span class=\"nb\">")).toBeLessThan(html.indexOf("<p>Product Designer</p>")) // el contacto va antes que el título
   })
   it("sin titulares o sin título, una sola línea; un documento guardado antes (sin separación) se ve como antes", () => {
     expect(headLines(buildAtsDoc({ ...cv, header: { ...cv.header, taglines: [] } }))).toEqual(["Product Designer"])

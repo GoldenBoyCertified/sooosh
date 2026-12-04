@@ -2,7 +2,7 @@ import { headLines, type AtsDoc } from "./model"
 
 /** Texto plano canónico del documento ATS, en el orden de lectura. Es lo que debería recuperar cualquier lector del archivo (regla ATS-F1) y la base de comparación del verificador. */
 export function atsLines(doc: AtsDoc, bullet = "•"): string[] {
-  const out: string[] = [doc.name, ...headLines(doc), ...(doc.contact ? [doc.contact] : [])]
+  const out: string[] = [doc.name, ...(doc.contact ? [doc.contact] : []), ...headLines(doc)]
   for (const s of doc.sections) {
     out.push("", s.title)
     for (const b of s.blocks) {

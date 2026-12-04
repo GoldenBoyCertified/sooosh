@@ -397,7 +397,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     return lost.length ? fail("Siglas que perdieron su forma completa.", lost) : pass()
   }
   R["ATS-E10"] = () => {
-    const targets = [...top.slice(1, 3).filter((l) => !l.text.includes("|") && !l.text.includes("@")), ...expHeads.map((h) => ({ ...h, text: h.text.split(" — ")[0] }))]
+    const targets = [...top.slice(1, 5).filter((l) => !l.text.includes("|") && !l.text.includes("@")), ...expHeads.map((h) => ({ ...h, text: h.text.split(" — ")[0] }))]
     const bad = targets.filter((l) => spellTitle(l.text).changed.length)
     return bad.length ? fail("Cargos con abreviaturas.", bad.map((b) => b.text)) : pass()
   }
