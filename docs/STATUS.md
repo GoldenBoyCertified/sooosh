@@ -1954,3 +1954,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Regla de content design (`docs/CONTENT-DESIGN.md`, línea en CLAUDE.md, prueba `tests/content-design.test.ts`): descripciones de fila ≤ 60 caracteres; se recortaron todas las de diseño, presets y fuentes.
 - Resultado de «Optimizar para ATS»: sin los ajustes de diseño (viven solo en Ajustes); queda revisión ATS, «Qué cambiamos» (resumen escrito y avisos), vista previa con pestañas y botones fijos al pie.
 - Verificado: tsc, lint 0 errores, check:build, 1609 pruebas. No visto en pantalla.
+
+## 3-dic-2026 — Nota por tópico en el resultado ATS
+- `TOPICS`/`topicSummary` en `lib/ats/verify.ts`: Estructura, Datos, Resumen, Experiencia, Formación, Habilidades y Fidelidad al CV, con nuestras reglas (no las de JobStep, que no publica las suyas). Nota = puntos cumplidos ÷ aplicables; el tópico sin reglas aplicables no se muestra; entre PDF y Word gana la peor.
+- Panel del resultado: sección «Nota por tópico» con barras. Las versiones guardadas antes de este cambio no traen notas hasta generar una nueva.
+- Verificado: tsc, lint 0 errores, check:build, 1612 pruebas. No visto en pantalla.

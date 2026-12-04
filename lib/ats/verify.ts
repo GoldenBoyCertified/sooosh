@@ -512,8 +512,30 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
 }
 
 // ---- vista resumida para la interfaz: grupos por tema, sin detalle de reglas ----
+/** Los seis tópicos del panel (Estructura, Datos, Resumen, Experiencia, Formación, Habilidades) más la fidelidad al CV: nuestras reglas agrupadas por tema, no las de otra herramienta. */
+export const TOPICS = [
+  { id: "estructura", label: "Estructura", rules: ["ATS-F1", "ATS-F2", "ATS-F3", "ATS-F4", "ATS-F5", "ATS-F6", "ATS-F7", "ATS-F8", "ATS-T1", "ATS-T2", "ATS-T3", "ATS-T4", "ATS-T5", "ATS-T6", "ATS-S1", "ATS-S2", "ATS-S5", "ATS-S6"] },
+  { id: "datos", label: "Datos", rules: ["ATS-K1", "ATS-K2", "ATS-K3", "ATS-K4", "ATS-K5", "ATS-E2", "ATS-E3"] },
+  { id: "resumen", label: "Resumen", rules: ["ATS-S3", "ATS-I4"] },
+  { id: "experiencia", label: "Experiencia", rules: ["ATS-S4", "ATS-E1", "ATS-E4", "ATS-E5", "ATS-E6", "ATS-E10", "ATS-Q1", "ATS-Q2", "ATS-I3"] },
+  { id: "formacion", label: "Formación", rules: ["ATS-E7"] },
+  { id: "habilidades", label: "Habilidades", rules: ["ATS-E8", "ATS-E9"] },
+  { id: "fidelidad", label: "Fidelidad al CV", rules: ["ATS-I1", "ATS-I2", "ATS-I5"] },
+] as const
+export type TopicView = { id: string; label: string; percent: number }
+/** Nota de cada tópico = puntos cumplidos ÷ puntos aplicables de sus reglas (los consejos también cuentan aquí). Un tópico donde nada aplica no se muestra. */
+export function topicSummary(rules: (Pick<RuleResult, "weight" | "status"> & { id: string })[]): TopicView[] {
+  return TOPICS.flatMap((t) => {
+    const rs = rules.filter((r) => (t.rules as readonly string[]).includes(r.id) && r.status !== "na")
+    const possible = rs.reduce((n, r) => n + WEIGHT_POINTS[r.weight], 0)
+    if (!possible) return []
+    const earned = rs.filter((r) => r.status === "pass").reduce((n, r) => n + WEIGHT_POINTS[r.weight], 0)
+    return [{ id: t.id, label: t.label, percent: earned === possible ? 100 : Math.min(99, Math.round((earned / possible) * 100)) }]
+  })
+}
+
 export type GroupView = { group: RuleGroup; label: string; status: "ok" | "revisar"; failed: number }
-export type VerifyView = { percent: number; label: Label; labelText: string; validated: boolean; groups: GroupView[]; /** consejos de contenido (no restan del porcentaje) */ tips: { id: string; title: string; fix: string; detail: string }[]; /** % del contenido que un lector recupera del archivo */ readRate: number | null; /** campo por campo, lo que se logra leer del archivo */ readback: ReadbackItem[]; formats: { format: "pdf" | "docx"; percent: number }[]; disclaimer: string }
+export type VerifyView = { percent: number; label: Label; labelText: string; validated: boolean; groups: GroupView[]; /** nota por tópico (la peor entre el PDF y el Word); las versiones guardadas antes no la traen */ topics?: TopicView[]; /** consejos de contenido (no restan del porcentaje) */ tips: { id: string; title: string; fix: string; detail: string }[]; /** % del contenido que un lector recupera del archivo */ readRate: number | null; /** campo por campo, lo que se logra leer del archivo */ readback: ReadbackItem[]; formats: { format: "pdf" | "docx"; percent: number }[]; disclaimer: string }
 
 /** Un grupo está «ok» si todas sus reglas aplicables cumplen. Un grupo donde nada aplica no se muestra. */
 export function groupSummary(rules: (Pick<RuleResult, "group" | "status"> & { id?: string })[]): GroupView[] {
@@ -529,5 +551,9 @@ export function groupSummary(rules: (Pick<RuleResult, "group" | "status"> & { id
 export function combineReports(reports: AtsReport[]): VerifyView {
   const worst = reports.reduce((a, b) => (b.percent < a.percent ? b : a))
   const groups = groupSummary(reports.flatMap((r) => r.rules.map((x) => ({ id: x.id, group: x.group, status: x.status }))))
-  return { percent: worst.percent, label: worst.label, labelText: worst.labelText, validated: reports.every((r) => r.label === "listo"), groups, tips: [...new Map(reports.flatMap((r) => r.tips).map((t) => [t.id, t])).values()], readRate: reports.reduce<number | null>((m, r) => (r.readRate == null ? m : m == null ? r.readRate : Math.min(m, r.readRate)), null), readback: reports[0]?.readback ?? [], formats: reports.map((r) => ({ format: r.file.format, percent: r.percent })), disclaimer: DISCLAIMER }
+  const topics = TOPICS.flatMap((t) => {
+    const per = reports.map((r) => topicSummary(r.rules).find((x) => x.id === t.id)).filter((x): x is TopicView => !!x)
+    return per.length ? [per.reduce((a, b) => (b.percent < a.percent ? b : a))] : []
+  })
+  return { percent: worst.percent, label: worst.label, labelText: worst.labelText, validated: reports.every((r) => r.label === "listo"), groups, topics, tips: [...new Map(reports.flatMap((r) => r.tips).map((t) => [t.id, t])).values()], readRate: reports.reduce<number | null>((m, r) => (r.readRate == null ? m : m == null ? r.readRate : Math.min(m, r.readRate)), null), readback: reports[0]?.readback ?? [], formats: reports.map((r) => ({ format: r.file.format, percent: r.percent })), disclaimer: DISCLAIMER }
 }
