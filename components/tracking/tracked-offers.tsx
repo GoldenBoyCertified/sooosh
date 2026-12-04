@@ -129,7 +129,7 @@ function MoveMenu({ offer, collections }: { offer: TrackedOffer; collections: Co
         <FolderIcon aria-hidden />
         Mover
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
+      <DropdownMenuContent align="start" className="w-67">
         <DropdownMenuLabel>Mover a</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={offer.collectionId ?? ""} onValueChange={move}>
           <DropdownMenuRadioItem value="">Sin categoría</DropdownMenuRadioItem>

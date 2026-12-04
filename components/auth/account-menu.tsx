@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { BookmarkIcon, FileUserIcon, LogOutIcon, SettingsIcon } from "lucide-react"
+import { BookmarkIcon, IdCardIcon, LogOutIcon, SettingsIcon } from "lucide-react"
 import { whoAmI } from "@/app/cuenta/actions"
 import { initialsOf as initials } from "@/lib/auth/last-user"
 import { clearLocalAccountData } from "@/lib/auth/local-data"
@@ -31,16 +31,16 @@ export function AccountMenu() {
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Mi cuenta" className="bg-muted text-xs font-medium dark:bg-muted/50" />}>
         {initials(name)}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={NAV_POPOVER_OFFSET} className="w-56">
+      <DropdownMenuContent align="end" sideOffset={NAV_POPOVER_OFFSET} className="w-67">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5">
-            <span className="truncate text-sm font-medium text-foreground">{name || "Mi cuenta"}</span>
-            {me?.email && <span className="truncate text-xs font-normal text-muted-foreground">{me.email}</span>}
+            <span className="truncate text-base font-medium text-foreground">{name || "Mi cuenta"}</span>
+            {me?.email && <span className="truncate text-sm font-normal text-muted-foreground">{me.email}</span>}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/cv" />}>
-          <FileUserIcon aria-hidden />
+          <IdCardIcon aria-hidden />
           Your resume
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/mis-ofertas" />}>

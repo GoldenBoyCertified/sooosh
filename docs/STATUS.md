@@ -2022,3 +2022,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Causa: al armar el documento, el resumen se pasaba por `oneLine` y juntaba todo en un solo párrafo; no dependía de los ajustes de diseño. Ahora, al dibujar «tal como lo escribiste» (vista previa y descarga de «Your resume»), cada párrafo del resumen (separado por una línea en blanco) es su propio párrafo, con espacio debajo (`p.gap` en el PDF, `spacing.after` en el Word). La versión ATS sigue juntándolo en uno (ajuste «Resumen más corto»).
 - No cubre: saltos de línea simples dentro de un párrafo (se juntan), ni los de otras secciones (viñetas y descripciones siguen en una línea).
 - Verificado: tsc, lint 0 errores, check:build, 1639 pruebas (HTML con `p.gap`). NO visto en pantalla ni con el Word abierto.
+
+## 4-dic-2026 — Menús 20 % más grandes y nuevo ícono de «Your resume»
+- Ícono de «Your resume» en el menú de la cuenta: `IdCardIcon` (antes un archivo con persona).
+- Las listas de los menús (`dropdown-menu`, `select`, `combobox`, `command`, `context-menu`, `menubar`) crecen ~20 % de forma proporcional: texto `text-sm`→`text-base` (el escalón más cercano a +20 %), relleno `py-1`→`py-1.25`, `px-1.5`→`px-1.75`, separación `gap-1.5`→`gap-1.75`, íconos `size-4`→`size-4.75`, ancho mínimo +20 %. Menú de la cuenta y menú de «Mis ofertas»: `w-56`→`w-67`. NO se tocaron los popovers con contenido propio (campana de notificaciones, repositorio de CV, popover de ofertas): sus tarjetas tienen tamaños propios.
+- Verificado: tsc, lint 0 errores, check:build, 1639 pruebas. NO visto en pantalla (revisar 375 px y escritorio).
