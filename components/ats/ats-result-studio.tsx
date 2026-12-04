@@ -99,7 +99,7 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
     }
   }
 
-  const changes = [...(fresh?.summary && !fresh.summaryFromCv ? ["Escribimos un resumen profesional con tu CV."] : []), ...(fresh?.warnings ?? [])]
+  const changes = shown.optimized?.preview.changes ?? []
   const current = shown[tab]
   return (
     <div className="fixed inset-0 z-30 flex flex-col gap-3 bg-background p-3 md:flex-row">
@@ -145,7 +145,10 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
             <>
               <Separator />
               <section className="flex flex-col gap-2">
-                <h2 className="text-sm font-medium">Qué cambiamos</h2>
+                <div className="flex flex-col gap-0.5">
+                  <h2 className="text-sm font-medium">Qué cambiamos</h2>
+                  <p className="text-xs text-muted-foreground">Del CV original al optimizado.</p>
+                </div>
                 <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
                   {changes.map((c) => (
                     <li key={c}>{c}</li>

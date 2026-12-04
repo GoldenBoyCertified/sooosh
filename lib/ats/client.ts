@@ -248,14 +248,14 @@ export async function tailorAtsClient(cv: CV, offer: unknown, sourceText: string
 }
 
 /** Vista previa del diseño: el PDF real con el diseño elegido (en Ajustes) y el CV de la persona, o uno de ejemplo si no hay. */
-export type DesignPreview = { bytes: Uint8Array; pages: number; layout?: TailoredAts["layout"]; sample: boolean; pdf: { blob: Blob; name: string }; /** solo si se pidió con `files` */ docx?: { blob: Blob; name: string } }
+export type DesignPreview = { bytes: Uint8Array; pages: number; layout?: TailoredAts["layout"]; sample: boolean; pdf: { blob: Blob; name: string }; /** qué cambió del CV original al optimizado (solo en el optimizado) */ changes?: string[]; /** solo si se pidió con `files` */ docx?: { blob: Blob; name: string } }
 export async function designPreviewClient(cv: CV | null, signal?: AbortSignal, files = false): Promise<DesignPreview> {
   const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview", cv: cv ?? undefined, design: getDesign(), files }), signal })
   const j = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
   const bin = atob(String(j.pdf))
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
-  return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample, pdf: { blob: toBlob(String(j.pdf), PDF), name: String(j.pdfName) }, docx: j.docx ? { blob: toBlob(String(j.docx), DOCX), name: String(j.docxName) } : undefined }
+  return { changes: Array.isArray(j.changes) ? (j.changes as string[]) : undefined, bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: !!j.sample, pdf: { blob: toBlob(String(j.pdf), PDF), name: String(j.pdfName) }, docx: j.docx ? { blob: toBlob(String(j.docx), DOCX), name: String(j.docxName) } : undefined }
 }
 
 /** Lo que necesita la pantalla de resultado para dibujar el CV (optimizado u original) con el diseño ACTUAL. */

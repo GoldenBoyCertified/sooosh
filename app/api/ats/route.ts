@@ -10,6 +10,7 @@ import { pickBestSummary, type SummaryPick } from "@/lib/ats/summary-pick"
 import { detectLang } from "@/lib/ats/lang"
 import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
+import { describeChanges } from "@/lib/ats/changes"
 import { buildAtsDoc, withExtras } from "@/lib/ats/model"
 import { renderAtsFiles, renderPdfFit } from "@/lib/ats/render"
 import { SAMPLE_CV } from "@/lib/ats/sample-cv"
@@ -214,8 +215,9 @@ export async function POST(request: Request) {
       const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on" })
       const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
       const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
+      const changes = plain ? undefined : describeChanges(cv.data, doc, buildAtsDoc(cv.data, { headings: design.headings, groupRoles: design.groupRoles === "on" }))
       return NextResponse.json(
-        { pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: docx ? Buffer.from(docx).toString("base64") : undefined, docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout },
+        { changes, pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: docx ? Buffer.from(docx).toString("base64") : undefined, docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout },
         { headers: { "Cache-Control": "no-store" } },
       )
     } catch (e) {
