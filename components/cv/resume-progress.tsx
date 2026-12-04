@@ -34,6 +34,7 @@ export function ResumeProgress() {
     if (!item) return
     setLastId(item.id)
     // Si el campo está en una fila plegada (empresas y cargos), se le pide que se abra antes de ir hasta él.
+    const folded = !!document.getElementById(item.target)?.closest("[inert]")
     window.dispatchEvent(new CustomEvent("resume-reveal", { detail: { target: item.target } }))
     clearTimeout(timer.current)
     timer.current = setTimeout(
@@ -50,7 +51,7 @@ export function ResumeProgress() {
           reduce ? 0 : 450,
         )
       },
-      50,
+      folded ? 450 : 50, // una fila plegada tarda ~0,4 s en abrirse: se espera a que termine para ir hasta el campo
     )
   }
 

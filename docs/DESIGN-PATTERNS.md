@@ -114,6 +114,8 @@ Se analizaron las 4 imágenes de `docs/referencias/` (leídas una por una). **No
 
 ## 5. Movimiento (investigado y decidido)
 
+- **Filas plegables** (Juan, 4-dic-2026): abrir y cerrar usa `Collapse` (`components/motion/collapse.tsx`): la **altura** es lo único que cambia de tamaño (curva `MOTION.ease`, 0,4 s al abrir y 0,3 s al cerrar) y el contenido se desvanece; cerrado sigue montado pero `inert`. Es la única animación de altura; con «reducir movimiento» es instantánea.
+
 **Qué se investigó** (búsqueda web, nov-2026) sobre cómo se hace un estado de "la IA piensa" sutil:
 - Lo más usado y calmado: **texto de estado con shimmer** (una onda suave de brillo/opacidad) que termina con un estado concreto, y que se detiene con `prefers-reduced-motion`.
 - **Entrada palabra por palabra** con blur + translate + opacity y un retardo corto entre palabras (≈ 0,04 s), con `motion` y `AnimatePresence` (documentación de Motion sobre animación de texto).

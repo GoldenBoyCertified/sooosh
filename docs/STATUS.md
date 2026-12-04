@@ -2055,3 +2055,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 4-dic-2026 — Se quitan las hojas de la tarjeta de avance
 - Pedido de Juan: la tarjeta «Completa tu perfil» de «Your resume» vuelve a su versión anterior, sin las hojas animadas. Se eliminó también `components/ai/page-stack.tsx` (ya no lo usa nada).
 - Verificado: tsc, lint 0 errores, check:build, 1657 pruebas. NO visto en pantalla.
+
+## 4-dic-2026 — Filas plegables con movimiento
+- Abrir y cerrar empresas y cargos usa `Collapse` (`components/motion/collapse.tsx`, `motion`): altura con la curva de la app (0,4 s abrir, 0,3 s cerrar), el contenido se desvanece, el chevron gira con suavidad. Cerrado el contenido sigue montado pero oculto (`inert`); ya abierto no recorta (los anillos de foco no se cortan); con «reducir movimiento» es instantáneo. La tarjeta de avance espera ~0,45 s si el campo estaba en una fila plegada.
+- Verificado: tsc, lint 0 errores, check:build, 1658 pruebas. NO visto en movimiento (revisar fluidez, también al abrir varias filas seguidas y en 375 px).

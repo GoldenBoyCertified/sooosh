@@ -9,6 +9,9 @@ export const MOTION = {
   /** entradas MUY suaves (p. ej. el cargador de la lista de ofertas), en segundos, y retardo entre las piezas que entran una tras otra */
   enterSoft: 0.9,
   softStagger: 0.16,
+  /** abrir y cerrar filas plegables (`Collapse`): la altura es lo único que cambia de tamaño (Juan, 4-dic-2026), en segundos; cerrar es más corto que abrir */
+  collapseOpen: 0.4,
+  collapseClose: 0.3,
   /** salidas, en segundos (más cortas que las entradas) */
   exit: 0.28,
   ease: [0.22, 1, 0.36, 1] as const,

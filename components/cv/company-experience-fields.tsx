@@ -5,7 +5,8 @@ import { Reorder, useDragControls } from "motion/react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form"
 import { Button } from "@/components/ui/button"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Collapse } from "@/components/motion/collapse"
+import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
@@ -157,7 +158,7 @@ function Handle({ label, onStart, onMove, position, total }: { label: string; on
 }
 
 function Chevron() {
-  return <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open/row:rotate-180" aria-hidden />
+  return <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out group-data-panel-open/row:rotate-180" aria-hidden />
 }
 
 function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, onCompany, onRemove, onAddRole, onRemoveRole, onDate }: {
@@ -210,7 +211,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <CollapsibleContent keepMounted>
+        <Collapse open={open.has(groupId)}>
           <div className="flex flex-col gap-4 border-t p-3">
             <div className="grid gap-4 sm:grid-cols-2">
               <FieldShell label="Empresa" error={companyError} htmlFor={`company-${groupId}`}>
@@ -233,7 +234,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
               <PlusIcon data-icon="inline-start" /> Agregar cargo
             </Button>
           </div>
-        </CollapsibleContent>
+        </Collapse>
       </Collapsible>
     </Reorder.Item>
   )
@@ -255,11 +256,11 @@ function RoleRow({ fieldId, index, number, role, open, onToggle, onRemove, onDat
           <Trash2Icon />
         </Button>
       </div>
-      <CollapsibleContent keepMounted>
+      <Collapse open={open.has(fieldId)}>
         <div className="flex flex-col gap-4 border-t p-3">
           <RoleFields index={index} label="Cargo" onDate={onDate} />
         </div>
-      </CollapsibleContent>
+      </Collapse>
     </Collapsible>
   )
 }

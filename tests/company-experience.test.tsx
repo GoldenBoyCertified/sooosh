@@ -60,3 +60,12 @@ describe("errores del formulario en español", () => {
     expect(r.success ? "" : r.error.issues[0].message).toBe("Este campo es obligatorio.")
   })
 })
+
+describe("filas plegables con movimiento", () => {
+  it("cerradas, su contenido sigue montado pero oculto (inert) y las abiertas no", () => {
+    const html = renderToStaticMarkup(<Harness initial={withGroupIds(cvSchema.parse({ header: { fullName: "Ana" }, experience: [r("Itti", "Senior", "2025"), r("Gopass", "Diseñadora", "2021")] }))} />)
+    expect(html).toContain('aria-hidden="true"') // empresas cerradas
+    expect(html).toContain("inert")
+    expect(html).toContain("Empresa") // los campos siguen en el DOM (la tarjeta de avance puede llegar a ellos)
+  })
+})
