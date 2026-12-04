@@ -14,7 +14,7 @@ export function ResumeSync() {
     let timer: ReturnType<typeof setTimeout> | undefined
     const push = () => {
       const local = getResume()
-      if (local) void fetch("/api/resume", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(local) }).catch(() => {})
+      if (local) void fetch("/api/resume", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(local), keepalive: JSON.stringify(local).length < 60_000 }).catch(() => {})
     }
     setResumeChangeListener(() => {
       clearTimeout(timer)

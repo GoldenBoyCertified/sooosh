@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { BracesIcon, ChevronDownIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { BracesIcon, CheckIcon, ChevronDownIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
@@ -26,6 +26,7 @@ import { STORED_ID_RE } from "@/lib/uploads"
 import { AwardsFields, CertificationsFields, EducationFields, ContactFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
 import { CompanyExperienceFields } from "./company-experience-fields"
+import { useResumeAutosave, type SaveStatus } from "./use-resume-autosave"
 import { ResumePreviewButton } from "./resume-preview-button"
 import { TaglineGroupsField } from "./tagline-groups-field"
 import { JsonImportDialog, type JsonPlan } from "./json-import-dialog"
@@ -72,6 +73,7 @@ export function ResumeForm() {
   })
   const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema, { error: spanishFormError }), defaultValues: initial, mode: "onTouched" })
   const [reading, setReading] = useState<string | null>(null)
+  const { status, markSaved } = useResumeAutosave(form, !!getResume())
 
   // Si la cuenta trae un perfil más reciente mientras el formulario está abierto y no hay cambios sin guardar, se muestra.
   useEffect(() => {
@@ -203,6 +205,7 @@ export function ResumeForm() {
           (cv) => {
             if (!saveResume(cv)) return void toast.error("No pudimos guardar tu perfil en este navegador.")
             form.reset(cv)
+            markSaved()
             toast.success("Guardamos tu perfil.")
           },
           () => toast.error("Revisa los campos marcados en rojo."),
@@ -230,6 +233,7 @@ export function ResumeForm() {
                 <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <SaveState status={status} />
             <ResumePreviewButton />
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Spinner />}
@@ -299,5 +303,17 @@ export function ResumeForm() {
       <JsonImportDialog plan={jsonPlan} onConfirm={confirmJson} onCancel={() => setJsonPlan(null)} />
       <FillConfirmDialog plan={pending} onConfirm={confirmFill} onCancel={() => setPending(null)} />
     </FormProvider>
+  )
+}
+
+const SAVE_TEXT: Record<SaveStatus, string> = { idle: "", saved: "Guardado", pending: "Sin guardar", saving: "Guardando…", invalid: "Sin guardar: revisa los campos" }
+
+/** Estado del guardado automático, discreto y leído por los lectores de pantalla. */
+function SaveState({ status }: { status: SaveStatus }) {
+  return (
+    <span role="status" aria-live="polite" className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+      {status === "saved" && <CheckIcon className="size-3.5 shrink-0" aria-hidden />}
+      <span className="truncate">{SAVE_TEXT[status]}</span>
+    </span>
   )
 }
