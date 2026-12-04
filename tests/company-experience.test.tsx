@@ -90,10 +90,10 @@ describe("cada cargo con su propia empresa y descripción", () => {
 })
 
 describe("descripción del grupo", () => {
-  it("un grupo con descripción la muestra bajo sus nombres y cargos; el menú ofrece editarla", () => {
+  it("un grupo con descripción tiene su campo dentro de la fila (no una tercera línea en la fila cerrada); el menú ofrece editarla", () => {
     const cv = withGroupIds(cvSchema.parse({ header: { fullName: "Ana" }, experience: [{ ...r("Ueno bank", "Senior", "2025", "Actual"), groupId: "g1", groupDescription: "Grupo bancario con operaciones en Paraguay." }, { ...r("Itti", "Semi", "2022", "2025"), groupId: "g1", groupDescription: "Grupo bancario con operaciones en Paraguay." }] }))
     const html = renderToStaticMarkup(<Harness initial={cv} />)
-    expect(html).toContain("Grupo bancario con operaciones en Paraguay.") // línea bajo los títulos de los cargos
+    expect(html).not.toContain('truncate text-xs text-muted-foreground/70') // la fila cerrada ya no lleva una tercera línea
     expect(html).toContain("Descripción del grupo") // el campo, ya visible porque hay texto
   })
   it("sin descripción el campo no se muestra hasta que se pide desde el menú", () => {

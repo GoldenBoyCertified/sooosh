@@ -2065,6 +2065,6 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Verificado: tsc, lint 0 errores, check:build, 1660 pruebas. NO visto en pantalla.
 
 ## 4-dic-2026 — Descripción del grupo de cargos
-- En el menú «⋯» de cada empresa/grupo: «Agregar descripción» (o «Editar descripción»), que abre la fila y muestra un campo «Descripción del grupo» arriba; esa descripción aparece como tercera línea (gris tenue) bajo el nombre y los títulos de los cargos en la fila cerrada. Se guarda igual en todos los cargos del grupo (`groupDescription`) y un cargo nuevo la hereda.
+- En el menú «⋯» de cada empresa/grupo: «Agregar descripción» (o «Editar descripción»), que abre la fila y muestra un campo «Descripción del grupo» arriba; la descripción vive SOLO dentro de la fila abierta (Juan, 4-dic-2026: no va como tercera línea bajo los títulos de los cargos en la fila cerrada). Se guarda igual en todos los cargos del grupo (`groupDescription`) y un cargo nuevo la hereda.
 - Pendiente de decidir con Juan: DÓNDE sale esa descripción en el CV (hoy solo vive en el perfil; no se imprime).
 - Verificado: tsc, lint 0 errores, check:build, 1662 pruebas. NO visto en pantalla.

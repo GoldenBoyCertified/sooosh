@@ -213,7 +213,6 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
                 {first?.location?.trim() && <span className="font-normal text-muted-foreground"> · {first.location.trim()}</span>}
               </span>
               {titles && <span className="truncate text-xs text-muted-foreground">{titles}</span>}
-              {first?.groupDescription?.trim() && <span className="truncate text-xs text-muted-foreground/70">{first.groupDescription.trim()}</span>}
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">{indexes.length} {indexes.length === 1 ? "cargo" : "cargos"}</span>
             <Chevron />
