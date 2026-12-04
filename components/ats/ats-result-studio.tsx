@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { renderDocClient, renderSavedAtsClient, renderSavedPreviewClient, saveBlob, type AtsBundle, type DesignPreview } from "@/lib/ats/client"
+import { AdjustmentsList } from "@/components/ats/adjustments-list"
+import { adjustmentsClient, renderDocClient, renderSavedAtsClient, renderSavedPreviewClient, saveBlob, type AdjustmentView, type AtsBundle, type DesignPreview } from "@/lib/ats/client"
 import { useAtsDesign } from "@/lib/ats/design-store"
 import { generatedFile, type AtsFormat } from "@/lib/ats/files"
 import { designStamp } from "@/lib/ats/local-version"
@@ -49,7 +50,18 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
   const [shown, setShown] = useState<Partial<Record<Tab, { key: string; preview: DesignPreview }>>>({})
   const [error, setError] = useState("")
   const [downloading, setDownloading] = useState(false)
-  const key = JSON.stringify(design)
+  const [adjustments, setAdjustments] = useState<AdjustmentView[]>([])
+  const [skip, setSkip] = useState<string[]>([]) // los ajustes que la persona rechazó
+  const key = JSON.stringify(tab === "original" ? { design } : { design, skip })
+
+  useEffect(() => {
+    const ctl = new AbortController()
+    adjustmentsClient({ cv, sourceText, extras: fresh?.extras, summary: fresh?.summary }, ctl.signal)
+      .then(setAdjustments)
+      .catch(() => undefined) // sin la lista, la pantalla sigue con el CV optimizado completo
+    return () => ctl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- se pide una vez por CV
+  }, [])
 
   useEffect(() => {
     const cur = shown[tab]
@@ -60,8 +72,10 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
         tab === "original"
           ? renderDocClient({ cv, plain: true }, ctl.signal)
           : fresh
-            ? renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary }, ctl.signal)
-            : renderSavedPreviewClient(ctl.signal)
+            ? renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary, skip }, ctl.signal)
+            : skip.length
+              ? renderDocClient({ cv, skip }, ctl.signal)
+              : renderSavedPreviewClient(ctl.signal)
       job
         .then((preview) => {
           if (ctl.signal.aborted) return
@@ -84,9 +98,13 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
   async function download() {
     setDownloading(true)
     try {
-      if (fresh && !stale) saveBlob(fresh[format].blob, fresh[format].name) // exactamente lo que se verificó
+      if (fresh && !stale && !skip.length) saveBlob(fresh[format].blob, fresh[format].name) // exactamente lo que se verificó
       else if (fresh) {
-        const p = await renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary }, undefined, true)
+        const p = await renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary, skip }, undefined, true)
+        const f = format === "pdf" ? p.pdf : p.docx
+        if (f) saveBlob(f.blob, f.name)
+      } else if (skip.length) {
+        const p = await renderDocClient({ cv, skip }, undefined, true)
         const f = format === "pdf" ? p.pdf : p.docx
         if (f) saveBlob(f.blob, f.name)
       } else {
@@ -100,7 +118,6 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
     }
   }
 
-  const changes = shown.optimized?.preview.changes ?? []
   const current = shown[tab]
   return (
     <div className="fixed inset-0 z-30 flex flex-col gap-3 bg-background p-3 md:flex-row">
@@ -158,19 +175,16 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
               ))}
             </ul>
           </section>
-          {changes.length > 0 && (
+          {adjustments.length > 0 && (
             <>
               <Separator />
-              <section className="flex flex-col gap-2">
+              <section className="flex flex-col gap-6">
                 <div className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-medium">Qué cambiamos</h2>
-                  <p className="text-xs text-muted-foreground">Del CV original al optimizado.</p>
+                  <h2 className="text-sm font-medium">Ajustes propuestos</h2>
+                  <p className="text-xs text-muted-foreground">Acepta o rechaza cada uno; el CV se actualiza al instante.</p>
                 </div>
-                <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-                  {changes.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
+                <AdjustmentsList items={adjustments} skip={skip} onToggle={(id, ok) => setSkip((cur) => (ok ? cur.filter((x) => x !== id) : [...cur, id]))} />
+                {skip.length > 0 && <p className="text-xs text-muted-foreground">El porcentaje es el de la versión generada; genera una nueva para recalcularlo.</p>}
               </section>
             </>
           )}

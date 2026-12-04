@@ -15,6 +15,10 @@ import { detectLang, type LangDetection } from "./lang"
 export type AtsBlock = { kind: "entry"; head: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string }
 export type AtsSection = { key: AtsSectionKey; title: string; blocks: AtsBlock[] }
 
+/** Los ajustes que la persona puede aceptar o rechazar (lib/ats/adjustments.ts). `skip` en `buildAtsDoc` deja ese ajuste sin aplicar: con todos saltados sale el contenido tal como venía. */
+export type AdjustmentId = "extras" | "dates" | "titles" | "order" | "summary" | "dedupe" | "ai-summary"
+export const ADJUSTMENT_IDS: readonly AdjustmentId[] = ["extras", "dates", "titles", "order", "summary", "dedupe", "ai-summary"]
+
 export type AtsWarningCode = "lang-undetermined" | "lang-other" | "date-year-only" | "date-unparsed" | "order-kept" | "no-experience" | "no-contact" | "summary-missing" | "title-abbrev" | "summary-cut" | "extras-used"
 export type AtsWarning = { code: AtsWarningCode; message: string }
 
@@ -162,8 +166,10 @@ export function withExtras(cv: CV, extras: AtsExtras | undefined): CV {
   return { ...cv, experience, skills, projects }
 }
 
-export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean } = {}): AtsDoc {
-  const cv = withExtras(original, opts.extras)
+export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
+  const skip = opts.skip ?? new Set<AdjustmentId>()
+  const dd = skip.has("dedupe") ? (xs: string[]) => xs : dedupe
+  const cv = withExtras(original, skip.has("extras") ? undefined : opts.extras)
   const detection = detectLang(cv)
   const lang = opts.lang ?? detection.lang
   const warnings: AtsWarning[] = []
@@ -175,11 +181,13 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   }
 
   const range = (a: string | undefined, b: string | undefined) => {
+    if (skip.has("dates")) return clean([a, b]).join(" – ")
     const r = formatRange(a, b, lang)
     for (const i of r.issues) warn(ISSUE_TEXT[i.issue].code, ISSUE_TEXT[i.issue].text(i.raw))
     return r.text
   }
   const title = (t: string) => {
+    if (skip.has("titles")) return oneLine(t)
     const r = spellTitle(oneLine(t))
     for (const c of r.changed) warn("title-abbrev", `En el cargo «${oneLine(t)}» se escribió «${c.from}» como «${c.to}» (los ATS leen mejor los cargos sin abreviaturas). Revisa que sea lo que querías decir.`)
     return r.text
@@ -187,21 +195,21 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   const withDate = (head: string, date: string) => (date ? `${head} | ${date}` : head)
 
   // Experiencia y educación en orden cronológico inverso
-  const exp = reverseChrono(cv.experience, (e) => e.startDate, (e) => e.endDate)
-  const edu = reverseChrono(cv.education, (e) => e.startDate, (e) => e.endDate)
+  const exp = skip.has("order") ? { items: cv.experience, kept: false } : reverseChrono(cv.experience, (e) => e.startDate, (e) => e.endDate)
+  const edu = skip.has("order") ? { items: cv.education, kept: false } : reverseChrono(cv.education, (e) => e.startDate, (e) => e.endDate)
   if (exp.kept || edu.kept) warn("order-kept", "Alguna fecha del CV no se entiende (está escrita pero no se puede leer como mes y año): se respetó el orden del CV original.")
 
-  let summaryRaw = (cv.summary?.trim() ? cv.summary : opts.summary)?.trim()
-  const summarySource: AtsDoc["summarySource"] = cv.summary?.trim() ? "cv" : opts.summary?.trim() ? "ia" : "none"
+  let summaryRaw = (cv.summary?.trim() ? cv.summary : skip.has("ai-summary") ? undefined : opts.summary)?.trim()
+  const summarySource: AtsDoc["summarySource"] = cv.summary?.trim() ? "cv" : !skip.has("ai-summary") && opts.summary?.trim() ? "ia" : "none"
   if (summaryRaw && summarySource === "cv") {
-    const t = trimSummary(oneLine(summaryRaw))
+    const t = skip.has("summary") ? { text: oneLine(summaryRaw), cut: false } : trimSummary(oneLine(summaryRaw))
     if (t.cut) warn("summary-cut", "Tu resumen era más largo que lo recomendado para ATS (2–4 líneas): se dejaron sus primeras frases completas, tal cual.")
     summaryRaw = t.text
   }
   const summaryText = summaryRaw
 
   // Lectura profunda (A5): lo que `withExtras` ya puso en el CV, más lo que el CV no tiene dónde guardar (nota de empresa, certificaciones, voluntariado).
-  const extras = opts.extras
+  const extras = skip.has("extras") ? undefined : opts.extras
   const usedNotes = new Set<string>()
   const experienceEntries = exp.items.map((e) => {
     const hits = companyHits(extras, e.company).filter((h) => h.companyNote && !usedNotes.has(comparable(h.companyNote)))
@@ -247,8 +255,8 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     return w.length > 0 && w.filter((x) => eduText.includes(x)).length / w.length >= 0.8
   }
   const fromCv = cv.certifications.map((c) => clean([c.name, c.issuer, c.date]).join(" — "))
-  const certs = dedupe(clean([...fromCv, ...(extras?.certifications ?? [])].filter((c) => !inEducation(c))).map(dashRanges))
-  const volunteering = dedupe(clean(extras?.volunteering ?? []).map(dashRanges))
+  const certs = dd(clean([...fromCv, ...(extras?.certifications ?? [])].filter((c) => skip.has("dedupe") || !inEducation(c))).map(dashRanges))
+  const volunteering = dd(clean(extras?.volunteering ?? []).map(dashRanges))
   const volunteeringCv = cv.volunteering.map((v) => ({
     kind: "entry" as const,
     head: withDate(clean([v.role, v.organization]).join(" — "), range(v.startDate, v.endDate)),
@@ -274,7 +282,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     }),
     certifications: certs.map((c) => ({ kind: "para" as const, text: c })),
     skills: cv.skills
-      .map((g) => ({ category: g.category ? oneLine(g.category) : "", items: dedupe(clean(g.items)) }))
+      .map((g) => ({ category: g.category ? oneLine(g.category) : "", items: dd(clean(g.items)) }))
       .filter((g) => g.items.length)
       .map((g) => ({ kind: "para" as const, text: `${g.category ? `${g.category}: ` : ""}${g.items.join(", ")}` })),
     languages: cv.languages.length ? [{ kind: "para", text: cv.languages.map((l) => clean([l.name, l.level && `(${oneLine(l.level)})`]).join(" ")).join(", ") }] : [],
@@ -285,14 +293,14 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       bullets: p.bullets.map(cleanBullet).filter(Boolean),
     })),
     volunteering: [...volunteeringCv, ...volunteering.map((v) => ({ kind: "para" as const, text: v }))],
-    awards: dedupe(clean(awards)).map((a) => ({ kind: "para" as const, text: a })),
-    publications: dedupe(clean(publications)).map((p) => ({ kind: "para" as const, text: p })),
+    awards: dd(clean(awards)).map((a) => ({ kind: "para" as const, text: a })),
+    publications: dd(clean(publications)).map((p) => ({ kind: "para" as const, text: p })),
   }
 
   const headings = ATS_HEADINGS[lang]
   const sections = ATS_ORDER.map((key) => ({ key, title: opts.headings === "upper" ? headings[key].toUpperCase() : headings[key], blocks: bodies[key] })).filter((s) => s.blocks.length)
 
-  const contact = dedupe(clean([cv.header.location, cv.header.phone, cv.header.email, ...cv.header.links.map((l) => l.url)])).join(" | ")
+  const contact = dd(clean([cv.header.location, cv.header.phone, cv.header.email, ...cv.header.links.map((l) => l.url)])).join(" | ")
   if (!contact) warn("no-contact", "El CV no trae datos de contacto (correo, teléfono o ciudad).")
   if (!cv.experience.length) warn("no-experience", "El CV no trae experiencia laboral: la sección no aparece.")
   if (summarySource === "none") warn("summary-missing", "El CV no trae resumen y no se generó uno: la sección no aparece.")

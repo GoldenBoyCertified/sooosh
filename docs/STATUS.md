@@ -1963,3 +1963,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 3-dic-2026 — Por qué baja cada tópico + «Explícame cómo mejorarlo»
 - Cada tópico bajo 100 % se abre y muestra las reglas que fallan (qué se encontró y cómo corregirlo), sin IA. Botón «Explícame cómo mejorarlo»: consejo corto de la IA local (acción `explain-topic` de `/api/ats`), que solo recibe las reglas (nunca el CV); se descarta si trae cifras que no están en ellas y, si Ollama no responde, sale el texto de las reglas.
 - Verificado: tsc, lint 0 errores, 1616 pruebas (la IA con un proveedor simulado). NO probado con Ollama real ni visto en pantalla. Las versiones guardadas antes no traen razones hasta generar una nueva.
+
+## 3-dic-2026 — Ajustes que la persona acepta o rechaza (resultado ATS)
+- `lib/ats/adjustments.ts`: 7 ajustes (recuperar lo que el análisis no leyó, fechas, cargos sin abreviaturas, orden, resumen corto, repetidos, resumen escrito). Se ofrecen SOLO los que cambian algo en ese CV (se arma el documento con y sin el ajuste) y cada uno trae un antes y un después reales. `buildAtsDoc` acepta `skip`; con todos saltados sale el contenido tal como venía.
+- «CV original» = el contenido subido sin ningún ajuste, con el diseño de Ajustes; «CV optimizado» = con los aceptados. La descarga respeta lo rechazado.
+- Reemplaza «Qué cambiamos» (`lib/ats/changes.ts` eliminado). Investigación y catálogo completo en `docs/INVESTIGACION-ATS-2.md`.
+- Verificado: tsc, lint 0 errores, check:build, 1617 pruebas. NO visto en pantalla. Pendiente: ajustes 1–3, 9, 11, 12 y 14 del catálogo (necesitan leer el archivo subido, no solo el CV ya validado); los de redacción con IA (verbos, términos de una oferta).

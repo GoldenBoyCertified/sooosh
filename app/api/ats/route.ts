@@ -11,7 +11,8 @@ import { detectLang } from "@/lib/ats/lang"
 import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
 import { adviseTopic } from "@/lib/ats/topic-advice"
-import { describeChanges } from "@/lib/ats/changes"
+import { ADJUSTMENT_IDS, type AdjustmentId } from "@/lib/ats/model"
+import { detectAdjustments } from "@/lib/ats/adjustments"
 import { buildAtsDoc, withExtras } from "@/lib/ats/model"
 import { renderAtsFiles, renderPdfFit } from "@/lib/ats/render"
 import { SAMPLE_CV } from "@/lib/ats/sample-cv"
@@ -221,19 +222,30 @@ export async function POST(request: Request) {
     const parsed = atsExtrasSchema.safeParse(body.extras)
     const extras: AtsExtras = !plain && parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
     const summary = !plain && typeof body.summary === "string" && body.summary.trim() ? body.summary.slice(0, 1200) : undefined
+    // Los ajustes que la persona rechazó (o todos, si es el CV «original»): ese contenido queda tal como venía.
+    const rejected = Array.isArray((body as { skip?: unknown }).skip) ? ((body as { skip: unknown[] }).skip.filter((x): x is AdjustmentId => (ADJUSTMENT_IDS as readonly unknown[]).includes(x))) : []
+    const skip = new Set<AdjustmentId>(plain ? ADJUSTMENT_IDS : rejected)
     try {
-      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on" })
+      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", skip })
       const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
       const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
-      const changes = plain ? undefined : describeChanges(cv.data, doc, buildAtsDoc(cv.data, { headings: design.headings, groupRoles: design.groupRoles === "on" }))
       return NextResponse.json(
-        { changes, pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: docx ? Buffer.from(docx).toString("base64") : undefined, docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout },
+        { pdf: Buffer.from(r.pdf).toString("base64"), pdfName: atsFileName(doc, "pdf"), docx: docx ? Buffer.from(docx).toString("base64") : undefined, docxName: atsFileName(doc, "docx"), pages: r.pages, layout: r.layout },
         { headers: { "Cache-Control": "no-store" } },
       )
     } catch (e) {
       console.error("[ats/render-doc]", e)
       return NextResponse.json({ error: "No se pudo preparar la vista previa." }, { status: 500 })
     }
+  }
+
+  // Los ajustes que la persona puede aceptar o rechazar: solo los que cambian algo en este CV, con un antes y un después reales.
+  if (body?.action === "adjustments") {
+    const source = typeof body.sourceText === "string" ? body.sourceText.slice(0, MAX_SOURCE) : undefined
+    const parsed = atsExtrasSchema.safeParse(body.extras)
+    const extras: AtsExtras = parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
+    const summary = typeof body.summary === "string" && body.summary.trim() ? body.summary.slice(0, 1200) : undefined
+    return NextResponse.json({ adjustments: detectAdjustments({ cv: cv.data, extras, summary, headings: design.headings, groupRoles: design.groupRoles === "on" }) }, { headers: { "Cache-Control": "no-store" } })
   }
 
   if (body?.action === "verify") {
