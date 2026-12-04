@@ -1,6 +1,7 @@
 "use client"
 
-import { ChipsField, EntryList, StringList, TagsField, TextField } from "./form-parts"
+import { EntryList, StringList, TagsField, TextField } from "./form-parts"
+import { TaglineGroupsField } from "./tagline-groups-field"
 
 /**
  * Campos de cada sección del CV, sin contenedor: los usan el formulario de corrección (`CvForm`, secciones plegables) y la vista «Your resume»
@@ -11,7 +12,7 @@ export function HeaderFields() {
     <>
       <TextField name="header.fullName" label="Nombre completo" />
       <TextField name="header.headline" label="Título profesional" />
-      <ChipsField name="header.taglines" label="Titulares" hint="Frases que complementan tu título. Escribe una y pulsa Enter. Hasta 8." placeholder="Ej.: Design Systems" max={8} maxLength={80} />
+      <TaglineGroupsField />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="header.email" label="Email" />
         <TextField name="header.phone" label="Teléfono" />

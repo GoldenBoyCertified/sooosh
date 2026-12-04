@@ -11,6 +11,9 @@ export const headerSchema = z.object({
   headline: text(160).optional(),
   /** «Titulares»: las frases complementarias del titular («Estrategia de Producto | Design Systems | UX Research»), separadas del título profesional. */
   taglines: z.array(text(80).min(1)).max(8).default([]),
+  /** Varios grupos de titulares (hasta 6); `taglines` siempre es una copia del grupo en uso (`taglineActive`), así el CV, el ATS y el PDF lo usan sin saber de grupos. */
+  taglineGroups: z.array(z.array(text(80).min(1)).max(8)).max(6).optional(),
+  taglineActive: z.number().int().min(0).max(5).optional(),
   email: text(120).optional(),
   phone: text(40).optional(),
   location: text(120).optional(),

@@ -25,6 +25,8 @@ export function mergeCv(current: CV, incoming: CV): CV {
       links,
       // Los titulares complementarios se llenan solo si no hay ninguno escrito.
       taglines: (h.taglines ?? []).length ? h.taglines : (ih.taglines ?? []),
+      taglineGroups: h.taglineGroups?.some((g) => g.length) ? h.taglineGroups : (h.taglines ?? []).length ? h.taglineGroups : ih.taglineGroups,
+      taglineActive: h.taglineGroups?.some((g) => g.length) || (h.taglines ?? []).length ? h.taglineActive : ih.taglineActive,
     },
     summary: blank(current.summary) ? incoming.summary : current.summary,
     experience: list("experience"),
