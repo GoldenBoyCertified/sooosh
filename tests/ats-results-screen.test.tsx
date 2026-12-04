@@ -45,7 +45,7 @@ describe("1 · el tipo de archivo se elige con un chevron en el botón de descar
     expect(ATS_FORMAT_OPTIONS.map((o) => o.label)).toEqual(["PDF", "Word"])
     const src = read("components/ats/download-button.tsx")
     expect(src).toContain("DropdownMenuRadioGroup")
-    expect(src).toContain("onValueChange={(v) => onFormatChange(v as AtsFormat)}")
+    expect(src).toContain("onValueChange={(v) => onFormatChange(v as F)}")
     expect(src).not.toContain("onDownload()") // elegir no descarga
   })
   it("las opciones arman el nombre, la descripción y la etiqueta del archivo elegido", () => {

@@ -23,9 +23,12 @@ import { cvSchema, type CV } from "@/lib/schemas/cv"
 import { STORED_ID_RE } from "@/lib/uploads"
 import { AwardsFields, CertificationsFields, EducationFields, ContactFields, ExperienceFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
+import { ResumePreviewButton } from "./resume-preview-button"
 import { TaglineGroupsField } from "./tagline-groups-field"
 import { JsonImportDialog, type JsonPlan } from "./json-import-dialog"
 import { readCvJson, summarizeCv } from "@/lib/cv/json-import"
+import { cvJsonBlob } from "@/lib/cv/json-export"
+import { saveBlob } from "@/lib/ats/client"
 import { ResumeProgress } from "./resume-progress"
 import type { CVInput } from "./types"
 
@@ -175,13 +178,8 @@ export function ResumeForm() {
   }
 
   function exportJson() {
-    const parsed = cvSchema.safeParse(form.getValues())
-    const data = parsed.success ? parsed.data : form.getValues()
-    const name = (parsed.success ? parsed.data.header.fullName : "cv").trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "cv"
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }))
-    const a = Object.assign(document.createElement("a"), { href: url, download: `${name}.json` })
-    a.click()
-    URL.revokeObjectURL(url)
+    const { blob, name } = cvJsonBlob(form.getValues())
+    saveBlob(blob, name)
   }
 
   function removeSection(key: OptionalKey) {
@@ -226,6 +224,7 @@ export function ResumeForm() {
                 <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <ResumePreviewButton />
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Spinner />}
               Guardar cambios

@@ -2011,3 +2011,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 4-dic-2026 — Descripciones del resumen mucho más extensas
 - Límite del resumen y de cada descripción: de 1.200 a **10.000 caracteres** (`SUMMARY_MAX` en `lib/schemas/cv.ts`; también lo usan la importación de JSON y la lectura del CV subido). Migración 0035 (YA aplicada en Supabase): el tope de tamaño de `profiles.resume` sube de 200 KB a 500 KB. La tabla `cvs` (CV subido) conserva su tope de 200 KB.
 - Verificado: tsc, lint 0 errores, check:build, 1635 pruebas (6 descripciones de 10.000 caracteres se guardan y vuelven iguales). NO probado en pantalla con tu texto.
+
+## 4-dic-2026 — Vista previa y descarga desde «Your resume» (al 100 %)
+- Botón «Ver y descargar» en el encabezado de «Your resume», SOLO con el perfil al 100 % (`completeness`). Abre una pantalla completa (como el resultado ATS, con el visor de hojas): primero la vista previa con el diseño de «Personalizar diseño» y, dentro, el botón de descarga con chevron: PDF, Word o JSON. Decidido con Juan: contenido «tal como lo escribiste» (`plain`: todos los ajustes ATS saltados; fechas, cargos y orden como están) y vista previa a pantalla completa.
+- Usa lo que se ve en el formulario, guardado o no. El JSON es nuestro formato (se vuelve a importar igual). `DownloadButton` ahora acepta otras opciones de tipo; el JSON se arma en `lib/cv/json-export.ts` (también lo usa «Exportar JSON»).
+- Límites: el orden de las SECCIONES es el estándar (Resumen, Experiencia, Educación…), no el `sectionOrder` de la persona; los títulos de sección son los estándar del idioma.
+- Verificado: tsc, lint 0 errores, check:build, 1638 pruebas. NO visto en pantalla ni descargado un archivo real desde el navegador.

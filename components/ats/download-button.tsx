@@ -12,7 +12,7 @@ import { ATS_FORMAT_OPTIONS, type AtsFormat } from "@/lib/ats/files"
  * (el botón principal pierde el borde derecho redondo y el chevron el izquierdo). SIN línea entre ambos (Juan, 30-nov-2026): los dos pierden también el borde pegado; el `Button` tiene un borde transparente de
  * 1 px con el fondo recortado al relleno, y dos botones juntos dejaban pasar el fondo de la página como una raya oscura.
  */
-export function DownloadButton({ format, label, onFormatChange, onDownload, downloading = false, disabled = false }: { format: AtsFormat; /** «PDF» o «Word» */ label: string; onFormatChange: (format: AtsFormat) => void; onDownload: () => void; downloading?: boolean; /** sin archivo que descargar (p. ej. la vista previa con el CV de ejemplo) */ disabled?: boolean }) {
+export function DownloadButton<F extends string = AtsFormat>({ format, label, onFormatChange, onDownload, downloading = false, disabled = false, options }: { format: F; /** los tipos que ofrece el chevron (por defecto PDF y Word) */ options?: readonly { value: F; label: string }[]; /** «PDF» o «Word» */ label: string; onFormatChange: (format: F) => void; onDownload: () => void; downloading?: boolean; /** sin archivo que descargar (p. ej. la vista previa con el CV de ejemplo) */ disabled?: boolean }) {
   return (
     <div className="inline-flex">
       <Button className="rounded-r-none border-r-0" disabled={downloading || disabled} onClick={onDownload}>
@@ -24,8 +24,8 @@ export function DownloadButton({ format, label, onFormatChange, onDownload, down
           <ChevronDownIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
-          <DropdownMenuRadioGroup value={format} onValueChange={(v) => onFormatChange(v as AtsFormat)}>
-            {ATS_FORMAT_OPTIONS.map((o) => (
+          <DropdownMenuRadioGroup value={format} onValueChange={(v) => onFormatChange(v as F)}>
+            {((options ?? ATS_FORMAT_OPTIONS) as readonly { value: F; label: string }[]).map((o) => (
               <DropdownMenuRadioItem key={o.value} value={o.value}>
                 {o.label}
               </DropdownMenuRadioItem>
