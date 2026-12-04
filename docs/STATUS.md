@@ -2099,3 +2099,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Nuevo ajuste de diseño `roleDates` en «Personalizar diseño» (se guarda en la cuenta con el resto): «Al final» (por defecto: `Cargo — Empresa | fechas`) o «Arriba» (una línea con las fechas y, debajo, `Cargo — Empresa`). Aplica a los cargos sueltos, a los agrupados (con la línea vertical) y a los de un grupo con empresa global, en el PDF y el Word. `AtsBlock` trae `dateLine`; `buildAtsDoc` recibe `datesAbove`; los documentos guardados antes siguen igual.
 - ATS-E1: una línea que son solo fechas antes de «Cargo — Empresa» cuenta como las fechas de ese puesto (y no como descripción). Probado con un PDF y un Word reales. La ayuda del ajuste avisa que algunos lectores ATS esperan las fechas al final (no hay fuente que pruebe que falle).
 - Verificado: tsc, lint 0 errores, check:build, 1675 pruebas. NO visto en pantalla.
+
+## 4-dic-2026 — Contador de palabras en el resumen
+- Bajo el campo del resumen profesional, a la derecha: «N palabras · M caracteres» (`components/cv/word-count.tsx`, asociado al campo con `aria-describedby`, sin anunciar cada tecla). Cuenta la descripción que está en uso.
+- Verificado: tsc, lint 0 errores, check:build, 1676 pruebas. NO visto en pantalla.

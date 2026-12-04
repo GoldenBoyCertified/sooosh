@@ -36,3 +36,17 @@ describe("descripciones del resumen", () => {
     expect(m.summaryGroups).toEqual(["Del CV subido", "Otra"])
   })
 })
+
+import { countText } from "@/components/cv/word-count"
+describe("contador de palabras", () => {
+  it("cuenta palabras y caracteres, con saltos de línea y espacios repetidos", () => {
+    expect(countText("")).toEqual({ words: 0, chars: 0 })
+    expect(countText("  Hola   mundo\n\nde  nuevo ")).toEqual({ words: 4, chars: 26 })
+  })
+  it("el resumen muestra el contador bajo el campo", () => {
+    const cv = cvSchema.parse({ header: { fullName: "Ana" }, summary: "Diseñadora de producto." })
+    const html = renderToStaticMarkup(<Harness initial={cv} />)
+    expect(html).toContain("3 palabras")
+    expect(html).toContain('id="summary-count"')
+  })
+})

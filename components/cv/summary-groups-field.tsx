@@ -4,6 +4,7 @@ import { useFormContext, useWatch } from "react-hook-form"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { GroupPicker } from "./group-picker"
+import { WordCount } from "./word-count"
 import type { CVInput } from "./types"
 
 /**
@@ -42,7 +43,8 @@ export function SummaryGroupsField() {
           onRemove={() => commit(groups.filter((_, j) => j !== active), 0, names.filter((_, j) => j !== active))}
         />
       </div>
-      <Textarea id="summary" rows={4} aria-invalid={!!error} value={groups[active]} onChange={(e) => commit(groups.map((g, i) => (i === active ? e.target.value : g)), active)} />
+      <Textarea id="summary" rows={4} aria-invalid={!!error} aria-describedby="summary-count" value={groups[active]} onChange={(e) => commit(groups.map((g, i) => (i === active ? e.target.value : g)), active)} />
+      <WordCount id="summary-count" text={groups[active]} className="self-end" />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   )
