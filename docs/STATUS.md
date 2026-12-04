@@ -2036,3 +2036,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 4-dic-2026 — Ordenar los enlaces arrastrando
 - «Enlaces» en «Your resume»: cada enlace tiene un asa (⋮⋮) para arrastrar y cambiar el orden; con el teclado, ↑ ↓ en el asa lo mueven. Solo el asa inicia el arrastre, así los campos de texto siguen normales. Usa `Reorder` de `motion` (ya instalada, sin dependencias nuevas) y el `move` de react-hook-form (`EntryList` con `sortable`). El orden elegido es el orden de la línea de contacto del CV (probado).
 - Verificado: tsc, lint 0 errores, check:build, 1644 pruebas (asas, detección del movimiento y orden en el CV). NO probado arrastrando en el navegador (ni táctil).
+
+## 4-dic-2026 — Título profesional en su propia línea
+- Bajo el nombre, el título profesional va en su línea y los titulares en la siguiente (si falta uno de los dos, una sola línea). Un título con « | » y sin titulares escritos se separa igual que lo hace el formulario. `AtsDoc` trae `headlineTitle` y `headlineTaglines` (`headline` queda con todo junto para el nombre del archivo); un documento guardado antes se ve como antes (`headLines` en `lib/ats/model.ts`). Lo usan el PDF, el Word y el texto de verificación.
+- ATS-K2 (línea de contacto con «|»): la ventana pasa de las líneas 2–4 a 2–5 tras el nombre (`docs/CONOCIMIENTO-ATS.md` actualizado). Ninguna fuente fija un número de línea.
+- Verificado: tsc, lint 0 errores, check:build, 1648 pruebas (un PDF y un Word reales con 6 titulares largos cumplen ATS-K1 y ATS-K2). NO visto en pantalla.

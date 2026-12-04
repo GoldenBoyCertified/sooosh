@@ -1,6 +1,6 @@
 import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, LevelFormat, Packer, PageNumber, Paragraph, TextRun } from "docx"
 import { DEFAULT_DESIGN, designMetrics, type AtsDesign } from "./design"
-import type { AtsDoc } from "./model"
+import { headLines, type AtsDoc } from "./model"
 
 /**
  * Word (.docx) del CV ATS: una columna, Arial 10,5 pt, márgenes de 2 cm, sin encabezado ni pie, sin tablas, cuadros de texto ni imágenes.
@@ -18,7 +18,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
   const run = (text: string, o: { bold?: boolean; size?: number } = {}) => new TextRun({ text, bold: o.bold, size: o.size ?? BODY, font: FONT, color: "000000" })
   const body: Paragraph[] = [
     new Paragraph({ spacing: { after: 120 }, alignment: HEAD_ALIGN, children: [run(doc.name, { bold: true, size: NAME })] }),
-    ...(doc.headline ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.headline)] })] : []),
+    ...headLines(doc).map((l) => new Paragraph({ alignment: HEAD_ALIGN, children: [run(l)] })),
     ...(doc.contact ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.contact)] })] : []),
   ]
   for (const s of doc.sections) {

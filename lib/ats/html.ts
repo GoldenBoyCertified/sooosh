@@ -1,5 +1,5 @@
 import { DEFAULT_DESIGN, designMetrics, type AtsDesign } from "./design"
-import type { AtsDoc } from "./model"
+import { headLines, type AtsDoc } from "./model"
 
 /**
  * HTML del PDF ATS. Una columna, Arial 10,5 pt, márgenes de 20 mm, texto negro sobre blanco, sin tablas, imágenes, listas con marcadores
@@ -68,6 +68,6 @@ export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): 
     return out + (open ? "</div>" : "")
   }
   const body = doc.sections.map((s) => `<section><h2>${esc(s.title)}</h2>${blocksHtml(s.blocks)}</section>`).join("")
-  const top = `<div class="top"><h1>${esc(doc.name)}</h1>${doc.headline ? `<p>${esc(doc.headline)}</p>` : ""}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}</div>`
+  const top = `<div class="top"><h1>${esc(doc.name)}</h1>${headLines(doc).map((l) => `<p>${esc(l)}</p>`).join("")}${doc.contact ? `<p>${contactHtml(doc.contact)}</p>` : ""}</div>`
   return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${css(design)}</style></head><body><main>${top}${body}</main></body></html>`
 }

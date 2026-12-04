@@ -289,7 +289,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     const have = Object.entries(want).filter(([, v]) => v?.trim())
     if (!have.length) return na("El CV no trae correo, teléfono ni ciudad.")
     const anchor = (cv.header.email?.trim() || have[0][1]) as string
-    const line = top.slice(1, 4).find((l) => (have.length < 2 || l.text.includes("|")) && fold(l.text).includes(fold(anchor)))
+    const line = top.slice(1, 5).find((l) => (have.length < 2 || l.text.includes("|")) && fold(l.text).includes(fold(anchor)))
     if (!line) return fail(have.length < 2 ? "No hay una línea de contacto entre las primeras líneas." : "No hay una línea de contacto con «|» entre las primeras líneas.")
     const digits = (s: string) => s.replace(/\D/g, "")
     const missing = have.filter(([k, v]) => (k === "teléfono" ? !digits(line.text).includes(digits(v as string)) : !fold(line.text).includes(fold(v as string)))).map(([k]) => k)

@@ -1,5 +1,5 @@
 import { fold } from "@/lib/keywords/normalize"
-import { fullHeadline } from "@/lib/cv/headline"
+import { splitHeadline } from "@/lib/cv/headline"
 import { comparable, type AtsExtras } from "./enrich"
 import type { CV } from "@/lib/schemas/cv"
 import { formatRange, sortKey, type DateIssue } from "./dates"
@@ -29,7 +29,12 @@ export type AtsDoc = {
   /** El nombre tal como lo escribió la persona: con los títulos en MAYÚSCULAS el `name` también va en mayúsculas, pero el nombre del archivo usa este. */
   plainName?: string
   /** Cargo o titular del original (una línea bajo el nombre), si lo traía. */
+  /** Título y titulares juntos con « | » (para el nombre del archivo y los documentos guardados antes). */
   headline: string
+  /** El título profesional, en su propia línea bajo el nombre (Juan, 4-dic-2026). Los documentos guardados antes no lo traen: se usa `headline` en una sola línea. */
+  headlineTitle?: string
+  /** Los titulares (frases que complementan el título) en la línea siguiente, separados por « | ». */
+  headlineTaglines?: string
   /** Línea de contacto: «Ciudad | Teléfono | correo | enlaces». */
   contact: string
   /** Rol para el nombre del archivo: el titular, o el cargo más reciente. */
@@ -309,7 +314,14 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   if (!cv.experience.length) warn("no-experience", "El CV no trae experiencia laboral: la sección no aparece.")
   if (summarySource === "none") warn("summary-missing", "El CV no trae resumen y no se generó uno: la sección no aparece.")
 
-  const full = fullHeadline(cv.header)
-  const headline = full ? title(full) : ""
-  return { lang, langDetection: detection, name: opts.headings === "upper" ? oneLine(cv.header.fullName).toUpperCase() : oneLine(cv.header.fullName), plainName: oneLine(cv.header.fullName), headline, contact, fileRole: headline || (exp.items[0] ? title(exp.items[0].role) : ""), sections, summarySource, warnings }
+  // Título y titulares van en líneas distintas: un CV sin titulares escritos pero con «A | B | C» en el título se separa igual que lo hace el formulario.
+  const split = (cv.header.taglines ?? []).length ? { headline: cv.header.headline?.trim(), taglines: cv.header.taglines ?? [] } : splitHeadline(cv.header.headline)
+  const headlineTitle = split.headline ? title(split.headline) : ""
+  const headlineTaglines = split.taglines.map((t) => title(t)).filter(Boolean).join(" | ")
+  const headline = [headlineTitle, headlineTaglines].filter(Boolean).join(" | ")
+  return { lang, langDetection: detection, name: opts.headings === "upper" ? oneLine(cv.header.fullName).toUpperCase() : oneLine(cv.header.fullName), plainName: oneLine(cv.header.fullName), headline, headlineTitle, headlineTaglines, contact, fileRole: headline || (exp.items[0] ? title(exp.items[0].role) : ""), sections, summarySource, warnings }
 }
+
+/** Las líneas bajo el nombre: el título y, aparte, los titulares. Un documento guardado antes (sin la separación) trae todo en una sola línea. */
+export const headLines = (doc: Pick<AtsDoc, "headline" | "headlineTitle" | "headlineTaglines">): string[] =>
+  doc.headlineTitle !== undefined ? [doc.headlineTitle, doc.headlineTaglines ?? ""].filter(Boolean) : doc.headline ? [doc.headline] : []
