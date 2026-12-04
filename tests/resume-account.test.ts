@@ -29,6 +29,12 @@ describe("perfil de «Your resume» guardado en la cuenta", () => {
     expect(await getAccountResume(db, ana)).toEqual({ cv, updatedAt: "2026-12-03T22:00:00.000Z" })
     expect(await getAccountResume(db, luis)).toBeNull()
   })
+  it("guarda la experiencia con su grupo: id, empresa global, descripción del grupo y descripción de cada cargo", async () => {
+    const exp = { company: "Ueno bank", role: "Senior", startDate: "2025", bullets: ["Hice algo."], description: "Banca digital.", groupId: "g1", groupName: "ITTI", groupDescription: "Empresa tecnológica." }
+    const cv = cvSchema.parse({ header: { fullName: "Ana" }, experience: [exp, { ...exp, company: "Monchis", role: "Semi" }] })
+    expect(await saveAccountResume(db, ana, { cv, updatedAt: "2026-12-04T00:00:00.000Z" })).toBe(true)
+    expect((await getAccountResume(db, ana))?.cv.experience).toEqual(cv.experience)
+  })
   it("guarda descripciones muy extensas: 6 de 10.000 caracteres y el resto del CV", async () => {
     const long = (n: number) => `Descripción ${n}. ` + "palabra ".repeat(1400).trim()
     const groups = [1, 2, 3, 4, 5, 6].map((n) => long(n).slice(0, 10_000))

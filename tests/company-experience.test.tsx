@@ -119,3 +119,33 @@ describe("empresa global del grupo", () => {
     expect(renderToStaticMarkup(<Harness initial={withGroupIds(base)} />).match(/Empresa global del grupo/g)).toHaveLength(1) // solo el grupo de Itti (2 cargos)
   })
 })
+
+describe("el grupo con empresa global en el CV", () => {
+  const cv = withGroupIds(cvSchema.parse({
+    header: { fullName: "Ana" },
+    experience: [
+      { ...r("Ueno bank", "Senior", "2025", "Actual"), location: "Paraguay", groupId: "g1", groupName: "ITTI S.A.E.C.A", groupDescription: "Empresa tecnológica paraguaya." },
+      { ...r("Monchis", "Semi", "2022", "2025"), location: "Paraguay", groupId: "g1", groupName: "ITTI S.A.E.C.A", groupDescription: "Empresa tecnológica paraguaya." },
+      r("Gopass", "Diseñadora", "2020", "2022"),
+    ],
+  }))
+  const blocks = (groupRoles: boolean) => buildAtsDoc(cv, { groupRoles }).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
+  it("con «Agrupados»: encabezado con la empresa global y su descripción, y cada cargo sangrado con su propia empresa", () => {
+    const b = blocks(true)
+    expect(b[0].head).toBe("ITTI S.A.E.C.A")
+    expect(b[0].indent).toBeUndefined()
+    expect(b[0].lines).toEqual(["Empresa tecnológica paraguaya."])
+    expect(b[1].head).toMatch(/^Senior — Ueno bank, Paraguay \| 2025 – /)
+    expect(b[1].indent).toBe(true)
+    expect(b[2].head).toBe("Semi — Monchis, Paraguay | 2022 – 2025")
+    expect(b[2].indent).toBe(true)
+    expect(b[3].head).toContain("Gopass") // otra empresa: sin sangría
+    expect(b[3].indent).toBeUndefined()
+  })
+  it("con «Separados»: cada cargo sale como siempre, sin imprimir el nombre global ni su descripción", () => {
+    const b = blocks(false)
+    expect(b.map((x) => x.head).join(" / ")).not.toContain("ITTI")
+    expect(b.some((x) => x.indent)).toBe(false)
+    expect(b[0].head).toContain("Ueno bank")
+  })
+})

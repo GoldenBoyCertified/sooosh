@@ -242,11 +242,25 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       experienceBlocks.push(cur.block)
       continue
     }
-    const key = comparable(cur.e.company)
+    // Un grupo con NOMBRE GLOBAL (de «Your resume», p. ej. un grupo empresarial) junta sus cargos aunque cada uno sea de una empresa distinta; sin nombre global, solo los de la misma empresa (mismo nombre).
+    const named = (e: CV["experience"][number]) => !!e.groupId && !!e.groupName?.trim()
+    const keyOf = (e: CV["experience"][number]) => (named(e) ? `g:${e.groupId}` : comparable(e.company))
+    const key = keyOf(cur.e)
     let j = i
-    while (j + 1 < experienceEntries.length && key && comparable(experienceEntries[j + 1].e.company) === key) j++
+    while (j + 1 < experienceEntries.length && key && keyOf(experienceEntries[j + 1].e) === key) j++
     if (j === i) {
       experienceBlocks.push(cur.block)
+      continue
+    }
+    if (named(cur.e)) {
+      // Encabezado con la empresa global (y su descripción); cada cargo lleva su propia empresa en su línea.
+      experienceBlocks.push({ kind: "entry", head: oneLine(cur.e.groupName ?? ""), lines: cur.e.groupDescription?.trim() ? [oneLine(cur.e.groupDescription)] : [], bullets: [] })
+      for (let k = i; k <= j; k++) {
+        const { e, block } = experienceEntries[k]
+        if (block.kind !== "entry") continue
+        experienceBlocks.push({ ...block, head: withDate(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)), indent: true })
+      }
+      i = j
       continue
     }
     experienceBlocks.push({ kind: "entry", head: clean([cur.e.company, cur.e.location]).join(", "), lines: [], bullets: [] })
