@@ -10,6 +10,7 @@ import { pickBestSummary, type SummaryPick } from "@/lib/ats/summary-pick"
 import { detectLang } from "@/lib/ats/lang"
 import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
+import { adviseTopic } from "@/lib/ats/topic-advice"
 import { describeChanges } from "@/lib/ats/changes"
 import { buildAtsDoc, withExtras } from "@/lib/ats/model"
 import { renderAtsFiles, renderPdfFit } from "@/lib/ats/render"
@@ -142,6 +143,15 @@ export async function POST(request: Request) {
       console.error("[ats/render-saved]", e)
       return NextResponse.json({ error: "No se pudo preparar el archivo. Genera la versión ATS de nuevo." }, { status: 500 })
     }
+  }
+
+  // «Explícame cómo mejorarlo»: consejo corto de un tópico a partir de las reglas que fallan (nunca recibe el CV).
+  if (body?.action === "explain-topic") {
+    const b = body as { label?: unknown; issues?: unknown }
+    const clip = (x: unknown, n: number) => (typeof x === "string" ? x.slice(0, n) : "")
+    const issues = (Array.isArray(b.issues) ? b.issues : []).slice(0, 8).map((i: { title?: unknown; detail?: unknown; fix?: unknown }) => ({ title: clip(i?.title, 200), detail: clip(i?.detail, 300), fix: clip(i?.fix, 300) })).filter((i) => i.title)
+    if (!clip(b.label, 40) || !issues.length) return NextResponse.json({ error: "Falta el tópico." }, { status: 400 })
+    return NextResponse.json(await adviseTopic({ label: clip(b.label, 40), issues }, request.signal), { headers: { "Cache-Control": "no-store" } })
   }
 
   const cv = cvSchema.safeParse(body?.cv)

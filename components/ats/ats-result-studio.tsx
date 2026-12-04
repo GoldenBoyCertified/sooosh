@@ -3,12 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { ArrowLeftIcon } from "lucide-react"
 import { toast } from "sonner"
+import { TopicRow } from "@/components/ats/topic-row"
 import { DownloadButton } from "@/components/ats/download-button"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import { SheetsViewer } from "@/components/settings/sheets-viewer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { renderDocClient, renderSavedAtsClient, renderSavedPreviewClient, saveBlob, type AtsBundle, type DesignPreview } from "@/lib/ats/client"
@@ -135,12 +135,7 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
                 </div>
                 <ul className="flex flex-col gap-2">
                   {view.topics.map((t) => (
-                    <li key={t.id} className="flex flex-col gap-1">
-                      <Progress value={t.percent} aria-label={t.label}>
-                        <span className="min-w-0 flex-1 truncate text-sm">{t.label}</span>
-                        <span className="text-sm tabular-nums text-muted-foreground">{t.percent} %</span>
-                      </Progress>
-                    </li>
+                    <TopicRow key={t.id} topic={t} />
                   ))}
                 </ul>
               </section>

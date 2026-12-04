@@ -277,3 +277,11 @@ export async function renderSavedPreviewClient(signal?: AbortSignal): Promise<De
   if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
   return previewFrom(j)
 }
+
+/** Consejo corto de un tópico (IA local si responde; si no, el texto de las reglas). */
+export async function explainTopicClient(label: string, issues: { title: string; detail: string; fix: string }[], signal?: AbortSignal): Promise<{ advice: string; source: "ia" | "reglas" }> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "explain-topic", label, issues }), signal })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudo explicar.")
+  return j
+}

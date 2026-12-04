@@ -522,15 +522,18 @@ export const TOPICS = [
   { id: "habilidades", label: "Habilidades", rules: ["ATS-E8", "ATS-E9"] },
   { id: "fidelidad", label: "Fidelidad al CV", rules: ["ATS-I1", "ATS-I2", "ATS-I5"] },
 ] as const
-export type TopicView = { id: string; label: string; percent: number }
+/** Por qué un tópico no llega a 100 %: las reglas que fallan, con lo que se encontró y cómo corregirlo. */
+export type TopicIssue = { title: string; detail: string; fix: string }
+export type TopicView = { id: string; label: string; percent: number; issues?: TopicIssue[] }
 /** Nota de cada tópico = puntos cumplidos ÷ puntos aplicables de sus reglas (los consejos también cuentan aquí). Un tópico donde nada aplica no se muestra. */
-export function topicSummary(rules: (Pick<RuleResult, "weight" | "status"> & { id: string })[]): TopicView[] {
+export function topicSummary(rules: (Pick<RuleResult, "weight" | "status"> & Partial<Pick<RuleResult, "title" | "detail" | "fix">> & { id: string })[]): TopicView[] {
   return TOPICS.flatMap((t) => {
     const rs = rules.filter((r) => (t.rules as readonly string[]).includes(r.id) && r.status !== "na")
     const possible = rs.reduce((n, r) => n + WEIGHT_POINTS[r.weight], 0)
     if (!possible) return []
     const earned = rs.filter((r) => r.status === "pass").reduce((n, r) => n + WEIGHT_POINTS[r.weight], 0)
-    return [{ id: t.id, label: t.label, percent: earned === possible ? 100 : Math.min(99, Math.round((earned / possible) * 100)) }]
+    const issues = rs.filter((r) => r.status === "fail" && r.title).map((r) => ({ title: r.title ?? "", detail: (r.detail ?? "").slice(0, 300), fix: r.fix ?? "" }))
+    return [{ id: t.id, label: t.label, percent: earned === possible ? 100 : Math.min(99, Math.round((earned / possible) * 100)), issues }]
   })
 }
 
@@ -553,7 +556,10 @@ export function combineReports(reports: AtsReport[]): VerifyView {
   const groups = groupSummary(reports.flatMap((r) => r.rules.map((x) => ({ id: x.id, group: x.group, status: x.status }))))
   const topics = TOPICS.flatMap((t) => {
     const per = reports.map((r) => topicSummary(r.rules).find((x) => x.id === t.id)).filter((x): x is TopicView => !!x)
-    return per.length ? [per.reduce((a, b) => (b.percent < a.percent ? b : a))] : []
+    if (!per.length) return []
+    const worstT = per.reduce((a, b) => (b.percent < a.percent ? b : a))
+    const issues = [...new Map(per.flatMap((x) => x.issues ?? []).map((i) => [i.title, i])).values()]
+    return [{ ...worstT, issues }]
   })
   return { percent: worst.percent, label: worst.label, labelText: worst.labelText, validated: reports.every((r) => r.label === "listo"), groups, topics, tips: [...new Map(reports.flatMap((r) => r.tips).map((t) => [t.id, t])).values()], readRate: reports.reduce<number | null>((m, r) => (r.readRate == null ? m : m == null ? r.readRate : Math.min(m, r.readRate)), null), readback: reports[0]?.readback ?? [], formats: reports.map((r) => ({ format: r.file.format, percent: r.percent })), disclaimer: DISCLAIMER }
 }

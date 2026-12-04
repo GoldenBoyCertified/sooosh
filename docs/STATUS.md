@@ -1959,3 +1959,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - `TOPICS`/`topicSummary` en `lib/ats/verify.ts`: Estructura, Datos, Resumen, Experiencia, Formación, Habilidades y Fidelidad al CV, con nuestras reglas (no las de JobStep, que no publica las suyas). Nota = puntos cumplidos ÷ aplicables; el tópico sin reglas aplicables no se muestra; entre PDF y Word gana la peor.
 - Panel del resultado: sección «Nota por tópico» con barras. Las versiones guardadas antes de este cambio no traen notas hasta generar una nueva.
 - Verificado: tsc, lint 0 errores, check:build, 1612 pruebas. No visto en pantalla.
+
+## 3-dic-2026 — Por qué baja cada tópico + «Explícame cómo mejorarlo»
+- Cada tópico bajo 100 % se abre y muestra las reglas que fallan (qué se encontró y cómo corregirlo), sin IA. Botón «Explícame cómo mejorarlo»: consejo corto de la IA local (acción `explain-topic` de `/api/ats`), que solo recibe las reglas (nunca el CV); se descarta si trae cifras que no están en ellas y, si Ollama no responde, sale el texto de las reglas.
+- Verificado: tsc, lint 0 errores, 1616 pruebas (la IA con un proveedor simulado). NO probado con Ollama real ni visto en pantalla. Las versiones guardadas antes no traen razones hasta generar una nueva.
