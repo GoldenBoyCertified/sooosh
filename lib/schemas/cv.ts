@@ -33,6 +33,8 @@ export const experienceSchema = z.object({
   startDate: partialDate,
   endDate: partialDate.optional(),
   bullets: z.array(text(400).min(1)).default([]),
+  /** Descripción de la empresa o del puesto (una línea bajo el cargo en el CV). Cada cargo trae la suya: en un grupo empresarial, la persona puede cambiar de empresa. */
+  description: text(1000).optional(),
   /** Identificador de la empresa en «Your resume» (los cargos con el mismo id son de la misma empresa y quedan seguidos). Solo para armar el formulario: el CV y el ATS no lo usan. */
   groupId: text(60).optional(),
 })

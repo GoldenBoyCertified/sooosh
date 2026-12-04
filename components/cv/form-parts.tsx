@@ -38,13 +38,13 @@ export function FieldShell({ label, error, htmlFor, children }: { label: string;
   )
 }
 
-export function TextField({ name, label, multiline, placeholder }: { name: Name; label: string; multiline?: boolean; placeholder?: string }) {
+export function TextField({ name, label, multiline, placeholder, rows = 4 }: { name: Name; label: string; multiline?: boolean; placeholder?: string; rows?: number }) {
   const { register, formState } = useFormContext<CVInput>()
   const error = errorMessage(formState.errors, name)
   return (
     <FieldShell label={label} error={error} htmlFor={name}>
       {multiline ? (
-        <Textarea id={name} rows={4} placeholder={placeholder} aria-invalid={!!error} {...register(name)} />
+        <Textarea id={name} rows={rows} placeholder={placeholder} aria-invalid={!!error} {...register(name)} />
       ) : (
         <Input id={name} placeholder={placeholder} aria-invalid={!!error} {...register(name)} />
       )}

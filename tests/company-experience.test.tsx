@@ -69,3 +69,22 @@ describe("filas plegables con movimiento", () => {
     expect(html).toContain("Empresa") // los campos siguen en el DOM (la tarjeta de avance puede llegar a ellos)
   })
 })
+
+describe("cada cargo con su propia empresa y descripción", () => {
+  it("el formulario trae empresa, ubicación y descripción en cada cargo", () => {
+    const grupo = withGroupIds(cvSchema.parse({ header: { fullName: "Ana" }, experience: [{ ...r("Itti Paraguay", "Senior", "2025", "Actual"), description: "Empresa de producto digital.", groupId: "g1" }, { ...r("Itti Colombia", "Semi", "2022", "2025"), groupId: "g1" }] }))
+    const html = renderToStaticMarkup(<Harness initial={grupo} />)
+    expect(html).toContain("Itti Paraguay · Itti Colombia") // la fila junta las empresas del grupo
+    expect(html.match(/name="experience\.\d\.company"/g)).toHaveLength(2) // cada cargo con su empresa
+    expect(html.match(/name="experience\.\d\.description"/g)).toHaveLength(2)
+    expect(html).toContain("Descripción de la empresa")
+  })
+  it("la descripción sale bajo el cargo en el CV y cada empresa se respeta (agrupados solo si el nombre es igual)", () => {
+    const cv = withGroupIds(cvSchema.parse({ header: { fullName: "Ana" }, experience: [{ ...r("Itti Paraguay", "Senior", "2025", "Actual"), description: "Empresa de producto digital." }, r("Itti Colombia", "Semi", "2022", "2025")] }))
+    const blocks = buildAtsDoc(cv, { groupRoles: true }).sections.find((s) => s.key === "experience")!.blocks
+    const heads = blocks.flatMap((b) => (b.kind === "entry" ? [b.head] : []))
+    expect(heads[0]).toContain("Itti Paraguay")
+    expect(heads[1]).toContain("Itti Colombia") // otro nombre: no se agrupa
+    expect(blocks[0].kind === "entry" && blocks[0].lines).toEqual(["Empresa de producto digital."])
+  })
+})

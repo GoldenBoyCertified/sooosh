@@ -9,11 +9,10 @@ import { Collapse } from "@/components/motion/collapse"
 import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty"
-import { Input } from "@/components/ui/input"
 import { desiredOrder, groupsOf, newGroupId, orderByStart, planMoves } from "@/lib/cv/company-groups"
 import type { CV } from "@/lib/schemas/cv"
 import { DateField } from "./date-field"
-import { errorMessage, FieldShell, StringList, TextField } from "./form-parts"
+import { errorMessage, StringList, TextField } from "./form-parts"
 import type { CVInput } from "./types"
 
 type Role = CV["experience"][number]
@@ -25,13 +24,13 @@ const move_ = (list: string[], from: number, to: number) => {
 }
 
 /**
- * Experiencia por EMPRESA, en FILAS PLEGABLES (Juan, 4-dic-2026): cada empresa es una fila corta (asa, nombre, cargos, cantidad) que se abre para editar; dentro, cada cargo es otra fila plegable (con un solo cargo se
- * muestra directo). Las filas cerradas son bajitas, así arrastrarlas funciona bien y solo se ve lo que se está editando. Los datos siguen siendo una lista de puestos, cada uno con su empresa, y los de una misma empresa
+ * Experiencia por GRUPO DE CARGOS, en FILAS PLEGABLES (Juan, 4-dic-2026): cada grupo es una fila corta (asa, empresa, cargos, cantidad) que se abre para editar; dentro, cada cargo es otra fila plegable (con un solo cargo se
+ * muestra directo). Las filas cerradas son bajitas, así arrastrarlas funciona bien y solo se ve lo que se está editando. Los datos siguen siendo una lista de puestos, cada uno con su PROPIA empresa, ubicación y descripción (en un grupo empresarial se puede pasar de una empresa a otra), y los de un mismo grupo
  * quedan SIEMPRE seguidos: así el ajuste «Cargos de una misma empresa» (Agrupados o Separados) de «Personalizar diseño» los respeta tal cual. Las empresas se ordenan arrastrando (asa ⋮⋮ o flechas ↑ ↓); los cargos
  * de cada empresa se acomodan del más reciente al más antiguo cuando una fecha queda decidida. La tarjeta de avance puede pedir abrir una fila (`resume-reveal`).
  */
 export function CompanyExperienceFields() {
-  const { control, setValue, getValues, clearErrors } = useFormContext<CVInput>()
+  const { control, getValues, clearErrors } = useFormContext<CVInput>()
   const { fields, append, insert, remove, move } = useFieldArray({ control, name: "experience" })
   const roles = (useWatch({ control, name: "experience" }) ?? []) as CV["experience"]
   const fieldIds = fields.map((f) => f.id)
@@ -81,8 +80,6 @@ export function CompanyExperienceFields() {
     applyOrder(desired)
   }
 
-  const setCompanyField = (indexes: number[], key: "company" | "location", value: string) => indexes.forEach((i) => setValue(`experience.${i}.${key}`, value, { shouldDirty: true }))
-
   function addCompany() {
     const id = newGroupId()
     append({ company: "", role: "", startDate: "", bullets: [], groupId: id } as never)
@@ -115,7 +112,6 @@ export function CompanyExperienceFields() {
                 open={open}
                 onToggle={toggle}
                 onMove={(to) => applyOrder(desiredOrder(fieldIds, groups, move_(groups.map((x) => x.id), gi, to)))}
-                onCompany={(key, v) => setCompanyField(g.indexes, key, v)}
                 onRemove={() => remove(g.indexes)}
                 onAddRole={() => {
                   insert(g.indexes[0], { company: first?.company ?? "", location: first?.location, groupId: g.id, role: "", startDate: "", bullets: [] } as never)
@@ -161,7 +157,7 @@ function Chevron() {
   return <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out group-data-panel-open/row:rotate-180" aria-hidden />
 }
 
-function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, onCompany, onRemove, onAddRole, onRemoveRole, onDate }: {
+function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, onRemove, onAddRole, onRemoveRole, onDate }: {
   groupId: string
   indexes: number[]
   roles: CV["experience"]
@@ -171,7 +167,6 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
   open: Set<string>
   onToggle: (key: string, on: boolean) => void
   onMove: (to: number) => void
-  onCompany: (key: "company" | "location", value: string) => void
   onRemove: () => void
   onAddRole: () => void
   onRemoveRole: (index: number) => void
@@ -180,8 +175,10 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
   const controls = useDragControls()
   const { formState } = useFormContext<CVInput>()
   const first = roles[indexes[0]]
-  const companyError = errorMessage(formState.errors, `experience.${indexes[0]}.company`)
-  const name = first?.company?.trim() || "Empresa sin nombre"
+  const companyError = indexes.some((i) => errorMessage(formState.errors, `experience.${i}.company`))
+  // Un grupo puede tener varias empresas (un grupo empresarial): el nombre de la fila las junta (sin repetir).
+  const names = [...new Set(indexes.map((i) => roles[i]?.company?.trim()).filter(Boolean))]
+  const name = names.length ? names.join(" · ") : "Empresa sin nombre"
   const titles = indexes.map((i) => roles[i]?.role?.trim()).filter(Boolean).join(" · ")
   return (
     <Reorder.Item as="div" value={groupId} dragListener={false} dragControls={controls} className="rounded-lg border bg-background">
@@ -213,16 +210,8 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
         </div>
         <Collapse open={open.has(groupId)}>
           <div className="flex flex-col gap-4 border-t p-3">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FieldShell label="Empresa" error={companyError} htmlFor={`company-${groupId}`}>
-                <Input id={`company-${groupId}`} value={first?.company ?? ""} aria-invalid={!!companyError} onChange={(e) => onCompany("company", e.target.value)} />
-              </FieldShell>
-              <FieldShell label="Ubicación" htmlFor={`company-location-${groupId}`}>
-                <Input id={`company-location-${groupId}`} value={first?.location ?? ""} onChange={(e) => onCompany("location", e.target.value)} />
-              </FieldShell>
-            </div>
             {indexes.length === 1 ? (
-              <RoleFields index={indexes[0]} label="Cargo" onDate={onDate} />
+              <RoleFields index={indexes[0]} onDate={onDate} />
             ) : (
               <div className="flex flex-col gap-2">
                 {indexes.map((i, k) => (
@@ -248,7 +237,10 @@ function RoleRow({ fieldId, index, number, role, open, onToggle, onRemove, onDat
     <Collapsible open={open.has(fieldId)} onOpenChange={(v) => onToggle(fieldId, v)} className="rounded-md border">
       <div className="flex items-center gap-1 pr-1">
         <CollapsibleTrigger className="group/row flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <span className={`min-w-0 flex-1 truncate text-sm ${hasError ? "text-destructive" : ""}`}>{role?.role?.trim() || `Cargo ${number} sin nombre`}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className={`truncate text-sm ${hasError ? "text-destructive" : ""}`}>{role?.role?.trim() || `Cargo ${number} sin nombre`}</span>
+            {role?.company?.trim() && <span className="truncate text-xs text-muted-foreground">{role.company.trim()}</span>}
+          </span>
           {range(role) && <span className="shrink-0 text-xs text-muted-foreground">{range(role)}</span>}
           <Chevron />
         </CollapsibleTrigger>
@@ -258,22 +250,27 @@ function RoleRow({ fieldId, index, number, role, open, onToggle, onRemove, onDat
       </div>
       <Collapse open={open.has(fieldId)}>
         <div className="flex flex-col gap-4 border-t p-3">
-          <RoleFields index={index} label="Cargo" onDate={onDate} />
+          <RoleFields index={index} onDate={onDate} />
         </div>
       </Collapse>
     </Collapsible>
   )
 }
 
-/** Los campos de un cargo: título, fechas (una sola fila) y logros. */
-function RoleFields({ index, label, onDate }: { index: number; label: string; onDate: () => void }) {
+/** Los campos de un cargo: título, empresa y ubicación, fechas (una sola fila), descripción y logros. Cada cargo trae su propia empresa. */
+function RoleFields({ index, onDate }: { index: number; onDate: () => void }) {
   return (
     <>
-      <TextField name={`experience.${index}.role`} label={label} />
+      <TextField name={`experience.${index}.role`} label="Cargo" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField name={`experience.${index}.company`} label="Empresa" />
+        <TextField name={`experience.${index}.location`} label="Ubicación" />
+      </div>
       <div className="grid grid-cols-2 gap-4">
         <DateField name={`experience.${index}.startDate`} label="Inicio" onCommit={onDate} />
         <DateField name={`experience.${index}.endDate`} label="Fin" allowCurrent onCommit={onDate} />
       </div>
+      <TextField name={`experience.${index}.description`} label="Descripción de la empresa" multiline rows={2} placeholder="Opcional: a qué se dedica la empresa o el área" />
       <StringList name={`experience.${index}.bullets`} label="Logros y responsabilidades" addLabel="Agregar logro" />
     </>
   )

@@ -72,7 +72,10 @@ function readExperience(items: unknown[]): CV["experience"] {
     const role = str(get(v, ["role", "position", "title", "cargo", "puesto", "jobtitle", "rol"]), 120)
     if (!company || !role) return []
     const dates = get(v, ["dates", "fechas", "periodo", "period"])
-    return [{ company, role, location: location(get(v, ["location", "ubicacion", "ciudad", "city"])), startDate: str(get(v, ["startdate", "start", "from", "desde", "inicio", "fechainicio", "begin"]), 40) ?? str(dates, 40) ?? "", endDate: str(get(v, ["enddate", "end", "to", "hasta", "fin", "fechafin", "until"]), 40), bullets: bulletsOf(v) }]
+    // Con viñetas escritas aparte, «description» es la descripción de la empresa; sin ellas, es lo que se leía como viñetas (JSON de otras herramientas).
+    const direct = strings(get(v, ["bullets", "highlights", "achievements", "logros", "responsibilities", "responsabilidades", "tasks", "tareas", "funciones", "accomplishments"]), 400)
+    const description = direct.length ? str(get(v, ["description", "descripcion", "summary", "detalle"]), 1000) : undefined
+    return [{ company, role, description, location: location(get(v, ["location", "ubicacion", "ciudad", "city"])), startDate: str(get(v, ["startdate", "start", "from", "desde", "inicio", "fechainicio", "begin"]), 40) ?? str(dates, 40) ?? "", endDate: str(get(v, ["enddate", "end", "to", "hasta", "fin", "fechafin", "until"]), 40), bullets: bulletsOf(v) }]
   })
 }
 function readEducation(items: unknown[]): CV["education"] {

@@ -68,6 +68,7 @@ export function ExperienceFields() {
             <DateField name={`experience.${i}.startDate`} label="Inicio" />
             <DateField name={`experience.${i}.endDate`} label="Fin" allowCurrent />
           </div>
+          <TextField name={`experience.${i}.description`} label="Descripción de la empresa" multiline />
           <StringList name={`experience.${i}.bullets`} label="Logros y responsabilidades" addLabel="Agregar bullet" />
         </>
       )}

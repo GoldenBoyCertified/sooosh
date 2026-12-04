@@ -229,7 +229,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       block: {
         kind: "entry" as const,
         head: withDate(`${title(e.role)} — ${clean([e.company, e.location]).join(", ")}`, range(e.startDate, e.endDate)),
-        lines: note ? [dashRanges(oneLine(note))] : [],
+        lines: e.description?.trim() ? [oneLine(e.description)] : note ? [dashRanges(oneLine(note))] : [],
         bullets: e.bullets.map(cleanBullet).filter(Boolean),
       } as AtsBlock,
     }
