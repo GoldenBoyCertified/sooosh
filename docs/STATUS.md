@@ -1999,3 +1999,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - «Llenar con tu CV» completa desde el CV subido (modal que muestra lo detectado; solo llena lo vacío). Botones «Llenar con tu CV» y «JSON» → un solo botón «Datos» con Llenar, Importar JSON y Exportar JSON.
 - Quien no había guardado nada parte de su CV validado de antes (una vez). Exportar mi cuenta incluye `perfilYourResume`.
 - Verificado: tsc, lint 0 errores, check:build, 1632 pruebas (guardado y lectura con base de pruebas). NO probado en pantalla ni con tu sesión real.
+
+## 3-dic-2026 — Varias descripciones del resumen (mismo patrón que los titulares)
+- `summaryGroups` (hasta 6), `summaryGroupNames`, `summaryActive`; `summary` es siempre la copia de la descripción en uso (PDF, Word y ATS no cambian). Nueva pieza compartida `GroupPicker` (selector con ✓ + menú «⋯» con Nuevo, Renombrar, Quitar), ahora también usada por los titulares. `mergeCv` completa también el grupo en uso (así formulario y CV coinciden).
+- Verificado: tsc, lint 0 errores, check:build, 1634 pruebas. NO visto en pantalla ni probado con clics.

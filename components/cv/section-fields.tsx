@@ -1,6 +1,7 @@
 "use client"
 
 import { EntryList, StringList, TagsField, TextField } from "./form-parts"
+import { SummaryGroupsField } from "./summary-groups-field"
 import { TaglineGroupsField } from "./tagline-groups-field"
 
 /**
@@ -32,7 +33,7 @@ export function HeaderFields() {
 }
 
 export function SummaryFields() {
-  return <TextField name="summary" label="Resumen profesional" multiline />
+  return <SummaryGroupsField />
 }
 
 export function ExperienceFields() {

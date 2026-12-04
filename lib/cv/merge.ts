@@ -13,7 +13,7 @@ export function mergeCv(current: CV, incoming: CV): CV {
   const urls = new Set(h.links.map((l) => l.url.trim().toLowerCase()))
   const links = [...h.links, ...ih.links.filter((l) => l.url.trim() && !urls.has(l.url.trim().toLowerCase()))]
   const list = <K extends "experience" | "education" | "skills" | "languages" | "projects" | "certifications" | "volunteering" | "awards" | "publications">(k: K): CV[K] => ((current[k] ?? []).length ? current[k] : (incoming[k] ?? []))
-  return {
+  const out: CV = {
     ...current,
     header: {
       // «Sin nombre» es el marcador que deja la lectura cuando no encontró el nombre: no cuenta como un nombre escrito.
@@ -30,6 +30,9 @@ export function mergeCv(current: CV, incoming: CV): CV {
       taglineGroupNames: h.taglineGroups?.some((g) => g.length) || (h.taglines ?? []).length ? h.taglineGroupNames : ih.taglineGroupNames,
     },
     summary: blank(current.summary) ? incoming.summary : current.summary,
+    summaryGroups: current.summaryGroups?.some((g) => g.trim()) ? current.summaryGroups : !blank(current.summary) ? current.summaryGroups : incoming.summaryGroups,
+    summaryActive: current.summaryGroups?.some((g) => g.trim()) || !blank(current.summary) ? current.summaryActive : incoming.summaryActive,
+    summaryGroupNames: current.summaryGroups?.some((g) => g.trim()) || !blank(current.summary) ? current.summaryGroupNames : incoming.summaryGroupNames,
     experience: list("experience"),
     education: list("education"),
     skills: list("skills"),
@@ -40,6 +43,19 @@ export function mergeCv(current: CV, incoming: CV): CV {
     awards: list("awards"),
     publications: list("publications"),
   }
+  // `taglines` y `summary` son la copia del grupo en uso: lo que se acaba de completar entra también en ese grupo, para que el formulario (que lee los grupos) y el CV (que lee la copia) coincidan.
+  const g = out.header.taglineGroups
+  if (g?.length) {
+    const a = Math.min(out.header.taglineActive ?? 0, g.length - 1)
+    out.header = { ...out.header, taglineActive: a, taglineGroups: g.map((x, i) => (i === a ? (out.header.taglines ?? []) : x)) }
+  }
+  const sg = out.summaryGroups
+  if (sg?.length) {
+    const a = Math.min(out.summaryActive ?? 0, sg.length - 1)
+    out.summaryActive = a
+    out.summaryGroups = sg.map((x, i) => (i === a ? (out.summary ?? "") : x))
+  }
+  return out
 }
 
 /** Qué secciones traerían datos nuevos (para avisar «Completamos N secciones»). */

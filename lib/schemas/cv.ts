@@ -99,6 +99,10 @@ export type SectionKey = (typeof SECTION_KEYS)[number]
 export const cvSchema = z.object({
   header: headerSchema,
   summary: text(1200).optional(),
+  /** Varias descripciones del resumen (hasta 6); `summary` siempre es una copia de la que está en uso (`summaryActive`). Mismo patrón que los grupos de titulares. */
+  summaryGroups: z.array(text(1200)).max(6).optional(),
+  summaryActive: z.number().int().min(0).max(5).optional(),
+  summaryGroupNames: z.array(text(40)).max(6).optional(),
   experience: z.array(experienceSchema).default([]),
   education: z.array(educationSchema).default([]),
   skills: z.array(skillGroupSchema).default([]),
