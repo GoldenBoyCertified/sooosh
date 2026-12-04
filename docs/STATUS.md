@@ -2032,3 +2032,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Los enlaces del CV (contacto, proyectos, publicaciones) se escriben sin «https://» y sin «/» final (`bareUrl` en `lib/ats/model.ts`); el verificador ATS-K4 compara con esa misma forma. El enlace del perfil se guarda tal como lo escribe la persona.
 - Filas de los menús: `py-1.25`→`py-1.75` (≈ 38 px de alto en lugar de 34 px) y `py-2`→`py-2.5` en el buscador de comandos.
 - Verificado: tsc, lint 0 errores, check:build, 1641 pruebas (un PDF real con enlaces «https://» cumple ATS-K4). NO visto en pantalla.
+
+## 4-dic-2026 — Ordenar los enlaces arrastrando
+- «Enlaces» en «Your resume»: cada enlace tiene un asa (⋮⋮) para arrastrar y cambiar el orden; con el teclado, ↑ ↓ en el asa lo mueven. Solo el asa inicia el arrastre, así los campos de texto siguen normales. Usa `Reorder` de `motion` (ya instalada, sin dependencias nuevas) y el `move` de react-hook-form (`EntryList` con `sortable`). El orden elegido es el orden de la línea de contacto del CV (probado).
+- Verificado: tsc, lint 0 errores, check:build, 1644 pruebas (asas, detección del movimiento y orden en el CV). NO probado arrastrando en el navegador (ni táctil).

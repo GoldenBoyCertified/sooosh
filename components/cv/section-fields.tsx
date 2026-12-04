@@ -28,7 +28,7 @@ export function ContactFields() {
       </div>
       <TextField name="header.location" label="Ubicación" />
       <h3 id="header-links" className="text-sm font-medium">Enlaces</h3>
-      <EntryList name="header.links" itemLabel="Enlace" addLabel="Agregar enlace" emptyEntry={{ label: "", url: "" }}>
+      <EntryList name="header.links" itemLabel="Enlace" addLabel="Agregar enlace" emptyEntry={{ label: "", url: "" }} sortable>
         {(i) => (
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField name={`header.links.${i}.label`} label="Etiqueta (LinkedIn, GitHub, Behance…)" />

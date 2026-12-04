@@ -9,7 +9,8 @@ import {
   type ArrayPath,
   type Path,
 } from "react-hook-form"
-import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
+import { ChevronDownIcon, GripVerticalIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
+import { Reorder, useDragControls } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -179,22 +180,70 @@ export function Section({
   )
 }
 
-/** Lista de entradas (experiencias, estudios…) con agregar y quitar. */
+/** Dada la lista de ids antes y después de arrastrar, qué entrada se movió y a dónde (o `null` si no cambió nada). */
+export function findMove(before: string[], after: string[]): { from: number; to: number } | null {
+  const to = after.findIndex((id, i) => id !== before[i])
+  if (to < 0) return null
+  const from = before.indexOf(after[to])
+  return from < 0 ? null : { from, to }
+}
+
+/**
+ * Una entrada que se puede ARRASTRAR para cambiar su orden (Juan, 4-dic-2026). Solo el asa (⋮⋮) inicia el arrastre, así los campos de texto siguen funcionando; con el teclado, las flechas ↑ ↓ en el asa
+ * mueven la entrada. Usa `Reorder` de `motion` (ya aprobada en el proyecto; con «reducir movimiento» se respeta) y el `move` de react-hook-form.
+ */
+function SortableEntry({ field, index, total, itemLabel, onRemove, onMove, children }: { field: { id: string }; index: number; total: number; itemLabel: string; onRemove: () => void; onMove: (to: number) => void; children: ReactNode }) {
+  const controls = useDragControls()
+  return (
+    <Reorder.Item as="div" value={field} dragListener={false} dragControls={controls} className="flex flex-col gap-3 rounded-lg border bg-background p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+          <button
+            type="button"
+            aria-label={`Mover ${itemLabel.toLowerCase()} ${index + 1} (arrastra o usa las flechas arriba y abajo)`}
+            className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing pointer-coarse:size-11"
+            onPointerDown={(e) => controls.start(e)}
+            onKeyDown={(e) => {
+              const to = e.key === "ArrowUp" ? index - 1 : e.key === "ArrowDown" ? index + 1 : -1
+              if (to < 0 || to >= total) return
+              e.preventDefault()
+              onMove(to)
+            }}
+          >
+            <GripVerticalIcon className="size-4" aria-hidden />
+          </button>
+          <span className="truncate">
+            {itemLabel} {index + 1}
+          </span>
+        </span>
+        <Button type="button" variant="ghost" onClick={onRemove} aria-label={`Quitar ${itemLabel.toLowerCase()} ${index + 1}`}>
+          <Trash2Icon data-icon="inline-start" /> Quitar
+        </Button>
+      </div>
+      {children}
+    </Reorder.Item>
+  )
+}
+
+/** Lista de entradas (experiencias, estudios…) con agregar y quitar; con `sortable`, también arrastrar para ordenar. */
 export function EntryList({
   name,
   itemLabel,
   addLabel,
   emptyEntry,
+  sortable = false,
   children,
 }: {
   name: ArrayPath<CVInput>
   itemLabel: string
   addLabel: string
   emptyEntry: unknown
+  /** las entradas se pueden mover (asa para arrastrar y flechas del teclado) */
+  sortable?: boolean
   children: (index: number) => ReactNode
 }) {
   const { control } = useFormContext<CVInput>()
-  const { fields, append, remove } = useFieldArray({ control, name })
+  const { fields, append, remove, move } = useFieldArray({ control, name })
   return (
     <>
       {fields.length === 0 && (
@@ -204,7 +253,26 @@ export function EntryList({
           </EmptyHeader>
         </Empty>
       )}
-      {fields.map((f, i) => (
+      {sortable && fields.length > 0 && (
+        <Reorder.Group
+          as="div"
+          axis="y"
+          values={fields}
+          className="flex flex-col gap-5"
+          onReorder={(next) => {
+            // Reorder entrega la lista ya ordenada: se busca la entrada movida y se aplica con `move` (conserva los datos y los errores de cada campo).
+            const m = findMove(fields.map((f) => f.id), next.map((f) => f.id))
+            if (m) move(m.from, m.to)
+          }}
+        >
+          {fields.map((f, i) => (
+            <SortableEntry key={f.id} field={f} index={i} total={fields.length} itemLabel={itemLabel} onRemove={() => remove(i)} onMove={(to) => move(i, to)}>
+              {children(i)}
+            </SortableEntry>
+          ))}
+        </Reorder.Group>
+      )}
+      {!sortable && fields.map((f, i) => (
         <div key={f.id} className="flex flex-col gap-3 rounded-lg border bg-background p-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">
