@@ -12,7 +12,8 @@ import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty"
 import { desiredOrder, groupsOf, newGroupId, orderByStart, planMoves } from "@/lib/cv/company-groups"
 import type { CV } from "@/lib/schemas/cv"
 import { DateField } from "./date-field"
-import { errorMessage, StringList, TextField } from "./form-parts"
+import { Textarea } from "@/components/ui/textarea"
+import { errorMessage, FieldShell, StringList, TextField } from "./form-parts"
 import type { CVInput } from "./types"
 
 type Role = CV["experience"][number]
@@ -30,7 +31,7 @@ const move_ = (list: string[], from: number, to: number) => {
  * de cada empresa se acomodan del más reciente al más antiguo cuando una fecha queda decidida. La tarjeta de avance puede pedir abrir una fila (`resume-reveal`).
  */
 export function CompanyExperienceFields() {
-  const { control, getValues, clearErrors } = useFormContext<CVInput>()
+  const { control, getValues, setValue, clearErrors } = useFormContext<CVInput>()
   const { fields, append, insert, remove, move } = useFieldArray({ control, name: "experience" })
   const roles = (useWatch({ control, name: "experience" }) ?? []) as CV["experience"]
   const fieldIds = fields.map((f) => f.id)
@@ -39,6 +40,9 @@ export function CompanyExperienceFields() {
   const [open, setOpen] = useState<Set<string>>(() => new Set(groups.length === 1 ? [groups[0].id] : []))
   const toggle = (key: string, on: boolean) => setOpen((s) => (on ? new Set(s).add(key) : new Set([...s].filter((k) => k !== key))))
   const pendingRole = useRef<number | null>(null)
+  // Grupos que muestran el campo de descripción (los que ya traen una siempre lo muestran) y el que acaba de pedirse (recibe el foco).
+  const [descOpen, setDescOpen] = useState<Set<string>>(() => new Set())
+  const [focusDesc, setFocusDesc] = useState<string | null>(null)
 
   // Un cargo recién agregado se abre solo (su id de campo existe hasta el siguiente pintado).
   useEffect(() => {
@@ -65,6 +69,8 @@ export function CompanyExperienceFields() {
     window.addEventListener("resume-reveal", onReveal)
     return () => window.removeEventListener("resume-reveal", onReveal)
   }, [fields, getValues])
+
+  const setGroupDescription = (indexes: number[], value: string) => indexes.forEach((i) => setValue(`experience.${i}.groupDescription`, value, { shouldDirty: true }))
 
   const applyOrder = (desired: string[]) => planMoves(fieldIds, desired).forEach((m) => move(m.from, m.to))
   const quiet = () => setTimeout(() => clearErrors("experience"), 0) // una fila nueva (vacía) no muestra errores hasta que se toque o se guarde
@@ -112,9 +118,20 @@ export function CompanyExperienceFields() {
                 open={open}
                 onToggle={toggle}
                 onMove={(to) => applyOrder(desiredOrder(fieldIds, groups, move_(groups.map((x) => x.id), gi, to)))}
+                descShown={descOpen.has(g.id) || !!first?.groupDescription?.trim()}
+                autoFocusDesc={focusDesc === g.id}
+                onDescription={(v) => {
+                  setGroupDescription(g.indexes, v)
+                  setDescOpen((s) => (s.has(g.id) ? s : new Set(s).add(g.id))) // borrar todo el texto no hace desaparecer el campo mientras se edita
+                }}
+                onAddDescription={() => {
+                  setDescOpen((s) => new Set(s).add(g.id))
+                  setFocusDesc(g.id)
+                  setOpen((s) => new Set(s).add(g.id))
+                }}
                 onRemove={() => remove(g.indexes)}
                 onAddRole={() => {
-                  insert(g.indexes[0], { company: first?.company ?? "", location: first?.location, groupId: g.id, role: "", startDate: "", bullets: [] } as never)
+                  insert(g.indexes[0], { company: first?.company ?? "", location: first?.location, groupId: g.id, groupDescription: first?.groupDescription, role: "", startDate: "", bullets: [] } as never)
                   pendingRole.current = g.indexes[0]
                   setOpen((s) => new Set(s).add(g.id))
                   quiet()
@@ -157,7 +174,7 @@ function Chevron() {
   return <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out group-data-panel-open/row:rotate-180" aria-hidden />
 }
 
-function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, onRemove, onAddRole, onRemoveRole, onDate }: {
+function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, descShown, autoFocusDesc, onDescription, onAddDescription, onRemove, onAddRole, onRemoveRole, onDate }: {
   groupId: string
   indexes: number[]
   roles: CV["experience"]
@@ -167,6 +184,10 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
   open: Set<string>
   onToggle: (key: string, on: boolean) => void
   onMove: (to: number) => void
+  descShown: boolean
+  autoFocusDesc: boolean
+  onDescription: (value: string) => void
+  onAddDescription: () => void
   onRemove: () => void
   onAddRole: () => void
   onRemoveRole: (index: number) => void
@@ -192,6 +213,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
                 {first?.location?.trim() && <span className="font-normal text-muted-foreground"> · {first.location.trim()}</span>}
               </span>
               {titles && <span className="truncate text-xs text-muted-foreground">{titles}</span>}
+              {first?.groupDescription?.trim() && <span className="truncate text-xs text-muted-foreground/70">{first.groupDescription.trim()}</span>}
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">{indexes.length} {indexes.length === 1 ? "cargo" : "cargos"}</span>
             <Chevron />
@@ -202,6 +224,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onAddRole}>Agregar cargo</DropdownMenuItem>
+              <DropdownMenuItem onClick={onAddDescription}>{first?.groupDescription?.trim() ? "Editar descripción" : "Agregar descripción"}</DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onClick={onRemove}>
                 Quitar empresa
               </DropdownMenuItem>
@@ -210,6 +233,18 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
         </div>
         <Collapse open={open.has(groupId)}>
           <div className="flex flex-col gap-4 border-t p-3">
+            {descShown && (
+              <FieldShell label="Descripción del grupo" htmlFor={`group-description-${groupId}`}>
+                <Textarea
+                  id={`group-description-${groupId}`}
+                  rows={2}
+                  autoFocus={autoFocusDesc}
+                  placeholder="Qué es la empresa que agrupa estos cargos o a qué se dedica"
+                  value={first?.groupDescription ?? ""}
+                  onChange={(e) => onDescription(e.target.value)}
+                />
+              </FieldShell>
+            )}
             {indexes.length === 1 ? (
               <RoleFields index={indexes[0]} onDate={onDate} />
             ) : (

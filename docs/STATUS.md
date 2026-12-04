@@ -2063,3 +2063,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 4-dic-2026 — Cada cargo con su propia empresa y descripción
 - Pedido de Juan: en un grupo empresarial una persona puede pasar de una empresa a otra del mismo grupo. Por eso la tarjeta de «Experiencia laboral» ya no edita una empresa común: cada CARGO trae su Empresa, Ubicación, Fechas, **Descripción de la empresa** (campo nuevo `description` por puesto; sale como una línea bajo el cargo en el PDF y el Word) y Logros. La fila del grupo junta los nombres de sus empresas («Itti Paraguay · Itti Colombia»); un cargo nuevo copia la empresa y la ubicación del primero (se pueden cambiar). El grupo (`groupId`) solo une cargos seguidos y los ordena; «Agrupados» del diseño sigue agrupando solo los cargos seguidos con el MISMO nombre de empresa. El importador de JSON lee `description` como descripción cuando el puesto trae logros aparte. El formulario de corrección del CV subido también trae el campo.
 - Verificado: tsc, lint 0 errores, check:build, 1660 pruebas. NO visto en pantalla.
+
+## 4-dic-2026 — Descripción del grupo de cargos
+- En el menú «⋯» de cada empresa/grupo: «Agregar descripción» (o «Editar descripción»), que abre la fila y muestra un campo «Descripción del grupo» arriba; esa descripción aparece como tercera línea (gris tenue) bajo el nombre y los títulos de los cargos en la fila cerrada. Se guarda igual en todos los cargos del grupo (`groupDescription`) y un cargo nuevo la hereda.
+- Pendiente de decidir con Juan: DÓNDE sale esa descripción en el CV (hoy solo vive en el perfil; no se imprime).
+- Verificado: tsc, lint 0 errores, check:build, 1662 pruebas. NO visto en pantalla.
