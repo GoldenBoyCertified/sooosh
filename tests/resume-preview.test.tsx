@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { FormProvider, useForm } from "react-hook-form"
 import { ResumePreviewButton } from "@/components/cv/resume-preview-button"
-import { completeness } from "@/lib/cv/completeness"
+import { completeness, hasMinimumProfile } from "@/lib/cv/completeness"
 import { cvJsonBlob } from "@/lib/cv/json-export"
 import { readCvJson } from "@/lib/cv/json-import"
 import { emptyCv } from "@/lib/cv/merge"
@@ -21,10 +21,15 @@ function Harness({ initial }: { initial: CV }) {
 }
 
 describe("vista previa y descarga de «Your resume»", () => {
-  it("el botón solo aparece con el perfil al 100 %", () => {
+  it("el botón aparece con lo mínimo (nombre y un cargo con su empresa) aunque falte el resto", () => {
     expect(renderToStaticMarkup(<Harness initial={emptyCv()} />)).not.toContain("Ver y descargar")
-    expect(completeness(SAMPLE_CV).percent).toBe(100) // el CV de ejemplo trae todo lo que pide la lista de pendientes
-    expect(renderToStaticMarkup(<Harness initial={SAMPLE_CV} />)).toContain("Ver y descargar")
+    const soloNombre = { ...emptyCv(), header: { ...emptyCv().header, fullName: "Ana" } }
+    expect(renderToStaticMarkup(<Harness initial={soloNombre} />)).not.toContain("Ver y descargar")
+    const minimo = { ...soloNombre, experience: [{ company: "Alfa", role: "Diseñadora", startDate: "", bullets: [] }] }
+    expect(hasMinimumProfile(minimo)).toBe(true)
+    expect(completeness(minimo).percent).toBeLessThan(100) // el perfil no está completo y aun así se puede ver
+    expect(renderToStaticMarkup(<Harness initial={minimo} />)).toContain("Ver y descargar")
+    expect(hasMinimumProfile({ ...soloNombre, experience: [{ company: "", role: "Diseñadora", startDate: "", bullets: [] }] })).toBe(false)
   })
   it("el JSON descargado se vuelve a importar igual", () => {
     const j = cvJsonBlob(SAMPLE_CV)

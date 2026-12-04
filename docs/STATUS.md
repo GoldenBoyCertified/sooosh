@@ -2086,3 +2086,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 4-dic-2026 — Encabezado de «Your resume» más simple
 - Dos elementos a la derecha: un botón «⋯» (Llenar con tu CV, Importar JSON, Exportar JSON; muestra un spinner mientras lee) y «Ver y descargar» (al 100 %). El estado del guardado va bajo el subtítulo, a la izquierda: «Guardado» (✓), «Guardando…», «Sin guardar», «Leyendo…» mientras se lee un CV o JSON, y «Sin guardar: revisa los campos» como enlace que valida, marca en rojo y lleva al primer campo con error abriendo su fila (`revealField`, compartido con la tarjeta de avance). Se quitó «Guardar cambios» (guarda solo).
 - Verificado: tsc, lint 0 errores, check:build, 1671 pruebas. NO visto en pantalla (revisar 375 px).
+
+## 4-dic-2026 — «Ver y descargar» con un mínimo
+- Ya no pide el 100 %: aparece cuando hay nombre y al menos un cargo con empresa y cargo (`hasMinimumProfile`). El CV sale con lo que hay; si el formulario tiene un campo obligatorio vacío, al pulsarlo avisa «Revisa los campos marcados en rojo antes de ver tu CV».
+- Verificado: tsc, lint 0 errores, check:build, 1671 pruebas. NO visto en pantalla.

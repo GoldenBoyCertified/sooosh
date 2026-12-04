@@ -59,3 +59,9 @@ export function nextMissing(missing: ChecklistItem[], lastId?: string): Checklis
   const i = lastId ? missing.findIndex((m) => m.id === lastId) : -1
   return missing[(i + 1) % missing.length]
 }
+
+/** Lo mínimo para ver y descargar el CV (Juan, 4-dic-2026): tu nombre y al menos un cargo con su empresa. Lo demás puede faltar: el CV sale con lo que hay. */
+export function hasMinimumProfile(cv: Partial<CV>): boolean {
+  const named = has(cv.header?.fullName)
+  return named && (cv.experience ?? []).some((e) => has(e?.company) && has(e?.role))
+}
