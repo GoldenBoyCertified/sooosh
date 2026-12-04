@@ -120,17 +120,11 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
             {stale && <p className="text-xs text-foreground">Cambiaste el diseño después de generar esta versión: el porcentaje es el del diseño anterior. Genera una nueva versión para recalcularlo y guardarla.</p>}
           </div>
           <CvFileCard file={{ name: picked.name, detail: picked.detail, ats: null }} onChange={onChangeFile} badge={validatedBadge} readOnly />
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={onGenerate}>
-              Generar nueva versión
+          {onReverify && (
+            <Button variant="ghost" className="self-start text-muted-foreground" onClick={onReverify}>
+              Verificar de nuevo
             </Button>
-            {onReverify && (
-              <Button variant="ghost" className="text-muted-foreground" onClick={onReverify}>
-                Verificar de nuevo
-              </Button>
-            )}
-            <DownloadButton format={format} label={picked.label} onFormatChange={onFormatChange} onDownload={() => void download()} downloading={downloading} />
-          </div>
+          )}
           <Separator />
           <section className="flex flex-col gap-2">
             <div className="flex flex-col gap-0.5">
@@ -156,6 +150,12 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
             </div>
             <DesignControls />
           </section>
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-border/40 p-4">
+          <Button variant="outline" onClick={onGenerate}>
+            Generar nueva versión
+          </Button>
+          <DownloadButton format={format} label={picked.label} onFormatChange={onFormatChange} onDownload={() => void download()} downloading={downloading} />
         </div>
       </div>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center gap-3">
