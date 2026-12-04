@@ -29,7 +29,7 @@ export function SummaryGroupsField() {
   return (
     <Field data-invalid={!!error}>
       <div className="flex items-center justify-between gap-2">
-        <FieldLabel htmlFor="summary-text">Resumen profesional</FieldLabel>
+        <FieldLabel htmlFor="summary">Resumen profesional</FieldLabel>
         <GroupPicker
           names={names}
           active={active}
@@ -42,7 +42,7 @@ export function SummaryGroupsField() {
           onRemove={() => commit(groups.filter((_, j) => j !== active), 0, names.filter((_, j) => j !== active))}
         />
       </div>
-      <Textarea id="summary-text" rows={4} aria-invalid={!!error} value={groups[active]} onChange={(e) => commit(groups.map((g, i) => (i === active ? e.target.value : g)), active)} />
+      <Textarea id="summary" rows={4} aria-invalid={!!error} value={groups[active]} onChange={(e) => commit(groups.map((g, i) => (i === active ? e.target.value : g)), active)} />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   )

@@ -8,12 +8,20 @@ import { TaglineGroupsField } from "./tagline-groups-field"
  * Campos de cada sección del CV, sin contenedor: los usan el formulario de corrección (`CvForm`, secciones plegables) y la vista «Your resume»
  * (título a la izquierda, campos a la derecha). Una sola definición, así un campo nuevo aparece en los dos sitios.
  */
-export function HeaderFields() {
+/** Nombre y título profesional. */
+export function PersonalFields() {
   return (
     <>
       <TextField name="header.fullName" label="Nombre completo" />
       <TextField name="header.headline" label="Título profesional" />
-      <TaglineGroupsField />
+    </>
+  )
+}
+
+/** Correo, teléfono, ubicación y enlaces. */
+export function ContactFields() {
+  return (
+    <>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="header.email" label="Email" />
         <TextField name="header.phone" label="Teléfono" />
@@ -28,6 +36,17 @@ export function HeaderFields() {
           </div>
         )}
       </EntryList>
+    </>
+  )
+}
+
+/** Todo el encabezado junto (el formulario de corrección lo muestra en una sola sección plegable); «Your resume» lo reparte en tres secciones. */
+export function HeaderFields() {
+  return (
+    <>
+      <PersonalFields />
+      <TaglineGroupsField />
+      <ContactFields />
     </>
   )
 }

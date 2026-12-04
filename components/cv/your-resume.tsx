@@ -21,8 +21,9 @@ import type { AccountResume } from "@/lib/profile/resume-shape"
 import { getSearchProfile } from "@/lib/profile/search-profile"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
 import { STORED_ID_RE } from "@/lib/uploads"
-import { AwardsFields, CertificationsFields, EducationFields, ExperienceFields, HeaderFields, LanguagesFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
+import { AwardsFields, CertificationsFields, EducationFields, ContactFields, ExperienceFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
+import { TaglineGroupsField } from "./tagline-groups-field"
 import { JsonImportDialog, type JsonPlan } from "./json-import-dialog"
 import { readCvJson, summarizeCv } from "@/lib/cv/json-import"
 import { ResumeProgress } from "./resume-progress"
@@ -234,8 +235,14 @@ export function ResumeForm() {
         {aiDown && <AiUnavailable className="mt-6" />}
 
         <SettingsSections>
-          <SettingsSection id="datos" title="Datos personales" description="Cómo te contactan las empresas. El nombre es lo único obligatorio.">
-            <HeaderFields />
+          <SettingsSection id="datos" title="Datos personales" description="Tu nombre y tu título profesional. El nombre es lo único obligatorio.">
+            <PersonalFields />
+          </SettingsSection>
+          <SettingsSection id="titulares" title="Titulares" description="Frases que complementan tu título. Puedes guardar varios grupos y elegir cuál usa tu CV.">
+            <TaglineGroupsField />
+          </SettingsSection>
+          <SettingsSection id="contacto" title="Contacto" description="Cómo te contactan las empresas.">
+            <ContactFields />
           </SettingsSection>
           <SettingsSection id="resumen" title="Resumen profesional" description="Dos o tres líneas con quién eres y qué haces mejor.">
             <SummaryFields />

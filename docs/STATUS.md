@@ -2003,3 +2003,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 3-dic-2026 — Varias descripciones del resumen (mismo patrón que los titulares)
 - `summaryGroups` (hasta 6), `summaryGroupNames`, `summaryActive`; `summary` es siempre la copia de la descripción en uso (PDF, Word y ATS no cambian). Nueva pieza compartida `GroupPicker` (selector con ✓ + menú «⋯» con Nuevo, Renombrar, Quitar), ahora también usada por los titulares. `mergeCv` completa también el grupo en uso (así formulario y CV coinciden).
 - Verificado: tsc, lint 0 errores, check:build, 1634 pruebas. NO visto en pantalla ni probado con clics.
+
+## 3-dic-2026 — «Titulares» como sección propia
+- «Your resume»: Datos personales (nombre y título profesional) → **Titulares** (sección nueva) → Contacto (correo, teléfono, ubicación, enlaces). El orden coincide con el de la tarjeta de avance. `HeaderFields` sigue juntando todo para el formulario de corrección. Los campos de titulares y resumen vuelven a usar los ids `header.taglines` y `summary`, a los que apunta «Continúa con…» (con los grupos habían quedado con otro id).
+- Verificado: tsc, lint 0 errores, check:build, 1634 pruebas. NO visto en pantalla.

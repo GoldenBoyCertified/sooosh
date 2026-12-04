@@ -31,7 +31,7 @@ export function TaglineGroupsField() {
   return (
     <Field>
       <div className="flex items-center justify-between gap-2">
-        <FieldLabel htmlFor="tagline-chips">Titulares</FieldLabel>
+        <FieldLabel htmlFor="header.taglines">Titulares</FieldLabel>
         <GroupPicker
           names={names}
           active={active}
@@ -45,7 +45,7 @@ export function TaglineGroupsField() {
         />
       </div>
       <ChipsInput
-        id="tagline-chips"
+        id="header.taglines"
         value={groups[active]}
         onChange={(v) => commit(groups.map((g, i) => (i === active ? v : g)), active)}
         max={8}
