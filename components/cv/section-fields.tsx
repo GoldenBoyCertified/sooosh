@@ -1,6 +1,7 @@
 "use client"
 
 import { EntryList, StringList, TagsField, TextField } from "./form-parts"
+import { DateField } from "./date-field"
 import { SummaryGroupsField } from "./summary-groups-field"
 import { TaglineGroupsField } from "./tagline-groups-field"
 
@@ -64,8 +65,8 @@ export function ExperienceFields() {
           <TextField name={`experience.${i}.company`} label="Empresa" />
           <TextField name={`experience.${i}.location`} label="Ubicación" />
           <div className="grid grid-cols-2 gap-4">
-            <TextField name={`experience.${i}.startDate`} label="Inicio" />
-            <TextField name={`experience.${i}.endDate`} label="Fin" />
+            <DateField name={`experience.${i}.startDate`} label="Inicio" />
+            <DateField name={`experience.${i}.endDate`} label="Fin" allowCurrent />
           </div>
           <StringList name={`experience.${i}.bullets`} label="Logros y responsabilidades" addLabel="Agregar bullet" />
         </>
@@ -83,8 +84,8 @@ export function EducationFields() {
           <TextField name={`education.${i}.degree`} label="Título" />
           <TextField name={`education.${i}.field`} label="Área" />
           <div className="grid grid-cols-2 gap-4">
-            <TextField name={`education.${i}.startDate`} label="Inicio" />
-            <TextField name={`education.${i}.endDate`} label="Fin" />
+            <DateField name={`education.${i}.startDate`} label="Inicio" precision="year" />
+            <DateField name={`education.${i}.endDate`} label="Fin" precision="year" />
           </div>
           <StringList name={`education.${i}.details`} label="Detalles" addLabel="Agregar detalle" />
         </>
@@ -143,7 +144,7 @@ export function CertificationsFields() {
           <TextField name={`certifications.${i}.name`} label="Nombre" />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField name={`certifications.${i}.issuer`} label="Entidad" />
-            <TextField name={`certifications.${i}.date`} label="Fecha" />
+            <DateField name={`certifications.${i}.date`} label="Fecha" />
           </div>
           <TextField name={`certifications.${i}.url`} label="Enlace de la credencial" />
         </>
@@ -160,8 +161,8 @@ export function VolunteeringFields() {
           <TextField name={`volunteering.${i}.organization`} label="Organización" />
           <TextField name={`volunteering.${i}.role`} label="Rol" />
           <div className="grid grid-cols-2 gap-4">
-            <TextField name={`volunteering.${i}.startDate`} label="Inicio" />
-            <TextField name={`volunteering.${i}.endDate`} label="Fin" />
+            <DateField name={`volunteering.${i}.startDate`} label="Inicio" />
+            <DateField name={`volunteering.${i}.endDate`} label="Fin" allowCurrent />
           </div>
           <StringList name={`volunteering.${i}.bullets`} label="Qué hiciste" addLabel="Agregar bullet" />
         </>
@@ -178,7 +179,7 @@ export function AwardsFields() {
           <TextField name={`awards.${i}.name`} label="Nombre" />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField name={`awards.${i}.issuer`} label="Entidad" />
-            <TextField name={`awards.${i}.date`} label="Fecha" />
+            <DateField name={`awards.${i}.date`} label="Fecha" />
           </div>
           <TextField name={`awards.${i}.description`} label="Descripción" multiline />
         </>
@@ -195,7 +196,7 @@ export function PublicationsFields() {
           <TextField name={`publications.${i}.title`} label="Título" />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField name={`publications.${i}.publisher`} label="Medio o evento" />
-            <TextField name={`publications.${i}.date`} label="Fecha" />
+            <DateField name={`publications.${i}.date`} label="Fecha" />
           </div>
           <TextField name={`publications.${i}.url`} label="Enlace" />
         </>

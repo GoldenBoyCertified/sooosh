@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 import { normalizeHeadline } from "@/lib/cv/headline"
+import { withGroupIds } from "@/lib/cv/company-groups"
 import { describeFill, emptyCv, mergeCv } from "@/lib/cv/merge"
 import { friendlyReadError, pickCvFile } from "@/lib/profile/cv-drop"
 import { useAiAvailable } from "@/lib/ai/use-ai-available"
@@ -21,8 +22,9 @@ import type { AccountResume } from "@/lib/profile/resume-shape"
 import { getSearchProfile } from "@/lib/profile/search-profile"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
 import { STORED_ID_RE } from "@/lib/uploads"
-import { AwardsFields, CertificationsFields, EducationFields, ContactFields, ExperienceFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
+import { AwardsFields, CertificationsFields, EducationFields, ContactFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
+import { CompanyExperienceFields } from "./company-experience-fields"
 import { ResumePreviewButton } from "./resume-preview-button"
 import { TaglineGroupsField } from "./tagline-groups-field"
 import { JsonImportDialog, type JsonPlan } from "./json-import-dialog"
@@ -56,13 +58,16 @@ export function YourResume() {
   return <ResumeForm />
 }
 
+/** Lo que se pone en el formulario: el titular separado y los puestos con su empresa identificada. */
+const prep = (cv: CV): CV => withGroupIds(normalizeHeadline(cv))
+
 export function ResumeForm() {
   // «Your resume» es un perfil APARTE (Juan, 3-dic-2026): lo que se guarda aquí no lo toca el CV que se sube. Quien aún no había guardado nada parte de su CV validado de antes, una sola vez.
   const [initial] = useState<CV>(() => {
     const mine = getResume()
-    if (mine) return normalizeHeadline(mine.cv)
+    if (mine) return prep(mine.cv)
     const p = getSearchProfile()
-    return p?.validatedAt ? normalizeHeadline(p.cv) : emptyCv()
+    return p?.validatedAt ? prep(p.cv) : emptyCv()
   })
   const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema), defaultValues: initial, mode: "onTouched" })
   const [reading, setReading] = useState<string | null>(null)
@@ -71,7 +76,7 @@ export function ResumeForm() {
   useEffect(() => {
     const onRemote = (e: Event) => {
       const r = (e as CustomEvent<AccountResume>).detail
-      if (!form.formState.isDirty) form.reset(normalizeHeadline(r.cv))
+      if (!form.formState.isDirty) form.reset(prep(r.cv))
     }
     window.addEventListener(RESUME_REMOTE_EVENT, onRemote)
     return () => window.removeEventListener(RESUME_REMOTE_EVENT, onRemote)
@@ -105,7 +110,7 @@ export function ResumeForm() {
 
   function confirmFill() {
     if (!pending) return
-    form.reset(pending.merged, { keepDefaultValues: true })
+    form.reset(prep(pending.merged), { keepDefaultValues: true })
     toast.success(`Completamos ${pending.fills.length} ${pending.fills.length === 1 ? "dato" : "datos"} con tu CV. Revisa y guarda.`)
     setPending(null)
   }
@@ -154,7 +159,7 @@ export function ResumeForm() {
     const r = readCvJson(text)
     if (r.ok) {
       const source = r.source === "nuestro" ? "Está en el formato de Sooosh." : r.source === "json-resume" ? "Lo leímos como JSON Resume." : "Reconocimos los campos por su nombre."
-      return setJsonPlan({ cv: normalizeHeadline(r.cv), lines: summarizeCv(r.cv), ignored: r.ignored, source })
+      return setJsonPlan({ cv: prep(r.cv), lines: summarizeCv(r.cv), ignored: r.ignored, source })
     }
     if (r.reason === "invalido") return void toast.error(r.message)
     if (aiDown) return void toast.info(`${r.message} ${AI_UNAVAILABLE.title}`)
@@ -162,7 +167,7 @@ export function ResumeForm() {
     try {
       const read = await uploadAndParseCv(new File([text], "cv.txt", { type: "text/plain" }), setReading)
       const cv = cvSchema.parse(read.cv)
-      setJsonPlan({ cv: normalizeHeadline(cv), lines: summarizeCv(cv), ignored: [], source: "No reconocimos los campos y lo leyó la IA local: revisa el resultado." })
+      setJsonPlan({ cv: prep(cv), lines: summarizeCv(cv), ignored: [], source: "No reconocimos los campos y lo leyó la IA local: revisa el resultado." })
     } catch (e) {
       toast.error(friendlyReadError((e as Error).message))
     } finally {
@@ -246,8 +251,8 @@ export function ResumeForm() {
           <SettingsSection id="resumen" title="Resumen profesional" description="Dos o tres líneas con quién eres y qué haces mejor.">
             <SummaryFields />
           </SettingsSection>
-          <SettingsSection id="experiencia" title="Experiencia laboral" description="Tus puestos, del más reciente al más antiguo, con logros medibles.">
-            <ExperienceFields />
+          <SettingsSection id="experiencia" title="Experiencia laboral" description="Tus empresas y los cargos de cada una, con logros medibles.">
+            <CompanyExperienceFields />
           </SettingsSection>
           <SettingsSection id="educacion" title="Educación" description="Estudios formales y su fecha.">
             <EducationFields />

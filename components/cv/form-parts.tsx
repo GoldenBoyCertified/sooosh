@@ -24,7 +24,7 @@ import type { CVInput } from "./types"
 
 type Name = Path<CVInput>
 
-function errorMessage(errors: object, name: string): string | undefined {
+export function errorMessage(errors: object, name: string): string | undefined {
   return (get(errors, name) as { message?: string } | undefined)?.message
 }
 
