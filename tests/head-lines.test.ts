@@ -43,4 +43,19 @@ describe("título profesional y titulares en líneas distintas", () => {
       expect(r.rules.find((x) => x.id === "ATS-K2")?.status, fmt).toBe("pass")
     }
   }, 90_000)
+
+  it("las habilidades van antes de la educación y la categoría de cada grupo va en negrita (el texto es el mismo)", () => {
+    const withSkills = cvSchema.parse({
+      header: { fullName: "Ana Pérez", email: "ana@mail.com" },
+      experience: [{ company: "Alfa", role: "Diseñadora", startDate: "2020", bullets: ["Hice algo."] }],
+      education: [{ institution: "UNAL", degree: "Diseño", details: [] }],
+      skills: [{ category: "Diseño", items: ["Figma", "Research"] }, { items: ["Inglés B2"] }],
+    })
+    const doc = buildAtsDoc(withSkills)
+    expect(doc.sections.map((s) => s.key)).toEqual(["experience", "skills", "education"])
+    const html = renderAtsHtml(doc, DEFAULT_DESIGN)
+    expect(html).toContain('<span class="lab">Diseño:</span> Figma, Research')
+    expect(html).toContain("<p>Inglés B2</p>") // sin categoría, sin negrita
+    expect(atsToText(doc)).toContain("Diseño: Figma, Research") // el texto no cambia
+  })
 })

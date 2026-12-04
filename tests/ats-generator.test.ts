@@ -104,7 +104,7 @@ describe("buildAtsDoc · estructura", () => {
   })
   it("secciones con encabezados estándar y en el orden de la plantilla", () => {
     const h = ATS_HEADINGS.es
-    const idx = [h.summary, h.experience, h.education, h.skills, h.languages, h.projects].map((t) => lines.indexOf(t))
+    const idx = [h.summary, h.experience, h.skills, h.education, h.languages, h.projects].map((t) => lines.indexOf(t))
     expect(idx.every((i) => i > 0)).toBe(true)
     expect([...idx].sort((a, b) => a - b)).toEqual(idx)
   })

@@ -261,3 +261,7 @@ LinkedIn guarda el «Titular» como una sola línea libre. Los CV de las persona
 - `taglines` = **titulares**: los trozos que siguen («Estrategia de Producto», «Design Systems», …), hasta 8, cada uno ≤ 80 caracteres.
 
 Reglas (`lib/cv/headline.ts`): solo se parte por `|`, `•` y `·`; la barra `/` no se parte («UX/UI Designer»); si un trozo pasa de 80 caracteres no es una lista y se deja entero; no se cambia ni una palabra, solo se reparte el texto original. Los documentos (ATS, PDF, Word, TXT, Markdown) y el análisis de palabras clave usan `fullHeadline()` (título | titulares), así no se pierde nada al separarlos. Un CV guardado con todo en `headline` se reparte al abrirlo en «Your resume» (`normalizeHeadline`) y «Llenar con tu CV» llena los titulares solo si están vacíos.
+
+## 14. Orden de secciones y habilidades (4-dic-2026)
+- **Orden de la plantilla:** Resumen → Experiencia → **Habilidades** → Educación → Certificaciones → Idiomas → Proyectos → Voluntariado → Premios → Publicaciones. Las habilidades suben antes de la educación (decisión de Juan) para que queden en las primeras páginas; para el ATS no importa: ATS-S5 da el mismo rango a educación, habilidades y certificaciones.
+- **Categorías de habilidades en negrita** («**Diseño:** Figma, Research»): solo el estilo; el texto extraído no cambia y la negrita comparte línea con la lista, así que no se confunde con un título de sección.

@@ -4,8 +4,8 @@
 export type AtsLang = "es" | "en"
 export type AtsSectionKey = "summary" | "experience" | "education" | "certifications" | "skills" | "languages" | "projects" | "volunteering" | "awards" | "publications"
 
-/** Orden fijo de la plantilla (regla ATS-S5). */
-export const ATS_ORDER: readonly AtsSectionKey[] = ["summary", "experience", "education", "certifications", "skills", "languages", "projects", "volunteering", "awards", "publications"]
+/** Orden fijo de la plantilla (regla ATS-S5). Desde el 4-dic-2026 las habilidades van ANTES de la educación (Juan): quedan en las primeras páginas; para el ATS el orden entre educación, habilidades y certificaciones es indiferente (mismo rango en ATS-S5). */
+export const ATS_ORDER: readonly AtsSectionKey[] = ["summary", "experience", "skills", "education", "certifications", "languages", "projects", "volunteering", "awards", "publications"]
 
 export const ATS_HEADINGS: Record<AtsLang, Record<AtsSectionKey, string>> = {
   es: { summary: "Resumen profesional", experience: "Experiencia laboral", education: "Educación", certifications: "Certificaciones", skills: "Habilidades", languages: "Idiomas", projects: "Proyectos", volunteering: "Voluntariado", awards: "Premios y reconocimientos", publications: "Publicaciones" },

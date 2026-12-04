@@ -286,7 +286,7 @@ describe("lector de archivos", () => {
     expect(ex).toMatchObject({ format: "pdf", pages: 1, fonts: ["timesnewroman"], bodySize: 10.99, imageCount: 0, oddAnnotations: 0 })
     expect(ex.margins!.left).toBeCloseTo(2, 1)
     expect(ex.lines[0]).toMatchObject({ text: "Ana Zapata Núñez", size: 16.5 })
-    expect(ex.lines.filter((l) => l.heading).map((l) => l.text)).toEqual(["Resumen profesional", "Experiencia laboral", "Educación", "Habilidades", "Idiomas"])
+    expect(ex.lines.filter((l) => l.heading).map((l) => l.text)).toEqual(["Resumen profesional", "Experiencia laboral", "Habilidades", "Educación", "Idiomas"])
   }, 60_000)
 })
 

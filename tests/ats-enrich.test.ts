@@ -97,7 +97,7 @@ describe("documento ATS con la lectura profunda", () => {
     const text = atsToText(doc)
     expect(text).toContain("• Reducción del 30% en el tiempo de los reportes semanales con Excel y SQL.")
     expect(text).toContain("Empresa de software de gestión con clientes en Perú.")
-    expect(doc.sections.map((s) => s.key)).toEqual(["experience", "education", "certifications", "skills", "volunteering"])
+    expect(doc.sections.map((s) => s.key)).toEqual(["experience", "skills", "education", "certifications", "volunteering"])
     expect(doc.warnings.map((w) => w.code)).toContain("extras-used")
   })
   it("no pisa viñetas que el análisis general ya trajo", () => {

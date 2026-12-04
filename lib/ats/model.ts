@@ -12,7 +12,7 @@ import { detectLang, type LangDetection } from "./lang"
  * añade son los textos fijos de `ATS_HEADINGS`/`ATS_LABELS`. Ver docs/CONOCIMIENTO-ATS.md (§3 reglas, §5 plantilla).
  */
 /** `indent`: el bloque va sangrado bajo el nombre de la empresa (cargos de una misma empresa agrupados). */
-export type AtsBlock = { kind: "entry"; head: string; /** las fechas del puesto en su propia línea, ARRIBA del cargo y la empresa (diseño «Fechas arriba»); entonces `head` va sin fechas */ dateLine?: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
+export type AtsBlock = { kind: "entry"; head: string; /** las fechas del puesto en su propia línea, ARRIBA del cargo y la empresa (diseño «Fechas arriba»); entonces `head` va sin fechas */ dateLine?: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string; /** el inicio del texto que va en negrita (p. ej. «Diseño:» en una línea de habilidades); debe ser el comienzo de `text` */ boldPrefix?: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
 export type AtsSection = { key: AtsSectionKey; title: string; blocks: AtsBlock[] }
 
 /** Los ajustes que la persona puede aceptar o rechazar (lib/ats/adjustments.ts). `skip` en `buildAtsDoc` deja ese ajuste sin aplicar: con todos saltados sale el contenido tal como venía. */
@@ -309,7 +309,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     skills: cv.skills
       .map((g) => ({ category: g.category ? oneLine(g.category) : "", items: dd(clean(g.items)) }))
       .filter((g) => g.items.length)
-      .map((g) => ({ kind: "para" as const, text: `${g.category ? `${g.category}: ` : ""}${g.items.join(", ")}` })),
+      .map((g) => ({ kind: "para" as const, text: `${g.category ? `${g.category}: ` : ""}${g.items.join(", ")}`, ...(g.category ? { boldPrefix: `${g.category}:` } : {}) })),
     languages: cv.languages.length ? [{ kind: "para", text: cv.languages.map((l) => clean([l.name, l.level && `(${oneLine(l.level)})`]).join(" ")).join(", ") }] : [],
     projects: cv.projects.map((p) => ({
       kind: "entry" as const,

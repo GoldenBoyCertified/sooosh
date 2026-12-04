@@ -2102,4 +2102,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 
 ## 4-dic-2026 — Contador de palabras en el resumen
 - Bajo el campo del resumen profesional, a la derecha: «N palabras · M caracteres» (`components/cv/word-count.tsx`, asociado al campo con `aria-describedby`, sin anunciar cada tecla). Cuenta la descripción que está en uso.
-- Verificado: tsc, lint 0 errores, check:build, 1676 pruebas. NO visto en pantalla.
+- Verificado: tsc, lint 0 errores, check:build, 1677 pruebas. NO visto en pantalla.
+
+## 4-dic-2026 — Habilidades antes de la educación y categorías en negrita
+- Orden de la plantilla del CV: Resumen, Experiencia, **Habilidades**, Educación, Certificaciones, Idiomas, Proyectos… (`ATS_ORDER`); ATS-S5 lo acepta (mismo rango). En cada línea de habilidades con categoría, solo «Categoría:» va en negrita (mismo peso que los títulos de la plantilla; en el Word, una ejecución en negrita); el texto no cambia. Decidido con Juan tras revisar las fuentes (no hay estudio que pruebe que la posición suba las llamadas: es una decisión de lectura).
+- Las versiones ATS guardadas antes conservan su orden hasta generar una nueva.
+- Verificado: tsc, lint 0 errores, check:build, 1678 pruebas. NO visto en pantalla.

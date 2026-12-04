@@ -24,6 +24,7 @@ h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: ${tw}
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
 p.gap { margin-bottom: ${Math.round(m.bodyPt * 0.8 * 10) / 10}pt; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
+.lab { font-weight: ${tw}; }
 .head.when { margin-bottom: 0; }
 .head.sub { margin-top: 0; }
 .bullet { padding-left: ${d.bulletIndent === "flush" ? "3.5mm" : "5mm"}; text-indent: -3.5mm; }
@@ -65,7 +66,7 @@ export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): 
       if (isRole && !open) out += '<div class="roles">'
       if (!isRole && open) out += "</div>"
       open = isRole
-      out += b.kind === "para" ? `<p${b.gap ? ' class="gap"' : ""}>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b)
+      out += b.kind === "para" ? `<p${b.gap ? ' class="gap"' : ""}>${b.boldPrefix && b.text.startsWith(b.boldPrefix) ? `<span class="lab">${esc(b.boldPrefix)}</span>${esc(b.text.slice(b.boldPrefix.length))}` : esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b)
     }
     return out + (open ? "</div>" : "")
   }
