@@ -2091,6 +2091,6 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Ya no pide el 100 %: aparece cuando hay nombre y al menos un cargo con empresa y cargo (`hasMinimumProfile`). El CV sale con lo que hay; si el formulario tiene un campo obligatorio vacío, al pulsarlo avisa «Revisa los campos marcados en rojo antes de ver tu CV».
 - Verificado: tsc, lint 0 errores, check:build, 1671 pruebas. NO visto en pantalla.
 
-## 4-dic-2026 — Orden del encabezado: nombre, contacto, título, titulares
-- Decidido con Juan tras revisar las fuentes (el contacto va en el cuerpo, en la primera página; ninguna dice dónde van el título o los titulares; contacto al final de la hoja: sin respaldo): el encabezado del PDF, el Word y el texto de verificación es nombre → línea de contacto → título profesional → titulares. ATS-K1 y ATS-K2 cumplen (el contacto queda en la línea 2); la revisión de abreviaturas del título mira ahora hasta la línea 5 tras el nombre.
+## 4-dic-2026 — El encabezado vuelve a nombre, título, titulares y contacto
+- Juan prefirió el orden anterior (nombre → título profesional → titulares → contacto): se revirtió el cambio `f597008`. Queda pendiente decidir el separador de la línea de contacto (hoy « | »; Juan propuso comas; ATS-K2 exige «|» y la ciudad ya trae una coma, «Bogotá, CO»).
 - Verificado: tsc, lint 0 errores, check:build, 1671 pruebas. NO visto en pantalla.

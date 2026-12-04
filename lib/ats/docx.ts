@@ -18,8 +18,8 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
   const run = (text: string, o: { bold?: boolean; size?: number } = {}) => new TextRun({ text, bold: o.bold, size: o.size ?? BODY, font: FONT, color: "000000" })
   const body: Paragraph[] = [
     new Paragraph({ spacing: { after: 120 }, alignment: HEAD_ALIGN, children: [run(doc.name, { bold: true, size: NAME })] }),
-    ...(doc.contact ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.contact)] })] : []),
     ...headLines(doc).map((l) => new Paragraph({ alignment: HEAD_ALIGN, children: [run(l)] })),
+    ...(doc.contact ? [new Paragraph({ alignment: HEAD_ALIGN, children: [run(doc.contact)] })] : []),
   ]
   for (const s of doc.sections) {
     body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, alignment: HEAD_ALIGN, children: [run(s.title, { bold: true, size: HEAD })] }))
