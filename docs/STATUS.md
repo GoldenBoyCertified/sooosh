@@ -2051,3 +2051,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Cada empresa es una FILA corta (asa ⋮⋮, nombre · ubicación, títulos de sus cargos, «N cargos», chevron, menú ⋯ con «Agregar cargo» y «Quitar empresa») que se abre para editar; con 2 o más cargos, cada cargo es otra fila plegable (con uno solo se muestra directo). Las filas cerradas son bajas, así arrastrar funciona bien. Una sola empresa parte abierta; las nuevas (empresa o cargo) se abren solas. La tarjeta de avance abre la fila donde está el campo pendiente (evento `resume-reveal`).
 - Errores del formulario en español («Este campo es obligatorio.», «Máximo N caracteres.») para todo el formulario (`lib/cv/form-errors.ts`) y una fila recién agregada no muestra errores hasta que se toque o se guarde. Los logros crecen solos y «Agregar logro» es un botón discreto.
 - Verificado: tsc, lint 0 errores, check:build, 1661 pruebas. NO probado en el navegador (abrir/cerrar filas, arrastrar, la tarjeta de avance abriendo filas).
+
+## 4-dic-2026 — Se quitan las hojas de la tarjeta de avance
+- Pedido de Juan: la tarjeta «Completa tu perfil» de «Your resume» vuelve a su versión anterior, sin las hojas animadas. Se eliminó también `components/ai/page-stack.tsx` (ya no lo usa nada).
+- Verificado: tsc, lint 0 errores, check:build, 1657 pruebas. NO visto en pantalla.
