@@ -14,3 +14,14 @@ describe("guardado automático de Your resume", () => {
     expect(AUTOSAVE_MS).toBeGreaterThanOrEqual(1000)
   })
 })
+
+import { firstErrorPath } from "@/components/cv/reveal-field"
+
+describe("ir al primer error", () => {
+  it("encuentra la ruta del primer campo con error, en el orden del formulario", () => {
+    const errors = { header: { fullName: { type: "too_small", message: "x" } }, experience: [{ role: { type: "too_small", message: "y" } }] }
+    expect(firstErrorPath(errors)).toBe("header.fullName")
+    expect(firstErrorPath({ experience: [undefined, { company: { type: "t", message: "m" } }] })).toBe("experience.1.company")
+    expect(firstErrorPath({})).toBeNull()
+  })
+})

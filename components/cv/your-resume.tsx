@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
+import { useReducedMotion } from "motion/react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { BracesIcon, CheckIcon, ChevronDownIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
@@ -26,6 +27,7 @@ import { STORED_ID_RE } from "@/lib/uploads"
 import { AwardsFields, CertificationsFields, EducationFields, ContactFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
 import { CompanyExperienceFields } from "./company-experience-fields"
+import { firstErrorPath, revealField } from "./reveal-field"
 import { useResumeAutosave, type SaveStatus } from "./use-resume-autosave"
 import { ResumePreviewButton } from "./resume-preview-button"
 import { TaglineGroupsField } from "./tagline-groups-field"
@@ -74,6 +76,7 @@ export function ResumeForm() {
   const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema, { error: spanishFormError }), defaultValues: initial, mode: "onTouched" })
   const [reading, setReading] = useState<string | null>(null)
   const { status, markSaved } = useResumeAutosave(form, !!getResume())
+  const reduceMotion = useReducedMotion()
 
   // Si la cuenta trae un perfil más reciente mientras el formulario está abierto y no hay cambios sin guardar, se muestra.
   useEffect(() => {
@@ -90,7 +93,6 @@ export function ResumeForm() {
   const input = useRef<HTMLInputElement>(null)
   const jsonInput = useRef<HTMLInputElement>(null)
   const [jsonPlan, setJsonPlan] = useState<(JsonPlan & { cv: CV }) | null>(null)
-  const { isSubmitting } = form.formState
 
   const lists = useWatch({ control: form.control, name: ["certifications", "volunteering", "awards", "publications"] })
   const visible = OPTIONAL.filter((o, i) => (lists[i]?.length ?? 0) > 0 || added.includes(o.key))
@@ -185,6 +187,21 @@ export function ResumeForm() {
     setJsonPlan(null)
   }
 
+  /** «Sin guardar: revisa los campos»: valida todo, marca en rojo lo que falta y lleva al primero (abriendo su fila si está plegada). Si todo está bien, guarda ya. */
+  async function reviewFields() {
+    await form.handleSubmit(
+      (cv) => {
+        if (saveResume(cv)) markSaved()
+        else toast.error("No pudimos guardar tu perfil en este navegador.")
+      },
+      (errors) => {
+        const path = firstErrorPath(errors)
+        if (path) revealField(path, !!reduceMotion)
+        toast.error("Revisa los campos marcados en rojo.")
+      },
+    )()
+  }
+
   function exportJson() {
     const { blob, name } = cvJsonBlob(form.getValues())
     saveBlob(blob, name)
@@ -201,29 +218,20 @@ export function ResumeForm() {
         id={FORM_ID}
         noValidate
         className="pb-28"
-        onSubmit={form.handleSubmit(
-          (cv) => {
-            if (!saveResume(cv)) return void toast.error("No pudimos guardar tu perfil en este navegador.")
-            form.reset(cv)
-            markSaved()
-            toast.success("Guardamos tu perfil.")
-          },
-          () => toast.error("Revisa los campos marcados en rojo."),
-        )}
+        onSubmit={(e) => (e.preventDefault(), void reviewFields())}
       >
         <input ref={jsonInput} type="file" className="sr-only" tabIndex={-1} aria-hidden accept=".json,application/json" onChange={(e) => (void onJson(e.target.files), (e.target.value = ""))} />
         <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-hidden accept={ACCEPT_ATTR} onChange={(e) => (void onFile(e.target.files), (e.target.value = ""))} />
         <div className="flex flex-col gap-4 border-b border-foreground/10 pt-2 pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-base font-medium">Your resume</h1>
             <p className="text-xs text-muted-foreground">Tu perfil profesional, aparte del CV que subes.</p>
+            <SaveState status={status} reading={reading} onReview={() => void reviewFields()} />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button type="button" variant="secondary" disabled={!!reading} />}>
-                {reading ? <Spinner /> : <BracesIcon data-icon="inline-start" aria-hidden />}
-                {reading ?? "Datos"}
-                <ChevronDownIcon data-icon="inline-end" aria-hidden />
+              <DropdownMenuTrigger render={<Button type="button" variant="outline" size="icon" disabled={!!reading} aria-label="Más acciones del perfil" />}>
+                {reading ? <Spinner /> : <EllipsisIcon />}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => void fill()}>
@@ -233,12 +241,7 @@ export function ResumeForm() {
                 <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <SaveState status={status} />
             <ResumePreviewButton />
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <Spinner />}
-              Guardar cambios
-            </Button>
           </div>
         </div>
         {aiDown && <AiUnavailable className="mt-6" />}
@@ -306,14 +309,27 @@ export function ResumeForm() {
   )
 }
 
-const SAVE_TEXT: Record<SaveStatus, string> = { idle: "", saved: "Guardado", pending: "Sin guardar", saving: "Guardando…", invalid: "Sin guardar: revisa los campos" }
+const SAVE_TEXT: Record<Exclude<SaveStatus, "invalid">, string> = { idle: "", saved: "Guardado", pending: "Sin guardar", saving: "Guardando…" }
 
-/** Estado del guardado automático, discreto y leído por los lectores de pantalla. */
-function SaveState({ status }: { status: SaveStatus }) {
+/** Estado del guardado automático, discreto y leído por los lectores de pantalla. Con un campo obligatorio sin llenar es un enlace que lleva al primero. Mientras se lee un CV o un JSON, dice qué está pasando. */
+function SaveState({ status, reading, onReview }: { status: SaveStatus; reading: string | null; onReview: () => void }) {
   return (
     <span role="status" aria-live="polite" className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-      {status === "saved" && <CheckIcon className="size-3.5 shrink-0" aria-hidden />}
-      <span className="truncate">{SAVE_TEXT[status]}</span>
+      {reading ? (
+        <>
+          <Spinner className="size-3.5" />
+          <span className="truncate">{reading}</span>
+        </>
+      ) : status === "invalid" ? (
+        <Button type="button" variant="link" size="xs" className="h-auto min-h-0 p-0 text-xs text-destructive" onClick={onReview}>
+          Sin guardar: revisa los campos
+        </Button>
+      ) : (
+        <>
+          {status === "saved" && <CheckIcon className="size-3.5 shrink-0" aria-hidden />}
+          <span className="truncate">{SAVE_TEXT[status]}</span>
+        </>
+      )}
     </span>
   )
 }

@@ -12,7 +12,7 @@ describe("Your resume", () => {
     // Lo opcional no aparece hasta que la persona lo agrega o trae datos.
     for (const t of ["Certificaciones y cursos", "Voluntariado", "Premios y reconocimientos", "Publicaciones y charlas"]) expect(html, t).not.toContain(`>${t}<`)
     expect(html).toContain("Agregar sección")
-    expect(html).toContain("Datos") // un solo botón con «Llenar con tu CV», «Importar JSON» y «Exportar JSON» dentro
+    expect(html).toContain("Más acciones del perfil") // un solo botón «⋯» con «Llenar con tu CV», «Importar JSON» y «Exportar JSON» dentro
     // Divisor bajo el encabezado (el mismo que separa las secciones).
     expect(html).toContain("border-b border-foreground/10 pt-2 pb-6")
     // Título profesional y titulares son dos campos; los titulares son etiquetas (campo + botón «+»), no texto con comas.
@@ -32,8 +32,8 @@ describe("Your resume", () => {
     expect(html).toContain("bottom-4")
     // Ancho fijo: la tarjeta no cambia de tamaño según el contenido; y el botón es un enlace con chevron, no un botón grande.
     expect(html).toContain("sm:w-56")
-    // Sin botones que no hagan nada: no hay «Cancelar» y «Guardar cambios» siempre está disponible.
+    // Sin botones que no hagan nada: no hay «Cancelar» ni «Guardar cambios» (guarda solo; el estado lleva a lo que falta).
     expect(html).not.toContain("Cancelar")
-    expect(html).toContain("Guardar cambios")
+    expect(html).not.toContain("Guardar cambios")
   })
 })

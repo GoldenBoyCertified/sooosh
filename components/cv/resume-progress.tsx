@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { useReducedMotion } from "motion/react"
 import { useWatch } from "react-hook-form"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
@@ -10,9 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { completeness, nextMissing } from "@/lib/cv/completeness"
+import { revealField } from "./reveal-field"
 import type { CV } from "@/lib/schemas/cv"
-
-const FOCUSABLE = "input:not([type=hidden]), textarea, select, button"
 
 /**
  * Tarjeta de avance de «Your resume» (esquina inferior derecha, fija): cuánto del perfil está lleno, qué falta y un botón que LLEVA a la siguiente cosa
@@ -26,33 +25,13 @@ export function ResumeProgress() {
   const reduce = useReducedMotion()
   const { done, total, percent, missing } = completeness(cv)
   const [lastId, setLastId] = useState<string | undefined>(undefined)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const next = nextMissing(missing, lastId)
 
   function go() {
     const item = nextMissing(missing, lastId)
     if (!item) return
     setLastId(item.id)
-    // Si el campo está en una fila plegada (empresas y cargos), se le pide que se abra antes de ir hasta él.
-    const folded = !!document.getElementById(item.target)?.closest("[inert]")
-    window.dispatchEvent(new CustomEvent("resume-reveal", { detail: { target: item.target } }))
-    clearTimeout(timer.current)
-    timer.current = setTimeout(
-      () => {
-        const el = document.getElementById(item.target)
-        if (!el) return
-        el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
-        // Se enfoca al terminar el desplazamiento (sin `preventScroll` el navegador daría un salto brusco a mitad del movimiento).
-        timer.current = setTimeout(
-          () => {
-            const target = el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE)
-            target?.focus({ preventScroll: true })
-          },
-          reduce ? 0 : 450,
-        )
-      },
-      folded ? 450 : 50, // una fila plegada tarda ~0,4 s en abrirse: se espera a que termine para ir hasta el campo
-    )
+    revealField(item.target, !!reduce)
   }
 
   const complete = missing.length === 0
