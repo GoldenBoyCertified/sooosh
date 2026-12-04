@@ -234,6 +234,8 @@ export const profiles = pgTable("profiles", {
   alertsSeeded: boolean("alerts_seeded").notNull().default(false),
   /** diseño de los CV (migración 0033): `{ design, paperAuto }`; nunca datos del CV */
   cvDesign: jsonb("cv_design"),
+  /** el perfil de «Your resume» (CV editable y su fecha de guardado): migración 0034 */
+  resume: jsonb("resume"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 })

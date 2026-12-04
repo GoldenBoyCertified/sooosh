@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, useState, useSyncExternalStore, type ComponentType } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { BracesIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { BracesIcon, ChevronDownIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
@@ -16,7 +16,9 @@ import { friendlyReadError, pickCvFile } from "@/lib/profile/cv-drop"
 import { useAiAvailable } from "@/lib/ai/use-ai-available"
 import { AI_UNAVAILABLE, AiUnavailable } from "@/components/cv/ai-unavailable"
 import { parseStoredCv, uploadAndParseCv } from "@/lib/profile/parse-client"
-import { getSearchProfile, saveProfileCv } from "@/lib/profile/search-profile"
+import { getResume, RESUME_REMOTE_EVENT, saveResume } from "@/lib/profile/resume-store"
+import type { AccountResume } from "@/lib/profile/resume-shape"
+import { getSearchProfile } from "@/lib/profile/search-profile"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
 import { STORED_ID_RE } from "@/lib/uploads"
 import { AwardsFields, CertificationsFields, EducationFields, ExperienceFields, HeaderFields, LanguagesFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
@@ -41,7 +43,7 @@ const OPTIONAL: { key: OptionalKey; title: string; description: string; Fields: 
 
 /**
  * «Your resume»: el perfil profesional editable. Mismo patrón que Ajustes (título y descripción a la izquierda, campos a la derecha, un divisor por sección).
- * Se llena a mano o con «Llenar con tu CV» (completa solo lo vacío; nunca pisa lo escrito). Guardar deja el perfil como CV validado (`CvSync` lo sube a la cuenta).
+ * Se llena a mano o con «Llenar con tu CV» (completa solo lo vacío; nunca pisa lo escrito). Guardar deja el perfil en este navegador y en la cuenta (`ResumeSync`). Es un perfil APARTE del CV que se sube: subir uno nuevo no lo cambia; solo «Llenar con tu CV» (con confirmación) lo completa.
  */
 export function YourResume() {
   // El perfil vive en este navegador: hasta hidratar no se sabe si hay uno, y el formulario toma su valor inicial una sola vez.
@@ -51,12 +53,25 @@ export function YourResume() {
 }
 
 export function ResumeForm() {
+  // «Your resume» es un perfil APARTE (Juan, 3-dic-2026): lo que se guarda aquí no lo toca el CV que se sube. Quien aún no había guardado nada parte de su CV validado de antes, una sola vez.
   const [initial] = useState<CV>(() => {
+    const mine = getResume()
+    if (mine) return normalizeHeadline(mine.cv)
     const p = getSearchProfile()
     return p?.validatedAt ? normalizeHeadline(p.cv) : emptyCv()
   })
   const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema), defaultValues: initial, mode: "onTouched" })
   const [reading, setReading] = useState<string | null>(null)
+
+  // Si la cuenta trae un perfil más reciente mientras el formulario está abierto y no hay cambios sin guardar, se muestra.
+  useEffect(() => {
+    const onRemote = (e: Event) => {
+      const r = (e as CustomEvent<AccountResume>).detail
+      if (!form.formState.isDirty) form.reset(normalizeHeadline(r.cv))
+    }
+    window.addEventListener(RESUME_REMOTE_EVENT, onRemote)
+    return () => window.removeEventListener(RESUME_REMOTE_EVENT, onRemote)
+  }, [form])
   const aiDown = useAiAvailable() === false
   const [added, setAdded] = useState<OptionalKey[]>([])
   const [pending, setPending] = useState<{ merged: CV; fills: string[]; keeps: string[] } | null>(null)
@@ -119,8 +134,8 @@ export function ResumeForm() {
         setReading(null)
       }
     }
-    // 2) Un CV leído y sin validar que está en este navegador.
-    if (stored && !stored.validatedAt) return apply(stored.cv)
+    // 2) El CV que se subió y está en este navegador (de ahí se completa; el perfil de aquí no se toca hasta confirmar).
+    if (stored) return apply(stored.cv)
     // 3) Nada que reutilizar: se pide el archivo (salvo que la IA no esté disponible: se avisa).
     if (aiDown) return void toast.info(AI_UNAVAILABLE.title)
     input.current?.click()
@@ -181,7 +196,7 @@ export function ResumeForm() {
         className="pb-28"
         onSubmit={form.handleSubmit(
           (cv) => {
-            if (!saveProfileCv(cv)) return void toast.error("No pudimos guardar tu perfil en este navegador.")
+            if (!saveResume(cv)) return void toast.error("No pudimos guardar tu perfil en este navegador.")
             form.reset(cv)
             toast.success("Guardamos tu perfil.")
           },
@@ -196,15 +211,16 @@ export function ResumeForm() {
             <p className="text-xs text-muted-foreground">Tu perfil profesional. Con él armamos tu CV para cada oferta.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" disabled={!!reading} onClick={() => void fill()}>
-              {reading ? <Spinner /> : <SparklesIcon data-icon="inline-start" aria-hidden />}
-              {reading ?? "Llenar con tu CV"}
-            </Button>
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button type="button" variant="outline" />}>
-                <BracesIcon data-icon="inline-start" aria-hidden /> JSON
+              <DropdownMenuTrigger render={<Button type="button" variant="secondary" disabled={!!reading} />}>
+                {reading ? <Spinner /> : <BracesIcon data-icon="inline-start" aria-hidden />}
+                {reading ?? "Datos"}
+                <ChevronDownIcon data-icon="inline-end" aria-hidden />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => void fill()}>
+                  <SparklesIcon aria-hidden /> Llenar con tu CV
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => jsonInput.current?.click()}>Importar JSON</DropdownMenuItem>
                 <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
               </DropdownMenuContent>

@@ -1993,3 +1993,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 3-dic-2026 — Titulares en grupos: selector compacto (una sola idea)
 - Decidido con Juan: un solo concepto, «el grupo que ves es el que edita y el que usa el CV». En la fila del título: selector compacto con los nombres (solo con 2 o más grupos) y menú «⋯» con Nuevo grupo, Renombrar (diálogo) y Quitar. Debajo, el campo y las fichas de siempre. Se quitaron el círculo, la insignia y el selector de destino.
 - Verificado: tsc, lint 0 errores, check:build, pruebas. NO visto en pantalla ni probado con clics.
+
+## 3-dic-2026 — «Your resume» aislado del CV que se sube + un solo botón «Datos»
+- Perfil aparte: `lib/profile/resume-store.ts` (navegador) + `profiles.resume` (migración 0034, YA aplicada en Supabase) + `/api/resume` + `ResumeSync` (el más reciente manda; si la cuenta no tiene, se sube). Subir un CV nuevo ya no toca el formulario. «Guardar cambios» ya no escribe en el perfil de búsqueda (CvSync/`cvs`): lo que se guarda aquí NO alimenta por ahora las ofertas ni el ATS, que usan el CV subido.
+- «Llenar con tu CV» completa desde el CV subido (modal que muestra lo detectado; solo llena lo vacío). Botones «Llenar con tu CV» y «JSON» → un solo botón «Datos» con Llenar, Importar JSON y Exportar JSON.
+- Quien no había guardado nada parte de su CV validado de antes (una vez). Exportar mi cuenta incluye `perfilYourResume`.
+- Verificado: tsc, lint 0 errores, check:build, 1632 pruebas (guardado y lectura con base de pruebas). NO probado en pantalla ni con tu sesión real.

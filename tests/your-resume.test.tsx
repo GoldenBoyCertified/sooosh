@@ -12,7 +12,7 @@ describe("Your resume", () => {
     // Lo opcional no aparece hasta que la persona lo agrega o trae datos.
     for (const t of ["Certificaciones y cursos", "Voluntariado", "Premios y reconocimientos", "Publicaciones y charlas"]) expect(html, t).not.toContain(`>${t}<`)
     expect(html).toContain("Agregar sección")
-    expect(html).toContain("Llenar con tu CV")
+    expect(html).toContain("Datos") // un solo botón con «Llenar con tu CV», «Importar JSON» y «Exportar JSON» dentro
     // Divisor bajo el encabezado (el mismo que separa las secciones).
     expect(html).toContain("border-b border-foreground/10 pt-2 pb-6")
     // Título profesional y titulares son dos campos; los titulares son etiquetas (campo + botón «+»), no texto con comas.
