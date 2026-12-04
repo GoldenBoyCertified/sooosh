@@ -25,6 +25,16 @@ describe("CV validados de la cuenta", () => {
     await client.exec(readFileSync(path.join(process.cwd(), "db/migrations/0031_cv_ats_version.sql"), "utf8"))
   })
 
+  it("guarda y devuelve TODO lo del formulario, incluidos los grupos de titulares con su nombre y el que está en uso", async () => {
+    const full = cvSchema.parse({
+      header: { fullName: "Ana", headline: "Diseñadora", taglines: ["Producto", "Estrategia"], taglineGroups: [["Diseño", "Figma"], ["Producto", "Estrategia"]], taglineGroupNames: ["Diseño", "Producto"], taglineActive: 1 },
+      summary: "Resumen",
+      certifications: [{ name: "Curso UX", issuer: "Coursera" }],
+    })
+    await saveValidatedCv(db, ana, { cv: full, label: "Ana", validatedAt: "2026-11-26T10:00:00.000Z" })
+    expect((await getActiveCv(db, ana))?.cv).toEqual(full)
+  })
+
   it("guarda y devuelve el CV activo con su archivo y fecha", async () => {
     await saveValidatedCv(db, ana, stored("Ana", { file: { name: "ana.pdf", type: "PDF", size: 1200, readMs: 3000 }, originalAts: { percent: 80, label: "casi", labelText: "Casi listo" }, fileId: "f1" }))
     const r = await getActiveCv(db, ana)
