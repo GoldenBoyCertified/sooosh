@@ -25,7 +25,7 @@ export async function renderAtsDocx(doc: AtsDoc, design: AtsDesign = DEFAULT_DES
     body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, alignment: HEAD_ALIGN, children: [run(s.title, { bold: true, size: HEAD })] }))
     for (const b of s.blocks) {
       if (b.kind === "para") {
-        body.push(new Paragraph({ children: [run(b.text)] }))
+        body.push(new Paragraph({ spacing: b.gap ? { after: 160 } : undefined, children: [run(b.text)] }))
         continue
       }
       body.push(new Paragraph({ keepNext: true, keepLines: design.keepTogether, spacing: { before: 120 }, indent: b.indent ? { left: 340 } : undefined, border: roleBorder(b.indent), children: [run(b.head, { bold: true })] }))

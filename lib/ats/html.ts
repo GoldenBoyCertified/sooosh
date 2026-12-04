@@ -22,6 +22,7 @@ body { margin: 0; font-family: ${d.font.includes(" ") ? `"${d.font}"` : d.font},
 h1 { font-size: ${m.namePt}pt; line-height: 1.2; margin: 0 0 6pt; font-weight: ${tw}; }
 h2 { font-size: ${m.headingPt}pt; margin: ${m.gapPt}pt 0 5pt; font-weight: ${tw}; break-after: avoid; }
 p { margin: 0 0 3pt; overflow-wrap: anywhere; }
+p.gap { margin-bottom: ${Math.round(m.bodyPt * 0.8 * 10) / 10}pt; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
 .bullet { padding-left: ${d.bulletIndent === "flush" ? "3.5mm" : "5mm"}; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
@@ -62,7 +63,7 @@ export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): 
       if (isRole && !open) out += '<div class="roles">'
       if (!isRole && open) out += "</div>"
       open = isRole
-      out += b.kind === "para" ? `<p>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b)
+      out += b.kind === "para" ? `<p${b.gap ? ' class="gap"' : ""}>${esc(b.text)}</p>` : design.keepTogether ? `<div class="entry">${block(b)}</div>` : block(b)
     }
     return out + (open ? "</div>" : "")
   }

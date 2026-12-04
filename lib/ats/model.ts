@@ -12,7 +12,7 @@ import { detectLang, type LangDetection } from "./lang"
  * añade son los textos fijos de `ATS_HEADINGS`/`ATS_LABELS`. Ver docs/CONOCIMIENTO-ATS.md (§3 reglas, §5 plantilla).
  */
 /** `indent`: el bloque va sangrado bajo el nombre de la empresa (cargos de una misma empresa agrupados). */
-export type AtsBlock = { kind: "entry"; head: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string }
+export type AtsBlock = { kind: "entry"; head: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
 export type AtsSection = { key: AtsSectionKey; title: string; blocks: AtsBlock[] }
 
 /** Los ajustes que la persona puede aceptar o rechazar (lib/ats/adjustments.ts). `skip` en `buildAtsDoc` deja ese ajuste sin aplicar: con todos saltados sale el contenido tal como venía. */
@@ -202,11 +202,13 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   let summaryRaw = (cv.summary?.trim() ? cv.summary : skip.has("ai-summary") ? undefined : opts.summary)?.trim()
   const summarySource: AtsDoc["summarySource"] = cv.summary?.trim() ? "cv" : !skip.has("ai-summary") && opts.summary?.trim() ? "ia" : "none"
   if (summaryRaw && summarySource === "cv") {
-    const t = skip.has("summary") ? { text: oneLine(summaryRaw), cut: false } : trimSummary(oneLine(summaryRaw))
+    const t = skip.has("summary") ? { text: summaryRaw, cut: false } : trimSummary(oneLine(summaryRaw))
     if (t.cut) warn("summary-cut", "Tu resumen era más largo que lo recomendado para ATS (2–4 líneas): se dejaron sus primeras frases completas, tal cual.")
     summaryRaw = t.text
   }
   const summaryText = summaryRaw
+  // Un resumen escrito con párrafos (líneas en blanco) conserva sus párrafos; con el ajuste «Resumen más corto» (versión ATS) se junta en un solo párrafo, como antes.
+  const summaryParas = summaryText && summarySource === "cv" && skip.has("summary") ? summaryText.split(/\n\s*\n/).map(oneLine).filter(Boolean) : summaryText ? [oneLine(summaryText)] : []
 
   // Lectura profunda (A5): lo que `withExtras` ya puso en el CV, más lo que el CV no tiene dónde guardar (nota de empresa, certificaciones, voluntariado).
   const extras = skip.has("extras") ? undefined : opts.extras
@@ -269,7 +271,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   if (filled) warn("extras-used", "Se completó con contenido de tu CV original que el análisis general no había recogido (viñetas, descripciones de empresa, certificaciones, habilidades o voluntariado).")
 
   const bodies: Record<AtsSectionKey, AtsBlock[]> = {
-    summary: summaryText ? [{ kind: "para", text: oneLine(summaryText) }] : [],
+    summary: summaryParas.map((text, i) => ({ kind: "para" as const, text, ...(i < summaryParas.length - 1 ? { gap: true } : {}) })),
     experience: experienceBlocks,
     education: edu.items.map((e) => {
       const title = clean([e.degree, e.field]).join(", ")

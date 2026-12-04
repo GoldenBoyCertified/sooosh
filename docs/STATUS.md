@@ -2017,3 +2017,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Usa lo que se ve en el formulario, guardado o no. El JSON es nuestro formato (se vuelve a importar igual). `DownloadButton` ahora acepta otras opciones de tipo; el JSON se arma en `lib/cv/json-export.ts` (también lo usa «Exportar JSON»).
 - Límites: el orden de las SECCIONES es el estándar (Resumen, Experiencia, Educación…), no el `sectionOrder` de la persona; los títulos de sección son los estándar del idioma.
 - Verificado: tsc, lint 0 errores, check:build, 1638 pruebas. NO visto en pantalla ni descargado un archivo real desde el navegador.
+
+## 4-dic-2026 — Párrafos del resumen en el CV
+- Causa: al armar el documento, el resumen se pasaba por `oneLine` y juntaba todo en un solo párrafo; no dependía de los ajustes de diseño. Ahora, al dibujar «tal como lo escribiste» (vista previa y descarga de «Your resume»), cada párrafo del resumen (separado por una línea en blanco) es su propio párrafo, con espacio debajo (`p.gap` en el PDF, `spacing.after` en el Word). La versión ATS sigue juntándolo en uno (ajuste «Resumen más corto»).
+- No cubre: saltos de línea simples dentro de un párrafo (se juntan), ni los de otras secciones (viñetas y descripciones siguen en una línea).
+- Verificado: tsc, lint 0 errores, check:build, 1639 pruebas (HTML con `p.gap`). NO visto en pantalla ni con el Word abierto.
