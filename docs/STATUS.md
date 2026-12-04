@@ -1985,3 +1985,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - `header.taglineGroups` (hasta 6 grupos de 8 frases) y `header.taglineActive`; `header.taglines` es siempre una copia del grupo en uso, así el PDF, el Word, la versión ATS y `fullHeadline` no cambian. Un perfil de antes se ve como un solo grupo.
 - Campo nuevo `TaglineGroupsField` (círculo por grupo, «Agregar grupo», «Quitar grupo», «en uso»). «Llenar con tu CV» no pisa los grupos que ya existen. «Exportar JSON» lleva todos los grupos y cuál está en uso.
 - Verificado: tsc, lint 0 errores, check:build, 1629 pruebas (HTML del campo, esquema y fusión). NO probado en el navegador: marcar un círculo, agregar y quitar grupos.
+
+## 3-dic-2026 — Titulares en grupos: UI minimalista
+- Un solo campo para escribir + `CompactSelect` con el grupo destino (aparece con 2 o más grupos) + «+»; debajo, cada grupo es una fila: círculo (el que usa el CV), nombre editable, insignia «En uso», quitar (ícono) y sus frases como fichas. «Nuevo grupo» agrega otro. Nombres en `header.taglineGroupNames`.
+- Verificado: tsc, lint 0 errores, check:build, pruebas. NO visto en pantalla ni probado con clics.

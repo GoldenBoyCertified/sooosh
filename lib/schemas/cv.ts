@@ -14,6 +14,8 @@ export const headerSchema = z.object({
   /** Varios grupos de titulares (hasta 6); `taglines` siempre es una copia del grupo en uso (`taglineActive`), así el CV, el ATS y el PDF lo usan sin saber de grupos. */
   taglineGroups: z.array(z.array(text(80).min(1)).max(8)).max(6).optional(),
   taglineActive: z.number().int().min(0).max(5).optional(),
+  /** Nombre de cada grupo (mismo orden que `taglineGroups`); vacío = «Grupo N». */
+  taglineGroupNames: z.array(text(40)).max(6).optional(),
   email: text(120).optional(),
   phone: text(40).optional(),
   location: text(120).optional(),

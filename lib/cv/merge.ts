@@ -27,6 +27,7 @@ export function mergeCv(current: CV, incoming: CV): CV {
       taglines: (h.taglines ?? []).length ? h.taglines : (ih.taglines ?? []),
       taglineGroups: h.taglineGroups?.some((g) => g.length) ? h.taglineGroups : (h.taglines ?? []).length ? h.taglineGroups : ih.taglineGroups,
       taglineActive: h.taglineGroups?.some((g) => g.length) || (h.taglines ?? []).length ? h.taglineActive : ih.taglineActive,
+      taglineGroupNames: h.taglineGroups?.some((g) => g.length) || (h.taglines ?? []).length ? h.taglineGroupNames : ih.taglineGroupNames,
     },
     summary: blank(current.summary) ? incoming.summary : current.summary,
     experience: list("experience"),
