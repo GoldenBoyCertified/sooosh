@@ -259,13 +259,13 @@ export async function designPreviewClient(cv: CV | null, signal?: AbortSignal, f
 }
 
 /** Lo que necesita la pantalla de resultado para dibujar el CV (optimizado u original) con el diseño ACTUAL. */
-export type RenderDocInput = { cv: CV; sourceText?: string; extras?: AtsExtras | null; summary?: string | null; /** el CV tal cual venía, sin ningún ajuste */ plain?: boolean; /** ajustes que la persona rechazó */ skip?: string[] }
+export type RenderDocInput = { cv: CV; sourceText?: string; extras?: AtsExtras | null; summary?: string | null; /** el CV tal cual venía, sin ningún ajuste */ plain?: boolean; /** ajustes que la persona rechazó */ skip?: string[]; /** viñetas reescritas que la persona aceptó */ rewrites?: { before: string; after: string }[] }
 function previewFrom(j: Record<string, unknown>): DesignPreview {
   const bytes = Uint8Array.from(atob(String(j.pdf)), (c) => c.charCodeAt(0))
   return { bytes, pages: Number(j.pages) || 1, layout: j.layout as TailoredAts["layout"], sample: false, pdf: { blob: toBlob(String(j.pdf), PDF), name: String(j.pdfName) }, docx: j.docx ? { blob: toBlob(String(j.docx), DOCX), name: String(j.docxName) } : undefined }
 }
 export async function renderDocClient(input: RenderDocInput, signal?: AbortSignal, files = false): Promise<DesignPreview> {
-  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-doc", cv: input.cv, sourceText: input.sourceText, extras: input.extras ?? undefined, summary: input.summary ?? undefined, plain: input.plain === true, skip: input.skip, design: getDesign(), files }), signal })
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "render-doc", cv: input.cv, sourceText: input.sourceText, extras: input.extras ?? undefined, summary: input.summary ?? undefined, plain: input.plain === true, skip: input.skip, rewrites: input.rewrites, design: getDesign(), files }), signal })
   const j = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(j.error ?? "No se pudo preparar la vista previa.")
   return previewFrom(j)
@@ -293,4 +293,12 @@ export async function adjustmentsClient(input: { cv: CV; sourceText?: string; ex
   const j = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(j.error ?? "No se pudieron revisar los ajustes.")
   return j.adjustments ?? []
+}
+
+/** Viñetas con fórmulas débiles y su propuesta de la IA local (puede tardar unos segundos; sin Ollama vuelve vacío). */
+export async function proposeRewritesClient(cv: CV, signal?: AbortSignal): Promise<{ before: string; after: string }[]> {
+  const res = await fetch("/api/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "propose-rewrites", cv }), signal })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error ?? "No se pudieron proponer mejoras de redacción.")
+  return j.rewrites ?? []
 }

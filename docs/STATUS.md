@@ -1969,3 +1969,9 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - «CV original» = el contenido subido sin ningún ajuste, con el diseño de Ajustes; «CV optimizado» = con los aceptados. La descarga respeta lo rechazado.
 - Reemplaza «Qué cambiamos» (`lib/ats/changes.ts` eliminado). Investigación y catálogo completo en `docs/INVESTIGACION-ATS-2.md`.
 - Verificado: tsc, lint 0 errores, check:build, 1617 pruebas. NO visto en pantalla. Pendiente: ajustes 1–3, 9, 11, 12 y 14 del catálogo (necesitan leer el archivo subido, no solo el CV ya validado); los de redacción con IA (verbos, términos de una oferta).
+
+## 3-dic-2026 — Redacción con IA local (ajustes que se aceptan)
+- `lib/ats/rewrites.ts`: solo las viñetas que abren con una fórmula débil («Responsable de…», «Responsible for…», «Duties included…»; tope 8 por pedido) se proponen con un verbo de acción. El modelo ve UNA viñeta; un verificador rechaza cifras distintas y palabras nuevas (salvo el verbo inicial); el servidor vuelve a verificar lo aceptado antes de aplicarlo (`render-doc` con `rewrites`). Todo arranca sin aplicar; «CV original» nunca lo lleva.
+- Panel: «Redacción con IA local» con botón «Proponer mejoras de redacción» y un interruptor por viñeta, con antes y después.
+- Verificado: tsc, lint 0 errores, check:build, 1622 pruebas con un proveedor simulado. NO probado con Ollama real ni visto en pantalla. Límite: la verificación del archivo (porcentaje y notas) no se repite al aceptar redacciones.
+- Pendiente: términos de una oferta (ajuste 15) y ajustes que leen el archivo subido.

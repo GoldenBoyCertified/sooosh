@@ -12,6 +12,7 @@ import { termsIn, contentKeys } from "@/lib/keywords"
 import { buildTerms } from "@/lib/match/terms"
 import { adviseTopic } from "@/lib/ats/topic-advice"
 import { ADJUSTMENT_IDS, type AdjustmentId } from "@/lib/ats/model"
+import { applyRewrites, proposeRewrites, type Rewrite } from "@/lib/ats/rewrites"
 import { detectAdjustments } from "@/lib/ats/adjustments"
 import { buildAtsDoc, withExtras } from "@/lib/ats/model"
 import { renderAtsFiles, renderPdfFit } from "@/lib/ats/render"
@@ -225,8 +226,10 @@ export async function POST(request: Request) {
     // Los ajustes que la persona rechazó (o todos, si es el CV «original»): ese contenido queda tal como venía.
     const rejected = Array.isArray((body as { skip?: unknown }).skip) ? ((body as { skip: unknown[] }).skip.filter((x): x is AdjustmentId => (ADJUSTMENT_IDS as readonly unknown[]).includes(x))) : []
     const skip = new Set<AdjustmentId>(plain ? ADJUSTMENT_IDS : rejected)
+    // Redacción con IA aceptada por la persona (cada una se vuelve a verificar aquí; el CV «original» nunca la lleva).
+    const rewrites: Rewrite[] = !plain && Array.isArray((body as { rewrites?: unknown }).rewrites) ? (body as { rewrites: { before?: unknown; after?: unknown }[] }).rewrites.slice(0, 20).flatMap((r) => (typeof r?.before === "string" && typeof r?.after === "string" ? [{ before: r.before.slice(0, 600), after: r.after.slice(0, 600) }] : [])) : []
     try {
-      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", skip })
+      const doc = buildAtsDoc(applyRewrites(cv.data, rewrites), { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", skip })
       const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
       const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
       return NextResponse.json(
@@ -246,6 +249,11 @@ export async function POST(request: Request) {
     const extras: AtsExtras = parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
     const summary = typeof body.summary === "string" && body.summary.trim() ? body.summary.slice(0, 1200) : undefined
     return NextResponse.json({ adjustments: detectAdjustments({ cv: cv.data, extras, summary, headings: design.headings, groupRoles: design.groupRoles === "on" }) }, { headers: { "Cache-Control": "no-store" } })
+  }
+
+  // Viñetas con fórmulas débiles («Responsable de…») que la IA local propone escribir con un verbo de acción; la persona acepta o rechaza cada una.
+  if (body?.action === "propose-rewrites") {
+    return NextResponse.json({ rewrites: await proposeRewrites(cv.data, request.signal) }, { headers: { "Cache-Control": "no-store" } })
   }
 
   if (body?.action === "verify") {

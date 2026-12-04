@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RewritesList } from "@/components/ats/rewrites-list"
 import { AdjustmentsList } from "@/components/ats/adjustments-list"
 import { adjustmentsClient, renderDocClient, renderSavedAtsClient, renderSavedPreviewClient, saveBlob, type AdjustmentView, type AtsBundle, type DesignPreview } from "@/lib/ats/client"
 import { useAtsDesign } from "@/lib/ats/design-store"
@@ -52,7 +53,8 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
   const [downloading, setDownloading] = useState(false)
   const [adjustments, setAdjustments] = useState<AdjustmentView[]>([])
   const [skip, setSkip] = useState<string[]>([]) // los ajustes que la persona rechazó
-  const key = JSON.stringify(tab === "original" ? { design } : { design, skip })
+  const [rewrites, setRewrites] = useState<{ before: string; after: string }[]>([]) // las viñetas reescritas que la persona aceptó
+  const key = JSON.stringify(tab === "original" ? { design } : { design, skip, rewrites })
 
   useEffect(() => {
     const ctl = new AbortController()
@@ -72,9 +74,9 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
         tab === "original"
           ? renderDocClient({ cv, plain: true }, ctl.signal)
           : fresh
-            ? renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary, skip }, ctl.signal)
-            : skip.length
-              ? renderDocClient({ cv, skip }, ctl.signal)
+            ? renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary, skip, rewrites }, ctl.signal)
+            : skip.length || rewrites.length
+              ? renderDocClient({ cv, skip, rewrites }, ctl.signal)
               : renderSavedPreviewClient(ctl.signal)
       job
         .then((preview) => {
@@ -98,13 +100,13 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
   async function download() {
     setDownloading(true)
     try {
-      if (fresh && !stale && !skip.length) saveBlob(fresh[format].blob, fresh[format].name) // exactamente lo que se verificó
+      if (fresh && !stale && !skip.length && !rewrites.length) saveBlob(fresh[format].blob, fresh[format].name) // exactamente lo que se verificó
       else if (fresh) {
-        const p = await renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary, skip }, undefined, true)
+        const p = await renderDocClient({ cv, sourceText, extras: fresh.extras, summary: fresh.summary, skip, rewrites }, undefined, true)
         const f = format === "pdf" ? p.pdf : p.docx
         if (f) saveBlob(f.blob, f.name)
-      } else if (skip.length) {
-        const p = await renderDocClient({ cv, skip }, undefined, true)
+      } else if (skip.length || rewrites.length) {
+        const p = await renderDocClient({ cv, skip, rewrites }, undefined, true)
         const f = format === "pdf" ? p.pdf : p.docx
         if (f) saveBlob(f.blob, f.name)
       } else {
@@ -174,6 +176,14 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
                 </li>
               ))}
             </ul>
+          </section>
+          <Separator />
+          <section className="flex flex-col gap-6">
+            <div className="flex flex-col gap-0.5">
+              <h2 className="text-sm font-medium">Redacción con IA local</h2>
+              <p className="text-xs text-muted-foreground">Viñetas que abren con «Responsable de…», con un verbo de acción. Solo se aplican si las aceptas.</p>
+            </div>
+            <RewritesList cv={cv} accepted={rewrites} onChange={setRewrites} />
           </section>
           {adjustments.length > 0 && (
             <>
