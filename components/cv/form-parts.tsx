@@ -69,7 +69,8 @@ export function StringList({ name, label, addLabel }: { name: Name; label: strin
               {items.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <Textarea
-                    rows={2}
+                    rows={1}
+                    className="field-sizing-content min-h-9"
                     value={item}
                     aria-label={`${label} ${i + 1}`}
                     onChange={(e) => set(items.map((v, j) => (j === i ? e.target.value : v)))}
@@ -80,7 +81,7 @@ export function StringList({ name, label, addLabel }: { name: Name; label: strin
                 </li>
               ))}
             </ul>
-            <Button id={name} type="button" variant="outline" className="self-start" onClick={() => set([...items, ""])}>
+            <Button id={name} type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => set([...items, ""])}>
               <PlusIcon data-icon="inline-start" /> {addLabel}
             </Button>
           </FieldShell>

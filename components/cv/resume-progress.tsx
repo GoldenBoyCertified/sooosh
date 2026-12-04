@@ -34,17 +34,24 @@ export function ResumeProgress() {
     const item = nextMissing(missing, lastId)
     if (!item) return
     setLastId(item.id)
-    const el = document.getElementById(item.target)
-    if (!el) return
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
-    // Se enfoca al terminar el desplazamiento (sin `preventScroll` el navegador daría un salto brusco a mitad del movimiento).
+    // Si el campo está en una fila plegada (empresas y cargos), se le pide que se abra antes de ir hasta él.
+    window.dispatchEvent(new CustomEvent("resume-reveal", { detail: { target: item.target } }))
     clearTimeout(timer.current)
     timer.current = setTimeout(
       () => {
-        const target = el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE)
-        target?.focus({ preventScroll: true })
+        const el = document.getElementById(item.target)
+        if (!el) return
+        el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
+        // Se enfoca al terminar el desplazamiento (sin `preventScroll` el navegador daría un salto brusco a mitad del movimiento).
+        timer.current = setTimeout(
+          () => {
+            const target = el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE)
+            target?.focus({ preventScroll: true })
+          },
+          reduce ? 0 : 450,
+        )
       },
-      reduce ? 0 : 450,
+      50,
     )
   }
 

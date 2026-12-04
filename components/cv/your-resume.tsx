@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Spinner } from "@/components/ui/spinner"
 import { normalizeHeadline } from "@/lib/cv/headline"
 import { withGroupIds } from "@/lib/cv/company-groups"
+import { spanishFormError } from "@/lib/cv/form-errors"
 import { describeFill, emptyCv, mergeCv } from "@/lib/cv/merge"
 import { friendlyReadError, pickCvFile } from "@/lib/profile/cv-drop"
 import { useAiAvailable } from "@/lib/ai/use-ai-available"
@@ -69,7 +70,7 @@ export function ResumeForm() {
     const p = getSearchProfile()
     return p?.validatedAt ? prep(p.cv) : emptyCv()
   })
-  const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema), defaultValues: initial, mode: "onTouched" })
+  const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema, { error: spanishFormError }), defaultValues: initial, mode: "onTouched" })
   const [reading, setReading] = useState<string | null>(null)
 
   // Si la cuenta trae un perfil más reciente mientras el formulario está abierto y no hay cambios sin guardar, se muestra.

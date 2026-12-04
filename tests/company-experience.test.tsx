@@ -19,15 +19,15 @@ const r = (company: string, role: string, startDate: string, endDate?: string) =
 const base = cvSchema.parse({ header: { fullName: "Ana" }, experience: [r("Itti", "Senior", "2025", "Actual"), r("Itti", "Semi", "2023", "2025"), r("Gopass", "Diseñadora", "2021", "2023")] })
 
 describe("experiencia por empresa", () => {
-  it("una tarjeta por empresa, con los cargos de cada una adentro", () => {
+  it("una fila por empresa, con sus cargos como filas plegables cuando son varios", () => {
     const html = renderToStaticMarkup(<Harness initial={withGroupIds(base)} />)
-    expect(html.match(/Mover la empresa/g)).toHaveLength(2) // Itti (2 cargos) y Gopass (1)
-    expect(html).toContain("Cargo 1")
-    expect(html).toContain("Cargo 2")
-    expect(html).toContain("Agregar cargo")
+    expect(html.match(/Mover (Itti|Gopass) \(arrastra/g)).toHaveLength(2) // una asa por empresa: Itti (2 cargos) y Gopass (1)
+    expect(html).toContain("2 cargos")
+    expect(html).toContain("1 cargo")
+    expect(html).toContain("Senior · Semi") // los cargos de la empresa, en su fila cerrada
     expect(html).toContain("Agregar empresa")
-    expect(html).toContain("Quitar el cargo 1") // solo en la empresa con 2 cargos
-    expect(html.match(/Quitar el cargo/g)).toHaveLength(2)
+    expect(html.match(/Quitar el cargo/g)).toHaveLength(2) // solo la empresa con 2 cargos tiene filas de cargo (con botón de quitar)
+    expect(html).toContain("Opciones de Itti")
   })
   it("un perfil vacío invita a agregar la primera empresa", () => {
     const html = renderToStaticMarkup(<Harness initial={cvSchema.parse({ header: { fullName: "Ana" } })} />)
@@ -47,5 +47,16 @@ describe("experiencia por empresa", () => {
     expect(grouped.filter((b) => b.kind === "entry" && b.indent)).toHaveLength(2)
     const separate = buildAtsDoc(cv, { groupRoles: false }).sections.find((s) => s.key === "experience")!.blocks
     expect(separate.filter((b) => b.kind === "entry" && b.indent)).toHaveLength(0)
+  })
+})
+
+describe("errores del formulario en español", () => {
+  it("los mensajes de zod salen en español", async () => {
+    const { spanishFormError } = await import("@/lib/cv/form-errors")
+    expect(spanishFormError({ code: "too_small", origin: "string", minimum: 1 })).toBe("Este campo es obligatorio.")
+    expect(spanishFormError({ code: "too_big", origin: "string", maximum: 10000 })).toContain("Máximo")
+    expect(spanishFormError({ code: "custom" })).toBeUndefined()
+    const r = cvSchema.safeParse({ header: { fullName: "Ana" }, experience: [{ company: "X", role: "", startDate: "", bullets: [] }] }, { error: spanishFormError })
+    expect(r.success ? "" : r.error.issues[0].message).toBe("Este campo es obligatorio.")
   })
 })

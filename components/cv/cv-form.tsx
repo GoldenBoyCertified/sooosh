@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { FormProvider, get, useForm, useFormContext, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { spanishFormError } from "@/lib/cv/form-errors"
 import { toast } from "sonner"
 import { cvSchema, type CV } from "@/lib/schemas/cv"
 import { Section } from "./form-parts"
@@ -63,7 +64,7 @@ function Sections({ open, setOpen }: { open: Record<SectionKey, boolean>; setOpe
 }
 
 export function CvForm({ initial, onSubmit }: { initial: CV; onSubmit: (cv: CV) => void | Promise<void> }) {
-  const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema), defaultValues: initial, mode: "onTouched" })
+  const form = useForm<CVInput, unknown, CV>({ resolver: zodResolver(cvSchema, { error: spanishFormError }), defaultValues: initial, mode: "onTouched" })
   const [open, setOpenState] = useState<Record<SectionKey, boolean>>({
     header: true,
     summary: false,
