@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { BookmarkIcon, IdCardIcon, LogOutIcon, SettingsIcon } from "lucide-react"
+import { BookmarkIcon, UserRoundPenIcon, LogOutIcon, SettingsIcon } from "lucide-react"
 import { whoAmI } from "@/app/cuenta/actions"
 import { initialsOf as initials } from "@/lib/auth/last-user"
 import { clearLocalAccountData } from "@/lib/auth/local-data"
@@ -40,7 +40,7 @@ export function AccountMenu() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/cv" />}>
-          <IdCardIcon aria-hidden />
+          <UserRoundPenIcon aria-hidden />
           Your resume
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/mis-ofertas" />}>
