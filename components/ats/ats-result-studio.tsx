@@ -5,7 +5,6 @@ import { ArrowLeftIcon } from "lucide-react"
 import { toast } from "sonner"
 import { DownloadButton } from "@/components/ats/download-button"
 import { CvFileCard } from "@/components/cv/cv-file-card"
-import { DesignControls } from "@/components/settings/design-studio"
 import { SheetsViewer } from "@/components/settings/sheets-viewer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,7 +20,7 @@ import type { CV } from "@/lib/schemas/cv"
 type Tab = "optimized" | "original"
 
 /**
- * Pantalla de resultado de «Optimizar para ATS» (Juan, 3-dic-2026): la MISMA estructura de «Personalizar diseño». A la izquierda un panel con el resultado (afinidad, archivo, botones, revisión por grupos) y los ajustes de
+ * Pantalla de resultado de «Optimizar para ATS» (Juan, 3-dic-2026): la MISMA estructura de «Personalizar diseño». A la izquierda un panel con el resultado (afinidad, archivo, botones, revisión por grupos) y lo esencial (revisión y qué cambiamos; el diseño se ajusta solo en Ajustes);
  * diseño; a la derecha la vista previa EN VIVO de TU CV con pestañas para pasar rápido entre «CV optimizado (ATS)» y «CV original» (tu CV tal cual, sin lo que agregó la optimización, con el mismo diseño). Cada cambio
  * de diseño vuelve a dibujar la hoja; la descarga sale con lo que se ve. El diseño NO lo toca la optimización (docs/REGLAS-DISENO-ATS.md). El porcentaje es el de la versión que se generó: si cambias el diseño después, se avisa
  * que hay que generar una nueva versión para recalcularlo.
@@ -100,6 +99,7 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
     }
   }
 
+  const changes = [...(fresh?.summary && !fresh.summaryFromCv ? ["Escribimos un resumen profesional con tu CV."] : []), ...(fresh?.warnings ?? [])]
   const current = shown[tab]
   return (
     <div className="fixed inset-0 z-30 flex flex-col gap-3 bg-background p-3 md:flex-row">
@@ -117,7 +117,6 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">{view.disclaimer}</p>
-            {stale && <p className="text-xs text-foreground">Cambiaste el diseño después de generar esta versión: el porcentaje es el del diseño anterior. Genera una nueva versión para recalcularlo y guardarla.</p>}
           </div>
           <CvFileCard file={{ name: picked.name, detail: picked.detail, ats: null }} onChange={onChangeFile} badge={validatedBadge} readOnly />
           {onReverify && (
@@ -142,14 +141,19 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
               ))}
             </ul>
           </section>
-          <Separator />
-          <section className="flex flex-col gap-6">
-            <div className="flex flex-col gap-0.5">
-              <h2 className="text-sm font-medium">Diseño</h2>
-              <p className="text-xs text-muted-foreground">Cada cambio se ve al instante en la hoja y se aplica a lo que descargues. Es el mismo diseño de Ajustes.</p>
-            </div>
-            <DesignControls />
-          </section>
+          {changes.length > 0 && (
+            <>
+              <Separator />
+              <section className="flex flex-col gap-2">
+                <h2 className="text-sm font-medium">Qué cambiamos</h2>
+                <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
+                  {changes.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          )}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-border/40 p-4">
           <Button variant="outline" onClick={onGenerate}>

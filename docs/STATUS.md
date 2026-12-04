@@ -1949,3 +1949,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Decisiones mías, sin confirmar: «CV original» es tu CV validado dibujado con el diseño actual (no el archivo que subiste); el porcentaje no se recalcula en vivo.
 ### Para revisar por Juan
 - Generar una versión ATS y ver la pantalla nueva (1280 y 375 px): ajustes a la izquierda, pestañas y hojas a la derecha; cambiar un ajuste, pasar a «CV original», descargar.
+
+## 3-dic-2026 — Content design y resultado ATS esencial
+- Regla de content design (`docs/CONTENT-DESIGN.md`, línea en CLAUDE.md, prueba `tests/content-design.test.ts`): descripciones de fila ≤ 60 caracteres; se recortaron todas las de diseño, presets y fuentes.
+- Resultado de «Optimizar para ATS»: sin los ajustes de diseño (viven solo en Ajustes); queda revisión ATS, «Qué cambiamos» (resumen escrito y avisos), vista previa con pestañas y botones fijos al pie.
+- Verificado: tsc, lint 0 errores, check:build, 1609 pruebas. No visto en pantalla.

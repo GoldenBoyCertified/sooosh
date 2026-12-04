@@ -226,9 +226,9 @@ describe("vista previa del diseño", () => {
       expect(rep.rules.filter((q) => q.status === "fail" && q.id !== "ATS-F6").map((q) => q.id).sort(), roleDot).toEqual(["ATS-E1", "ATS-T4"])
     }
   }, 300_000)
-  it("pantalla de resultado ATS: panel izquierdo con los mismos ajustes, vista previa en vivo y pestañas entre el CV optimizado y el original", async () => {
+  it("pantalla de resultado ATS: panel izquierdo con lo esencial, vista previa en vivo y pestañas entre el CV optimizado y el original", async () => {
     const studio = readFileSync("components/ats/ats-result-studio.tsx", "utf8")
-    expect(studio).toContain("<DesignControls />") // los mismos ajustes que «Personalizar diseño»
+    expect(studio).not.toContain("DesignControls") // los ajustes de diseño viven solo en Ajustes (Juan, 3-dic-2026)
     expect(studio).toContain("<SheetsViewer") // el mismo visor de hojas
     expect(studio).toContain("CV optimizado (ATS)")
     expect(studio).toContain("CV original")
