@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+/** Largo máximo de una descripción del resumen (Juan, 4-dic-2026: textos mucho más extensos que 1.200). Cabe de sobra en el tope de tamaño del perfil de la cuenta. */
+export const SUMMARY_MAX = 10_000
 const text = (max = 500) => z.string().trim().max(max)
 /** Fecha tal como aparece en el CV: "2023", "Mar 2021", "03/2021", "Actual"… Texto libre para no deformar lo que dice el original. */
 const partialDate = text(40)
@@ -98,9 +100,9 @@ export type SectionKey = (typeof SECTION_KEYS)[number]
 
 export const cvSchema = z.object({
   header: headerSchema,
-  summary: text(1200).optional(),
+  summary: text(SUMMARY_MAX).optional(),
   /** Varias descripciones del resumen (hasta 6); `summary` siempre es una copia de la que está en uso (`summaryActive`). Mismo patrón que los grupos de titulares. */
-  summaryGroups: z.array(text(1200)).max(6).optional(),
+  summaryGroups: z.array(text(SUMMARY_MAX)).max(6).optional(),
   summaryActive: z.number().int().min(0).max(5).optional(),
   summaryGroupNames: z.array(text(40)).max(6).optional(),
   experience: z.array(experienceSchema).default([]),

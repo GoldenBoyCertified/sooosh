@@ -18,7 +18,7 @@ describe("perfil de «Your resume» guardado en la cuenta", () => {
     const client = (db as unknown as { $client: Client }).$client
     await client.exec("create schema auth; create table auth.users (id uuid primary key); create function auth.uid() returns uuid language sql as 'select null::uuid';")
     await client.exec(`insert into auth.users (id) values ('${ana}'), ('${luis}')`)
-    for (const f of ["0016_accounts.sql", "0021_profile_city.sql", "0034_profile_resume.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
+    for (const f of ["0016_accounts.sql", "0021_profile_city.sql", "0034_profile_resume.sql", "0035_profile_resume_size.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
     for (const [id, n] of [[ana, "Ana"], [luis, "Luis"]]) await client.exec(`insert into public.profiles (id, name, country, role_interests) values ('${id}', '${n}', 'CO', '{Diseñador}')`)
   })
 
@@ -28,6 +28,14 @@ describe("perfil de «Your resume» guardado en la cuenta", () => {
     expect(await saveAccountResume(db, ana, { cv, updatedAt: "2026-12-03T22:00:00.000Z" })).toBe(true)
     expect(await getAccountResume(db, ana)).toEqual({ cv, updatedAt: "2026-12-03T22:00:00.000Z" })
     expect(await getAccountResume(db, luis)).toBeNull()
+  })
+  it("guarda descripciones muy extensas: 6 de 10.000 caracteres y el resto del CV", async () => {
+    const long = (n: number) => `Descripción ${n}. ` + "palabra ".repeat(1400).trim()
+    const groups = [1, 2, 3, 4, 5, 6].map((n) => long(n).slice(0, 10_000))
+    const cv = cvSchema.parse({ header: { fullName: "Ana" }, summary: groups[0], summaryGroups: groups, summaryActive: 0 })
+    expect(await saveAccountResume(db, ana, { cv, updatedAt: "2026-12-04T00:00:00.000Z" })).toBe(true)
+    expect((await getAccountResume(db, ana))?.cv.summaryGroups).toEqual(groups)
+    expect(cvSchema.safeParse({ header: { fullName: "Ana" }, summary: "x".repeat(10_001) }).success).toBe(false)
   })
   it("lo inválido no se guarda y la ruta es de sesión", () => {
     expect(parseAccountResume({ cv: { header: {} }, updatedAt: "ayer" })).toBeNull()

@@ -2,7 +2,7 @@ import { z } from "zod"
 import { AIError, getProvider } from "@/lib/ai"
 import { parseCvText } from "@/lib/ai/parse-cv"
 import { existsInSource } from "@/lib/offer/guard"
-import { cvSchema, type CV } from "@/lib/schemas/cv"
+import { cvSchema, SUMMARY_MAX, type CV } from "@/lib/schemas/cv"
 import { diagnosisSchema, type Diagnosis } from "@/lib/schemas/diagnosis"
 import { parseEduHead, parseJobHead, splitEducation } from "./heads"
 import { bulletItems, isBullet, paragraphProjectItems, splitBlocks, splitExperienceBlocks, type Block } from "./blocks"
@@ -302,7 +302,7 @@ export async function runCvPipeline(
 
   const cvRaw = {
     header: { fullName: ident.fullName ?? "Sin nombre", ...splitHeadline(ident.headline), email: contact.email, phone: contact.phone, location: ident.location, links: contact.links },
-    summary: summary ? clip(summary, 1200) : undefined,
+    summary: summary ? clip(summary, SUMMARY_MAX) : undefined,
     experience,
     education,
     skills,

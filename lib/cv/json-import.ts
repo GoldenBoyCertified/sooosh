@@ -1,5 +1,5 @@
 import { fold } from "@/lib/keywords/normalize"
-import { cvSchema, type CV } from "@/lib/schemas/cv"
+import { cvSchema, SUMMARY_MAX, type CV } from "@/lib/schemas/cv"
 
 /**
  * Importar un CV desde JSON (Juan, 3-dic-2026). Se entiende, por orden: (1) nuestro propio formato (el de «Exportar JSON»), (2) cualquier JSON con claves reconocibles —incluido JSON Resume— leyendo
@@ -155,7 +155,7 @@ export function readCvJson(text: string): JsonImport {
       location: location(get(basics, ["location", "ubicacion", "ciudad", "city", "direccion", "address"])),
       links: links(base, basics),
     },
-    summary: str(take(SECTION_KEYS.summary) ?? get(basics, ["summary", "resumen", "about", "perfil", "bio"]), 1200),
+    summary: str(take(SECTION_KEYS.summary) ?? get(basics, ["summary", "resumen", "about", "perfil", "bio"]), SUMMARY_MAX),
     experience,
     education: readEducation(listOf(take(SECTION_KEYS.education))),
     skills: readSkills(take(SECTION_KEYS.skills)),

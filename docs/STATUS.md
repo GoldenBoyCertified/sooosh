@@ -2007,3 +2007,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 3-dic-2026 — «Titulares» como sección propia
 - «Your resume»: Datos personales (nombre y título profesional) → **Titulares** (sección nueva) → Contacto (correo, teléfono, ubicación, enlaces). El orden coincide con el de la tarjeta de avance. `HeaderFields` sigue juntando todo para el formulario de corrección. Los campos de titulares y resumen vuelven a usar los ids `header.taglines` y `summary`, a los que apunta «Continúa con…» (con los grupos habían quedado con otro id).
 - Verificado: tsc, lint 0 errores, check:build, 1634 pruebas. NO visto en pantalla.
+
+## 4-dic-2026 — Descripciones del resumen mucho más extensas
+- Límite del resumen y de cada descripción: de 1.200 a **10.000 caracteres** (`SUMMARY_MAX` en `lib/schemas/cv.ts`; también lo usan la importación de JSON y la lectura del CV subido). Migración 0035 (YA aplicada en Supabase): el tope de tamaño de `profiles.resume` sube de 200 KB a 500 KB. La tabla `cvs` (CV subido) conserva su tope de 200 KB.
+- Verificado: tsc, lint 0 errores, check:build, 1635 pruebas (6 descripciones de 10.000 caracteres se guardan y vuelven iguales). NO probado en pantalla con tu texto.
