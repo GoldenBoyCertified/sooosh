@@ -12,6 +12,7 @@ import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty"
 import { desiredOrder, groupsOf, newGroupId, orderByStart, planMoves } from "@/lib/cv/company-groups"
 import type { CV } from "@/lib/schemas/cv"
 import { DateField } from "./date-field"
+import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { errorMessage, FieldShell, StringList, TextField } from "./form-parts"
 import type { CVInput } from "./types"
@@ -70,7 +71,7 @@ export function CompanyExperienceFields() {
     return () => window.removeEventListener("resume-reveal", onReveal)
   }, [fields, getValues])
 
-  const setGroupDescription = (indexes: number[], value: string) => indexes.forEach((i) => setValue(`experience.${i}.groupDescription`, value, { shouldDirty: true }))
+  const setGroupField = (indexes: number[], key: "groupDescription" | "groupName", value: string) => indexes.forEach((i) => setValue(`experience.${i}.${key}`, value, { shouldDirty: true }))
 
   const applyOrder = (desired: string[]) => planMoves(fieldIds, desired).forEach((m) => move(m.from, m.to))
   const quiet = () => setTimeout(() => clearErrors("experience"), 0) // una fila nueva (vacía) no muestra errores hasta que se toque o se guarde
@@ -120,8 +121,9 @@ export function CompanyExperienceFields() {
                 onMove={(to) => applyOrder(desiredOrder(fieldIds, groups, move_(groups.map((x) => x.id), gi, to)))}
                 descShown={descOpen.has(g.id) || !!first?.groupDescription?.trim()}
                 autoFocusDesc={focusDesc === g.id}
+                onGroupName={(v) => setGroupField(g.indexes, "groupName", v)}
                 onDescription={(v) => {
-                  setGroupDescription(g.indexes, v)
+                  setGroupField(g.indexes, "groupDescription", v)
                   setDescOpen((s) => (s.has(g.id) ? s : new Set(s).add(g.id))) // borrar todo el texto no hace desaparecer el campo mientras se edita
                 }}
                 onAddDescription={() => {
@@ -131,7 +133,7 @@ export function CompanyExperienceFields() {
                 }}
                 onRemove={() => remove(g.indexes)}
                 onAddRole={() => {
-                  insert(g.indexes[0], { company: first?.company ?? "", location: first?.location, groupId: g.id, groupDescription: first?.groupDescription, role: "", startDate: "", bullets: [] } as never)
+                  insert(g.indexes[0], { company: first?.company ?? "", location: first?.location, groupId: g.id, groupName: first?.groupName, groupDescription: first?.groupDescription, role: "", startDate: "", bullets: [] } as never)
                   pendingRole.current = g.indexes[0]
                   setOpen((s) => new Set(s).add(g.id))
                   quiet()
@@ -174,7 +176,7 @@ function Chevron() {
   return <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out group-data-panel-open/row:rotate-180" aria-hidden />
 }
 
-function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, descShown, autoFocusDesc, onDescription, onAddDescription, onRemove, onAddRole, onRemoveRole, onDate }: {
+function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, onToggle, onMove, descShown, autoFocusDesc, onGroupName, onDescription, onAddDescription, onRemove, onAddRole, onRemoveRole, onDate }: {
   groupId: string
   indexes: number[]
   roles: CV["experience"]
@@ -184,6 +186,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
   open: Set<string>
   onToggle: (key: string, on: boolean) => void
   onMove: (to: number) => void
+  onGroupName: (value: string) => void
   descShown: boolean
   autoFocusDesc: boolean
   onDescription: (value: string) => void
@@ -198,8 +201,9 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
   const first = roles[indexes[0]]
   const companyError = indexes.some((i) => errorMessage(formState.errors, `experience.${i}.company`))
   // Un grupo puede tener varias empresas (un grupo empresarial): el nombre de la fila las junta (sin repetir).
+  const globalName = first?.groupName?.trim()
   const names = [...new Set(indexes.map((i) => roles[i]?.company?.trim()).filter(Boolean))]
-  const name = names.length ? names.join(" · ") : "Empresa sin nombre"
+  const name = globalName || (names.length ? names.join(" · ") : "Empresa sin nombre")
   const titles = indexes.map((i) => roles[i]?.role?.trim()).filter(Boolean).join(" · ")
   return (
     <Reorder.Item as="div" value={groupId} dragListener={false} dragControls={controls} className="rounded-lg border bg-background">
@@ -210,7 +214,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
             <span className="flex min-w-0 flex-1 flex-col">
               <span className={`truncate text-sm font-medium ${companyError ? "text-destructive" : ""}`}>
                 {name}
-                {first?.location?.trim() && <span className="font-normal text-muted-foreground"> · {first.location.trim()}</span>}
+                {!globalName && first?.location?.trim() && <span className="font-normal text-muted-foreground"> · {first.location.trim()}</span>}
               </span>
               {titles && <span className="truncate text-xs text-muted-foreground">{titles}</span>}
             </span>
@@ -232,6 +236,11 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
         </div>
         <Collapse open={open.has(groupId)}>
           <div className="flex flex-col gap-4 border-t p-3">
+            {(indexes.length > 1 || !!globalName) && (
+              <FieldShell label="Empresa global del grupo" htmlFor={`group-name-${groupId}`}>
+                <Input id={`group-name-${groupId}`} value={first?.groupName ?? ""} placeholder="Ej.: el grupo empresarial al que pertenecen las empresas de estos cargos" maxLength={120} onChange={(e) => onGroupName(e.target.value)} />
+              </FieldShell>
+            )}
             {descShown && (
               <FieldShell label="Descripción del grupo" htmlFor={`group-description-${groupId}`}>
                 <Textarea

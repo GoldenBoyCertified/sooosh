@@ -101,3 +101,21 @@ describe("descripción del grupo", () => {
     expect(html).not.toContain("Descripción del grupo")
   })
 })
+
+describe("empresa global del grupo", () => {
+  const two = (extra: object) => withGroupIds(cvSchema.parse({ header: { fullName: "Ana" }, experience: [{ ...r("Ueno bank", "Senior", "2025", "Actual"), location: "Paraguay", groupId: "g1", ...extra }, { ...r("Monchis", "Semi", "2022", "2025"), groupId: "g1", ...extra }] }))
+  it("la fila muestra el nombre global del grupo y no las empresas de sus cargos", () => {
+    const html = renderToStaticMarkup(<Harness initial={two({ groupName: "Grupo Itti" })} />)
+    expect(html).toContain("Grupo Itti")
+    expect(html).not.toContain("Ueno bank · Monchis")
+    expect(html).toContain("Empresa global del grupo")
+  })
+  it("sin nombre global, la fila junta las empresas de los cargos (y la ubicación)", () => {
+    const html = renderToStaticMarkup(<Harness initial={two({})} />)
+    expect(html).toContain("Ueno bank · Monchis")
+    expect(html).toContain("Empresa global del grupo") // con 2 cargos el campo está disponible
+  })
+  it("con un solo cargo no se pide un nombre global", () => {
+    expect(renderToStaticMarkup(<Harness initial={withGroupIds(base)} />).match(/Empresa global del grupo/g)).toHaveLength(1) // solo el grupo de Itti (2 cargos)
+  })
+})
