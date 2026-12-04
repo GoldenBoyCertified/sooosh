@@ -48,4 +48,8 @@ describe("ajustes que se aceptan o rechazan", () => {
     expect(atsHtml(raw, DEFAULT_DESIGN)).toContain("<p>Tercero.</p>") // el último no lleva espacio extra
     expect(buildAtsDoc(withParas).sections.find((x) => x.key === "summary")!.blocks).toHaveLength(1)
   })
+  it("los enlaces salen sin «https://» ni «/» final", () => {
+    const withLinks = { ...cv, header: { ...cv.header, links: [{ label: "LinkedIn", url: "https://linkedin.com/in/ana/" }, { label: "Web", url: "http://ana.design" }, { label: "Behance", url: "behance.net/ana" }] } }
+    expect(buildAtsDoc(withLinks).contact).toBe("ana@mail.com | linkedin.com/in/ana | ana.design | behance.net/ana")
+  })
 })

@@ -289,3 +289,15 @@ describe("lector de archivos", () => {
     expect(ex.lines.filter((l) => l.heading).map((l) => l.text)).toEqual(["Resumen profesional", "Experiencia laboral", "Educación", "Habilidades", "Idiomas"])
   }, 60_000)
 })
+
+describe("enlaces con «https://» en el CV", () => {
+  it("el archivo los trae sin el esquema y ATS-K4 sigue cumpliendo", async () => {
+    const withHttps: CV = { ...cv, header: { ...cv.header, links: [{ label: "LinkedIn", url: "https://linkedin.com/in/ana-zapata/" }, { label: "Web", url: "https://ana.design" }] } }
+    const d = buildAtsDoc(withHttps)
+    expect(d.contact).toContain("linkedin.com/in/ana-zapata | ana.design")
+    expect(d.contact).not.toContain("https://")
+    const { pdf } = await renderAtsPdf(d)
+    const report = await verifyAtsFile({ file: pdf, fileName: atsFileName(d, "pdf"), cv: withHttps, expectedText: atsToText(d) })
+    expect(report.rules.find((r) => r.id === "ATS-K4")?.status).toBe("pass")
+  }, 60_000)
+})

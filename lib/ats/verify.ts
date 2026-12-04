@@ -7,7 +7,7 @@ import { formatDate, MONTH_NAMES, parseParts, sortKey } from "./dates"
 import { extractFile, type Extraction, type Line } from "./extract"
 import { ATS_HEADINGS, ATS_LABELS, type AtsLang } from "./headings"
 import { detectLang } from "./lang"
-import { cleanBullet, spellTitle } from "./model"
+import { bareUrl, cleanBullet, spellTitle } from "./model"
 import { ATS_RULES, GROUP_LABEL, isTip, WEIGHT_POINTS, type RuleDef, type RuleGroup } from "./rules"
 
 export { GROUP_LABEL }
@@ -301,7 +301,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     return emails.some((e) => fold(e) === fold(cv.header.email as string)) ? pass(cv.header.email) : fail("El correo no aparece como texto en el archivo.")
   }
   R["ATS-K4"] = () => {
-    const urls = cv.header.links.map((l) => l.url.trim()).filter(Boolean)
+    const urls = cv.header.links.map((l) => bareUrl(l.url) ?? "").filter(Boolean) // el archivo trae los enlaces sin «https://» (como `buildAtsDoc`)
     if (!urls.length) return na("El CV no trae enlaces.")
     const missing = urls.filter((u) => !folded.includes(fold(u)))
     return missing.length ? fail("Faltan enlaces como texto.", missing) : pass(`${urls.length} enlace(s).`)

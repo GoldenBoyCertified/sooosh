@@ -2027,3 +2027,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Ícono de «Your resume» en el menú de la cuenta: `IdCardIcon` (antes un archivo con persona).
 - Las listas de los menús (`dropdown-menu`, `select`, `combobox`, `command`, `context-menu`, `menubar`) crecen ~20 % de forma proporcional: texto `text-sm`→`text-base` (el escalón más cercano a +20 %), relleno `py-1`→`py-1.25`, `px-1.5`→`px-1.75`, separación `gap-1.5`→`gap-1.75`, íconos `size-4`→`size-4.75`, ancho mínimo +20 %. Menú de la cuenta y menú de «Mis ofertas»: `w-56`→`w-67`. NO se tocaron los popovers con contenido propio (campana de notificaciones, repositorio de CV, popover de ofertas): sus tarjetas tienen tamaños propios.
 - Verificado: tsc, lint 0 errores, check:build, 1639 pruebas. NO visto en pantalla (revisar 375 px y escritorio).
+
+## 4-dic-2026 — Enlaces sin «https://» y filas de menú un poco más altas
+- Los enlaces del CV (contacto, proyectos, publicaciones) se escriben sin «https://» y sin «/» final (`bareUrl` en `lib/ats/model.ts`); el verificador ATS-K4 compara con esa misma forma. El enlace del perfil se guarda tal como lo escribe la persona.
+- Filas de los menús: `py-1.25`→`py-1.75` (≈ 38 px de alto en lugar de 34 px) y `py-2`→`py-2.5` en el buscador de comandos.
+- Verificado: tsc, lint 0 errores, check:build, 1641 pruebas (un PDF real con enlaces «https://» cumple ATS-K4). NO visto en pantalla.

@@ -44,6 +44,8 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").trim()
 export const cleanBullet = (s: string) => oneLine(s.replace(BULLET_LEAD, ""))
 /** Rangos de años con guion corto → guion largo (ATS-E3). Solo puntuación; no cambia ningún dato. */
 const dashRanges = (s: string) => s.replace(/((?:19|20)\d{2})\s+-\s+((?:19|20)\d{2}|Presente|Present|Actual\w*|Current)/g, "$1 – $2")
+/** Un enlace como se escribe en un CV: sin «https://» ni «/» final («linkedin.com/in/ana»). El lector del ATS lo reconoce igual y la hoja se ve limpia (Juan, 4-dic-2026). */
+export const bareUrl = (u: string | undefined) => (u ? oneLine(u).replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/\/+$/, "") : undefined)
 const clean = (xs: (string | undefined)[]) => xs.map((x) => (x ? oneLine(x) : "")).filter(Boolean)
 
 function dedupe(xs: string[]): string[] {
@@ -266,7 +268,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     bullets: v.bullets.map(cleanBullet).filter(Boolean),
   }))
   const awards = cv.awards.map((a) => clean([a.name, a.issuer, a.date, a.description]).join(" — "))
-  const publications = cv.publications.map((p) => clean([p.title, p.publisher, p.date, p.url]).join(" — "))
+  const publications = cv.publications.map((p) => clean([p.title, p.publisher, p.date, bareUrl(p.url)]).join(" — "))
   const filled = cv !== original || usedNotes.size > 0 || (extras?.certifications.length ?? 0) > 0 || (extras?.volunteering.length ?? 0) > 0
   if (filled) warn("extras-used", "Se completó con contenido de tu CV original que el análisis general no había recogido (viñetas, descripciones de empresa, certificaciones, habilidades o voluntariado).")
 
@@ -290,7 +292,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     languages: cv.languages.length ? [{ kind: "para", text: cv.languages.map((l) => clean([l.name, l.level && `(${oneLine(l.level)})`]).join(" ")).join(", ") }] : [],
     projects: cv.projects.map((p) => ({
       kind: "entry" as const,
-      head: clean([p.name, p.url]).join(" | "),
+      head: clean([p.name, bareUrl(p.url)]).join(" | "),
       lines: clean([p.description, p.technologies.length ? `${ATS_LABELS[lang].technologies}: ${clean(p.technologies).join(", ")}` : undefined]),
       bullets: p.bullets.map(cleanBullet).filter(Boolean),
     })),
@@ -302,7 +304,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   const headings = ATS_HEADINGS[lang]
   const sections = ATS_ORDER.map((key) => ({ key, title: opts.headings === "upper" ? headings[key].toUpperCase() : headings[key], blocks: bodies[key] })).filter((s) => s.blocks.length)
 
-  const contact = dd(clean([cv.header.location, cv.header.phone, cv.header.email, ...cv.header.links.map((l) => l.url)])).join(" | ")
+  const contact = dd(clean([cv.header.location, cv.header.phone, cv.header.email, ...cv.header.links.map((l) => bareUrl(l.url))])).join(" | ")
   if (!contact) warn("no-contact", "El CV no trae datos de contacto (correo, teléfono o ciudad).")
   if (!cv.experience.length) warn("no-experience", "El CV no trae experiencia laboral: la sección no aparece.")
   if (summarySource === "none") warn("summary-missing", "El CV no trae resumen y no se generó uno: la sección no aparece.")
