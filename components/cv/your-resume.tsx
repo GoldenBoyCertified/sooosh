@@ -208,7 +208,7 @@ export function ResumeForm() {
         <div className="flex flex-col gap-4 border-b border-foreground/10 pt-2 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
             <h1 className="text-base font-medium">Your resume</h1>
-            <p className="text-xs text-muted-foreground">Tu perfil profesional. Con él armamos tu CV para cada oferta.</p>
+            <p className="text-xs text-muted-foreground">Tu perfil profesional, aparte del CV que subes.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <DropdownMenu>

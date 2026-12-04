@@ -15,7 +15,7 @@ export function CompactSelect({ label, options, value, onValueChange, className 
       <SelectTrigger aria-label={label} className={cn("w-36 shrink-0 pointer-coarse:h-11", className)}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} align="end">
+      <SelectContent alignItemWithTrigger={false} align="end" className="w-auto max-w-80 min-w-(--anchor-width)">
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value} className="pointer-coarse:min-h-11">
             {o.label}
