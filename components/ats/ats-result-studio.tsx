@@ -151,9 +151,9 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
             <DesignControls />
           </section>
         </div>
-        <div className="flex flex-wrap gap-2 border-t border-border/40 p-4">
+        <div className="flex items-center justify-between gap-2 border-t border-border/40 p-4">
           <Button variant="outline" onClick={onGenerate}>
-            Generar nueva versión
+            Nueva versión
           </Button>
           <DownloadButton format={format} label={picked.label} onFormatChange={onFormatChange} onDownload={() => void download()} downloading={downloading} />
         </div>
