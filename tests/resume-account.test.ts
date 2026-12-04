@@ -22,8 +22,8 @@ describe("perfil de «Your resume» guardado en la cuenta", () => {
     for (const [id, n] of [[ana, "Ana"], [luis, "Luis"]]) await client.exec(`insert into public.profiles (id, name, country, role_interests) values ('${id}', '${n}', 'CO', '{Diseñador}')`)
   })
 
-  it("guarda todo el formulario (grupos de titulares incluidos) y cada persona ve solo el suyo", async () => {
-    const cv = cvSchema.parse({ header: { fullName: "Ana", taglines: ["Producto"], taglineGroups: [["Diseño"], ["Producto"]], taglineGroupNames: ["Diseño", "Producto"], taglineActive: 1 }, summary: "Resumen", certifications: [{ name: "Curso UX" }] })
+  it("guarda todo el formulario (grupos de titulares y descripciones del resumen incluidos) y cada persona ve solo el suyo", async () => {
+    const cv = cvSchema.parse({ header: { fullName: "Ana", taglines: ["Producto"], taglineGroups: [["Diseño"], ["Producto"]], taglineGroupNames: ["Diseño", "Producto"], taglineActive: 1 }, summary: "Largo", summaryGroups: ["Corto", "Largo"], summaryGroupNames: ["Corto", "Largo"], summaryActive: 1, certifications: [{ name: "Curso UX" }] })
     expect(await getAccountResume(db, ana)).toBeNull()
     expect(await saveAccountResume(db, ana, { cv, updatedAt: "2026-12-03T22:00:00.000Z" })).toBe(true)
     expect(await getAccountResume(db, ana)).toEqual({ cv, updatedAt: "2026-12-03T22:00:00.000Z" })
