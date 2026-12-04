@@ -1975,3 +1975,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Panel: «Redacción con IA local» con botón «Proponer mejoras de redacción» y un interruptor por viñeta, con antes y después.
 - Verificado: tsc, lint 0 errores, check:build, 1622 pruebas con un proveedor simulado. NO probado con Ollama real ni visto en pantalla. Límite: la verificación del archivo (porcentaje y notas) no se repite al aceptar redacciones.
 - Pendiente: términos de una oferta (ajuste 15) y ajustes que leen el archivo subido.
+
+## 3-dic-2026 — Importar y exportar el CV en JSON («Your resume»)
+- Botón «JSON» junto a «Guardar cambios»: «Importar JSON» (reemplaza todo el formulario, con diálogo de confirmación que lista lo que trae y lo que no se pudo ubicar) y «Exportar JSON» (nuestro formato, se vuelve a importar igual).
+- `lib/cv/json-import.ts` entiende, por orden: nuestro formato (también dentro de `cv`/`resume`/`data`), JSON Resume y cualquier JSON con claves reconocibles en español e inglés (empresa/cargo/desde/hasta/logros, etc.). Si no reconoce nada, el archivo se lee como texto con la IA local (la misma lectura del botón «Llenar con tu CV»). Todo sale del JSON; lo que no se ubica se lista.
+- Verificado: tsc, lint 0 errores, check:build, 1626 pruebas (importar: nuestro, JSON Resume, español, rechazo). NO probado en pantalla ni con un JSON tuyo ni con Ollama real (la lectura con IA de un JSON no reconocido).

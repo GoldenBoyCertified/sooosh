@@ -3,7 +3,7 @@
 import { useRef, useState, useSyncExternalStore, type ComponentType } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { BracesIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
@@ -21,6 +21,8 @@ import { cvSchema, type CV } from "@/lib/schemas/cv"
 import { STORED_ID_RE } from "@/lib/uploads"
 import { AwardsFields, CertificationsFields, EducationFields, ExperienceFields, HeaderFields, LanguagesFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
+import { JsonImportDialog, type JsonPlan } from "./json-import-dialog"
+import { readCvJson, summarizeCv } from "@/lib/cv/json-import"
 import { ResumeProgress } from "./resume-progress"
 import type { CVInput } from "./types"
 
@@ -59,6 +61,8 @@ export function ResumeForm() {
   const [added, setAdded] = useState<OptionalKey[]>([])
   const [pending, setPending] = useState<{ merged: CV; fills: string[]; keeps: string[] } | null>(null)
   const input = useRef<HTMLInputElement>(null)
+  const jsonInput = useRef<HTMLInputElement>(null)
+  const [jsonPlan, setJsonPlan] = useState<(JsonPlan & { cv: CV }) | null>(null)
   const { isSubmitting } = form.formState
 
   const lists = useWatch({ control: form.control, name: ["certifications", "volunteering", "awards", "publications"] })
@@ -122,6 +126,48 @@ export function ResumeForm() {
     input.current?.click()
   }
 
+  /** Importar JSON (reemplaza todo, con confirmación). Primero se entiende por claves; si no se reconoce nada, la IA local lo lee como texto. */
+  async function onJson(files: FileList | null) {
+    const file = files?.[0]
+    if (!file) return
+    if (file.size > 2_000_000) return void toast.error("Ese archivo es demasiado grande para ser un CV.")
+    const text = await file.text()
+    const r = readCvJson(text)
+    if (r.ok) {
+      const source = r.source === "nuestro" ? "Está en el formato de Sooosh." : r.source === "json-resume" ? "Lo leímos como JSON Resume." : "Reconocimos los campos por su nombre."
+      return setJsonPlan({ cv: normalizeHeadline(r.cv), lines: summarizeCv(r.cv), ignored: r.ignored, source })
+    }
+    if (r.reason === "invalido") return void toast.error(r.message)
+    if (aiDown) return void toast.info(`${r.message} ${AI_UNAVAILABLE.title}`)
+    setReading("Leyendo el JSON…")
+    try {
+      const read = await uploadAndParseCv(new File([text], "cv.txt", { type: "text/plain" }), setReading)
+      const cv = cvSchema.parse(read.cv)
+      setJsonPlan({ cv: normalizeHeadline(cv), lines: summarizeCv(cv), ignored: [], source: "No reconocimos los campos y lo leyó la IA local: revisa el resultado." })
+    } catch (e) {
+      toast.error(friendlyReadError((e as Error).message))
+    } finally {
+      setReading(null)
+    }
+  }
+
+  function confirmJson() {
+    if (!jsonPlan) return
+    form.reset(jsonPlan.cv, { keepDefaultValues: true })
+    toast.success("Importamos el JSON. Revisa y guarda.")
+    setJsonPlan(null)
+  }
+
+  function exportJson() {
+    const parsed = cvSchema.safeParse(form.getValues())
+    const data = parsed.success ? parsed.data : form.getValues()
+    const name = (parsed.success ? parsed.data.header.fullName : "cv").trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "cv"
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }))
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${name}.json` })
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   function removeSection(key: OptionalKey) {
     form.setValue(key, [], { shouldDirty: true })
     setAdded((a) => a.filter((k) => k !== key))
@@ -142,6 +188,7 @@ export function ResumeForm() {
           () => toast.error("Revisa los campos marcados en rojo."),
         )}
       >
+        <input ref={jsonInput} type="file" className="sr-only" tabIndex={-1} aria-hidden accept=".json,application/json" onChange={(e) => (void onJson(e.target.files), (e.target.value = ""))} />
         <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-hidden accept={ACCEPT_ATTR} onChange={(e) => (void onFile(e.target.files), (e.target.value = ""))} />
         <div className="flex flex-col gap-4 border-b border-foreground/10 pt-2 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
@@ -153,6 +200,15 @@ export function ResumeForm() {
               {reading ? <Spinner /> : <SparklesIcon data-icon="inline-start" aria-hidden />}
               {reading ?? "Llenar con tu CV"}
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button type="button" variant="outline" />}>
+                <BracesIcon data-icon="inline-start" aria-hidden /> JSON
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => jsonInput.current?.click()}>Importar JSON</DropdownMenuItem>
+                <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Spinner />}
               Guardar cambios
@@ -212,6 +268,7 @@ export function ResumeForm() {
         )}
       </form>
       <ResumeProgress />
+      <JsonImportDialog plan={jsonPlan} onConfirm={confirmJson} onCancel={() => setJsonPlan(null)} />
       <FillConfirmDialog plan={pending} onConfirm={confirmFill} onCancel={() => setPending(null)} />
     </FormProvider>
   )
