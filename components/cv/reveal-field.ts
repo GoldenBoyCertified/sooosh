@@ -2,6 +2,7 @@
  * Lleva a un campo de «Your resume» aunque esté en una fila plegada (Juan, 4-dic-2026): pide abrir la fila (`resume-reveal`), espera a que termine de abrirse y entonces se desplaza hasta el campo y le da el
  * foco. Lo usan la tarjeta de avance («Continúa con…») y el estado «Sin guardar: revisa los campos».
  */
+const SECTION_ID: Record<string, string> = { header: "datos", summary: "resumen", summaryGroups: "resumen", experience: "experiencia", education: "educacion", skills: "habilidades", languages: "idiomas", projects: "proyectos", availability: "disponibilidad" }
 const FOCUSABLE = "input:not([type=hidden]), textarea, select, button"
 
 export function revealField(target: string, reduce: boolean): void {
@@ -9,7 +10,8 @@ export function revealField(target: string, reduce: boolean): void {
   window.dispatchEvent(new CustomEvent("resume-reveal", { detail: { target } }))
   setTimeout(
     () => {
-      const el = document.getElementById(target)
+      // Un campo sin identificador propio (botones de alternancia, interruptores): se lleva a su sección.
+      const el = document.getElementById(target) ?? document.getElementById(SECTION_ID[target.split(".")[0]] ?? "")
       if (!el) return
       el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
       // Se enfoca al terminar el desplazamiento (sin `preventScroll` el navegador daría un salto brusco a mitad del movimiento).

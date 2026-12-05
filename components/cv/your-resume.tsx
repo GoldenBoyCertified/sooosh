@@ -28,6 +28,8 @@ import { STORED_ID_RE } from "@/lib/uploads"
 import { AwardsFields, CertificationsFields, EducationFields, ContactFields, LanguagesFields, PersonalFields, ProjectsFields, PublicationsFields, SkillsFields, SummaryFields, VolunteeringFields } from "./section-fields"
 import { FillConfirmDialog } from "./fill-confirm-dialog"
 import { CompanyExperienceFields } from "./company-experience-fields"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { profileIssues } from "@/lib/cv/profile-issues"
 import { firstErrorPath, revealField } from "./reveal-field"
 import { useResumeAutosave, type SaveStatus } from "./use-resume-autosave"
 import { ResumePreviewButton } from "./resume-preview-button"
@@ -78,6 +80,8 @@ export function ResumeForm() {
   const [reading, setReading] = useState<string | null>(null)
   const { status, markSaved } = useResumeAutosave(form, !!getResume())
   const reduceMotion = useReducedMotion()
+  // Qué impide guardar (Juan, 5-dic-2026): se dice en pantalla, con la sección, el campo y el motivo, en vez de un genérico «revisa los campos».
+  const issues = status === "invalid" ? profileIssues(form.getValues()) : []
 
   // Si la cuenta trae un perfil más reciente mientras el formulario está abierto y no hay cambios sin guardar, se muestra.
   useEffect(() => {
@@ -189,16 +193,17 @@ export function ResumeForm() {
   }
 
   /** «Sin guardar: revisa los campos»: valida todo, marca en rojo lo que falta y lleva al primero (abriendo su fila si está plegada). Si todo está bien, guarda ya. */
-  async function reviewFields() {
+  async function reviewFields(explicit = false) {
     await form.handleSubmit(
       (cv) => {
-        if (saveResume(cv)) markSaved()
+        if (saveResume(cv)) (markSaved(), explicit && toast.success("Perfil guardado."))
         else toast.error("No pudimos guardar tu perfil en este navegador.")
       },
       (errors) => {
-        const path = firstErrorPath(errors)
+        const path = firstErrorPath(errors) ?? profileIssues(form.getValues())[0]?.path
         if (path) revealField(path, !!reduceMotion)
-        toast.error("Revisa los campos marcados en rojo.")
+        const first = profileIssues(form.getValues())[0]
+        toast.error(first ? `No se guardó. ${first.label}: ${first.message}` : "No se guardó: revisa los campos.")
       },
     )()
   }
@@ -227,7 +232,7 @@ export function ResumeForm() {
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-base font-medium">Your resume</h1>
             <p className="text-xs text-muted-foreground">Tu perfil profesional, aparte del CV que subes.</p>
-            <SaveState status={status} reading={reading} onReview={() => void reviewFields()} />
+            <SaveState status={status} reading={reading} firstIssue={issues[0]?.label} onReview={() => void reviewFields()} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <DropdownMenu>
@@ -242,9 +247,30 @@ export function ResumeForm() {
                 <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <Button type="button" variant="outline" disabled={!!reading || status === "saving"} onClick={() => void reviewFields(true)}>
+              Guardar
+            </Button>
             <ResumePreviewButton />
           </div>
         </div>
+        {issues.length > 0 && (
+          <Alert variant="destructive" className="mt-6">
+            <AlertTitle>No se guardó: corrige esto</AlertTitle>
+            <AlertDescription>
+              <ul className="flex flex-col gap-1">
+                {issues.slice(0, 5).map((i) => (
+                  <li key={i.path} className="min-w-0 break-words">
+                    <Button type="button" variant="link" size="xs" className="h-auto min-h-0 max-w-full p-0 text-xs" onClick={() => revealField(i.path, !!reduceMotion)}>
+                      {i.label}
+                    </Button>
+                    : {i.message}
+                  </li>
+                ))}
+              </ul>
+              {issues.length > 5 && <p className="text-xs">Y {issues.length - 5} más.</p>}
+            </AlertDescription>
+          </Alert>
+        )}
         {aiDown && <AiUnavailable className="mt-6" />}
 
         <SettingsSections>
@@ -316,7 +342,7 @@ export function ResumeForm() {
 const SAVE_TEXT: Record<Exclude<SaveStatus, "invalid">, string> = { idle: "", saved: "Guardado", pending: "Sin guardar", saving: "Guardando…" }
 
 /** Estado del guardado automático, discreto y leído por los lectores de pantalla. Con un campo obligatorio sin llenar es un enlace que lleva al primero. Mientras se lee un CV o un JSON, dice qué está pasando. */
-function SaveState({ status, reading, onReview }: { status: SaveStatus; reading: string | null; onReview: () => void }) {
+function SaveState({ status, reading, firstIssue, onReview }: { status: SaveStatus; reading: string | null; firstIssue?: string; onReview: () => void }) {
   return (
     <span role="status" aria-live="polite" className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {reading ? (
@@ -326,7 +352,7 @@ function SaveState({ status, reading, onReview }: { status: SaveStatus; reading:
         </>
       ) : status === "invalid" ? (
         <Button type="button" variant="link" size="xs" className="h-auto min-h-0 p-0 text-xs text-destructive" onClick={onReview}>
-          Sin guardar: revisa los campos
+          {firstIssue ? `Sin guardar: ${firstIssue}` : "Sin guardar: revisa los campos"}
         </Button>
       ) : (
         <>
