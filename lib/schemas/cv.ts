@@ -103,6 +103,27 @@ export const publicationSchema = z.object({
   url: link.optional(),
 })
 
+/**
+ * Disponibilidad (Juan, 5-dic-2026): cuándo puede empezar, cómo (modalidad y horario) y bajo qué tipo de contrato. Todo es opcional y se imprime SOLO lo que la persona eligió; nada se completa solo.
+ * Los valores son claves fijas (no texto libre) para que el CV las escriba en el idioma del documento.
+ */
+export const AVAILABILITY_START = ["immediate", "two_weeks", "one_month", "date"] as const
+export const AVAILABILITY_MODALITY = ["remote", "hybrid", "onsite"] as const
+export const AVAILABILITY_SCHEDULE = ["full_time", "part_time", "flexible"] as const
+export const AVAILABILITY_CONTRACT = ["employee", "fixed_term", "freelance", "contractor", "internship"] as const
+export const availabilitySchema = z.object({
+  start: z.enum(AVAILABILITY_START).optional(),
+  /** solo cuando `start` es «date»: «MM/AAAA» */
+  startDate: partialDate.optional(),
+  modality: z.array(z.enum(AVAILABILITY_MODALITY)).default([]),
+  schedule: z.array(z.enum(AVAILABILITY_SCHEDULE)).default([]),
+  contract: z.array(z.enum(AVAILABILITY_CONTRACT)).default([]),
+  timezone: text(40).optional(),
+  relocation: z.boolean().optional(),
+  travel: z.boolean().optional(),
+  workAuth: text(160).optional(),
+})
+
 export const SECTION_KEYS = ["summary", "experience", "education", "certifications", "skills", "languages", "projects", "volunteering", "awards", "publications"] as const
 export type SectionKey = (typeof SECTION_KEYS)[number]
 
@@ -122,6 +143,8 @@ export const cvSchema = z.object({
   volunteering: z.array(volunteeringSchema).default([]),
   awards: z.array(awardSchema).default([]),
   publications: z.array(publicationSchema).default([]),
+  /** Sección «Disponibilidad»: va justo después del resumen en el CV ATS. */
+  availability: availabilitySchema.optional(),
   /** Orden en que se muestran las secciones; si falta, el estándar (resumen, experiencia, educación, habilidades, idiomas, proyectos). */
   sectionOrder: z.array(z.enum(SECTION_KEYS)).optional(),
 })
@@ -134,6 +157,7 @@ export type CVSkillGroup = z.infer<typeof skillGroupSchema>
 export type CVLanguage = z.infer<typeof languageSchema>
 export type CVProject = z.infer<typeof projectSchema>
 export type CVCertification = z.infer<typeof certificationSchema>
+export type CVAvailability = z.infer<typeof availabilitySchema>
 export type CVVolunteering = z.infer<typeof volunteeringSchema>
 export type CVAward = z.infer<typeof awardSchema>
 export type CVPublication = z.infer<typeof publicationSchema>

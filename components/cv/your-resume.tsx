@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/common/list-skeleton"
+import { AvailabilityFields } from "@/components/cv/availability-fields"
 import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -258,6 +259,9 @@ export function ResumeForm() {
           </SettingsSection>
           <SettingsSection id="resumen" title="Resumen profesional" description="Dos o tres líneas con quién eres y qué haces mejor.">
             <SummaryFields />
+          </SettingsSection>
+          <SettingsSection id="disponibilidad" title="Disponibilidad" description="Cuándo puedes empezar y bajo qué condiciones. Solo se imprime lo que elijas.">
+            <AvailabilityFields />
           </SettingsSection>
           <SettingsSection id="experiencia" title="Experiencia laboral" description="Tus empresas y los cargos de cada una, con logros medibles.">
             <CompanyExperienceFields />

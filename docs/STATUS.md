@@ -2122,3 +2122,12 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 5-dic-2026 — Fechas con solo el año
 - Comprobado en la cuenta (solo fechas, 5-dic-2026): ya salen como MM/AAAA todas las que traen mes (también «2026-08», «2023-08»). Siguen como año las que solo traen año: 3 cargos (2021–2024, 2018–2021, 2016–2018), educación (2018–2022, 2026) y 3 certificaciones (2022, 2023, 2024). No se inventa el mes («01/2021» sería un dato falso). Para ayudar: los campos de fecha de mes (cargos, certificaciones, voluntariado, premios, publicaciones) avisan «Solo trae el año: elige el mes en el calendario…» cuando falta el mes.
 - Verificado: tsc, lint 0 errores, check:build, 1690 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — Sección «Disponibilidad» (Your resume + CV ATS)
+- Pedido de Juan (opción B): sección nueva con disponibilidades, horario, tipo de contrato (freelance / independiente incluido) y los campos que Claude considerara; la posición la decide Claude.
+- **Campos:** inicio (inmediato, en 2 semanas, en 1 mes, desde una fecha con calendario), modalidad, horario y tipo de contrato (botones de alternancia de shadcn, se puede elegir varios), zona horaria, autorización de trabajo, y dos interruptores (reubicación, viajes). Todo opcional.
+- **Posición:** en el formulario y en el CV, justo después del resumen. Imprime 1–3 líneas, solo con lo elegido, en el idioma del documento (ver `docs/CONOCIMIENTO-ATS.md` §15).
+- **Datos:** `availability` en el CV (`profiles.resume` ya lo guarda, sin migración); Exportar/Importar JSON lo conserva y el importador lo entiende en JSON ajenos (claves y valores en español/inglés); «Llenar con tu CV» no lo toca.
+- **Verificador:** «Disponibilidad»/«Availability» es título estándar (ATS-S1), rango del resumen (ATS-S5) y sus textos fijos son conocidos para ATS-I1. Probado con un PDF y un Word reales.
+- **No incluido:** exportadores antiguos (TXT/MD/Word/PDF de lib/export y lib/pdf), el porcentaje «Completa tu perfil» (no cuenta la sección: no todos la necesitan) ni la vista de ejemplo de «Personalizar diseño».
+- Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla (incluye 375 px y el toque de los botones de alternancia).

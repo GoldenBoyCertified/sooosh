@@ -3,6 +3,7 @@ import { splitHeadline } from "@/lib/cv/headline"
 import { comparable, type AtsExtras } from "./enrich"
 import type { CV } from "@/lib/schemas/cv"
 import { formatDate, formatRange, sortKey, type DateIssue } from "./dates"
+import { availabilityLines } from "@/lib/cv/availability"
 import { ATS_HEADINGS, ATS_LABELS, ATS_ORDER, type AtsLang, type AtsSectionKey } from "./headings"
 import { detectLang, type LangDetection } from "./lang"
 
@@ -310,7 +311,9 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   const filled = cv !== original || usedNotes.size > 0 || (extras?.certifications.length ?? 0) > 0 || (extras?.volunteering.length ?? 0) > 0
   if (filled) warn("extras-used", "Se completó con contenido de tu CV original que el análisis general no había recogido (viñetas, descripciones de empresa, certificaciones, habilidades o voluntariado).")
 
+  const availability = availabilityLines(cv.availability, lang, (d) => formatDate(d, lang).text)
   const bodies: Record<AtsSectionKey, AtsBlock[]> = {
+    availability: availability.map((text) => ({ kind: "para" as const, text })),
     summary: summaryParas.map((text, i) => ({ kind: "para" as const, text, ...(i < summaryParas.length - 1 ? { gap: true } : {}) })),
     experience: experienceBlocks,
     education: edu.items.map((e) => {

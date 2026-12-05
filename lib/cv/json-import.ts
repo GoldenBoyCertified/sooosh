@@ -1,3 +1,4 @@
+import { describeAvailability, readAvailability } from "@/lib/cv/availability"
 import { fold } from "@/lib/keywords/normalize"
 import { cvSchema, SUMMARY_MAX, type CV } from "@/lib/schemas/cv"
 
@@ -38,6 +39,7 @@ const SECTION_KEYS: Record<string, RegExp> = {
   volunteering: /^(volunt)/,
   awards: /^(award|premio|reconoc|honor|logros?$)/,
   publications: /^(public|charla|talk|articulo|paper)/,
+  availability: /^(disponib|availab)/,
   summary: /^(summary|resumen|about|sobremi|perfil|profile|objetiv|objective|bio)/,
 }
 
@@ -179,6 +181,7 @@ export function readCvJson(text: string): JsonImport {
       const name = str(get(o, ["name", "nombre", "title", "titulo", "award", "premio"]), 200)
       return name ? { name, issuer: str(get(o, ["issuer", "awarder", "emisor", "entidad"]), 160), date: str(get(o, ["date", "fecha"]), 40), description: str(get(o, ["description", "descripcion", "summary"]), 400) } : undefined
     }),
+    availability: readAvailability(take(SECTION_KEYS.availability)),
     publications: named(listOf(take(SECTION_KEYS.publications)), (o) => {
       const title = str(get(o, ["title", "titulo", "name", "nombre"]), 200)
       return title ? { title, publisher: str(get(o, ["publisher", "editorial", "medio", "venue"]), 160), date: str(get(o, ["date", "fecha", "releasedate"]), 40), url: str(get(o, ["url", "link", "enlace"]), 300) } : undefined
@@ -208,5 +211,6 @@ export function summarizeCv(cv: CV): string[] {
     cv.volunteering.length && `Voluntariado: ${cv.volunteering.length}`,
     cv.awards.length && `Premios: ${cv.awards.length}`,
     cv.publications.length && `Publicaciones: ${cv.publications.length}`,
+    describeAvailability(cv.availability) && `Disponibilidad: ${describeAvailability(cv.availability)}`,
   ].filter((x): x is string => typeof x === "string" && !!x)
 }
