@@ -54,3 +54,7 @@ El workflow `sync.yml` tiene un segundo trabajo, `enrich`, que corre **después*
 4. Decisión de Juan (29-nov-2026): Ollama en el runner cuenta como «Ollama local» de la regla de costo cero (sin API de pago ni nube de IA). Los minutos de Actions no cuestan (repositorio público).
 5. El candado propio `sync-enrich` impide que el Mac y GitHub procesen la cola a la vez; el Mac sigue pudiendo vaciarla con `pnpm sync --phase=enrich`.
 6. Si el 7B no cabe o la calidad baja, se apaga borrando el trabajo `enrich` del workflow (no toca nada más).
+
+
+## 5-dic-2026: un solo disparador
+El workflow `sync.yml` ya no tiene `schedule`: solo `workflow_dispatch`, lanzado por `pg_cron` (trabajo `sooosh-sync-dispatch`, minuto 17 de cada tercera hora UTC; 16 de 16 ejecuciones buenas en las 48 h anteriores). Antes había dos disparadores (el calendario de GitHub, con retrasos y ~3 corridas al día, y `pg_cron`), lo que duplicaba las corridas y los correos de error. **No hay respaldo si `pg_cron` o su token de Vault fallan**: se lanza a mano con `gh workflow run sync.yml`. Ver `docs/INCIDENTES.md` (5-dic-2026).

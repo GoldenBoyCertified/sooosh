@@ -1,11 +1,11 @@
 # Sincronización automática de ofertas de Sooosh (ver docs/SINCRONIZACION.md y docs/PLAN-SYNC-AUTOMATICA.md).
-# Cada 3 horas lee las fuentes públicas (cada una con su propia cadencia), vence lo viejo y calcula los vectores que falten.
+# Cada 3 horas (lo lanza pg_cron) lee las fuentes públicas (cada una con su propia cadencia), vence lo viejo y calcula los vectores que falten.
 # Lee ofertas públicas y los ENLACES de las ofertas que las personas guardaron (para marcar las que cerraron): solo la dirección pública, nunca un CV ni el nombre de nadie.
 name: Sincronizar ofertas
 
+# Solo se lanza con `workflow_dispatch`: lo dispara `pg_cron` de Supabase a los :17 de cada tercera hora (docs/SINCRONIZACION.md). El calendario propio de GitHub (`schedule`) se quitó el 5-dic-2026:
+# lanzaba una segunda corrida por ciclo (con retrasos, ~3 al día) y duplicaba los correos de error. Si `pg_cron` o su token fallan, no hay respaldo: `pnpm sync` a mano o `gh workflow run sync.yml`.
 on:
-  schedule:
-    - cron: "17 */3 * * *" # minuto 17 (no :00): a la hora en punto GitHub se satura y retrasa los crons
   workflow_dispatch:
 
 # Una sola corrida a la vez la garantiza el candado de la base de datos (`acquireLock`), no un bloque de concurrencia del workflow: el 29-nov-2026 GitHub empezó a

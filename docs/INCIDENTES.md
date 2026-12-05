@@ -175,3 +175,5 @@ Un hallazgo previo del mismo día: al llegar un CV leído **sin** las listas nue
 - Los 22 tableros que estaban en «Error» se pasaron a «Limitada: pendiente de relectura» para que la próxima revisión no falle por el estado viejo.
 
 **Lo que no se sabe.** Cuánto durará el límite de Workday para la IP del runner ni si habrá tableros que casi nunca se alcancen (se verá en «⚠ Empresas que pidieron esperar»). Si pasa de unos días, opciones: leer Workday solo una vez al día, repartir los tableros por corrida o leerlos desde la Mac de Juan (`runner: home`).
+
+**Segunda parte (mismo día).** Además se quitó el `schedule` de `sync.yml` (dejaba dos disparadores por ciclo: `pg_cron` más el calendario de GitHub, unas 10 corridas al día y el doble de correos cuando fallaba). Queda solo `pg_cron` → `workflow_dispatch`.
