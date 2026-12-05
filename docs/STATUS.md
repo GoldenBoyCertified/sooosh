@@ -2131,3 +2131,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - **Verificador:** «Disponibilidad»/«Availability» es título estándar (ATS-S1), rango del resumen (ATS-S5) y sus textos fijos son conocidos para ATS-I1. Probado con un PDF y un Word reales.
 - **No incluido:** exportadores antiguos (TXT/MD/Word/PDF de lib/export y lib/pdf), el porcentaje «Completa tu perfil» (no cuenta la sección: no todos la necesitan) ni la vista de ejemplo de «Personalizar diseño».
 - Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla (incluye 375 px y el toque de los botones de alternancia).
+
+## 5-dic-2026 — «Disponibilidad» en UNA línea
+- Juan: la sección ocupaba demasiado (título + 3 líneas); esperaba algo como «Remote from Bogotá, Colombia · Available as contractor (B2B)». Ahora el CV imprime UNA línea con « · », solo con lo elegido, como último párrafo del resumen y sin título propio (sin resumen: bajo el título «Disponibilidad»). La ciudad sale del contacto. ATS-S3 no cuenta esa línea como frase del resumen. Formulario sin cambios.
+- Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla.

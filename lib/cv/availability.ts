@@ -3,24 +3,26 @@ import type { AtsLang } from "@/lib/ats/headings"
 
 /**
  * Sección «Disponibilidad» (Juan, 5-dic-2026). Una sola fuente para: las opciones del formulario (español), las líneas que imprime el CV (en el idioma del documento) y la lectura tolerante de un JSON.
- * Solo se escribe lo que la persona eligió: nada se completa ni se deduce.
+ * Solo se escribe lo que la persona eligió: nada se completa ni se deduce. En el CV es UNA línea al final del resumen (sin título propio); si no hay resumen, va bajo el título «Disponibilidad».
  */
 type Choice = Record<string, string>
 
 const FIXED = {
   es: {
-    labels: { start: "Inicio", mode: "Modalidad", schedule: "Horario", contract: "Contrato", timezone: "Zona horaria", relocation: "Reubicación", travel: "Viajes", workAuth: "Autorización de trabajo", yes: "sí", from: "desde" },
-    start: { immediate: "inmediato", two_weeks: "en 2 semanas", one_month: "en 1 mes" } as Choice,
+    start: { immediate: "Disponibilidad inmediata", two_weeks: "Disponible en 2 semanas", one_month: "Disponible en 1 mes" } as Choice,
+    from: "Disponible desde",
     modality: { remote: "remoto", hybrid: "híbrido", onsite: "presencial" } as Choice,
     schedule: { full_time: "tiempo completo", part_time: "medio tiempo", flexible: "horario flexible" } as Choice,
-    contract: { employee: "empleado (contrato directo)", fixed_term: "término fijo", freelance: "freelance / independiente", contractor: "contractor (B2B)", internship: "prácticas" } as Choice,
+    contract: { employee: "empleado", fixed_term: "empleado a término fijo", freelance: "freelance / independiente", contractor: "contractor (B2B)", internship: "practicante" } as Choice,
+    or: "o", fromPlace: "desde", atPlace: "en", asRole: "Disponible como", tz: "Zona horaria", relocation: "Disponible para reubicación", travel: "Disponible para viajar",
   },
   en: {
-    labels: { start: "Start", mode: "Work mode", schedule: "Schedule", contract: "Contract", timezone: "Time zone", relocation: "Relocation", travel: "Travel", workAuth: "Work authorization", yes: "yes", from: "from" },
-    start: { immediate: "immediate", two_weeks: "in 2 weeks", one_month: "in 1 month" } as Choice,
+    start: { immediate: "Available immediately", two_weeks: "Available in 2 weeks", one_month: "Available in 1 month" } as Choice,
+    from: "Available from",
     modality: { remote: "remote", hybrid: "hybrid", onsite: "on-site" } as Choice,
     schedule: { full_time: "full-time", part_time: "part-time", flexible: "flexible hours" } as Choice,
-    contract: { employee: "employee", fixed_term: "fixed-term", freelance: "freelance", contractor: "independent contractor (B2B)", internship: "internship" } as Choice,
+    contract: { employee: "employee", fixed_term: "fixed-term employee", freelance: "freelancer", contractor: "independent contractor (B2B)", internship: "intern" } as Choice,
+    or: "or", fromPlace: "from", atPlace: "in", asRole: "Available as", tz: "Time zone", relocation: "Open to relocation", travel: "Open to travel",
   },
 } as const
 
@@ -61,29 +63,28 @@ export function hasAvailability(a?: Partial<CVAvailability> | null): boolean {
 }
 
 /**
- * Las líneas que imprime el CV, en el idioma del documento y en un orden fijo (no el de los clics): (1) inicio, modalidad y horario; (2) contrato; (3) zona horaria, reubicación, viajes y autorización.
- * Los grupos vacíos no se escriben. `fmtDate` es el formateador de fechas del CV («MM/AAAA»).
+ * La disponibilidad en UNA sola línea (Juan, 5-dic-2026), con « · » entre datos, solo con lo elegido y en el idioma del documento:
+ * «Disponibilidad inmediata · Remoto o híbrido desde Bogotá, CO (UTC-5) · Tiempo completo · Disponible como contractor (B2B)».
+ * La ciudad sale del contacto (`location`): no se repite en este formulario. `fmtDate` es el formateador de fechas del CV («MM/AAAA»).
  */
-export function availabilityLines(a: Partial<CVAvailability> | null | undefined, lang: AtsLang, fmtDate: (d: string) => string = (d) => d): string[] {
+export function availabilityLines(a: Partial<CVAvailability> | null | undefined, lang: AtsLang, fmtDate: (d: string) => string = (d) => d, location?: string): string[] {
   if (!hasAvailability(a) || !a) return []
   const t = FIXED[lang]
   const pick = (keys: readonly string[], chosen: readonly string[] | undefined, map: Choice) => keys.filter((k) => chosen?.includes(k)).map((k) => map[k])
-  const start = a.start === "date" ? (clean(a.startDate) ? `${t.labels.from} ${fmtDate(clean(a.startDate))}` : "") : a.start ? t.start[a.start] : ""
-  const mode = pick(AVAILABILITY_MODALITY, a.modality, t.modality)
-  const schedule = pick(AVAILABILITY_SCHEDULE, a.schedule, t.schedule)
+  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} ${t.or} ${xs[xs.length - 1]}` : (xs[0] ?? ""))
+  const start = a.start === "date" ? (clean(a.startDate) ? `${t.from} ${fmtDate(clean(a.startDate))}` : "") : a.start ? t.start[a.start] : ""
+  const modes = pick(AVAILABILITY_MODALITY, a.modality, t.modality)
+  const place = clean(location)
+  const tz = clean(a.timezone)
+  const onlyOnsite = a.modality?.length === 1 && a.modality[0] === "onsite"
+  const mode = modes.length ? `${list(modes)}${place ? ` ${onlyOnsite ? t.atPlace : t.fromPlace} ${place}` : ""}${tz ? ` (${tz})` : ""}` : tz ? `${t.tz} ${tz}` : ""
   const contract = pick(AVAILABILITY_CONTRACT, a.contract, t.contract)
-  const item = (label: string, value: string) => (value ? `${label}: ${value}` : "")
-  const join = (...parts: string[]) => parts.filter(Boolean).join(" | ")
-  return [
-    join(item(t.labels.start, start), item(t.labels.mode, mode.join(", ")), item(t.labels.schedule, schedule.join(", "))),
-    item(t.labels.contract, contract.join(", ")),
-    join(item(t.labels.timezone, clean(a.timezone)), item(t.labels.relocation, a.relocation ? t.labels.yes : ""), item(t.labels.travel, a.travel ? t.labels.yes : ""), item(t.labels.workAuth, clean(a.workAuth))),
-  ].filter(Boolean)
+  return [[start, mode, list(pick(AVAILABILITY_SCHEDULE, a.schedule, t.schedule)), contract.length ? `${t.asRole} ${list(contract)}` : "", a.relocation ? t.relocation : "", a.travel ? t.travel : "", clean(a.workAuth)].filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join(" · ")].filter(Boolean)
 }
 
 /** El texto que el CV imprime en los dos idiomas: la verificación «todo se rastrea al CV» lo da por conocido (sale de las claves que la persona eligió, no de un modelo). */
-export const availabilityText = (a: Partial<CVAvailability> | null | undefined, fmtDate?: (d: string) => string): string =>
-  [...availabilityLines(a, "es", fmtDate), ...availabilityLines(a, "en", fmtDate)].join("\n")
+export const availabilityText = (a: Partial<CVAvailability> | null | undefined, fmtDate?: (d: string) => string, location?: string): string =>
+  [...availabilityLines(a, "es", fmtDate, location), ...availabilityLines(a, "en", fmtDate, location)].join("\n")
 
 // ---------- lectura tolerante (Importar JSON) ----------
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()

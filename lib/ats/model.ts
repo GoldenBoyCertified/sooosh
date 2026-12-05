@@ -311,10 +311,12 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   const filled = cv !== original || usedNotes.size > 0 || (extras?.certifications.length ?? 0) > 0 || (extras?.volunteering.length ?? 0) > 0
   if (filled) warn("extras-used", "Se completó con contenido de tu CV original que el análisis general no había recogido (viñetas, descripciones de empresa, certificaciones, habilidades o voluntariado).")
 
-  const availability = availabilityLines(cv.availability, lang, (d) => formatDate(d, lang).text)
+  // Una sola línea (Juan, 5-dic-2026): va como último párrafo del resumen, sin título propio; sin resumen, bajo el título «Disponibilidad».
+  const availability = availabilityLines(cv.availability, lang, (d) => formatDate(d, lang).text, cv.header.location)
+  const availabilityInSummary = summaryParas.length > 0
   const bodies: Record<AtsSectionKey, AtsBlock[]> = {
-    availability: availability.map((text) => ({ kind: "para" as const, text })),
-    summary: summaryParas.map((text, i) => ({ kind: "para" as const, text, ...(i < summaryParas.length - 1 ? { gap: true } : {}) })),
+    availability: availabilityInSummary ? [] : availability.map((text) => ({ kind: "para" as const, text })),
+    summary: [...summaryParas, ...(availabilityInSummary ? availability : [])].map((text, i, all) => ({ kind: "para" as const, text, ...(i < all.length - 1 ? { gap: true } : {}) })),
     experience: experienceBlocks,
     education: edu.items.map((e) => {
       const title = clean([e.degree, e.field]).join(", ")

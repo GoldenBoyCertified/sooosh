@@ -14,28 +14,28 @@ import { cvSchema, type CVAvailability } from "@/lib/schemas/cv"
 const FULL: CVAvailability = { start: "immediate", modality: ["hybrid", "remote"], schedule: ["full_time"], contract: ["contractor", "freelance"], timezone: "UTC-5", relocation: true, workAuth: "Autorizado para trabajar en Colombia" }
 const base = {
   header: { fullName: "Ana Pérez", email: "ana@mail.com", phone: "+57 300 000 0000", location: "Bogotá, CO", headline: "Product Designer" },
-  summary: "Diseñadora de producto con experiencia en productos digitales.",
+  summary: "Diseñadora de producto con experiencia en productos digitales. Trabajo con equipos de desarrollo y negocio.",
   experience: [{ company: "Itti", role: "Senior Product Designer", location: "Paraguay", startDate: "03/2021", endDate: "11/2026", bullets: ["Lideré el rediseño del checkout."] }],
   education: [{ institution: "Universidad Nacional", degree: "Diseño", startDate: "2012", endDate: "2017", details: [] }],
   skills: [{ category: "Diseño", items: ["Figma"] }],
 }
 const cv = cvSchema.parse({ ...base, availability: FULL })
 
-describe("Disponibilidad · líneas", () => {
+describe("Disponibilidad · una sola línea", () => {
   it("escribe solo lo elegido, en un orden fijo (no el de los clics) y en el idioma del documento", () => {
-    expect(availabilityLines(FULL, "es")).toEqual([
-      "Inicio: inmediato | Modalidad: remoto, híbrido | Horario: tiempo completo",
-      "Contrato: freelance / independiente, contractor (B2B)",
-      "Zona horaria: UTC-5 | Reubicación: sí | Autorización de trabajo: Autorizado para trabajar en Colombia",
+    expect(availabilityLines(FULL, "es", undefined, "Bogotá, CO")).toEqual([
+      "Disponibilidad inmediata · Remoto o híbrido desde Bogotá, CO (UTC-5) · Tiempo completo · Disponible como freelance / independiente o contractor (B2B) · Disponible para reubicación · Autorizado para trabajar en Colombia",
     ])
-    expect(availabilityLines(FULL, "en")[0]).toBe("Start: immediate | Work mode: remote, hybrid | Schedule: full-time")
-    expect(availabilityLines(FULL, "en")[1]).toBe("Contract: freelance, independent contractor (B2B)")
+    expect(availabilityLines({ modality: ["remote"], schedule: [], contract: ["contractor"] }, "es", undefined, "Bogotá, Colombia")).toEqual(["Remoto desde Bogotá, Colombia · Disponible como contractor (B2B)"])
+    expect(availabilityLines({ modality: ["remote"], schedule: [], contract: ["contractor"] }, "en", undefined, "Bogotá, Colombia")).toEqual(["Remote from Bogotá, Colombia · Available as independent contractor (B2B)"])
   })
-  it("«desde una fecha» usa el formateador de fechas; sin la fecha no escribe el inicio", () => {
-    expect(availabilityLines({ start: "date", startDate: "2026-09", modality: ["remote"], schedule: [], contract: [] }, "es", (d) => d.replace(/^(\d{4})-(\d{2})$/, "$2/$1"))).toEqual(["Inicio: desde 09/2026 | Modalidad: remoto"])
-    expect(availabilityLines({ start: "date", modality: ["remote"], schedule: [], contract: [] }, "es")).toEqual(["Modalidad: remoto"])
+  it("«desde una fecha» usa el formateador de fechas; solo presencial dice «en»; sin ciudad no inventa una", () => {
+    expect(availabilityLines({ start: "date", startDate: "2026-09", modality: ["remote"], schedule: [], contract: [] }, "es", (d) => d.replace(/^(\d{4})-(\d{2})$/, "$2/$1"))).toEqual(["Disponible desde 09/2026 · Remoto"])
+    expect(availabilityLines({ start: "date", modality: ["remote"], schedule: [], contract: [] }, "es")).toEqual(["Remoto"])
+    expect(availabilityLines({ modality: ["onsite"], schedule: [], contract: [] }, "es", undefined, "Bogotá")).toEqual(["Presencial en Bogotá"])
+    expect(availabilityLines({ timezone: "UTC-5", modality: [], schedule: [], contract: [] }, "es")).toEqual(["Zona horaria UTC-5"])
   })
-  it("sin nada elegido no hay sección; «no» (false) no se imprime", () => {
+  it("sin nada elegido no hay línea; «no» (false) no se imprime", () => {
     expect(hasAvailability(undefined)).toBe(false)
     expect(hasAvailability({ modality: [], schedule: [], contract: [], relocation: false, timezone: "  " })).toBe(false)
     expect(availabilityLines({ modality: [], schedule: [], contract: [], travel: false }, "es")).toEqual([])
@@ -43,21 +43,24 @@ describe("Disponibilidad · líneas", () => {
 })
 
 describe("Disponibilidad · documento ATS", () => {
-  it("va justo después del resumen, con su título estándar, y no aparece si está vacía", () => {
-    const keys = buildAtsDoc(cv).sections.map((s) => s.key)
-    expect(keys.slice(0, 3)).toEqual(["summary", "availability", "experience"])
-    expect(buildAtsDoc(cv).sections[1].title).toBe("Disponibilidad")
-    expect(buildAtsDoc(cvSchema.parse(base)).sections.some((s) => s.key === "availability")).toBe(false)
-    expect(buildAtsDoc(cv, { lang: "en" }).sections[1].title).toBe("Availability")
-    expect(atsToText(buildAtsDoc(cv))).toContain("Contrato: freelance / independiente, contractor (B2B)")
+  it("va como último párrafo del resumen, sin título propio; sin resumen, bajo «Disponibilidad»; vacía no aparece", () => {
+    const doc = buildAtsDoc(cv)
+    expect(doc.sections.some((s) => s.key === "availability")).toBe(false)
+    const sum = doc.sections.find((s) => s.key === "summary")!.blocks
+    expect(sum).toHaveLength(2)
+    expect(sum[1]).toMatchObject({ kind: "para", text: expect.stringContaining("Disponibilidad inmediata · Remoto o híbrido desde Bogotá, CO (UTC-5)") })
+    const noSummary = buildAtsDoc(cvSchema.parse({ ...base, summary: undefined, availability: FULL }), { summary: "" })
+    expect(noSummary.sections.find((s) => s.key === "availability")?.title).toBe("Disponibilidad")
+    expect(buildAtsDoc(cvSchema.parse(base)).sections.find((s) => s.key === "summary")!.blocks).toHaveLength(1)
   })
-  it("un PDF y un Word reales con la sección cumplen títulos (S1), orden (S5) y «todo sale del CV» (I1)", async () => {
+  it("un PDF y un Word reales con la línea cumplen S1, S3 (resumen de 2–4 frases), S5 e I1 (todo sale del CV)", async () => {
     const doc = buildAtsDoc(cv)
     const { pdf } = await renderAtsPdf(doc)
     const docx = await renderAtsDocx(doc, DEFAULT_DESIGN)
     for (const [file, fmt] of [[pdf, "pdf"], [docx, "docx"]] as const) {
       const r = await verifyAtsFile({ file, fileName: atsFileName(doc, fmt), cv, expectedText: atsToText(doc) })
       for (const id of ["ATS-S1", "ATS-S5", "ATS-I1"]) expect(r.rules.find((x) => x.id === id)?.status, `${fmt} ${id}`).toBe("pass")
+      expect(r.rules.find((x) => x.id === "ATS-S3")?.status, `${fmt} ATS-S3`).not.toBe("fail")
     }
   }, 90_000)
 })
@@ -72,7 +75,7 @@ describe("Disponibilidad · datos", () => {
       const { blob } = cvJsonBlob(cv)
       const r = readCvJson(await blob.text())
       expect(r.ok && r.cv.availability).toEqual(cv.availability)
-      expect(r.ok && summarizeCv(r.cv).some((l) => l.startsWith("Disponibilidad: Inicio: inmediato"))).toBe(true)
+      expect(r.ok && summarizeCv(r.cv).some((l) => l.startsWith("Disponibilidad: Disponibilidad inmediata"))).toBe(true)
     })()
   })
   it("lee una disponibilidad de un JSON cualquiera (claves y valores en español o inglés)", () => {

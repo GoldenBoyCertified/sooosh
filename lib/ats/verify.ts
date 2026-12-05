@@ -1,5 +1,5 @@
 import { LOCAL_FONTS } from "./local-fonts"
-import { availabilityText } from "@/lib/cv/availability"
+import { availabilityLines, availabilityText } from "@/lib/cv/availability"
 import { totalYears } from "@/lib/cv/dates"
 import { fold } from "@/lib/keywords/normalize"
 import { cvCorpus, verifyNoInvention } from "@/lib/rewrite/verify"
@@ -261,7 +261,10 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   R["ATS-S3"] = () => {
     const s = sec("summary")
     if (!s) return na("El documento no tiene resumen.")
-    const text = s.lines.map((l) => l.text).join(" ")
+    // La línea de «Disponibilidad» va al final del resumen sin título propio: no cuenta como frase del resumen.
+    const flat = (t: string) => t.replace(/\s+/g, " ").trim()
+    let text = flat(s.lines.map((l) => l.text).join(" "))
+    for (const l of [...availabilityLines(cv.availability, "es", (d) => formatDate(d, "es").text, cv.header.location), ...availabilityLines(cv.availability, "en", (d) => formatDate(d, "en").text, cv.header.location)]) text = flat(text.replace(flat(l), ""))
     const n = (text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) ?? []).filter((x) => x.trim()).length
     if (n < 2 || n > 4) return fail(`El resumen tiene ${n} frase(s) (deben ser 2–4).`)
     return pass(text.length > 400 ? `${n} frases; es largo (${text.length} caracteres, ~4 líneas = 400): conviene acortarlo.` : `${n} frases.`)
@@ -418,7 +421,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     const extras = [...MONTH_NAMES.es, ...MONTH_NAMES.en, ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")), ATS_LABELS.es.present, ATS_LABELS.en.present, ATS_LABELS.es.technologies, ATS_LABELS.en.technologies, "Senior", "Junior", "Semi"].join(" ")
     const years = totalYears(cv.experience.map((e) => ({ start: e.startDate, end: e.endDate })))
     // «Disponibilidad» sale de las opciones que la persona marcó (no de un modelo): sus textos fijos («remoto», «tiempo completo», «B2B»…) cuentan como conocidos.
-    const guard = `${cvCorpus({ ...cv, sectionOrder: undefined })}\n${availabilityText(cv.availability, (d) => formatDate(d, "es").text)}\n${input.source ?? ""}\n${extras}\n${years != null ? Math.floor(years) : ""}`
+    const guard = `${cvCorpus({ ...cv, sectionOrder: undefined })}\n${availabilityText(cv.availability, (d) => formatDate(d, "es").text, cv.header.location)}\n${input.source ?? ""}\n${extras}\n${years != null ? Math.floor(years) : ""}`
     // «03/2021» es un formato de fecha nuestro: se comprueba el año; el mes numérico lo genera la plantilla.
     const text = bodyLines.map((l) => stripBullet(l.text).replace(/\b(?:0[1-9]|1[0-2])\/((?:19|20)\d{2})\b/g, "$1")).join("\n")
     let v = verifyNoInvention(guard, text)
