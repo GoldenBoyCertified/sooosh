@@ -174,7 +174,7 @@ export function withExtras(cv: CV, extras: AtsExtras | undefined): CV {
   return { ...cv, experience, skills, projects }
 }
 
-export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** las fechas de cada puesto en su propia línea, arriba (diseño «Fechas de cada puesto: arriba») */ datesAbove?: boolean; /** cada puesto en UNA línea «Cargo | Empresa | Ciudad | fechas», sin encabezados de grupo ni sangría; un grupo con nombre global se anota en cada línea («Empresa (vía Grupo)») */ pipeRoles?: boolean; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
+export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** las fechas de cada puesto en su propia línea, arriba (diseño «Fechas de cada puesto: arriba») */ datesAbove?: boolean; /** cada puesto en UNA línea «Cargo | Empresa | Ciudad | fechas», sin encabezados de grupo ni sangría; un grupo con nombre global es el empleador de cada línea («Grupo (cliente: Empresa)») */ pipeRoles?: boolean; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
   const skip = opts.skip ?? new Set<AdjustmentId>()
   const dd = skip.has("dedupe") ? (xs: string[]) => xs : dedupe
   const cv = withExtras(original, skip.has("extras") ? undefined : opts.extras)
@@ -240,7 +240,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   // Cargos consecutivos de una misma empresa (mismo nombre, sin distinguir mayúsculas ni signos): «Empresa, Lugar» y debajo cada cargo con sus fechas, sangrado. Solo se reordena lo que ya decía el CV.
   const experienceBlocks: AtsBlock[] = []
   if (opts.pipeRoles) {
-    // Una línea por puesto: «Cargo | Empresa | Ciudad | fechas». Si el puesto es de un grupo con nombre global (2 o más cargos), la empresa lleva «(vía Grupo)»; la descripción del grupo va una sola vez, bajo su primer cargo.
+    // Una línea por puesto: «Cargo | Empresa | Ciudad | fechas». Si el puesto es de un grupo con nombre global (2 o más cargos), la empresa es el grupo (empleador legal) y el cliente va entre paréntesis: «Grupo (cliente: Empresa)»; la descripción del grupo va una sola vez, bajo su primer cargo.
     const sizes = new Map<string, number>()
     for (const { e } of experienceEntries) if (e.groupId) sizes.set(e.groupId, (sizes.get(e.groupId) ?? 0) + 1)
     const described = new Set<string>()
@@ -248,7 +248,8 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       if (block.kind !== "entry") continue
       const group = e.groupId && e.groupName?.trim() && (sizes.get(e.groupId) ?? 0) > 1 ? oneLine(e.groupName) : ""
       const company = oneLine(e.company)
-      const via = group && comparable(group) !== comparable(company) ? `${company} (vía ${group})` : company
+      // El empleador legal primero y el cliente entre paréntesis («ITTI S.A.E.C.A. (cliente: Ueno Bank)»): así el ATS atribuye el puesto al empleador correcto (Juan, 5-dic-2026).
+      const via = group && comparable(group) !== comparable(company) ? `${group} (${lang === "en" ? "client" : "cliente"}: ${company})` : company
       const lines = [...block.lines]
       if (group && e.groupDescription?.trim() && !described.has(e.groupId!)) (lines.push(oneLine(e.groupDescription)), described.add(e.groupId!))
       experienceBlocks.push({ kind: "entry", head: clean([title(e.role), via, e.location, range(e.startDate, e.endDate)]).join(" | "), lines, bullets: block.bullets })

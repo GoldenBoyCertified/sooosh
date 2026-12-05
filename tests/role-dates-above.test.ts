@@ -104,11 +104,11 @@ describe("formato «Cargo | Empresa | Ciudad | fechas» en una línea", () => {
     ],
   })
   const blocks = (opts: object) => buildAtsDoc(cvp, opts).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
-  it("una línea por puesto con « | », el grupo «vía …», sin encabezado ni sangría, y la descripción debajo", () => {
+  it("una línea por puesto con « | », el empleador del grupo y el «cliente» entre paréntesis, sin encabezado ni sangría, y la descripción debajo", () => {
     const b = blocks({ pipeRoles: true, groupRoles: true, datesAbove: true }) // «agrupados» y «fechas arriba» no se aplican a este formato
     expect(b).toHaveLength(3)
-    expect(b[0].head).toBe("Semi Senior Product Designer | Ueno bank (vía ITTI S.A.E.C.A.) | Paraguay | 09/2026 – 11/2026")
-    expect(b[1].head).toBe("Semi Senior Product Designer | Monchis (vía ITTI S.A.E.C.A.) | Paraguay (remoto) | 08/2025 – 09/2026")
+    expect(b[0].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. (cliente: Ueno bank) | Paraguay | 09/2026 – 11/2026")
+    expect(b[1].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. (cliente: Monchis) | Paraguay (remoto) | 08/2025 – 09/2026")
     expect(b[2].head).toBe("Semi Senior Product Designer | Gopass | Colombia | 01/2024 – 08/2025") // no es de ITTI
     expect(b.every((x) => !x.indent && !x.dateLine)).toBe(true)
     expect(b[0].lines).toEqual(["Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."]) // la del grupo, una sola vez, bajo el primer cargo

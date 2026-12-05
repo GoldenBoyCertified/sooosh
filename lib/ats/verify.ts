@@ -328,7 +328,14 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   // Con el diseño «Fechas arriba» el puesto lleva una línea solo de fechas ANTES de la línea «Cargo — Empresa»: esa línea se anota como las fechas del puesto y no cuenta como descripción.
   const entries: { head: Line; bullets: number; desc: number; dates?: string }[] = []
   let pendingDates: string | undefined
-  for (const l of sec("experience")?.lines ?? []) {
+  const expLines = sec("experience")?.lines ?? []
+  for (let i = 0; i < expLines.length; i++) {
+    let l = expLines[i]
+    // Una línea «Cargo | Empresa | Ciudad | fechas» larga la parte la hoja en dos: las dos mitades juntas son UN puesto.
+    if (!isBullet(l) && l.text.includes(" | ") && !l.text.includes(" — ") && !PIPE_ROLE.test(l.text) && i + 1 < expLines.length && PIPE_ROLE.test(`${l.text} ${expLines[i + 1].text}`)) {
+      l = { ...l, text: `${l.text} ${expLines[i + 1].text}` }
+      i++
+    }
     if (isBullet(l)) {
       if (entries.length) entries[entries.length - 1].bullets++
     }

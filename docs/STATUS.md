@@ -2155,3 +2155,12 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 5-dic-2026 — «Disponibilidad» sin «**»
 - Juan pidió quitar los «**» del inicio. La frase queda limpia: «Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).», último párrafo del resumen.
 - Verificado: tsc, lint 0 errores, check:build, 1701 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — Línea de cada puesto: empleador legal primero, «cliente» en vez de «vía»
+- Juan: poner primero el empleador legal y el cliente entre paréntesis, sin la palabra «vía». Con «Una línea con «|»» y un grupo con nombre global: `Cargo | ITTI S.A.E.C.A (cliente: Ueno bank) | Paraguay (remoto) | 09/2026 – 11/2026` (inglés: «client»). Así el ATS atribuye el puesto al empleador correcto. Sin grupo no cambia nada.
+- Dato de la cuenta (a pedido de Juan, solo su cuenta): la ubicación del puesto de Ueno bank pasó de «Paraguay» a «Paraguay (remoto)», porque trabaja desde Bogotá. Monchis sigue «Paraguay»: se le preguntó si también.
+- Verificado: tsc, lint 0 errores, check:build, 1701 pruebas. NO visto en pantalla.
+- Verificador (hallazgo al probar con un PDF real): una línea de puesto larga con el cliente («ITTI S.A.E.C.A (cliente: Monchis) | Paraguay (remoto) | fechas») la parte la hoja en dos y ATS-E1 daba «Faltan fechas en 1 puesto». Ahora las dos mitades juntas cuentan como UN puesto.
+
+## 5-dic-2026 — Fechas de las experiencias (datos de la cuenta, a pedido de Juan)
+- Juan pegó las fechas de sus 6 puestos y pidió cargarlas. Se actualizaron en `profiles.resume` (solo fechas): Ueno 09/2026–11/2026, Monchis 08/2025–08/2026, Gopass 01/2024–07/2025, Alumnus 01/2021–12/2023, Iris 01/2018–12/2020, Zurich 04/2016–12/2017. Además Monchis pasó a «Paraguay (remoto)» (su pegado lo trae así). NO se tocaron: Alumnus sin ubicación (su pegado dice «Remoto») ni Zurich «Panama» (su pegado dice «Panamá»): se le preguntó.
