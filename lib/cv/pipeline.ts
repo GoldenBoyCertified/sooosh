@@ -109,7 +109,7 @@ function jobFromBlock(block: Block, llm: z.infer<typeof jobSchema> | null, det: 
   return {
     role: clip(role || (company || det.company ? "(puesto no indicado)" : "Puesto"), 120),
     company: clip(company || "(empresa no detectada)", 120),
-    location: guard(llm?.location) ?? det.location,
+    location: (() => { const v = guard(llm?.location) ?? det.location; return v ? clip(v, 120) : undefined })(),
     startDate: m ? m[1].trim() : "",
     endDate: m ? m[2].trim() : undefined,
     bullets: block.bullets.map((b) => clip(oneLine(b), 400)).filter(Boolean),

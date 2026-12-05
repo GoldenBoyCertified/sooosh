@@ -11,6 +11,13 @@ const ORG_WORDS = /\b(universidad|university|instituto|institute|college|escuela
 const SEP = /\s+[—–|@·•]\s+|\s+-\s+|\s+(?:en|at)\s+|\s*,\s+/i
 // En estudios, "en" forma parte del título ("Diplomado en Ciencia de Datos"): no se usa como separador.
 const SEP_EDU = /\s+[—–|@·•]\s+|\s+-\s+|\s*,\s+/
+/** ¿Este trozo de la cabecera es un lugar? Corto (una descripción de la empresa que nombra un país NO es un lugar) y, si trae comas, una lista de pocos sitios cortos («Ecuador, Panamá, Colombia»). */
+const isPlace = (seg: string): boolean => {
+  if (seg.length > 80) return false
+  if (LOCATION.test(seg)) return true
+  const parts = seg.split(/\s*,\s*/)
+  return parts.length >= 2 && parts.length <= 5 && parts.every((x) => /^[\p{L}][\p{L} .'’-]*$/u.test(x) && x.split(/\s+/).length <= 3)
+}
 const LOCATION = /^[\p{L} .'’-]+,\s*[\p{L} .'’-]+$|\b(remoto|remote|h[ií]brido|hybrid|presencial)\b/iu
 
 const tidy = (s: string) => s.replace(RANGE_RE, " ").replace(/\b(?:19|20)\d{2}\b/g, " ").replace(/[()[\]]/g, " ").replace(/\s+/g, " ").replace(/^[\s|·•—–-]+|[\s|·•—–,-]+$/g, "").trim()
@@ -54,7 +61,7 @@ export function parseJobHead(head: string[]): JobHead {
   // Resto de líneas/segmentos: ubicación o empresa
   for (const l of rest) {
     for (const seg of l.split(/\s*[|·•]\s*/).map((s) => s.trim()).filter(Boolean)) {
-      if (LOCATION.test(seg)) location = location ?? seg
+      if (isPlace(seg)) location = location ?? seg
       else if (!company && !ROLE_WORDS.test(seg)) company = seg
     }
   }
