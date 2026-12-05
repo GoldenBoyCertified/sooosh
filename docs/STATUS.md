@@ -2151,3 +2151,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 5-dic-2026 — «Disponibilidad» vuelve arriba (último párrafo del resumen)
 - Juan: «movamos este para arriba nuevamente». Se interpretó como volver a donde estaba antes (último párrafo del resumen, sin título propio; sin resumen, bajo «Disponibilidad»). El «**» sigue solo al inicio. ATS-S3 vuelve a excluirla del conteo de frases.
 - Verificado: tsc, lint 0 errores, check:build, 1701 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — «Disponibilidad» sin «**»
+- Juan pidió quitar los «**» del inicio. La frase queda limpia: «Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).», último párrafo del resumen.
+- Verificado: tsc, lint 0 errores, check:build, 1701 pruebas. NO visto en pantalla.
