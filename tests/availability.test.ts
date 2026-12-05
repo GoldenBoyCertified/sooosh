@@ -21,19 +21,19 @@ const base = {
 }
 const cv = cvSchema.parse({ ...base, availability: FULL })
 
-describe("Disponibilidad · una sola línea", () => {
-  it("escribe solo lo elegido, en un orden fijo (no el de los clics) y en el idioma del documento", () => {
+describe("Disponibilidad · una frase corrida", () => {
+  it("una sola frase con comas y «y», entre «**» impresos, solo con lo elegido, en un orden fijo y en el idioma del documento", () => {
+    expect(availabilityLines({ start: "immediate", modality: ["hybrid"], schedule: ["full_time"], contract: ["contractor"] }, "es", undefined, "Bogotá, CO")).toEqual(["**Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).**"])
     expect(availabilityLines(FULL, "es", undefined, "Bogotá, CO")).toEqual([
-      "Disponibilidad inmediata · Remoto o híbrido desde Bogotá, CO (UTC-5) · Tiempo completo · Disponible como freelance / independiente o contractor (B2B) · Disponible para reubicación · Autorizado para trabajar en Colombia",
+      "**Disponibilidad inmediata, modalidad remota o híbrida desde Bogotá, CO (UTC-5), a tiempo completo, como freelance / independiente o contractor (B2B), disponible para reubicación y Autorizado para trabajar en Colombia.**",
     ])
-    expect(availabilityLines({ modality: ["remote"], schedule: [], contract: ["contractor"] }, "es", undefined, "Bogotá, Colombia")).toEqual(["Remoto desde Bogotá, Colombia · Disponible como contractor (B2B)"])
-    expect(availabilityLines({ modality: ["remote"], schedule: [], contract: ["contractor"] }, "en", undefined, "Bogotá, Colombia")).toEqual(["Remote from Bogotá, Colombia · Available as independent contractor (B2B)"])
+    expect(availabilityLines({ modality: ["remote"], schedule: [], contract: ["contractor"] }, "es", undefined, "Bogotá, Colombia")).toEqual(["**Modalidad remota desde Bogotá, Colombia y como contractor (B2B).**"])
+    expect(availabilityLines({ start: "immediate", modality: ["remote"], schedule: ["full_time"], contract: ["contractor"] }, "en", undefined, "Bogotá, Colombia")).toEqual(["**Available immediately, remote from Bogotá, Colombia, full-time and as independent contractor (B2B).**"])
   })
   it("«desde una fecha» usa el formateador de fechas; solo presencial dice «en»; sin ciudad no inventa una", () => {
-    expect(availabilityLines({ start: "date", startDate: "2026-09", modality: ["remote"], schedule: [], contract: [] }, "es", (d) => d.replace(/^(\d{4})-(\d{2})$/, "$2/$1"))).toEqual(["Disponible desde 09/2026 · Remoto"])
-    expect(availabilityLines({ start: "date", modality: ["remote"], schedule: [], contract: [] }, "es")).toEqual(["Remoto"])
-    expect(availabilityLines({ modality: ["onsite"], schedule: [], contract: [] }, "es", undefined, "Bogotá")).toEqual(["Presencial en Bogotá"])
-    expect(availabilityLines({ timezone: "UTC-5", modality: [], schedule: [], contract: [] }, "es")).toEqual(["Zona horaria UTC-5"])
+    expect(availabilityLines({ start: "date", startDate: "2026-09", modality: ["remote"], schedule: [], contract: [] }, "es", (d) => d.replace(/^(\d{4})-(\d{2})$/, "$2/$1"))).toEqual(["**Disponible desde 09/2026 y modalidad remota.**"])
+    expect(availabilityLines({ modality: ["onsite"], schedule: [], contract: [] }, "es", undefined, "Bogotá")).toEqual(["**Modalidad presencial en Bogotá.**"])
+    expect(availabilityLines({ timezone: "UTC-5", modality: [], schedule: [], contract: [] }, "es")).toEqual(["**Zona horaria UTC-5.**"])
   })
   it("sin nada elegido no hay línea; «no» (false) no se imprime", () => {
     expect(hasAvailability(undefined)).toBe(false)
@@ -48,7 +48,7 @@ describe("Disponibilidad · documento ATS", () => {
     expect(doc.sections.some((s) => s.key === "availability")).toBe(false)
     const sum = doc.sections.find((s) => s.key === "summary")!.blocks
     expect(sum).toHaveLength(2)
-    expect(sum[1]).toMatchObject({ kind: "para", text: expect.stringContaining("Disponibilidad inmediata · Remoto o híbrido desde Bogotá, CO (UTC-5)") })
+    expect(sum[1]).toMatchObject({ kind: "para", text: expect.stringContaining("**Disponibilidad inmediata, modalidad remota o híbrida desde Bogotá, CO (UTC-5)") })
     const noSummary = buildAtsDoc(cvSchema.parse({ ...base, summary: undefined, availability: FULL }), { summary: "" })
     expect(noSummary.sections.find((s) => s.key === "availability")?.title).toBe("Disponibilidad")
     expect(buildAtsDoc(cvSchema.parse(base)).sections.find((s) => s.key === "summary")!.blocks).toHaveLength(1)
@@ -75,7 +75,7 @@ describe("Disponibilidad · datos", () => {
       const { blob } = cvJsonBlob(cv)
       const r = readCvJson(await blob.text())
       expect(r.ok && r.cv.availability).toEqual(cv.availability)
-      expect(r.ok && summarizeCv(r.cv).some((l) => l.startsWith("Disponibilidad: Disponibilidad inmediata"))).toBe(true)
+      expect(r.ok && summarizeCv(r.cv).some((l) => l.startsWith("Disponibilidad: **Disponibilidad inmediata"))).toBe(true)
     })()
   })
   it("lee una disponibilidad de un JSON cualquiera (claves y valores en español o inglés)", () => {

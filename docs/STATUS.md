@@ -2135,3 +2135,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 5-dic-2026 — «Disponibilidad» en UNA línea
 - Juan: la sección ocupaba demasiado (título + 3 líneas); esperaba algo como «Remote from Bogotá, Colombia · Available as contractor (B2B)». Ahora el CV imprime UNA línea con « · », solo con lo elegido, como último párrafo del resumen y sin título propio (sin resumen: bajo el título «Disponibilidad»). La ciudad sale del contacto. ATS-S3 no cuenta esa línea como frase del resumen. Formulario sin cambios.
 - Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — «Disponibilidad» como frase corrida con «**»
+- Juan: con « · » las frases se veían divididas; pidió una sola línea cohesionada con «**» al inicio y al final. Pregunté y eligió: frase corrida (comas y «y») y asteriscos IMPRESOS (se le avisó el riesgo: un ATS los lee como texto raro; la alternativa era negrita). Ahora: `**Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).**` Sigue siendo el último párrafo del resumen.
+- Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla.
