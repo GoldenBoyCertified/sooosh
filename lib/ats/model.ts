@@ -2,7 +2,7 @@ import { fold } from "@/lib/keywords/normalize"
 import { splitHeadline } from "@/lib/cv/headline"
 import { comparable, type AtsExtras } from "./enrich"
 import type { CV } from "@/lib/schemas/cv"
-import { formatRange, sortKey, type DateIssue } from "./dates"
+import { formatDate, formatRange, sortKey, type DateIssue } from "./dates"
 import { ATS_HEADINGS, ATS_LABELS, ATS_ORDER, type AtsLang, type AtsSectionKey } from "./headings"
 import { detectLang, type LangDetection } from "./lang"
 
@@ -279,7 +279,9 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     const w = comparable(c).split(" ").filter((x) => x.length > 2 && !/^\d+$/.test(x))
     return w.length > 0 && w.filter((x) => eduText.includes(x)).length / w.length >= 0.8
   }
-  const fromCv = cv.certifications.map((c) => clean([c.name, c.issuer, c.date]).join(" — "))
+  // Las fechas sueltas (certificaciones, premios, publicaciones) se escriben igual que las de los puestos («MM/AAAA»): un solo formato en todo el documento (ATS-E2). Sin avisos: un año solo es válido aquí.
+  const looseDate = (d: string | undefined) => (d && !skip.has("dates") ? formatDate(d, lang).text : d)
+  const fromCv = cv.certifications.map((c) => clean([c.name, c.issuer, looseDate(c.date)]).join(" — "))
   const certs = dd(clean([...fromCv, ...(extras?.certifications ?? [])].filter((c) => skip.has("dedupe") || !inEducation(c))).map(dashRanges))
   const volunteering = dd(clean(extras?.volunteering ?? []).map(dashRanges))
   const volunteeringCv = cv.volunteering.map((v) => ({
@@ -288,8 +290,8 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
     lines: [] as string[],
     bullets: v.bullets.map(cleanBullet).filter(Boolean),
   }))
-  const awards = cv.awards.map((a) => clean([a.name, a.issuer, a.date, a.description]).join(" — "))
-  const publications = cv.publications.map((p) => clean([p.title, p.publisher, p.date, bareUrl(p.url)]).join(" — "))
+  const awards = cv.awards.map((a) => clean([a.name, a.issuer, looseDate(a.date), a.description]).join(" — "))
+  const publications = cv.publications.map((p) => clean([p.title, p.publisher, looseDate(p.date), bareUrl(p.url)]).join(" — "))
   const filled = cv !== original || usedNotes.size > 0 || (extras?.certifications.length ?? 0) > 0 || (extras?.volunteering.length ?? 0) > 0
   if (filled) warn("extras-used", "Se completó con contenido de tu CV original que el análisis general no había recogido (viñetas, descripciones de empresa, certificaciones, habilidades o voluntariado).")
 

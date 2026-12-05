@@ -58,7 +58,9 @@ export type FormattedRange = { text: string; issues: { raw: string; issue: DateI
 export function formatRange(start: string | undefined, end: string | undefined, lang: AtsLang): FormattedRange {
   const parts = [start, end].map((x) => x?.trim()).filter((x): x is string => !!x)
   const done = parts.map((p) => ({ raw: p, ...formatDate(p, lang) }))
-  return { text: done.map((d) => d.text).join(" – "), issues: done.filter((d) => d.issue).map((d) => ({ raw: d.raw, issue: d.issue as DateIssue })) }
+  // Inicio y fin iguales («2026 – 2026», «08/2025 – 08/2025»): una sola fecha.
+  const texts = done.length === 2 && done[0].text === done[1].text ? [done[0].text] : done.map((d) => d.text)
+  return { text: texts.join(" – "), issues: done.filter((d) => d.issue).map((d) => ({ raw: d.raw, issue: d.issue as DateIssue })) }
 }
 
 /** Clave numérica para ordenar (meses desde el año 0); null si no se entiende. Una fecha abierta («Actual») es la más reciente. */

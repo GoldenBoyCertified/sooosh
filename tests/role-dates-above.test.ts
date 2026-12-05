@@ -56,3 +56,39 @@ describe("fechas de cada puesto arriba", () => {
     }
   }, 90_000)
 })
+
+describe("fechas en un solo formato en todo el documento", () => {
+  const mixed = cvSchema.parse({
+    header: { fullName: "Ana Pérez", email: "ana@mail.com" },
+    experience: [{ company: "Alfa", role: "Diseñadora", startDate: "09/2026", endDate: "11/2026", bullets: ["Hice algo."] }],
+    education: [{ institution: "UNAL", degree: "Diseño", startDate: "2026", endDate: "2026", details: [] }],
+    certifications: [{ name: "UX Certification", issuer: "NN/g", date: "2026-08" }, { name: "Curso", issuer: "Coursera", date: "Mar 2024" }, { name: "Antiguo", issuer: "X", date: "2022" }],
+    volunteering: [{ organization: "ADPList", role: "Mentor", startDate: "2023-08", bullets: [] }],
+    awards: [{ name: "Premio", date: "2025-12" }],
+    publications: [{ title: "Artículo", date: "2024-03" }],
+  })
+  it("certificaciones, voluntariado, premios y publicaciones salen como «MM/AAAA» igual que los puestos", () => {
+    const text = atsToText(buildAtsDoc(mixed))
+    expect(text).toContain("UX Certification — NN/g — 08/2026")
+    expect(text).toContain("Curso — Coursera — 03/2024")
+    expect(text).toContain("Antiguo — X — 2022") // un año solo se queda como año
+    expect(text).toContain("Mentor — ADPList | 08/2023")
+    expect(text).toContain("Premio — 12/2025")
+    expect(text).toContain("Artículo — 03/2024")
+    expect(text).not.toMatch(/\d{4}-\d{2}/) // ya no queda «2026-08»
+  })
+  it("inicio y fin iguales se escriben una sola vez", () => {
+    expect(atsToText(buildAtsDoc(mixed))).toContain("Diseño — UNAL | 2026")
+    expect(atsToText(buildAtsDoc(mixed))).not.toContain("2026 – 2026")
+  })
+  it("con el ajuste de fechas rechazado, las fechas quedan como se escribieron", () => {
+    const raw = atsToText(buildAtsDoc(mixed, { skip: new Set(["dates"]) }))
+    expect(raw).toContain("UX Certification — NN/g — 2026-08")
+  })
+  it("un PDF real con fechas mezcladas en el CV cumple ATS-E2 (un solo formato)", async () => {
+    const doc = buildAtsDoc(mixed)
+    const { pdf } = await renderAtsPdf(doc)
+    const r = await verifyAtsFile({ file: pdf, fileName: atsFileName(doc, "pdf"), cv: mixed, expectedText: atsToText(doc) })
+    expect(r.rules.find((x) => x.id === "ATS-E2")?.status).toBe("pass")
+  }, 60_000)
+})

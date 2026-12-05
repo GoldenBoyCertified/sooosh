@@ -9,7 +9,11 @@ import { Button } from "@/components/ui/button"
 import { renderDocClient, saveBlob, type DesignPreview } from "@/lib/ats/client"
 import { useAtsDesign } from "@/lib/ats/design-store"
 import { cvJsonBlob } from "@/lib/cv/json-export"
+import { ADJUSTMENT_IDS } from "@/lib/ats/model"
 import type { CV } from "@/lib/schemas/cv"
+
+/** «Tal como lo escribiste»: ningún ajuste ATS, SALVO las fechas, que sí salen en un solo formato («MM/AAAA») para que el CV sea consistente (ATS-E2). */
+const KEEP_AS_WRITTEN = ADJUSTMENT_IDS.filter((id) => id !== "dates")
 
 type Format = "pdf" | "docx" | "json"
 const OPTIONS = [
@@ -21,7 +25,7 @@ const LABEL: Record<Format, string> = { pdf: "PDF", docx: "Word", json: "JSON" }
 
 /**
  * Vista previa de «Your resume» antes de descargar (Juan, 4-dic-2026): primero se ve cómo queda el CV con el diseño elegido en «Personalizar diseño» y SOLO ENTONCES se descarga (PDF, Word o JSON). El contenido va
- * TAL COMO LO ESCRIBIÓ la persona (`plain`: sin los ajustes de la versión ATS: fechas, cargos y orden quedan como están). El diseño es el de Ajustes: aquí no se cambia. La descarga sale exactamente del mismo
+ * TAL COMO LO ESCRIBIÓ la persona (sin los ajustes de la versión ATS: cargos y orden quedan como están), salvo las fechas, que salen en un solo formato. El diseño es el de Ajustes: aquí no se cambia. La descarga sale exactamente del mismo
  * documento que se ve; el JSON es el CV en nuestro formato.
  */
 export function ResumePreviewStudio({ cv, onBack }: { cv: CV; onBack: () => void }) {
@@ -35,7 +39,7 @@ export function ResumePreviewStudio({ cv, onBack }: { cv: CV; onBack: () => void
   useEffect(() => {
     if (shown?.key === key) return
     const ctl = new AbortController()
-    renderDocClient({ cv, plain: true }, ctl.signal)
+    renderDocClient({ cv, skip: KEEP_AS_WRITTEN }, ctl.signal)
       .then((preview) => {
         if (ctl.signal.aborted) return
         setShown({ key, preview })
@@ -56,7 +60,7 @@ export function ResumePreviewStudio({ cv, onBack }: { cv: CV; onBack: () => void
         saveBlob(j.blob, j.name)
       } else {
         // Se vuelve a dibujar pidiendo los dos archivos; es el mismo documento y el mismo diseño que se ve.
-        const p = await renderDocClient({ cv, plain: true }, undefined, true)
+        const p = await renderDocClient({ cv, skip: KEEP_AS_WRITTEN }, undefined, true)
         const f = format === "pdf" ? p.pdf : p.docx
         if (f) saveBlob(f.blob, f.name)
       }
