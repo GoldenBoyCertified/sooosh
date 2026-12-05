@@ -21,7 +21,7 @@ import { listCompanies, recordCompanySync, type Ats } from "./companies"
 import type { JobDraft } from "@/lib/jobs/draft"
 import { ingest, type IngestItem } from "./ingest"
 import { externalToDraft } from "./normalize"
-import { sleep, type FetchResult, type SyncReport } from "./types"
+import { isRateLimited, sleep, type FetchResult, type SyncReport } from "./types"
 
 /** Lee una fuente, la normaliza, descarta lo que no es de Latinoamérica y guarda el resto. Nunca lanza: el error va en el informe. */
 async function run(db: Db, source: string, sourceKey: string, fetcher: () => Promise<FetchResult>): Promise<SyncReport> {
@@ -96,16 +96,23 @@ export async function syncCompany(db: Db, c: { id: string; ats: Ats; token: stri
     workday: async () => fetchWorkday(c.token, company ?? c.token, { known: new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, `workday:${c.token}`))).map((r) => r.u)), round: Math.floor(Date.now() / (6 * 3600 * 1000)) }),
   }
   const r = await run(db, `${c.name ?? c.token} (${c.ats})`, `${c.ats}:${c.token}`, fetchers[c.ats])
-  await recordCompanySync(db, c.id, r.error ? `Error: ${r.error}` : `Leídas ${r.fetched}; guardadas ${r.created + r.updated}`, r.created + r.updated).catch(() => {})
+  // Una fuente que pidió esperar (429) no es un error de la empresa: se anota como «Limitada» y no cuenta para la alerta de empresas con error.
+  const status = !r.error ? `Leídas ${r.fetched}; guardadas ${r.created + r.updated}` : isRateLimited(r.error) ? `Limitada: ${r.error}` : `Error: ${r.error}`
+  await recordCompanySync(db, c.id, status, r.created + r.updated).catch(() => {})
   return r
 }
 
 /** Todas las empresas activas del directorio, una tras otra con una pausa corta (cortesía con cada servicio). */
 export async function syncAllCompanies(db: Db, pauseMs = process.env.VITEST ? 0 : 1200): Promise<SyncReport[]> {
   const out: SyncReport[] = []
+  let workdayLimited = 0 // tableros de Workday seguidos que respondieron 429
   for (const c of (await listCompanies(db)).filter((x) => x.active)) {
-    out.push(await syncCompany(db, { id: c.id, ats: c.ats as Ats, token: c.token, name: c.name }))
-    await sleep(pauseMs)
+    // Workday limita por dirección (varias empresas a la vez): tras 3 tableros seguidos limitados se deja el resto para la próxima lectura, en vez de esperar minutos por cada uno.
+    if (c.ats === "workday" && workdayLimited >= 3) continue
+    const r = await syncCompany(db, { id: c.id, ats: c.ats as Ats, token: c.token, name: c.name })
+    out.push(r)
+    if (c.ats === "workday") workdayLimited = isRateLimited(r.error) ? workdayLimited + 1 : 0
+    await sleep(c.ats === "workday" && !process.env.VITEST ? 6_000 : pauseMs) // más pausa con Workday: su límite es estricto
   }
   return out
 }

@@ -44,6 +44,7 @@ try {
     const c = await failingCompanies(getDb())
     for (const x of c.failing) log(`  ✗ EMPRESA CON ERROR ${x.ats}:${x.token} — ${x.status.slice(0, 120)}`)
     log(`${c.alert ? "✗ ALERTA" : "✓"} Empresas con error: ${c.failing.length} de ${c.total}`)
+    if (c.limited.length) log(`⚠ Empresas que pidieron esperar (429, se reintentan en la próxima lectura): ${c.limited.length}`)
     // Solo las fuentes clave hacen fallar la revisión (y con ello el aviso de GitHub): una remota caída no es una emergencia.
     process.exit(h.some((x) => x.stale && ["getonboard", "companies"].includes(x.id)) || c.alert ? 1 : 0)
   }

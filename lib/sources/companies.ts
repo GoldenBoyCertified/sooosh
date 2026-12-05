@@ -53,11 +53,12 @@ export const COMPANY_FAILURE_ALERT = { count: 5, share: 0.2 } as const
  * Empresas activas cuya última lectura terminó en error (el estado `Error: …` que deja `recordCompanySync`). Una sola no tumba la sincronización (es normal
  * que una empresa cierre su tablero), pero 12 a la vez pasaron 9 días sin que nadie lo notara (Ashby y Workable, 20–28-nov-2026): ver docs/INCIDENTES.md.
  */
-export async function failingCompanies(db: Db): Promise<{ failing: { ats: string; token: string; status: string }[]; total: number; alert: boolean }> {
+export async function failingCompanies(db: Db): Promise<{ failing: { ats: string; token: string; status: string }[]; /** empresas cuya fuente pidió esperar (429): se reintentan en la próxima lectura y NO cuentan para la alerta */ limited: { ats: string; token: string }[]; total: number; alert: boolean }> {
   const rows = await db.select({ ats: sourceCompanies.ats, token: sourceCompanies.token, status: sourceCompanies.lastStatus, active: sourceCompanies.active }).from(sourceCompanies)
   const active = rows.filter((r) => r.active)
   const failing = active.filter((r) => (r.status ?? "").startsWith("Error")).map((r) => ({ ats: r.ats, token: r.token, status: r.status ?? "" }))
-  return { failing, total: active.length, alert: companyAlert(failing.length, active.length) }
+  const limited = active.filter((r) => (r.status ?? "").startsWith("Limitada")).map((r) => ({ ats: r.ats, token: r.token }))
+  return { failing, limited, total: active.length, alert: companyAlert(failing.length, active.length) }
 }
 
 /** ¿Son demasiadas empresas con error a la vez? (≥ 5, o ≥ 20 % de las activas) */

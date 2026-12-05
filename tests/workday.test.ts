@@ -105,3 +105,62 @@ describe("adaptador de Workday", () => {
     expect(asked).toEqual(["Cargo_R5", "Cargo_R6", "Cargo_R4"]) // en la siguiente lectura la ventana gira (3 % 4 = R4)
   })
 })
+
+import { isRateLimited, withAttemptTimeout, withRetry } from "@/lib/sources/types"
+import { companyAlert } from "@/lib/sources/companies"
+
+describe("Workday: límite de lecturas (429) y tiempos de espera", () => {
+  it("un 429 que no se levanta se anota como «limitó la lectura», no como un tiempo de espera agotado", async () => {
+    const f = (async () => new Response("", { status: 429 })) as unknown as typeof fetch
+    const err = await fetchWorkday("acme.wd3.Sitio", "Acme", { fetchImpl: f, pauseMs: 0 }).catch((e: Error) => e)
+    expect(err).toBeInstanceOf(Error)
+    expect(isRateLimited((err as Error).message)).toBe(true)
+    expect((err as Error).message).not.toContain("timeout")
+  })
+  it("cada reintento trae su propio tiempo de espera: tras esperar más que el plazo, el reintento NO nace vencido", async () => {
+    let calls = 0
+    const seenAborted: boolean[] = []
+    const base = (async (_i: unknown, init?: RequestInit) => {
+      seenAborted.push(!!init?.signal?.aborted)
+      return new Response("", { status: ++calls === 1 ? 429 : 200 })
+    }) as unknown as typeof fetch
+    // Plazo de 20 ms por intento y espera de 80 ms entre intentos: con UNA sola señal creada al inicio el segundo intento llegaría vencido.
+    const res = await withRetry(withAttemptTimeout(base, 20), [80])("https://x.test")
+    expect(res.status).toBe(200)
+    expect(seenAborted).toEqual([false, false])
+  })
+  it("una señal que ya trae quien llama se respeta", async () => {
+    const own = new AbortController().signal
+    let got: AbortSignal | null | undefined
+    await withAttemptTimeout((async (_i: unknown, init?: RequestInit) => ((got = init?.signal), new Response("ok"))) as unknown as typeof fetch, 20)("https://x.test", { signal: own })
+    expect(got).toBe(own)
+  })
+  it("las empresas «limitadas» no cuentan: 22 de 161 con error disparan la alerta, 0 con error no", () => {
+    expect(companyAlert(22, 161)).toBe(true)
+    expect(companyAlert(0, 161)).toBe(false)
+  })
+})
+
+import { addCompany, failingCompanies, recordCompanySync } from "@/lib/sources/companies"
+import { createTestDb } from "@/lib/db/testing"
+
+describe("empresas con error vs. empresas que pidieron esperar", () => {
+  it("las «Limitada» no cuentan para la alerta y se listan aparte; los «Error» sí", async () => {
+    const db = await createTestDb()
+    // Tabla mínima del directorio de empresas (el PGlite de pruebas no trae esa migración).
+    await (db as unknown as { $client: { exec: (q: string) => Promise<unknown> } }).$client.exec(
+      "create table if not exists public.source_companies (id uuid primary key default gen_random_uuid(), ats text not null, token text not null, name text, active boolean not null default true, note text, last_synced_at timestamptz, last_status text, last_count integer, created_at timestamptz not null default now(), unique (ats, token))",
+    )
+    const ids: string[] = []
+    for (let i = 0; i < 12; i++) ids.push((await addCompany(db, { ats: "workday", token: `t${i}.wd1.S${i}` })).id)
+    for (const id of ids.slice(0, 10)) await recordCompanySync(db, id, "Limitada: Workday limitó la lectura (429)", 0)
+    const r = await failingCompanies(db)
+    expect(r.failing).toHaveLength(0)
+    expect(r.limited).toHaveLength(10)
+    expect(r.alert).toBe(false) // 10 limitadas de 12 NO son «error»
+    for (const id of ids.slice(0, 6)) await recordCompanySync(db, id, "Error: algo se rompió", 0)
+    const r2 = await failingCompanies(db)
+    expect(r2.failing).toHaveLength(6)
+    expect(r2.alert).toBe(true)
+  })
+})

@@ -158,3 +158,20 @@ Un hallazgo previo del mismo día: al llegar un CV leído **sin** las listas nue
 - Cualquier cliente nuevo de `postgres.js` contra el 6543 (scripts, tareas) debe llevar `prepare: false` **y** `max_pipeline: 1`.
 
 **Lo que no se sabe.** Por qué empezó ese día con el mismo código (los registros de Postgres muestran los primeros cortes de conexión hacia las 10:00 hora de Colombia). Es probable un cambio del lado del pooler de Supabase. No se creó ningún cron de limpieza: la limpieza de sesiones no encontró nada que terminar y no habría arreglado el problema.
+
+## 5-dic-2026 — Correos de «Sincronizar ofertas: Some jobs were not successful» (Workday)
+
+**Qué se veía.** Desde el 1-dic-2026 casi 3 de cada 5 corridas del workflow `Sincronizar ofertas` terminaban en rojo (24 fallidas, 8 canceladas y 7 buenas de las últimas 40) y GitHub mandaba un correo por cada una. El paso que fallaba era siempre `Revisar salud` (`pnpm sync --check`): «✗ ALERTA Empresas con error: 22 de 161», todas de Workday («The operation was aborted due to timeout»). Varias corridas se cancelaban a los 45 min: el paso `Leer fuentes` tardó 2.653 s.
+
+**Causa** (dos cosas encadenadas).
+1. **Workday limita las lecturas por dirección** (respuesta 429). Medido desde un runner de GitHub el 5-dic-2026: 3 de 4 tableros respondieron 429 con `curl` en menos de 0,1 s; con `fetch` de Node, 2 de 4. Desde la Mac de Juan, los mismos tableros dan 200 en ~1 s. Es una limitación por IP/ritmo de la dirección compartida del runner, no un cambio en los tableros.
+2. **Un error de nuestro código convertía ese «espera» en «tiempo agotado»**: el adaptador de Workday creaba UN `AbortSignal.timeout(30 s)` por petición y `withRetry` esperaba 10 s y 30 s antes de reintentar; al llegar el reintento la señal ya había vencido y se abortaba al instante («The operation was aborted due to timeout»). Cada tablero limitado tardaba ~2 min y quedaba anotado como `Error`; 22 `Error` (≥ 20 %) hacen fallar la revisión de salud y mandan el correo. Con ~26 tableros de Workday esos minutos agotaban los 45 min del trabajo.
+
+**Arreglo.**
+- `lib/sources/types.ts`: `withAttemptTimeout` (un plazo NUEVO por intento), `RATE_LIMITED` / `isRateLimited`.
+- `lib/sources/adapters/workday.ts`: plazo por intento y esperas de reintento más cortas (8 s y 20 s); un 429 que no se levanta lanza «Workday limitó la lectura (429)».
+- `lib/sources/sync.ts`: ese error se anota como **«Limitada: …»** (no «Error: …») y NO cuenta para la alerta de empresas con error; pausa de 6 s entre tableros de Workday; tras **3 tableros seguidos limitados** se deja el resto de Workday para la próxima lectura (así la fase no tarda decenas de minutos).
+- `lib/sources/companies.ts` / `scripts/sync.mjs`: `failingCompanies` devuelve también `limited` y la revisión de salud lo muestra («⚠ Empresas que pidieron esperar») sin hacer fallar el trabajo.
+- Los 22 tableros que estaban en «Error» se pasaron a «Limitada: pendiente de relectura» para que la próxima revisión no falle por el estado viejo.
+
+**Lo que no se sabe.** Cuánto durará el límite de Workday para la IP del runner ni si habrá tableros que casi nunca se alcancen (se verá en «⚠ Empresas que pidieron esperar»). Si pasa de unos días, opciones: leer Workday solo una vez al día, repartir los tableros por corrida o leerlos desde la Mac de Juan (`runner: home`).

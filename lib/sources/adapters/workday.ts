@@ -1,7 +1,7 @@
 import { detectGeo, SERVED_CODES } from "@/lib/jobs/geo"
 import { normalizeSourceUrl } from "@/lib/jobs/url"
 import { htmlToLines } from "../text"
-import { SOURCE_HEADERS, sleep, type ExternalJob, type FetchResult, withRetry } from "../types"
+import { SOURCE_HEADERS, sleep, type ExternalJob, type FetchResult, RATE_LIMITED, withAttemptTimeout, withRetry } from "../types"
 
 /**
  * Workday (el sistema de selección de las grandes empresas): cada tablero público tiene una API JSON sin clave,
@@ -103,7 +103,8 @@ export function wdServedCountryIds(facets: WdFacet[] | undefined): string[] | un
 export async function fetchWorkday(token: string, company?: string, opts: { fetchImpl?: typeof fetch; signal?: AbortSignal; pauseMs?: number; maxList?: number; maxDetails?: number; known?: Set<string>; round?: number } = {}): Promise<FetchResult> {
   const t = parseWdToken(token)
   if (!t) throw new Error(`Tablero de Workday mal escrito («${token}»): se espera empresa.wdN.Sitio`)
-  const f = withRetry(opts.fetchImpl ?? fetch)
+  // Un tiempo de espera de 30 s POR INTENTO (no uno solo para todos los reintentos: ver `withAttemptTimeout`).
+  const f = withRetry(opts.signal ? (opts.fetchImpl ?? fetch) : withAttemptTimeout(opts.fetchImpl ?? fetch, 30_000), process.env.VITEST ? [] : [8_000, 20_000])
   const pause = opts.pauseMs ?? (process.env.VITEST ? 0 : 300)
   const base = `https://${t.tenant}.${t.wd}.myworkdayjobs.com/wday/cxs/${t.tenant}/${t.site}`
   const headers = { ...SOURCE_HEADERS, "Content-Type": "application/json" }
@@ -114,8 +115,9 @@ export async function fetchWorkday(token: string, company?: string, opts: { fetc
   let applied: Record<string, string[]> = {}
   for (let offset = 0; offset < cap; offset += 20) {
     if (offset) await sleep(pause)
-    const res = await f(`${base}/jobs`, { method: "POST", headers, body: JSON.stringify({ appliedFacets: applied, limit: 20, offset, searchText: "" }), signal: opts.signal ?? AbortSignal.timeout(30_000) })
+    const res = await f(`${base}/jobs`, { method: "POST", headers, body: JSON.stringify({ appliedFacets: applied, limit: 20, offset, searchText: "" }), signal: opts.signal })
     if (res.status === 404 || res.status === 422) throw new Error(`No existe el tablero «${token}» en Workday`)
+    if (res.status === 429) throw new Error(`Workday ${RATE_LIMITED}`)
     if (!res.ok) throw new Error(`Workday respondió ${res.status}`)
     const d = (await res.json()) as { total?: number; jobPostings?: WdItem[]; facets?: WdFacet[] }
     if (offset === 0 && !Object.keys(applied).length) {
@@ -154,7 +156,7 @@ export async function fetchWorkday(token: string, company?: string, opts: { fetc
   for (const item of candidates) {
     await sleep(pause)
     try {
-      const d = await f(`${base}${item.externalPath}`, { headers: SOURCE_HEADERS, signal: opts.signal ?? AbortSignal.timeout(30_000) })
+      const d = await f(`${base}${item.externalPath}`, { headers: SOURCE_HEADERS, signal: opts.signal })
       if (!d.ok) continue
       const j = mapWorkdayJob(((await d.json()) as { jobPostingInfo?: WdInfo }).jobPostingInfo ?? {}, item, company)
       if (j) jobs.push({ ...j, sourceKey: `workday:${token}` })
