@@ -122,6 +122,8 @@ export const availabilitySchema = z.object({
   relocation: z.boolean().optional(),
   travel: z.boolean().optional(),
   workAuth: text(160).optional(),
+  /** «Ocultar por un momento» (Juan, 5-dic-2026): no se imprime en el CV, pero lo elegido se conserva. */
+  hidden: z.boolean().optional(),
 })
 
 export const SECTION_KEYS = ["summary", "experience", "education", "certifications", "skills", "languages", "projects", "volunteering", "awards", "publications"] as const

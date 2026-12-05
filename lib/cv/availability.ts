@@ -68,7 +68,7 @@ export function hasAvailability(a?: Partial<CVAvailability> | null): boolean {
  * La ciudad sale del contacto (`location`): no se repite en este formulario. `fmtDate` es el formateador de fechas del CV («MM/AAAA»).
  */
 export function availabilityLines(a: Partial<CVAvailability> | null | undefined, lang: AtsLang, fmtDate: (d: string) => string = (d) => d, location?: string): string[] {
-  if (!hasAvailability(a) || !a) return []
+  if (!hasAvailability(a) || !a || a.hidden) return []
   const t = FIXED[lang]
   const pick = (keys: readonly string[], chosen: readonly string[] | undefined, map: Choice) => keys.filter((k) => chosen?.includes(k)).map((k) => map[k])
   const list = (xs: string[], word: string) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} ${word} ${xs[xs.length - 1]}` : (xs[0] ?? ""))

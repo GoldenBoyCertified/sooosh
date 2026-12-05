@@ -2164,3 +2164,11 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 
 ## 5-dic-2026 — Fechas de las experiencias (datos de la cuenta, a pedido de Juan)
 - Juan pegó las fechas de sus 6 puestos y pidió cargarlas. Se actualizaron en `profiles.resume` (solo fechas): Ueno 09/2026–11/2026, Monchis 08/2025–08/2026, Gopass 01/2024–07/2025, Alumnus 01/2021–12/2023, Iris 01/2018–12/2020, Zurich 04/2016–12/2017. Además Monchis pasó a «Paraguay (remoto)» (su pegado lo trae así). NO se tocaron: Alumnus sin ubicación (su pegado dice «Remoto») ni Zurich «Panama» (su pegado dice «Panamá»): se le preguntó.
+
+## 5-dic-2026 — «Disponibilidad»: interruptor «Mostrar en el CV»
+- Juan: «ocultemos esto por un momento». Nuevo interruptor al inicio de la sección (`availability.hidden`): apagado, la frase no sale en el CV ni en la verificación, pero lo elegido se conserva para volver a mostrarla. Por defecto encendido.
+- Verificado: tsc, lint 0 errores, check:build, 1702 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — Línea del puesto más corta: el cliente baja a la descripción
+- Juan sintió la línea «Cargo | ITTI S.A.E.C.A (cliente: Ueno bank) | Paraguay (remoto) | fechas» demasiado larga y pidió una recomendación que siguiera cumpliendo ATS; eligió «Cliente a la línea de abajo». Con «Una línea con «|»» y un grupo con nombre global: línea del puesto `Cargo | ITTI S.A.E.C.A | Paraguay (remoto) | 09/2026 – 11/2026` (~85 caracteres) y la primera línea de descripción `Cliente: Ueno bank. <descripción>` (inglés «Client:»); sin descripción propia queda `Cliente: Monchis`. Sustituye al «(cliente: …)» entre paréntesis de la entrega anterior. ATS-E1, ATS-S4 e ATS-I1 verificados con un PDF y un Word reales.
+- Verificado: tsc, lint 0 errores, check:build, 1702 pruebas. NO visto en pantalla.

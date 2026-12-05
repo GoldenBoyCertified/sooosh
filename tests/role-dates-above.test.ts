@@ -104,15 +104,16 @@ describe("formato «Cargo | Empresa | Ciudad | fechas» en una línea", () => {
     ],
   })
   const blocks = (opts: object) => buildAtsDoc(cvp, opts).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
-  it("una línea por puesto con « | », el empleador del grupo y el «cliente» entre paréntesis, sin encabezado ni sangría, y la descripción debajo", () => {
+  it("una línea por puesto con « | », el empleador del grupo y el «Cliente: …» en la primera línea de descripción, sin encabezado ni sangría, y la descripción debajo", () => {
     const b = blocks({ pipeRoles: true, groupRoles: true, datesAbove: true }) // «agrupados» y «fechas arriba» no se aplican a este formato
     expect(b).toHaveLength(3)
-    expect(b[0].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. (cliente: Ueno bank) | Paraguay | 09/2026 – 11/2026")
-    expect(b[1].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. (cliente: Monchis) | Paraguay (remoto) | 08/2025 – 09/2026")
+    expect(b[0].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. | Paraguay | 09/2026 – 11/2026")
+    expect(b[1].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. | Paraguay (remoto) | 08/2025 – 09/2026")
     expect(b[2].head).toBe("Semi Senior Product Designer | Gopass | Colombia | 01/2024 – 08/2025") // no es de ITTI
     expect(b.every((x) => !x.indent && !x.dateLine)).toBe(true)
-    expect(b[0].lines).toEqual(["Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."]) // la del grupo, una sola vez, bajo el primer cargo
-    expect(b[1].lines).toEqual([])
+    expect(b[0].lines).toEqual(["Cliente: Ueno bank. Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."]) // la del grupo, una sola vez, bajo el primer cargo
+    expect(b[1].lines).toEqual(["Cliente: Monchis"])
+    expect(b[2].lines).toEqual([]) // Gopass no es de un grupo: sin «Cliente»
   })
   it("un PDF y un Word reales en este formato cumplen ATS-E1 y ATS-S4 (orden cronológico inverso)", async () => {
     const doc = buildAtsDoc(cvp, { pipeRoles: true })
@@ -122,6 +123,7 @@ describe("formato «Cargo | Empresa | Ciudad | fechas» en una línea", () => {
       const r = await verifyAtsFile({ file, fileName: atsFileName(doc, fmt), cv: cvp, expectedText: atsToText(doc) })
       expect(r.rules.find((x) => x.id === "ATS-E1")?.status, fmt).toBe("pass")
       expect(r.rules.find((x) => x.id === "ATS-S4")?.status, fmt).toBe("pass")
+      expect(r.rules.find((x) => x.id === "ATS-I1")?.status, `${fmt} ATS-I1`).toBe("pass") // «Cliente: …» es un texto fijo, no un dato inventado
     }
   }, 90_000)
 })

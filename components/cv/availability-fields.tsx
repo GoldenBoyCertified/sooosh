@@ -60,6 +60,19 @@ export function AvailabilityFields() {
   const start = useWatch({ control, name: "availability.start" })
   return (
     <>
+      <Controller
+        control={control}
+        name="availability.hidden"
+        render={({ field }) => (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-col gap-0">
+              <FieldLabel htmlFor="availability.hidden">Mostrar en el CV</FieldLabel>
+              <p className="text-xs text-muted-foreground">Apágalo para ocultarla sin borrar lo elegido.</p>
+            </div>
+            <Switch id="availability.hidden" checked={field.value !== true} onCheckedChange={(v) => field.onChange(v ? undefined : true)} />
+          </div>
+        )}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <Controller
           control={control}

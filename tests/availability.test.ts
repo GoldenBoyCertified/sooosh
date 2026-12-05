@@ -35,6 +35,12 @@ describe("Disponibilidad · una frase corrida", () => {
     expect(availabilityLines({ modality: ["onsite"], schedule: [], contract: [] }, "es", undefined, "Bogotá")).toEqual(["Modalidad presencial en Bogotá."])
     expect(availabilityLines({ timezone: "UTC-5", modality: [], schedule: [], contract: [] }, "es")).toEqual(["Zona horaria UTC-5."])
   })
+  it("oculta: no se imprime ni en el CV, pero lo elegido se conserva", () => {
+    expect(availabilityLines({ ...FULL, hidden: true }, "es", undefined, "Bogotá, CO")).toEqual([])
+    const hidden = cvSchema.parse({ ...base, availability: { ...FULL, hidden: true } })
+    expect(atsToText(buildAtsDoc(hidden))).not.toContain("Disponibilidad inmediata")
+    expect(hidden.availability).toMatchObject({ start: "immediate", contract: ["contractor", "freelance"], hidden: true })
+  })
   it("sin nada elegido no hay línea; «no» (false) no se imprime", () => {
     expect(hasAvailability(undefined)).toBe(false)
     expect(hasAvailability({ modality: [], schedule: [], contract: [], relocation: false, timezone: "  " })).toBe(false)
