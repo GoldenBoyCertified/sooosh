@@ -24,6 +24,8 @@ export const DESIGN_OPTIONS = {
   bulletIndent: ["indent", "flush"],
   /** cargos consecutivos de una misma empresa: separados (cada uno con su empresa) o agrupados (la empresa una vez y los cargos sangrados debajo) */
   groupRoles: ["off", "on"],
+  /** formato de la línea de cada puesto: «Cargo — Empresa, Ciudad | fechas» (el de siempre) o una sola línea con « | »: «Cargo | Empresa | Ciudad | fechas», sin encabezados de grupo (Juan, 5-dic-2026) */
+  roleFormat: ["dash", "pipes"],
   /** fechas de cada puesto: al final de la línea («Cargo — Empresa | fechas») o arriba, en su propia línea, con el cargo y la empresa debajo (Juan, 4-dic-2026) */
   roleDates: ["inline", "above"],
   /** línea vertical a la izquierda de los cargos agrupados (solo si «agrupados» está activo) */
@@ -52,6 +54,7 @@ export const atsDesignSchema = z.object({
   bullet: z.enum(DESIGN_OPTIONS.bullet),
   bulletIndent: z.enum(DESIGN_OPTIONS.bulletIndent),
   groupRoles: z.enum(DESIGN_OPTIONS.groupRoles),
+  roleFormat: z.enum(DESIGN_OPTIONS.roleFormat),
   roleDates: z.enum(DESIGN_OPTIONS.roleDates),
   roleLine: z.enum(DESIGN_OPTIONS.roleLine),
   roleDot: z.enum(DESIGN_OPTIONS.roleDot),
@@ -65,7 +68,7 @@ export const atsDesignSchema = z.object({
 export type AtsDesign = z.infer<typeof atsDesignSchema>
 
 /** El diseño por defecto: Times New Roman 11 pt, interlineado 1,35, márgenes de 20 mm, títulos en negrita, viñeta «•», A4 (solo fuentes con serifas desde el 1-dic-2026; antes Arial 10,5 pt). */
-export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleDates: "inline", roleLine: "off", roleDot: "filled", compact: "off" }
+export const DEFAULT_DESIGN: AtsDesign = { font: "Times New Roman", bodyPt: 11, lineHeight: 1.35, marginMm: 20, sectionGap: "normal", headings: "bold", bullet: "•", paper: "A4", pages: "auto", keepTogether: false, footer: "none", titleSize: "normal", headerAlign: "left", titleWeight: "bold", bulletIndent: "indent", groupRoles: "off", roleFormat: "dash", roleDates: "inline", roleLine: "off", roleDot: "filled", compact: "off" }
 
 /** Lee un diseño venido de fuera (navegador, petición): lo que no sea válido vuelve al valor por defecto, campo por campo. */
 export function parseDesign(raw: unknown): AtsDesign {

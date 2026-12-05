@@ -51,7 +51,7 @@ describe("guardado de la versión: el servidor la arma, la guarda y no guarda ar
     expect(migration).not.toMatch(/bytea|storage|create table/i)
   })
   it("al verificar, el SERVIDOR guarda el documento que él mismo armó (no uno enviado por el navegador) y un fallo no rompe la verificación", () => {
-    expect(route).toContain('const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above" })')
+    expect(route).toContain('const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", pipeRoles: design.roleFormat === "pipes" })')
     expect(route).toMatch(/saveAtsVersion\(db, user\.id, \{ generatedAt: new Date\(\)\.toISOString\(\), cvValidatedAt, doc,/)
     expect(route).toContain('.catch((e) => console.error("[ats/verify] no se pudo guardar la versión", e))')
     expect(route).not.toMatch(/body\.doc\b/)

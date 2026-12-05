@@ -92,3 +92,36 @@ describe("fechas en un solo formato en todo el documento", () => {
     expect(r.rules.find((x) => x.id === "ATS-E2")?.status).toBe("pass")
   }, 60_000)
 })
+
+describe("formato «Cargo | Empresa | Ciudad | fechas» en una línea", () => {
+  const cvp = cvSchema.parse({
+    header: { fullName: "Ana Pérez", email: "ana@mail.com", phone: "+57 300 000 0000", location: "Bogotá, CO", headline: "Product Designer" },
+    summary: "Diseñadora de producto con experiencia en productos digitales.",
+    experience: [
+      { company: "Ueno bank", role: "Semi Senior Product Designer", location: "Paraguay", startDate: "09/2026", endDate: "11/2026", description: "Entidad financiera paraguaya.", bullets: ["Diseñé 12 componentes."], groupId: "g", groupName: "ITTI S.A.E.C.A.", groupDescription: "ITTI es una empresa tecnológica paraguaya." },
+      { company: "Monchis", role: "Semi Senior Product Designer", location: "Paraguay (remoto)", startDate: "08/2025", endDate: "09/2026", bullets: ["Rediseñé el historial de pedidos."], groupId: "g", groupName: "ITTI S.A.E.C.A.", groupDescription: "ITTI es una empresa tecnológica paraguaya." },
+      { company: "Gopass", role: "Semi Senior Product Designer", location: "Colombia", startDate: "01/2024", endDate: "08/2025", bullets: ["Rediseñé la app."] },
+    ],
+  })
+  const blocks = (opts: object) => buildAtsDoc(cvp, opts).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
+  it("una línea por puesto con « | », el grupo «vía …», sin encabezado ni sangría, y la descripción debajo", () => {
+    const b = blocks({ pipeRoles: true, groupRoles: true, datesAbove: true }) // «agrupados» y «fechas arriba» no se aplican a este formato
+    expect(b).toHaveLength(3)
+    expect(b[0].head).toBe("Semi Senior Product Designer | Ueno bank (vía ITTI S.A.E.C.A.) | Paraguay | 09/2026 – 11/2026")
+    expect(b[1].head).toBe("Semi Senior Product Designer | Monchis (vía ITTI S.A.E.C.A.) | Paraguay (remoto) | 08/2025 – 09/2026")
+    expect(b[2].head).toBe("Semi Senior Product Designer | Gopass | Colombia | 01/2024 – 08/2025") // no es de ITTI
+    expect(b.every((x) => !x.indent && !x.dateLine)).toBe(true)
+    expect(b[0].lines).toEqual(["Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."]) // la del grupo, una sola vez, bajo el primer cargo
+    expect(b[1].lines).toEqual([])
+  })
+  it("un PDF y un Word reales en este formato cumplen ATS-E1 y ATS-S4 (orden cronológico inverso)", async () => {
+    const doc = buildAtsDoc(cvp, { pipeRoles: true })
+    const { pdf } = await renderAtsPdf(doc)
+    const docx = await renderAtsDocx(doc, DEFAULT_DESIGN)
+    for (const [file, fmt] of [[pdf, "pdf"], [docx, "docx"]] as const) {
+      const r = await verifyAtsFile({ file, fileName: atsFileName(doc, fmt), cv: cvp, expectedText: atsToText(doc) })
+      expect(r.rules.find((x) => x.id === "ATS-E1")?.status, fmt).toBe("pass")
+      expect(r.rules.find((x) => x.id === "ATS-S4")?.status, fmt).toBe("pass")
+    }
+  }, 90_000)
+})

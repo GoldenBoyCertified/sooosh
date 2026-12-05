@@ -19,7 +19,11 @@ export { GROUP_LABEL }
  * máximo mostrado es 69 %. Mide el formato según guías públicas; NO garantiza que un ATS concreto lo acepte.
  */
 /** Una línea que son solo fechas («09/2026 – 11/2026», «Mar 2021 – Presente», «2018 – 2021»): la línea de fechas del diseño «Fechas arriba». */
-const DATE_ONLY = /^(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+|\d{1,2}[/.-])?(?:19|20)\d{2}(?:\s*[–-]\s*(?:(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+|\d{1,2}[/.-])?(?:19|20)\d{2}|[A-Za-zÀ-ÿ]+))?$/
+const DATE_BODY = String.raw`(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+|\d{1,2}[/.-])?(?:19|20)\d{2}(?:\s*[–-]\s*(?:(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+|\d{1,2}[/.-])?(?:19|20)\d{2}|[A-Za-zÀ-ÿ]+))?`
+const DATE_ONLY = new RegExp(`^${DATE_BODY}$`)
+/** Un puesto en UNA línea con « | » (formato «Cargo | Empresa | Ciudad | fechas»): al menos cargo, empresa y fechas, con las fechas al final. */
+const PIPE_ROLE = new RegExp(`^[^|]+ \\| [^|]+(?: \\| [^|]+)* \\| ${DATE_BODY}$`)
+const isRoleHead = (t: string) => t.includes(" — ") || PIPE_ROLE.test(t)
 
 export type Status = "pass" | "fail" | "na"
 export type RuleResult = RuleDef & { status: Status; detail: string; evidence?: string[] }
@@ -262,10 +266,10 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     return pass(text.length > 400 ? `${n} frases; es largo (${text.length} caracteres, ~4 líneas = 400): conviene acortarlo.` : `${n} frases.`)
   }
   R["ATS-S4"] = () => {
-    const s = sec("experience")
-    const heads = (s?.lines ?? []).filter((l) => !isBullet(l))
-    const keys = heads.map((h) => {
-      const range = h.text.split(" | ").pop() ?? ""
+    // Solo las líneas de puestos (no las descripciones ni los encabezados de grupo): sus fechas van al final de la línea o, con «Fechas arriba», en la línea de fechas que la precede.
+    const heads = entries.map((e) => e.head)
+    const keys = entries.map((e) => {
+      const range = e.dates ?? e.head.text.split(" | ").pop() ?? ""
       const [a, b] = range.split(" – ")
       const st = sortKey(a, "start")
       return { end: sortKey(b ?? a, "end") ?? st, start: st }
@@ -325,14 +329,14 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
       if (entries.length) entries[entries.length - 1].bullets++
     }
     else if (DATE_ONLY.test(l.text.trim())) pendingDates = l.text.trim()
-    else if (l.text.includes(" — ")) (entries.push({ head: l, bullets: 0, desc: 0, dates: pendingDates }), (pendingDates = undefined))
+    else if (isRoleHead(l.text)) (entries.push({ head: l, bullets: 0, desc: 0, dates: pendingDates }), (pendingDates = undefined))
     else if (entries.length) entries[entries.length - 1].desc++
   }
   const expHeads = entries.map((e) => e.head)
   const strayHeads = (sec("experience")?.lines ?? []).filter((l) => !isBullet(l) && !l.text.includes(" — ") && /(?:19|20)\d{2}/.test(l.text) && !entries.length)
   R["ATS-E1"] = () => {
     if (!expHeads.length) return strayHeads.length ? fail("Puestos que no siguen «Cargo — Empresa | fechas».", strayHeads.slice(0, 3).map((h) => h.text.slice(0, 80))) : na("No hay puestos.")
-    const noShape = expHeads.filter((h) => !/^.+ — .+/.test(h.text))
+    const noShape = expHeads.filter((h) => !(/^.+ — .+/.test(h.text) || PIPE_ROLE.test(h.text)))
     const withYear = entries.filter((e) => /(?:19|20)\d{2}/.test(`${e.head.text} ${e.dates ?? ""}`)).length
     const wantYear = cv.experience.filter((e) => /\d{4}/.test(e.startDate)).length
     if (noShape.length) return fail("Puestos que no siguen «Cargo — Empresa | fechas».", noShape.map((h) => h.text.slice(0, 80)))
@@ -403,7 +407,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     return lost.length ? fail("Siglas que perdieron su forma completa.", lost) : pass()
   }
   R["ATS-E10"] = () => {
-    const targets = [...top.slice(1, 3).filter((l) => !l.text.includes("|") && !l.text.includes("@")), ...expHeads.map((h) => ({ ...h, text: h.text.split(" — ")[0] }))]
+    const targets = [...top.slice(1, 3).filter((l) => !l.text.includes("|") && !l.text.includes("@")), ...expHeads.map((h) => ({ ...h, text: h.text.split(/ — | \| /)[0] }))]
     const bad = targets.filter((l) => spellTitle(l.text).changed.length)
     return bad.length ? fail("Cargos con abreviaturas.", bad.map((b) => b.text)) : pass()
   }
