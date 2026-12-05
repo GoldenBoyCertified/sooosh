@@ -9,12 +9,19 @@ import { Calendar } from "@/components/ui/calendar"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { parseParts } from "@/lib/ats/dates"
+import { FieldDescription } from "@/components/ui/field"
 import { errorMessage, FieldShell } from "./form-parts"
 import type { CVInput } from "./types"
 
 /** Lo que se guarda al elegir en el calendario: «08/2025» (mes y año, el formato del CV) o «2017» (solo año). */
 export function formatPicked(d: Date, precision: "month" | "year"): string {
   return precision === "year" ? String(d.getFullYear()) : `${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`
+}
+
+/** ¿La fecha trae solo el año («2021»)? Entonces el CV no puede escribirla como «MM/AAAA»: falta el mes (no se inventa). */
+export function isYearOnly(raw: string | undefined): boolean {
+  const p = raw?.trim() ? parseParts(raw) : null
+  return !!p && p.month === null
 }
 
 /** El mes que abre el calendario: el de la fecha escrita (si se entiende) o el actual. */
@@ -84,6 +91,7 @@ export function DateField({ name, label, precision = "month", allowCurrent = fal
                 </Popover>
               </InputGroupAddon>
             </InputGroup>
+            {precision === "month" && isYearOnly(value) && <FieldDescription>Solo trae el año: elige el mes en el calendario para que salga como MM/AAAA.</FieldDescription>}
           </FieldShell>
         )
       }}

@@ -149,3 +149,15 @@ describe("el grupo con empresa global en el CV", () => {
     expect(b[0].head).toContain("Ueno bank")
   })
 })
+
+import { isYearOnly } from "@/components/cv/date-field"
+describe("fechas con solo el año", () => {
+  it("avisa cuando una fecha trae solo el año (falta el mes) y no con mes ni con «Actual»", () => {
+    expect(isYearOnly("2021")).toBe(true)
+    expect(isYearOnly("08/2021")).toBe(false)
+    expect(isYearOnly("2021-08")).toBe(false)
+    expect(isYearOnly("Mar 2021")).toBe(false)
+    expect(isYearOnly("Actual")).toBe(false)
+    expect(isYearOnly("")).toBe(false)
+  })
+})

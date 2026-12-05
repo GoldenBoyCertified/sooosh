@@ -2118,3 +2118,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Verificador: ATS-E1 acepta también la línea con «|» (al menos cargo, empresa y fechas al final); ATS-S4 (orden cronológico inverso) ahora mira solo las líneas de puestos (antes también leía descripciones y encabezados de grupo y salía «no aplica»), y entiende las fechas de la línea de arriba; ATS-E10 mira el cargo antes del primer « | ». Probado con un PDF y un Word reales.
 - Lo que NO se puede hacer: «la descripción en una sola línea» depende de la longitud del texto de la persona (no se recorta).
 - Verificado: tsc, lint 0 errores, check:build, 1689 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — Fechas con solo el año
+- Comprobado en la cuenta (solo fechas, 5-dic-2026): ya salen como MM/AAAA todas las que traen mes (también «2026-08», «2023-08»). Siguen como año las que solo traen año: 3 cargos (2021–2024, 2018–2021, 2016–2018), educación (2018–2022, 2026) y 3 certificaciones (2022, 2023, 2024). No se inventa el mes («01/2021» sería un dato falso). Para ayudar: los campos de fecha de mes (cargos, certificaciones, voluntariado, premios, publicaciones) avisan «Solo trae el año: elige el mes en el calendario…» cuando falta el mes.
+- Verificado: tsc, lint 0 errores, check:build, 1690 pruebas. NO visto en pantalla.
