@@ -3,7 +3,7 @@ import type { AtsLang } from "@/lib/ats/headings"
 
 /**
  * Sección «Disponibilidad» (Juan, 5-dic-2026). Una sola fuente para: las opciones del formulario (español), las líneas que imprime el CV (en el idioma del documento) y la lectura tolerante de un JSON.
- * Solo se escribe lo que la persona eligió: nada se completa ni se deduce. En el CV es UNA frase corrida con «**» al inicio, como ÚLTIMA línea de todo el contenido (sin título propio).
+ * Solo se escribe lo que la persona eligió: nada se completa ni se deduce. En el CV es UNA frase corrida con «**» al inicio, como último párrafo del resumen (sin título propio).
  */
 type Choice = Record<string, string>
 

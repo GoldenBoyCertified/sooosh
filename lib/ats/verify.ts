@@ -132,12 +132,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   const top = firstHeadingAt < 0 ? lines : lines.slice(0, firstHeadingAt)
   type Sec = { key: Key | null; title: string; lines: Line[] }
   const secs: Sec[] = []
-  // La frase de «Disponibilidad» cierra el CV sin título propio: no pertenece a la última sección (sus reglas de formato no deben leerla). Se busca al final, aunque la hoja la haya partido en varias líneas.
-  const flatText = (t: string) => t.replace(/\s+/g, " ").trim()
-  const closing = new Set([...availabilityLines(cv.availability, "es", (d) => formatDate(d, "es").text, cv.header.location), ...availabilityLines(cv.availability, "en", (d) => formatDate(d, "en").text, cv.header.location)].map(flatText))
-  let cut = lines.length
-  if (closing.size) for (let i = lines.length - 1; i >= 0 && lines.length - i <= 6; i--) if (closing.has(flatText(lines.slice(i).map((l) => l.text).join(" ")))) { cut = i; break }
-  for (const l of lines.slice(0, cut)) {
+  for (const l of lines) {
     if (l.heading) secs.push({ key: headingInfo(l.text)?.key ?? null, title: l.text, lines: [] })
     else if (secs.length) secs[secs.length - 1].lines.push(l)
   }
@@ -266,7 +261,10 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   R["ATS-S3"] = () => {
     const s = sec("summary")
     if (!s) return na("El documento no tiene resumen.")
-    const text = s.lines.map((l) => l.text).join(" ")
+    // La frase de «Disponibilidad» va al final del resumen sin título propio: no cuenta como frase del resumen (aunque la hoja la parta en varias líneas).
+    const flat = (t: string) => t.replace(/\s+/g, " ").trim()
+    let text = flat(s.lines.map((l) => l.text).join(" "))
+    for (const l of [...availabilityLines(cv.availability, "es", (d) => formatDate(d, "es").text, cv.header.location), ...availabilityLines(cv.availability, "en", (d) => formatDate(d, "en").text, cv.header.location)]) text = flat(text.replace(flat(l), ""))
     const n = (text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) ?? []).filter((x) => x.trim()).length
     if (n < 2 || n > 4) return fail(`El resumen tiene ${n} frase(s) (deben ser 2–4).`)
     return pass(text.length > 400 ? `${n} frases; es largo (${text.length} caracteres, ~4 líneas = 400): conviene acortarlo.` : `${n} frases.`)

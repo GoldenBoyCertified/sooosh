@@ -2143,3 +2143,11 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 5-dic-2026 — «Disponibilidad»: «**» solo al inicio y al final del CV
 - Juan: los «**» solo al inicio de la frase, y la línea al final de todo el contenido del CV. Ahora la frase `**Disponibilidad inmediata, …).` es la última línea del CV (sin título propio; sin ninguna otra sección, bajo «Disponibilidad»). El verificador la separa de la última sección: una prueba con PDF y Word reales confirma que ninguna regla cambia por tenerla.
 - Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — Educación: solo el título en negrita
+- Juan preguntó si convenía todo en negrita en Educación. Se le dieron cuatro opciones (todas con el mismo texto, sin efecto en el ATS) y eligió «solo el título en negrita»: «**Título, campo** — Institución | fechas». Es solo estilo (mismo texto, misma línea, como las categorías de Habilidades): PDF y Word. La experiencia sigue con la línea completa en negrita. Probado con un PDF y un Word reales (E7, S1, I2 siguen en verde).
+- Verificado: tsc, lint 0 errores, check:build, 1701 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — «Disponibilidad» vuelve arriba (último párrafo del resumen)
+- Juan: «movamos este para arriba nuevamente». Se interpretó como volver a donde estaba antes (último párrafo del resumen, sin título propio; sin resumen, bajo «Disponibilidad»). El «**» sigue solo al inicio. ATS-S3 vuelve a excluirla del conteo de frases.
+- Verificado: tsc, lint 0 errores, check:build, 1701 pruebas. NO visto en pantalla.

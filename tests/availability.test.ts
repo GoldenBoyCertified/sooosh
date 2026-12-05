@@ -43,20 +43,18 @@ describe("Disponibilidad · una frase corrida", () => {
 })
 
 describe("Disponibilidad · documento ATS", () => {
-  it("va como ÚLTIMA línea de todo el contenido, sin título propio; vacía no aparece; sin ninguna sección, bajo «Disponibilidad»", () => {
+  it("va como último párrafo del resumen, sin título propio; vacía no aparece; sin resumen, bajo «Disponibilidad»", () => {
     const doc = buildAtsDoc(cv)
     expect(doc.sections.some((s) => s.key === "availability")).toBe(false)
-    const last = doc.sections[doc.sections.length - 1].blocks
-    expect(last[last.length - 1]).toMatchObject({ kind: "para", text: expect.stringContaining("**Disponibilidad inmediata, modalidad remota o híbrida desde Bogotá, CO (UTC-5)") })
-    expect(doc.sections.find((s) => s.key === "summary")!.blocks).toHaveLength(1)
-    expect(atsToText(doc).trimEnd().split("\n").pop()).toMatch(/^\*\*Disponibilidad inmediata/)
+    const sum = doc.sections.find((s) => s.key === "summary")!.blocks
+    expect(sum).toHaveLength(2)
+    expect(sum[1]).toMatchObject({ kind: "para", text: expect.stringContaining("**Disponibilidad inmediata, modalidad remota o híbrida desde Bogotá, CO (UTC-5)") })
     expect(atsToText(doc)).not.toMatch(/\*\*\s*$/)
-    const alone = buildAtsDoc(cvSchema.parse({ header: { fullName: "Ana Pérez" }, availability: FULL }), { summary: "" })
-    expect(alone.sections.map((s) => s.key)).toEqual(["availability"])
-    expect(alone.sections[0].title).toBe("Disponibilidad")
-    expect(buildAtsDoc(cvSchema.parse(base)).sections.some((s) => s.key === "availability")).toBe(false)
+    const noSummary = buildAtsDoc(cvSchema.parse({ ...base, summary: undefined, availability: FULL }), { summary: "" })
+    expect(noSummary.sections.find((s) => s.key === "availability")?.title).toBe("Disponibilidad")
+    expect(buildAtsDoc(cvSchema.parse(base)).sections.find((s) => s.key === "summary")!.blocks).toHaveLength(1)
   })
-  it("un PDF y un Word reales con la línea cumplen S1, S3, S5 e I1 y la línea final no la lee ninguna sección (todo sale del CV)", async () => {
+  it("un PDF y un Word reales con la línea cumplen S1, S3, S5 e I1 y ninguna otra regla cambia por la línea (todo sale del CV)", async () => {
     const doc = buildAtsDoc(cv)
     const { pdf } = await renderAtsPdf(doc)
     const docx = await renderAtsDocx(doc, DEFAULT_DESIGN)

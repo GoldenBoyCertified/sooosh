@@ -26,6 +26,7 @@ p.gap { margin-bottom: ${Math.round(m.bodyPt * 0.8 * 10) / 10}pt; }
 .head { font-weight: ${tw}; margin-top: 7pt; break-after: avoid; }
 .lab { font-weight: ${tw}; }
 .head.when { margin-bottom: 0; }
+.head.part { font-weight: normal; }
 .head.sub { margin-top: 0; }
 .bullet { padding-left: ${d.bulletIndent === "flush" ? "3.5mm" : "5mm"}; text-indent: -3.5mm; }
 .nb { white-space: nowrap; }
@@ -56,7 +57,7 @@ function contactHtml(contact: string): string {
 
 export function renderAtsHtml(doc: AtsDoc, design: AtsDesign = DEFAULT_DESIGN): string {
   const block = (b: Extract<AtsDoc["sections"][number]["blocks"][number], { kind: "entry" }>) =>
-    (b.indent ? '<div class="in">' + (design.roleLine === "on" ? dotSvg(design.roleDot) : "") : "") + (b.dateLine ? `<p class="head when">${esc(b.dateLine)}</p>` : "") + `<p class="${b.dateLine ? "head sub" : "head"}">${esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}` + (b.indent ? "</div>" : "")
+    (b.indent ? '<div class="in">' + (design.roleLine === "on" ? dotSvg(design.roleDot) : "") : "") + (b.dateLine ? `<p class="head when">${esc(b.dateLine)}</p>` : "") + `<p class="${b.dateLine ? "head sub" : "head"}${b.boldHead && b.head.startsWith(b.boldHead) ? " part" : ""}">${b.boldHead && b.head.startsWith(b.boldHead) ? `<span class="lab">${esc(b.boldHead)}</span>${esc(b.head.slice(b.boldHead.length))}` : esc(b.head)}</p>${b.lines.map((l) => `<p>${esc(l)}</p>`).join("")}${b.bullets.map((x) => `<p class="bullet">${design.bullet} ${esc(x)}</p>`).join("")}` + (b.indent ? "</div>" : "")
   // Los cargos sangrados de una misma empresa van juntos en un contenedor `.roles` (así la línea vertical es continua y cada cargo marca su inicio con un punto).
   const blocksHtml = (blocks: AtsDoc["sections"][number]["blocks"]) => {
     let out = ""

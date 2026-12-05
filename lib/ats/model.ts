@@ -13,7 +13,7 @@ import { detectLang, type LangDetection } from "./lang"
  * añade son los textos fijos de `ATS_HEADINGS`/`ATS_LABELS`. Ver docs/CONOCIMIENTO-ATS.md (§3 reglas, §5 plantilla).
  */
 /** `indent`: el bloque va sangrado bajo el nombre de la empresa (cargos de una misma empresa agrupados). */
-export type AtsBlock = { kind: "entry"; head: string; /** las fechas del puesto en su propia línea, ARRIBA del cargo y la empresa (diseño «Fechas arriba»); entonces `head` va sin fechas */ dateLine?: string; lines: string[]; bullets: string[]; indent?: boolean } | { kind: "para"; text: string; /** el inicio del texto que va en negrita (p. ej. «Diseño:» en una línea de habilidades); debe ser el comienzo de `text` */ boldPrefix?: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
+export type AtsBlock = { kind: "entry"; head: string; /** las fechas del puesto en su propia línea, ARRIBA del cargo y la empresa (diseño «Fechas arriba»); entonces `head` va sin fechas */ dateLine?: string; lines: string[]; bullets: string[]; indent?: boolean; /** solo esta parte del inicio de `head` va en negrita (p. ej. el título de un estudio, no la institución ni las fechas); el texto no cambia */ boldHead?: string } | { kind: "para"; text: string; /** el inicio del texto que va en negrita (p. ej. «Diseño:» en una línea de habilidades); debe ser el comienzo de `text` */ boldPrefix?: string; /** espacio extra debajo: separa los párrafos de un texto largo (el resumen) */ gap?: boolean }
 export type AtsSection = { key: AtsSectionKey; title: string; blocks: AtsBlock[] }
 
 /** Los ajustes que la persona puede aceptar o rechazar (lib/ats/adjustments.ts). `skip` en `buildAtsDoc` deja ese ajuste sin aplicar: con todos saltados sale el contenido tal como venía. */
@@ -311,16 +311,18 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   const filled = cv !== original || usedNotes.size > 0 || (extras?.certifications.length ?? 0) > 0 || (extras?.volunteering.length ?? 0) > 0
   if (filled) warn("extras-used", "Se completó con contenido de tu CV original que el análisis general no había recogido (viñetas, descripciones de empresa, certificaciones, habilidades o voluntariado).")
 
-  // Una sola frase (Juan, 5-dic-2026): va como ÚLTIMA línea de todo el contenido del CV, sin título propio (solo si no hay ninguna otra sección, bajo el título «Disponibilidad»).
+  // Una sola frase (Juan, 5-dic-2026): va como ÚLTIMO párrafo del resumen, sin título propio; sin resumen, bajo el título «Disponibilidad» (que sigue al lugar del resumen).
   const availability = availabilityLines(cv.availability, lang, (d) => formatDate(d, lang).text, cv.header.location)
+  const availabilityInSummary = summaryParas.length > 0
   const bodies: Record<AtsSectionKey, AtsBlock[]> = {
-    availability: [],
-    summary: summaryParas.map((text, i) => ({ kind: "para" as const, text, ...(i < summaryParas.length - 1 ? { gap: true } : {}) })),
+    availability: availabilityInSummary ? [] : availability.map((text) => ({ kind: "para" as const, text })),
+    summary: [...summaryParas, ...(availabilityInSummary ? availability : [])].map((text, i, all) => ({ kind: "para" as const, text, ...(i < all.length - 1 ? { gap: true } : {}) })),
     experience: experienceBlocks,
     education: edu.items.map((e) => {
       const title = clean([e.degree, e.field]).join(", ")
       return {
         kind: "entry" as const,
+        boldHead: title || oneLine(e.institution),
         head: withDate(title ? `${title} — ${oneLine(e.institution)}` : oneLine(e.institution), range(e.startDate, e.endDate)),
         lines: [],
         bullets: e.details.map(cleanBullet).filter(Boolean),
@@ -345,12 +347,6 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
 
   const headings = ATS_HEADINGS[lang]
   const sections = ATS_ORDER.map((key) => ({ key, title: opts.headings === "upper" ? headings[key].toUpperCase() : headings[key], blocks: bodies[key] })).filter((s) => s.blocks.length)
-  if (availability.length) {
-    const closing = availability.map((text) => ({ kind: "para" as const, text }))
-    if (sections.length) sections[sections.length - 1] = { ...sections[sections.length - 1], blocks: [...sections[sections.length - 1].blocks, ...closing] }
-    else sections.push({ key: "availability", title: headings.availability, blocks: closing })
-  }
-
   const contact = dd(clean([cv.header.location, cv.header.phone, cv.header.email, ...cv.header.links.map((l) => bareUrl(l.url))])).join(" | ")
   if (!contact) warn("no-contact", "El CV no trae datos de contacto (correo, teléfono o ciudad).")
   if (!cv.experience.length) warn("no-experience", "El CV no trae experiencia laboral: la sección no aparece.")
