@@ -110,7 +110,7 @@ export async function POST(request: Request) {
     const mine = cvSchema.safeParse(body.cv)
     const cvForPreview = mine.success ? mine.data : SAMPLE_CV
     try {
-      const doc = buildAtsDoc(cvForPreview, { headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", pipeRoles: design.roleFormat === "pipes" })
+      const doc = buildAtsDoc(cvForPreview, { headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", roleFormat: design.roleFormat })
       // Con el navegador ya abierto (vista previa en vivo); el Word solo si se pide (`files`: el botón «Descargar»).
       const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
       const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
@@ -229,7 +229,7 @@ export async function POST(request: Request) {
     // Redacción con IA aceptada por la persona (cada una se vuelve a verificar aquí; el CV «original» nunca la lleva).
     const rewrites: Rewrite[] = !plain && Array.isArray((body as { rewrites?: unknown }).rewrites) ? (body as { rewrites: { before?: unknown; after?: unknown }[] }).rewrites.slice(0, 20).flatMap((r) => (typeof r?.before === "string" && typeof r?.after === "string" ? [{ before: r.before.slice(0, 600), after: r.after.slice(0, 600) }] : [])) : []
     try {
-      const doc = buildAtsDoc(applyRewrites(cv.data, rewrites), { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", pipeRoles: design.roleFormat === "pipes", skip })
+      const doc = buildAtsDoc(applyRewrites(cv.data, rewrites), { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", roleFormat: design.roleFormat, skip })
       const r = await withWarmBrowser((browser) => renderPdfFit(doc, design, browser))
       const docx = body.files === true ? await renderAtsDocx(doc, r.design) : null
       return NextResponse.json(
@@ -248,7 +248,7 @@ export async function POST(request: Request) {
     const parsed = atsExtrasSchema.safeParse(body.extras)
     const extras: AtsExtras = parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
     const summary = typeof body.summary === "string" && body.summary.trim() ? body.summary.slice(0, 1200) : undefined
-    return NextResponse.json({ adjustments: detectAdjustments({ cv: cv.data, extras, summary, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", pipeRoles: design.roleFormat === "pipes" }) }, { headers: { "Cache-Control": "no-store" } })
+    return NextResponse.json({ adjustments: detectAdjustments({ cv: cv.data, extras, summary, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", roleFormat: design.roleFormat }) }, { headers: { "Cache-Control": "no-store" } })
   }
 
   // Viñetas con fórmulas débiles («Responsable de…») que la IA local propone escribir con un verbo de acción; la persona acepta o rechaza cada una.
@@ -267,7 +267,7 @@ export async function POST(request: Request) {
     const parsed = atsExtrasSchema.safeParse(body.extras)
     const extras: AtsExtras = parsed.success && source ? regroundExtras(parsed.data, source) : EMPTY_EXTRAS
     try {
-      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", pipeRoles: design.roleFormat === "pipes" })
+      const doc = buildAtsDoc(cv.data, { summary, extras, headings: design.headings, groupRoles: design.groupRoles === "on", datesAbove: design.roleDates === "above", roleFormat: design.roleFormat })
       const effective = withExtras(cv.data, extras)
       const expectedText = atsToText(doc, design.bullet)
       const reports = await Promise.all([

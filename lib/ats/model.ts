@@ -3,6 +3,7 @@ import { splitHeadline } from "@/lib/cv/headline"
 import { comparable, type AtsExtras } from "./enrich"
 import type { CV } from "@/lib/schemas/cv"
 import { formatDate, formatRange, sortKey, type DateIssue } from "./dates"
+import { languagesLine } from "@/lib/cv/language-names"
 import { availabilityLines } from "@/lib/cv/availability"
 import { ATS_HEADINGS, ATS_LABELS, ATS_ORDER, type AtsLang, type AtsSectionKey } from "./headings"
 import { detectLang, type LangDetection } from "./lang"
@@ -174,7 +175,7 @@ export function withExtras(cv: CV, extras: AtsExtras | undefined): CV {
   return { ...cv, experience, skills, projects }
 }
 
-export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** las fechas de cada puesto en su propia línea, arriba (diseño «Fechas de cada puesto: arriba») */ datesAbove?: boolean; /** cada puesto en UNA línea «Cargo | Empresa | Ciudad | fechas», sin encabezados de grupo ni sangría; un grupo con nombre global es el empleador de cada línea y la empresa va como «Cliente: …» en su descripción */ pipeRoles?: boolean; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
+export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: string; extras?: AtsExtras; /** títulos de sección: en negrita (lo habitual) o en MAYÚSCULAS (diseño elegido en Ajustes) */ headings?: "bold" | "upper"; /** cargos CONSECUTIVOS de una misma empresa: una línea con la empresa y los cargos sangrados debajo (diseño elegido en Ajustes) */ groupRoles?: boolean; /** las fechas de cada puesto en su propia línea, arriba (diseño «Fechas de cada puesto: arriba») */ datesAbove?: boolean; /** cada puesto en UNA línea «Cargo | Empresa | Ciudad | fechas», sin encabezados de grupo ni sangría; un grupo con nombre global se anota entre paréntesis tras la empresa («Empresa (Matriz)») */ pipeRoles?: boolean; /** formato de la línea de cada puesto (diseño): «dash» (el de siempre), «pipes» (una línea) o «stacked» (cargo arriba; empleador, ciudad y fechas debajo); tiene prioridad sobre `pipeRoles` */ roleFormat?: "dash" | "pipes" | "stacked"; /** ajustes que NO se aplican (la persona los rechazó) */ skip?: ReadonlySet<AdjustmentId> } = {}): AtsDoc {
   const skip = opts.skip ?? new Set<AdjustmentId>()
   const dd = skip.has("dedupe") ? (xs: string[]) => xs : dedupe
   const cv = withExtras(original, skip.has("extras") ? undefined : opts.extras)
@@ -239,8 +240,9 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
   })
   // Cargos consecutivos de una misma empresa (mismo nombre, sin distinguir mayúsculas ni signos): «Empresa, Lugar» y debajo cada cargo con sus fechas, sangrado. Solo se reordena lo que ya decía el CV.
   const experienceBlocks: AtsBlock[] = []
-  if (opts.pipeRoles) {
-    // Una línea por puesto: «Cargo | Empresa | Ciudad | fechas». Si el puesto es de un grupo con nombre global (2 o más cargos), la línea del puesto lleva el grupo (empleador legal) y la empresa pasa a la primera línea de descripción como «Cliente: Empresa»; la descripción del grupo va una sola vez, bajo su primer cargo.
+  const roleFormat = opts.roleFormat ?? (opts.pipeRoles ? "pipes" : "dash")
+  if (roleFormat !== "dash") {
+    // Una línea por puesto: «Cargo | Empresa | Ciudad | fechas». Si el puesto es de un grupo con nombre global (2 o más cargos), la empresa del puesto lleva entre paréntesis la matriz que la agrupa: «Empresa (Matriz)»; la descripción del grupo va una sola vez, bajo su primer cargo.
     const sizes = new Map<string, number>()
     for (const { e } of experienceEntries) if (e.groupId) sizes.set(e.groupId, (sizes.get(e.groupId) ?? 0) + 1)
     const described = new Set<string>()
@@ -248,16 +250,24 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       if (block.kind !== "entry") continue
       const group = e.groupId && e.groupName?.trim() && (sizes.get(e.groupId) ?? 0) > 1 ? oneLine(e.groupName) : ""
       const company = oneLine(e.company)
-      // El empleador legal va en la línea del puesto y el cliente pasa a la primera línea de descripción («Cliente: Ueno Bank. …»): la línea del puesto queda corta y el ATS atribuye el puesto al empleador correcto (Juan, 5-dic-2026).
-      const hasClient = !!group && comparable(group) !== comparable(company)
-      const via = hasClient ? group : group || company
+      // La empresa del puesto va primero y la matriz que la agrupa, entre paréntesis y sin palabra de unión (Juan, 5-dic-2026: descartó «vía», «cliente» y «proyecto»): «Ueno bank (ITTI S.A.E.C.A)».
+      const hasParent = !!group && comparable(group) !== comparable(company)
+      const employer = hasParent ? `${company} (${group})` : company
       const lines = [...block.lines]
-      if (hasClient) lines[0] = lines[0] ? `${lang === "en" ? "Client" : "Cliente"}: ${company}. ${lines[0]}` : `${lang === "en" ? "Client" : "Cliente"}: ${company}`
+      let head: string
+      if (roleFormat === "stacked") {
+        // Cargo solo arriba; debajo, «Empresa (Matriz) | Ciudad | fechas».
+        head = title(e.role)
+        lines.unshift(clean([employer, e.location, range(e.startDate, e.endDate)]).join(" | "))
+      } else {
+        // Una línea: «Cargo | Empresa (Matriz) | Ciudad | fechas».
+        head = clean([title(e.role), employer, e.location, range(e.startDate, e.endDate)]).join(" | ")
+      }
       if (group && e.groupDescription?.trim() && !described.has(e.groupId!)) (lines.push(oneLine(e.groupDescription)), described.add(e.groupId!))
-      experienceBlocks.push({ kind: "entry", head: clean([title(e.role), via, e.location, range(e.startDate, e.endDate)]).join(" | "), lines, bullets: block.bullets })
+      experienceBlocks.push({ kind: "entry", head, lines, bullets: block.bullets })
     }
   }
-  for (let i = 0; !opts.pipeRoles && i < experienceEntries.length; i++) {
+  for (let i = 0; roleFormat === "dash" && i < experienceEntries.length; i++) {
     const cur = experienceEntries[i]
     if (!opts.groupRoles) {
       experienceBlocks.push(cur.block)
@@ -336,7 +346,7 @@ export function buildAtsDoc(original: CV, opts: { lang?: AtsLang; summary?: stri
       .map((g) => ({ category: g.category ? oneLine(g.category) : "", items: dd(clean(g.items)) }))
       .filter((g) => g.items.length)
       .map((g) => ({ kind: "para" as const, text: `${g.category ? `${g.category}: ` : ""}${g.items.join(", ")}`, ...(g.category ? { boldPrefix: `${g.category}:` } : {}) })),
-    languages: cv.languages.length ? [{ kind: "para", text: cv.languages.map((l) => clean([l.name, l.level && `(${oneLine(l.level)})`]).join(" ")).join(", ") }] : [],
+    languages: cv.languages.length ? [{ kind: "para", text: languagesLine(cv.languages, lang) }] : [],
     projects: cv.projects.map((p) => ({
       kind: "entry" as const,
       head: clean([p.name, bareUrl(p.url)]).join(" | "),

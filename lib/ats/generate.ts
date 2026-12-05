@@ -15,9 +15,9 @@ export type AtsGeneration = { doc: AtsDoc; summary: SummaryResult | null; extras
 export async function generateAts(cv: CV, opts: { lang?: AtsLang; /** diseño elegido en Ajustes (solo cambia los títulos en mayúsculas aquí; el resto lo aplican el PDF y el Word) */ design?: AtsDesign; /** texto original del CV, para releerlo a fondo (A5) */ sourceText?: string; /** lectura profunda ya hecha: no se repite */ extras?: AtsExtras; ai?: boolean; provider?: AIProvider; now?: Date; signal?: AbortSignal; /** avance real: 0 = ordenar, 1 = redactar el resumen (solo si hace falta) */ onStage?: (i: 0 | 1) => void } = {}): Promise<AtsGeneration> {
   opts.onStage?.(0)
   const extras = opts.ai === false ? EMPTY_EXTRAS : (opts.extras ?? (await extractExtras(cv, opts.sourceText, { provider: opts.provider, signal: opts.signal })).extras)
-  const base = buildAtsDoc(cv, { lang: opts.lang, extras, headings: opts.design?.headings, groupRoles: opts.design?.groupRoles === "on", datesAbove: opts.design?.roleDates === "above", pipeRoles: opts.design?.roleFormat === "pipes" })
+  const base = buildAtsDoc(cv, { lang: opts.lang, extras, headings: opts.design?.headings, groupRoles: opts.design?.groupRoles === "on", datesAbove: opts.design?.roleDates === "above", roleFormat: opts.design?.roleFormat })
   if (base.summarySource === "cv" || opts.ai === false) return { doc: base, summary: null, extras }
   opts.onStage?.(1)
   const summary = await generateSummary(cv, base.lang, { provider: opts.provider, now: opts.now, signal: opts.signal })
-  return { doc: summary.summary ? buildAtsDoc(cv, { lang: opts.lang, summary: summary.summary, extras, headings: opts.design?.headings, groupRoles: opts.design?.groupRoles === "on", datesAbove: opts.design?.roleDates === "above", pipeRoles: opts.design?.roleFormat === "pipes" }) : base, summary, extras }
+  return { doc: summary.summary ? buildAtsDoc(cv, { lang: opts.lang, summary: summary.summary, extras, headings: opts.design?.headings, groupRoles: opts.design?.groupRoles === "on", datesAbove: opts.design?.roleDates === "above", roleFormat: opts.design?.roleFormat }) : base, summary, extras }
 }

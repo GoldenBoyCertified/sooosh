@@ -24,8 +24,8 @@ export const DESIGN_OPTIONS = {
   bulletIndent: ["indent", "flush"],
   /** cargos consecutivos de una misma empresa: separados (cada uno con su empresa) o agrupados (la empresa una vez y los cargos sangrados debajo) */
   groupRoles: ["off", "on"],
-  /** formato de la línea de cada puesto: «Cargo — Empresa, Ciudad | fechas» (el de siempre) o una sola línea con « | »: «Cargo | Empresa | Ciudad | fechas», sin encabezados de grupo (Juan, 5-dic-2026) */
-  roleFormat: ["dash", "pipes"],
+  /** formato de la línea de cada puesto: «Cargo — Empresa, Ciudad | fechas» (el de siempre) una sola línea con « | » («Cargo | Empresa | Ciudad | fechas») o «stacked»: el cargo solo arriba y, debajo, «Empleador | Ciudad | fechas»; ambos sin encabezados de grupo (Juan, 5-dic-2026) */
+  roleFormat: ["dash", "pipes", "stacked"],
   /** fechas de cada puesto: al final de la línea («Cargo — Empresa | fechas») o arriba, en su propia línea, con el cargo y la empresa debajo (Juan, 4-dic-2026) */
   roleDates: ["inline", "above"],
   /** línea vertical a la izquierda de los cargos agrupados (solo si «agrupados» está activo) */

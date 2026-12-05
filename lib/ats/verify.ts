@@ -1,4 +1,5 @@
 import { LOCAL_FONTS } from "./local-fonts"
+import { languagesLine } from "@/lib/cv/language-names"
 import { availabilityLines, availabilityText } from "@/lib/cv/availability"
 import { totalYears } from "@/lib/cv/dates"
 import { fold } from "@/lib/keywords/normalize"
@@ -326,7 +327,8 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
   // ---------- experiencia ----------
   // Un puesto empieza en una línea sin viñeta que trae « — »; lo demás (descripción, líneas partidas, viñetas) pertenece al puesto.
   // Con el diseño «Fechas arriba» el puesto lleva una línea solo de fechas ANTES de la línea «Cargo — Empresa»: esa línea se anota como las fechas del puesto y no cuenta como descripción.
-  const entries: { head: Line; bullets: number; desc: number; dates?: string }[] = []
+  const entries: { head: Line; bullets: number; desc: number; dates?: string; title?: string }[] = []
+  let pendingTitle: string | undefined
   let pendingDates: string | undefined
   const expLines = sec("experience")?.lines ?? []
   for (let i = 0; i < expLines.length; i++) {
@@ -336,11 +338,17 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
       l = { ...l, text: `${l.text} ${expLines[i + 1].text}` }
       i++
     }
+    // Formato «cargo arriba»: el cargo va SOLO en una línea (sin « | » ni « — » ni punto final) y la siguiente es «Empleador | Ciudad | fechas»: esa pareja es UN puesto.
+    const next = expLines[i + 1]
+    if (!isBullet(l) && !DATE_ONLY.test(l.text.trim()) && !l.text.includes(" | ") && !l.text.includes(" — ") && l.text.trim().length <= 90 && !/[.!?:]$/.test(l.text.trim()) && next && !isBullet(next) && !next.text.includes(" — ") && (PIPE_ROLE.test(next.text) || (expLines[i + 2] && PIPE_ROLE.test(`${next.text} ${expLines[i + 2].text}`)))) {
+      pendingTitle = l.text.trim()
+      continue
+    }
     if (isBullet(l)) {
       if (entries.length) entries[entries.length - 1].bullets++
     }
     else if (DATE_ONLY.test(l.text.trim())) pendingDates = l.text.trim()
-    else if (isRoleHead(l.text)) (entries.push({ head: l, bullets: 0, desc: 0, dates: pendingDates }), (pendingDates = undefined))
+    else if (isRoleHead(l.text)) (entries.push({ head: l, bullets: 0, desc: 0, dates: pendingDates, title: pendingTitle }), (pendingDates = undefined), (pendingTitle = undefined))
     else if (entries.length) entries[entries.length - 1].desc++
   }
   const expHeads = entries.map((e) => e.head)
@@ -418,7 +426,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     return lost.length ? fail("Siglas que perdieron su forma completa.", lost) : pass()
   }
   R["ATS-E10"] = () => {
-    const targets = [...top.slice(1, 3).filter((l) => !l.text.includes("|") && !l.text.includes("@")), ...expHeads.map((h) => ({ ...h, text: h.text.split(/ — | \| /)[0] }))]
+    const targets = [...top.slice(1, 3).filter((l) => !l.text.includes("|") && !l.text.includes("@")), ...entries.map((e) => ({ ...e.head, text: e.title ?? e.head.text.split(/ — | \| /)[0] }))]
     const bad = targets.filter((l) => spellTitle(l.text).changed.length)
     return bad.length ? fail("Cargos con abreviaturas.", bad.map((b) => b.text)) : pass()
   }
@@ -428,7 +436,7 @@ export function verifyExtraction(ex: Extraction, input: VerifyInput): AtsReport 
     const extras = [...MONTH_NAMES.es, ...MONTH_NAMES.en, ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")), ATS_LABELS.es.present, ATS_LABELS.en.present, ATS_LABELS.es.technologies, ATS_LABELS.en.technologies, "Senior", "Junior", "Semi"].join(" ")
     const years = totalYears(cv.experience.map((e) => ({ start: e.startDate, end: e.endDate })))
     // «Disponibilidad» sale de las opciones que la persona marcó (no de un modelo): sus textos fijos («remoto», «tiempo completo», «B2B»…) cuentan como conocidos.
-    const guard = `${cvCorpus({ ...cv, sectionOrder: undefined })}\n${availabilityText(cv.availability, (d) => formatDate(d, "es").text, cv.header.location)}\n${input.source ?? ""}\n${extras}\n${years != null ? Math.floor(years) : ""}`
+    const guard = `${cvCorpus({ ...cv, sectionOrder: undefined })}\n${languagesLine(cv.languages, "es")}\n${languagesLine(cv.languages, "en")}\n${availabilityText(cv.availability, (d) => formatDate(d, "es").text, cv.header.location)}\n${input.source ?? ""}\n${extras}\n${years != null ? Math.floor(years) : ""}`
     // «03/2021» es un formato de fecha nuestro: se comprueba el año; el mes numérico lo genera la plantilla.
     const text = bodyLines.map((l) => stripBullet(l.text).replace(/\b(?:0[1-9]|1[0-2])\/((?:19|20)\d{2})\b/g, "$1")).join("\n")
     let v = verifyNoInvention(guard, text)

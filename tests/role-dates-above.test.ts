@@ -93,27 +93,28 @@ describe("fechas en un solo formato en todo el documento", () => {
   }, 60_000)
 })
 
+const cvp = cvSchema.parse({
+  header: { fullName: "Ana Pérez", email: "ana@mail.com", phone: "+57 300 000 0000", location: "Bogotá, CO", headline: "Product Designer" },
+  summary: "Diseñadora de producto con experiencia en productos digitales.",
+  experience: [
+    { company: "Ueno bank", role: "Semi Senior Product Designer", location: "Paraguay", startDate: "09/2026", endDate: "11/2026", description: "Entidad financiera paraguaya.", bullets: ["Diseñé 12 componentes."], groupId: "g", groupName: "ITTI S.A.E.C.A.", groupDescription: "ITTI es una empresa tecnológica paraguaya." },
+    { company: "Monchis", role: "Semi Senior Product Designer", location: "Paraguay (remoto)", startDate: "08/2025", endDate: "09/2026", bullets: ["Rediseñé el historial de pedidos."], groupId: "g", groupName: "ITTI S.A.E.C.A.", groupDescription: "ITTI es una empresa tecnológica paraguaya." },
+    { company: "Gopass", role: "Semi Senior Product Designer", location: "Colombia", startDate: "01/2024", endDate: "08/2025", bullets: ["Rediseñé la app."] },
+  ],
+})
+
 describe("formato «Cargo | Empresa | Ciudad | fechas» en una línea", () => {
-  const cvp = cvSchema.parse({
-    header: { fullName: "Ana Pérez", email: "ana@mail.com", phone: "+57 300 000 0000", location: "Bogotá, CO", headline: "Product Designer" },
-    summary: "Diseñadora de producto con experiencia en productos digitales.",
-    experience: [
-      { company: "Ueno bank", role: "Semi Senior Product Designer", location: "Paraguay", startDate: "09/2026", endDate: "11/2026", description: "Entidad financiera paraguaya.", bullets: ["Diseñé 12 componentes."], groupId: "g", groupName: "ITTI S.A.E.C.A.", groupDescription: "ITTI es una empresa tecnológica paraguaya." },
-      { company: "Monchis", role: "Semi Senior Product Designer", location: "Paraguay (remoto)", startDate: "08/2025", endDate: "09/2026", bullets: ["Rediseñé el historial de pedidos."], groupId: "g", groupName: "ITTI S.A.E.C.A.", groupDescription: "ITTI es una empresa tecnológica paraguaya." },
-      { company: "Gopass", role: "Semi Senior Product Designer", location: "Colombia", startDate: "01/2024", endDate: "08/2025", bullets: ["Rediseñé la app."] },
-    ],
-  })
   const blocks = (opts: object) => buildAtsDoc(cvp, opts).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
-  it("una línea por puesto con « | », el empleador del grupo y el «Cliente: …» en la primera línea de descripción, sin encabezado ni sangría, y la descripción debajo", () => {
+  it("una línea por puesto con « | », la empresa con su matriz entre paréntesis, sin encabezado ni sangría, y la descripción debajo", () => {
     const b = blocks({ pipeRoles: true, groupRoles: true, datesAbove: true }) // «agrupados» y «fechas arriba» no se aplican a este formato
     expect(b).toHaveLength(3)
-    expect(b[0].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. | Paraguay | 09/2026 – 11/2026")
-    expect(b[1].head).toBe("Semi Senior Product Designer | ITTI S.A.E.C.A. | Paraguay (remoto) | 08/2025 – 09/2026")
+    expect(b[0].head).toBe("Semi Senior Product Designer | Ueno bank (ITTI S.A.E.C.A.) | Paraguay | 09/2026 – 11/2026")
+    expect(b[1].head).toBe("Semi Senior Product Designer | Monchis (ITTI S.A.E.C.A.) | Paraguay (remoto) | 08/2025 – 09/2026")
     expect(b[2].head).toBe("Semi Senior Product Designer | Gopass | Colombia | 01/2024 – 08/2025") // no es de ITTI
     expect(b.every((x) => !x.indent && !x.dateLine)).toBe(true)
-    expect(b[0].lines).toEqual(["Cliente: Ueno bank. Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."]) // la del grupo, una sola vez, bajo el primer cargo
-    expect(b[1].lines).toEqual(["Cliente: Monchis"])
-    expect(b[2].lines).toEqual([]) // Gopass no es de un grupo: sin «Cliente»
+    expect(b[0].lines).toEqual(["Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."]) // la del grupo, una sola vez, bajo el primer cargo
+    expect(b[1].lines).toEqual([])
+    expect(b[2].lines).toEqual([]) // Gopass no es de un grupo: sin paréntesis
   })
   it("un PDF y un Word reales en este formato cumplen ATS-E1 y ATS-S4 (orden cronológico inverso)", async () => {
     const doc = buildAtsDoc(cvp, { pipeRoles: true })
@@ -123,7 +124,29 @@ describe("formato «Cargo | Empresa | Ciudad | fechas» en una línea", () => {
       const r = await verifyAtsFile({ file, fileName: atsFileName(doc, fmt), cv: cvp, expectedText: atsToText(doc) })
       expect(r.rules.find((x) => x.id === "ATS-E1")?.status, fmt).toBe("pass")
       expect(r.rules.find((x) => x.id === "ATS-S4")?.status, fmt).toBe("pass")
-      expect(r.rules.find((x) => x.id === "ATS-I1")?.status, `${fmt} ATS-I1`).toBe("pass") // «Cliente: …» es un texto fijo, no un dato inventado
+      expect(r.rules.find((x) => x.id === "ATS-I1")?.status, `${fmt} ATS-I1`).toBe("pass")
+    }
+  }, 90_000)
+})
+
+describe("formato «Cargo arriba, empresa abajo»", () => {
+  const stacked = () => buildAtsDoc(cvp, { roleFormat: "stacked", groupRoles: true, datesAbove: true }).sections.find((s) => s.key === "experience")!.blocks.flatMap((b) => (b.kind === "entry" ? [b] : []))
+  it("el cargo solo arriba y debajo «Empresa (Matriz) | Ciudad | fechas»; el grupo se describe una sola vez", () => {
+    const b = stacked()
+    expect(b).toHaveLength(3)
+    expect(b[0].head).toBe("Semi Senior Product Designer")
+    expect(b[0].lines).toEqual(["Ueno bank (ITTI S.A.E.C.A.) | Paraguay | 09/2026 – 11/2026", "Entidad financiera paraguaya.", "ITTI es una empresa tecnológica paraguaya."])
+    expect(b[1].lines).toEqual(["Monchis (ITTI S.A.E.C.A.) | Paraguay (remoto) | 08/2025 – 09/2026"])
+    expect(b[2].lines).toEqual(["Gopass | Colombia | 01/2024 – 08/2025"]) // no es de un grupo
+    expect(b.every((x) => !x.indent && !x.dateLine)).toBe(true)
+  })
+  it("un PDF y un Word reales cumplen E1, S4, I1 y E10 (los cargos se leen como cargos)", async () => {
+    const doc = buildAtsDoc(cvp, { roleFormat: "stacked" })
+    const { pdf } = await renderAtsPdf(doc)
+    const docx = await renderAtsDocx(doc, DEFAULT_DESIGN)
+    for (const [file, fmt] of [[pdf, "pdf"], [docx, "docx"]] as const) {
+      const r = await verifyAtsFile({ file, fileName: atsFileName(doc, fmt), cv: cvp, expectedText: atsToText(doc) })
+      for (const id of ["ATS-E1", "ATS-S4", "ATS-I1", "ATS-E10"]) expect(r.rules.find((x) => x.id === id)?.status, `${fmt} ${id}`).toBe("pass")
     }
   }, 90_000)
 })

@@ -43,6 +43,7 @@ const GROUP: SettingOption[] = [
 const ROLE_FORMAT: SettingOption[] = [
   { value: "dash", label: "Cargo — Empresa", hint: "Cargo — Empresa, Ciudad | fechas. El de siempre." },
   { value: "pipes", label: "Una línea con «|»", hint: "Cargo | Empresa | Ciudad | fechas; sin encabezados de grupo." },
+  { value: "stacked", label: "Cargo arriba, empresa abajo", hint: "El cargo solo y, debajo, empleador | ciudad | fechas." },
 ]
 const ROLE_DATES: SettingOption[] = [
   { value: "inline", label: "Al final", hint: "Cargo — Empresa | fechas. El de siempre." },
