@@ -2139,3 +2139,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## 5-dic-2026 — «Disponibilidad» como frase corrida con «**»
 - Juan: con « · » las frases se veían divididas; pidió una sola línea cohesionada con «**» al inicio y al final. Pregunté y eligió: frase corrida (comas y «y») y asteriscos IMPRESOS (se le avisó el riesgo: un ATS los lee como texto raro; la alternativa era negrita). Ahora: `**Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).**` Sigue siendo el último párrafo del resumen.
 - Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla.
+
+## 5-dic-2026 — «Disponibilidad»: «**» solo al inicio y al final del CV
+- Juan: los «**» solo al inicio de la frase, y la línea al final de todo el contenido del CV. Ahora la frase `**Disponibilidad inmediata, …).` es la última línea del CV (sin título propio; sin ninguna otra sección, bajo «Disponibilidad»). El verificador la separa de la última sección: una prueba con PDF y Word reales confirma que ninguna regla cambia por tenerla.
+- Verificado: tsc, lint 0 errores, check:build, 1698 pruebas. NO visto en pantalla.

@@ -3,7 +3,7 @@ import type { AtsLang } from "@/lib/ats/headings"
 
 /**
  * Sección «Disponibilidad» (Juan, 5-dic-2026). Una sola fuente para: las opciones del formulario (español), las líneas que imprime el CV (en el idioma del documento) y la lectura tolerante de un JSON.
- * Solo se escribe lo que la persona eligió: nada se completa ni se deduce. En el CV es UNA frase corrida, entre «**» impresos, al final del resumen (sin título propio); si no hay resumen, va bajo el título «Disponibilidad».
+ * Solo se escribe lo que la persona eligió: nada se completa ni se deduce. En el CV es UNA frase corrida con «**» al inicio, como ÚLTIMA línea de todo el contenido (sin título propio).
  */
 type Choice = Record<string, string>
 
@@ -63,8 +63,8 @@ export function hasAvailability(a?: Partial<CVAvailability> | null): boolean {
 }
 
 /**
- * La disponibilidad en UNA sola frase corrida (Juan, 5-dic-2026), con «**» impreso al inicio y al final, solo con lo elegido y en el idioma del documento:
- * «**Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).**».
+ * La disponibilidad en UNA sola frase corrida (Juan, 5-dic-2026), con «**» impreso solo al inicio, solo con lo elegido y en el idioma del documento:
+ * «**Disponibilidad inmediata, modalidad híbrida desde Bogotá, CO, a tiempo completo y como contractor (B2B).».
  * La ciudad sale del contacto (`location`): no se repite en este formulario. `fmtDate` es el formateador de fechas del CV («MM/AAAA»).
  */
 export function availabilityLines(a: Partial<CVAvailability> | null | undefined, lang: AtsLang, fmtDate: (d: string) => string = (d) => d, location?: string): string[] {
@@ -82,7 +82,7 @@ export function availabilityLines(a: Partial<CVAvailability> | null | undefined,
   const parts = [start, mode, list(pick(AVAILABILITY_SCHEDULE, a.schedule, t.schedule), t.or), contract.length ? `${t.asRole} ${list(contract, t.or)}` : "", a.relocation ? t.relocation : "", a.travel ? t.travel : "", clean(a.workAuth).replace(/[.\s]+$/, "")].filter(Boolean)
   if (!parts.length) return []
   const sentence = `${list(parts, t.and)}.`
-  return [`**${sentence[0].toUpperCase()}${sentence.slice(1)}**`]
+  return [`**${sentence[0].toUpperCase()}${sentence.slice(1)}`]
 }
 
 /** El texto que el CV imprime en los dos idiomas: la verificación «todo se rastrea al CV» lo da por conocido (sale de las claves que la persona eligió, no de un modelo). */
