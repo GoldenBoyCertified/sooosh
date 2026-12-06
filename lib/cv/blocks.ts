@@ -5,7 +5,7 @@ import { looksLikeRole } from "./heads"
  * Divide el texto de una sección de experiencia (o proyectos) en bloques: cada puesto = líneas de cabecera
  * (cargo, empresa, fechas) + viñetas. Todo determinista; el modelo solo interpreta la cabecera.
  */
-export type Block = { head: string[]; bullets: string[] }
+export type Block = { head: string[]; bullets: string[]; /** el texto bajo la cabecera del puesto y antes de la primera viñeta (qué es la empresa, qué hacía el equipo): no es una viñeta ni parte del título */ description?: string }
 
 const BULLET = /^\s*(?:[-–—•·*+«»▪◦►➢✓●○■□>]|\d{1,2}[.)])\s+/
 
@@ -39,6 +39,12 @@ export function splitBlocks(text: string): Block[] {
   }
   // las viñetas sin cabecera (primer grupo creado sin push) y los grupos vacíos
   return groups.filter((g) => g.bullets.length > 0 || g.head.some((l) => RANGE_RE.test(l)) || g.head.length >= 2)
+}
+
+/** Prosa (una descripción), no una cabecera: varias palabras, o una frase corta que termina en punto; sin « | » ni « — » (separadores de «Cargo — Empresa»). */
+const isProse = (l: string) => {
+  const words = l.split(/\s+/).length
+  return !/\s[|—–]\s/.test(l) && !RANGE_RE.test(l) && (words >= 6 || (words >= 4 && /[.!?]$/.test(l)))
 }
 
 /** ¿La línea es casi solo un rango de fechas («2018 - 2021», «Ene 2020 – Actualidad»)? */
@@ -94,6 +100,12 @@ export function splitExperienceBlocks(text: string): Block[] {
     const hasRange = RANGE_RE.test(line)
     // Word «en párrafos» (si el CV no usa viñetas en ningún lado): tras la cabecera del puesto, una frase completa (≥ 5 palabras que termina en punto) es un logro.
     // Con viñetas en otras partes, solo la frase que va JUSTO bajo la cabecera (antes de la primera viñeta) se conserva: es la descripción del puesto, no parte del título.
+    // Con viñetas en el CV, el texto en prosa que va bajo la cabecera del puesto (ya con sus fechas) y ANTES de la primera viñeta es la descripción del puesto: se guarda entero (las líneas que la hoja parte se unen), no como cabecera ni como una viñeta falsa.
+    if (explicitBullets && cur && cur.bullets.length === 0 && !hasRange && cur.head.some((l) => RANGE_RE.test(l)) && isProse(line)) {
+      cur.description = cur.description ? `${cur.description} ${line}` : line
+      prevWasBullet = false
+      continue
+    }
     if ((!explicitBullets || cur?.bullets.length === 0) && cur && !hasRange && cur.head.some((l) => RANGE_RE.test(l)) && /[.;]$/.test(line) && line.split(/\s+/).length >= 5) {
       cur.bullets.push(line)
       prevWasBullet = true

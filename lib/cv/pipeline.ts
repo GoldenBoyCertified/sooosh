@@ -4,7 +4,7 @@ import { parseCvText } from "@/lib/ai/parse-cv"
 import { existsInSource } from "@/lib/offer/guard"
 import { cvSchema, SUMMARY_MAX, type CV } from "@/lib/schemas/cv"
 import { diagnosisSchema, type Diagnosis } from "@/lib/schemas/diagnosis"
-import { parseEduHead, parseJobHead, splitEducation } from "./heads"
+import { looksLikeRole, parseEduHead, parseJobHead, splitEducation } from "./heads"
 import { bulletItems, isBullet, paragraphProjectItems, splitBlocks, splitExperienceBlocks, type Block } from "./blocks"
 import { extractContact } from "./contact"
 import { splitHeadline } from "./headline"
@@ -39,29 +39,42 @@ const FATAL = new Set(["unreachable", "not_configured", "model_missing", "timeou
 // ───────────────────────── identidad (heurística; el modelo solo si falla) ─────────────────────────
 const isContactLine = (l: string) => /@|https?:|www\.|linkedin|github|\d[\d\s().-]{7,}\d/i.test(l)
 
-export function heuristicIdentity(header: string): { fullName?: string; headline?: string; location?: string } {
+export function heuristicIdentity(header: string): { fullName?: string; headline?: string; taglines?: string[]; location?: string } {
   // El OCR a veces deja un resto pegado al nombre («Mario Quintero 6», «Mario Quintero ®»): se quita si quedan ≥ 2 palabras.
   const lines = header.split("\n").map((l) => l.trim().replace(/(?:\s+(?:\d{1,2}|[^\p{L}\p{N}\s]+))+$/u, "")).filter(Boolean)
   const plausible = (l: string) => !isContactLine(l) && /^[\p{L}][\p{L} .'’-]+$/u.test(l) && l.split(/\s+/).length >= 2 && l.split(/\s+/).length <= 5
   // Un nombre se escribe «Mario Quintero» (cada palabra con mayúscula inicial y resto en minúscula): se prefiere ese
   // patrón sobre el ruido en mayúsculas que deja el OCR en banners («III ITALIA TIA»).
   const titleCase = (l: string) => l.split(/\s+/).every((w) => /^\p{Lu}\p{Ll}{2,}$/u.test(w) || /^(de|del|la|las|los|y|da|di|van|von|[A-Z]\.)$/i.test(w))
+  // Un nombre en MAYÚSCULAS («JUAN BUITRAGO») es muy común en los CV con diseño. Si la PRIMERA línea es así (2 a 4 palabras de 3 letras o más, sin numerales romanos) y no parece un cargo, es el nombre:
+  // sin esto, el cargo que va debajo («Semi Senior Product Designer», con mayúscula inicial en cada palabra) se tomaba por el nombre.
+  const allCapsName = (l: string) => {
+    const w = l.split(/\s+/)
+    return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{Lu}{3,}$/u.test(x) && !/^[IVXLC]+$/.test(x)) && !looksLikeRole(l)
+  }
   const nameIdx = (() => {
-    const i = lines.slice(0, 15).findIndex((l) => plausible(l) && titleCase(l))
-    return i >= 0 ? i : lines.findIndex(plausible)
+    if (lines[0] && plausible(lines[0]) && allCapsName(lines[0])) return 0
+    const i = lines.slice(0, 15).findIndex((l) => plausible(l) && titleCase(l) && !looksLikeRole(l))
+    if (i >= 0) return i
+    const j = lines.slice(0, 15).findIndex((l) => plausible(l) && titleCase(l))
+    return j >= 0 ? j : lines.findIndex(plausible)
   })()
   const fullName = nameIdx >= 0 ? lines[nameIdx] : undefined
   const next = nameIdx >= 0 ? lines[nameIdx + 1] : undefined
   const isPlace = (l: string) => /^[\p{L} .'’-]+,\s*[\p{L} .'’-]+$/u.test(l)
   // El titular puede ser largo («Semi Senior Product Designer | Estrategia de Producto | Design Systems | UX Research | Figma», 92 caracteres); un párrafo (termina en punto) no lo es.
   const headline = next && !isContactLine(next) && !isPlace(next) && next.length <= 160 && !/[.:;]$/.test(next) ? next : undefined
+  // Titulares en su propia línea bajo el título («AI-Assisted Design Workflows | Design Systems | …»): una lista con barras de frases cortas, que no es contacto ni lugar.
+  const taglineLine = headline && nameIdx >= 0 ? lines[nameIdx + 2] : undefined
+  const tagParts = taglineLine ? taglineLine.split(/\s*[|·•]\s*/).map((x) => x.trim()).filter(Boolean) : []
+  const taglines = taglineLine && !isContactLine(taglineLine) && tagParts.length >= 2 && tagParts.length <= 8 && tagParts.every((x) => x.length <= 60 && x.split(/\s+/).length <= 6 && !/[.:;]$/.test(x)) ? tagParts : undefined
   let location: string | undefined
   for (const l of lines) {
     for (const seg of l.split(/[|·•]/).map((s) => s.trim())) {
       if (/^[\p{L} .'’-]+,\s*[\p{L} .'’-]+$/u.test(seg) && !isContactLine(seg) && seg !== fullName && seg !== headline) location = location ?? seg
     }
   }
-  return { fullName, headline, location }
+  return { fullName, headline, taglines, location }
 }
 
 // ───────────────────────── llamadas pequeñas al modelo ─────────────────────────
@@ -112,6 +125,7 @@ function jobFromBlock(block: Block, llm: z.infer<typeof jobSchema> | null, det: 
     location: (() => { const v = guard(llm?.location) ?? det.location; return v ? clip(v, 120) : undefined })(),
     startDate: m ? m[1].trim() : "",
     endDate: m ? m[2].trim() : undefined,
+    description: block.description ? clip(oneLine(block.description), 1000) : undefined,
     bullets: block.bullets.map((b) => clip(oneLine(b), 400)).filter(Boolean),
   }
 }
@@ -301,7 +315,7 @@ export async function runCvPipeline(
   const summary = oneLine(sectionText(sections, "summary"))
 
   const cvRaw = {
-    header: { fullName: ident.fullName ?? "Sin nombre", ...splitHeadline(ident.headline), email: contact.email, phone: contact.phone, location: ident.location, links: contact.links },
+    header: { fullName: ident.fullName ?? "Sin nombre", ...splitHeadline(ident.headline), ...(ident.taglines?.length ? { taglines: ident.taglines } : {}), email: contact.email, phone: contact.phone, location: ident.location, links: contact.links },
     summary: summary ? clip(summary, SUMMARY_MAX) : undefined,
     experience,
     education,

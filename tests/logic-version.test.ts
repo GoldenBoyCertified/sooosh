@@ -5,6 +5,7 @@ import { parseAwards, parseCertifications, parsePublications, parseVolunteering 
 import { parseEduHead, splitEducation } from "@/lib/cv/heads"
 import { splitHeadline } from "@/lib/cv/headline"
 import { parseLanguages, parseSkills } from "@/lib/cv/lists"
+import { splitExperienceBlocks } from "@/lib/cv/blocks"
 import { educationAndCertificationText, heuristicIdentity } from "@/lib/cv/pipeline"
 import { splitSections } from "@/lib/cv/sections"
 
@@ -18,6 +19,7 @@ const HEADERS = [
   "Juan Buitrago\n\nSemi Senior Product Designer | Estrategia de Producto | Design Systems | UX Research | Figma\n\nBogotá, Colombia | +57 319 220 0959 | juan@mail.com",
   "Camila Ortega\nMedellín, Colombia\nContadora",
   "Mario Quintero 6\nData Analyst • SQL • Power BI\nmario@mail.com",
+  "JUAN BUITRAGO\nSemi Senior Product Designer\nAI-Assisted Design Workflows | Design Systems | Figma Passionate | UX/UI\nBogotá, CO | +57 319 220 0959 | juan@mail.com",
   "Ana Pérez\nDiseñadora con nueve años de experiencia creando productos digitales para banca y salud en toda la región.\nana@mail.com",
 ]
 const CV_TEXT = [
@@ -54,11 +56,12 @@ function fingerprint(): string {
       volunteering: parseVolunteering(combined.filter((x) => x.kind === "volunteering").map((x) => x.text).join("\n")),
     },
     publications: parsePublications("Diseño de sistemas — Medium (2024)"),
+    blocks: splitExperienceBlocks("Semi Senior Product Designer\nUeno bank (ITTI S.A.E.C.A) | Paraguay (remoto) | 09/2026 – 11/2026\nEntidad financiera paraguaya con una propuesta de banca digital. A través de su app ofrecía servicios como cuentas y\nproductos de ahorro e inversión.\n• Diseñé 12 componentes nuevos.\n• Rediseñé las secciones de cuentas."),
   }
   return createHash("sha256").update(JSON.stringify(out)).digest("hex").slice(0, 16)
 }
 
-const GOLDEN = { version: 9, hash: "cd064d8a01dda405" }
+const GOLDEN = { version: 10, hash: "aed90d7cfade2227" }
 
 describe("guarda de LOGIC_VERSION", () => {
   it("la lógica de lectura y la versión del caché cambian juntas", () => {
