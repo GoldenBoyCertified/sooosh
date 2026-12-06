@@ -22,6 +22,16 @@ describe("leer un CV con el formato «Cargo arriba, empresa abajo»", () => {
     expect(long.location).toBeUndefined()
   })
 
+  it("los paréntesis se conservan y una ciudad o país solo se reconoce como ubicación", () => {
+    expect(parseJobHead(["Semi Senior Product Designer", "Ueno bank (ITTI S.A.E.C.A) | Paraguay (remoto) | 09/2026 – 11/2026", "Entidad financiera paraguaya."])).toMatchObject({ company: "Ueno bank (ITTI S.A.E.C.A)", location: "Paraguay (remoto)", confident: true })
+    expect(parseJobHead(["Semi Senior Product Designer", "Gopass | Colombia | 01/2024 – 07/2025"])).toMatchObject({ company: "Gopass", location: "Colombia" })
+    // una sola línea: «Cargo | Empresa | Ciudad | fechas» y «Cargo — Empresa, Ciudad | fechas»
+    expect(parseJobHead(["Product Designer | Gopass | Colombia | 01/2024 – 07/2025"])).toMatchObject({ role: "Product Designer", company: "Gopass", location: "Colombia" })
+    expect(parseJobHead(["Product Designer — Gopass, Bogotá | 01/2024 – 07/2025"])).toMatchObject({ role: "Product Designer", company: "Gopass", location: "Bogotá" })
+    // fechas entre paréntesis se siguen quitando
+    expect(parseJobHead(["Analista de datos (2020 – 2022)", "Itti"])).toMatchObject({ role: "Analista de datos", company: "Itti" })
+  })
+
   it("el CV generado por la app se lee de nuevo SIN el modelo (lectura estructurada, sin la lectura clásica de varios minutos)", async () => {
     const cv = cvSchema.parse({
       header: { fullName: "Ana Pérez", email: "ana@mail.com", phone: "+57 300 000 0000", location: "Bogotá, CO", headline: "Product Designer" },
@@ -39,8 +49,9 @@ describe("leer un CV con el formato «Cargo arriba, empresa abajo»", () => {
       const r = await runCvPipeline(text)
       expect(r.method, roleFormat).toBe("estructurado")
       expect(r.cv.experience.map((e) => e.company), roleFormat).toEqual(expect.arrayContaining(["Zurich Seguros LATAM"]))
-      if (roleFormat === "stacked") expect(r.cv.experience.find((e) => e.role.startsWith("UX/UI"))?.location, roleFormat).toBe("Ecuador, Panamá, Colombia") // los otros formatos llevan la ciudad pegada a la empresa: al releer queda sin ciudad, pero no rompen la lectura
+      expect(r.cv.experience.find((e) => e.role.startsWith("UX/UI"))?.location, roleFormat).toBe("Ecuador, Panamá, Colombia")
       expect(r.cv.experience.every((e) => (e.location ?? "").length <= 120), roleFormat).toBe(true)
+      if (roleFormat === "stacked") expect(r.cv.experience.find((e) => e.company.startsWith("Ueno"))).toMatchObject({ company: "Ueno bank (ITTI S.A.E.C.A)", location: "Paraguay (remoto)" })
     }
   }, 60_000)
 })

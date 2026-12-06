@@ -18,9 +18,11 @@ const isPlace = (seg: string): boolean => {
   const parts = seg.split(/\s*,\s*/)
   return parts.length >= 2 && parts.length <= 5 && parts.every((x) => /^[\p{L}][\p{L} .'’-]*$/u.test(x) && x.split(/\s+/).length <= 3)
 }
+/** Una ciudad o un país solo («Colombia», «Bogotá»): corto, sin cifras, sin palabra de cargo ni de institución. */
+const isBareCity = (seg: string): boolean => seg.length <= 40 && seg.split(/\s+/).length <= 3 && /^[\p{L}][\p{L} .'’-]*$/u.test(seg) && !ROLE_WORDS.test(seg) && !ORG_WORDS.test(seg)
 const LOCATION = /^[\p{L} .'’-]+,\s*[\p{L} .'’-]+$|\b(remoto|remote|h[ií]brido|hybrid|presencial)\b/iu
 
-const tidy = (s: string) => s.replace(RANGE_RE, " ").replace(/\b(?:19|20)\d{2}\b/g, " ").replace(/[()[\]]/g, " ").replace(/\s+/g, " ").replace(/^[\s|·•—–-]+|[\s|·•—–,-]+$/g, "").trim()
+const tidy = (s: string) => s.replace(RANGE_RE, " ").replace(/\b(?:19|20)\d{2}\b/g, " ").replace(/\(\s*[|·•—–,/\s-]*\)|\[\s*[|·•—–,/\s-]*\]/g, " ").replace(/\s+/g, " ").replace(/^[\s|·•—–-]+|[\s|·•—–,-]+$/g, "").trim()
 
 export type JobHead = { role?: string; company?: string; location?: string; confident: boolean }
 
@@ -58,11 +60,18 @@ export function parseJobHead(head: string[]): JobHead {
   } else {
     role = lines[0]
   }
+  // «Cargo | Empresa | Ciudad» y «Cargo — Empresa, Ciudad» en una sola línea: el tercer trozo es la ciudad.
+  const byPipe = lines[0].split(/\s+\|\s+/).map((p) => p.trim()).filter(Boolean)
+  const third = byPipe.length >= 3 ? byPipe[2] : lines[0].split(SEP).map((p) => p.trim()).filter(Boolean).slice(2).join(", ")
+  if (pair && third && (isPlace(third) || isBareCity(third))) location = third
   // Resto de líneas/segmentos: ubicación o empresa
   for (const l of rest) {
+    const piped = /\s[|·•]\s/.test(l)
     for (const seg of l.split(/\s*[|·•]\s*/).map((s) => s.trim()).filter(Boolean)) {
       if (isPlace(seg)) location = location ?? seg
       else if (!company && !ROLE_WORDS.test(seg)) company = seg
+      // «Empresa | Ciudad | fechas» (el cargo va arriba): una ciudad o país solo, tras la empresa, es la ubicación.
+      else if (piped && company && !location && isBareCity(seg)) location = seg
     }
   }
   // Si lo que quedó como "cargo" es en realidad la empresa (no tiene palabra de cargo y la otra línea sí), se intercambian.
