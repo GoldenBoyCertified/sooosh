@@ -1,0 +1,193 @@
+{
+  "source": "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "currentCompany",
+      "id": "currentCompany",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Current company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "currentLocation",
+      "id": "currentLocation",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Current location"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "phone",
+      "id": "phone",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": false,
+      "label": "Phone"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "additionalInformation",
+      "id": "additionalInformation",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Additional information"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "preferredPostingLocation",
+      "id": "preferredPostingLocation",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Which location are you the closest to?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "LinkedIn ",
+      "id": "LinkedIn ",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "LinkedIn"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "Website",
+      "id": "Website",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Website"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "Twitter",
+      "id": "Twitter",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Twitter"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "GitHub",
+      "id": "GitHub",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "GitHub"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "cd3f03eb-f0b4-40c1-b650-e96fe93e1829",
+      "id": "cd3f03eb-f0b4-40c1-b650-e96fe93e1829",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Please share any experience you have in building AI systems!"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "f2dbf915-299a-4cb8-b935-e08256055314",
+      "id": "f2dbf915-299a-4cb8-b935-e08256055314",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What is the most interesting thing you've built?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "9b7434f2-7c48-4f76-9eae-35275c713ecb",
+      "id": "9b7434f2-7c48-4f76-9eae-35275c713ecb",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What's the hardest you've ever worked on something?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

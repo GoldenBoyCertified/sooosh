@@ -1,0 +1,270 @@
+{
+  "source": "https://job-boards.greenhouse.io/coursera/jobs/6281175004",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone* Phone"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_20922760004",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you currently residing in this country?* Are you currently residing in this country?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_20922761004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you legally authorized to work for any employer in this country?* Are you legally authorized to work for any employer in this country?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_20922762004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Will you now or in the future require sponsorship of an employment visa?* Will you now or in the future require sponsorship of an employment visa?"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "question_20922763004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_20922764004[]",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Have you ever been employed by Coursera or Udemy?* Have you ever been employed by Coursera or Udemy?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_20922765004",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Do you consent to your application information being shared between Coursera and Udemy for recruitment purposes?* Do you consent to your application information being shared between Coursera and Udemy for recruitment purposes?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "gender",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Gender* Gender*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "hispanic_ethnicity",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you Hispanic/Latino?* Are you Hispanic/Latino?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "veteran_status",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Veteran Status* Veteran Status*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    }
+  ]
+}

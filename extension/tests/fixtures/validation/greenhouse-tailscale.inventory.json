@@ -1,0 +1,292 @@
+{
+  "source": "https://job-boards.greenhouse.io/tailscale/jobs/4750001005",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone* Phone"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225923005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "LinkedIn Profile* LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225924005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Website Website"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_9225925005",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you located in or willing to relocate to the country for which you are applying?* Are you located in or willing to relocate to the country for which you are applying?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_9225926005",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Will you now or at any point in the future require visa sponsorship to work in the country for which you are applying?* Will you now or at any point in the future require visa sponsorship to work in the country for which you are applying?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_9225927005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Why are you interested in joining Tailscale? Thoughtful responses are encouraged.* Why are you interested in joining Tailscale? Thoughtful responses are encouraged."
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_9225928005",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "We're always curious - have you used Tailscale before?* We're always curious - have you used Tailscale before?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_9225929005",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "I have read and understand Tailscale's \"Candidate Privacy Policy\" and \"AI Guidelines\" regarding the collection and use of my personal information and use of AI tools in the hiring and interviewing process. These can also be reviewed on the Tailscale career site. * I have read and understand Tailscale's \"Candidate Privacy Policy\" and \"AI Guidelines\" regarding the collection and use of my personal information and use of AI tools in the hiring and interviewing process. These can also be reviewed on the Tailscale career site. *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225930005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Address Line 1* Address Line 1"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225931005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Address Line 2 (Optional) Address Line 2 (Optional)"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225932005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "City* City"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225933005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "State/Province* State/Province"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225934005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Postal/Zip Code* Postal/Zip Code"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_9225935005",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country"
+    }
+  ]
+}

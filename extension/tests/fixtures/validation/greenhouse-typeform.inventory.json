@@ -1,0 +1,193 @@
+{
+  "source": "https://job-boards.greenhouse.io/typeform/jobs/8184931",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Country Country"
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Phone Phone"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_69033282",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "What would be your availability to join us?* What would be your availability to join us?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_69033283",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Where are you based? * Where are you based?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_69033284",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you legally authorized to work in the country for which you are applying?* Are you legally authorized to work in the country for which you are applying?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_69033285",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Will you now or in the future require sponsorship for employment visa status? * Will you now or in the future require sponsorship for employment visa status? *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_69033286",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Please share your online CV or LinkedIn profile with us. * Please share your online CV or LinkedIn profile with us."
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_69033287",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Typeform GDPR Policy Typeform GDPR Policy"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "gdpr_retention_consent_given",
+      "id": "gdpr_retention_consent_given_1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "By checking this box, I agree to allow Typeform to retain my data for future opportunities for employment for up to 365 days after the conclusion of consideration of my current application for employment."
+    }
+  ]
+}

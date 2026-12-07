@@ -65,7 +65,28 @@ const ESPT = [
  * Uso: node extension/scripts/capture-fixtures.mjs local
  */
 const LOCAL = [{ platform: "recruitee", slug: "bold", url: "https://jobs.bold.co/o/product-manager-ai-bold-assistant/c/new" }]
-const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL }
+/**
+ * CONJUNTO DE VALIDACIÓN (7-dic-2026, Fase 1): empresas que NO se usaron ni para escribir el diccionario ni para ver fallos del detector. Se captura y se
+ * anota ANTES de tocar el detector, y se congela en el historial de git; solo se mide una vez al terminar la fase.
+ * Uso: node extension/scripts/capture-fixtures.mjs validation
+ */
+const VALIDATION = [
+  { platform: "greenhouse", slug: "affirm", url: "https://job-boards.greenhouse.io/affirm/jobs/8161169003" },
+  { platform: "greenhouse", slug: "carta", url: "https://job-boards.greenhouse.io/carta/jobs/8205819003" },
+  { platform: "greenhouse", slug: "coursera", url: "https://job-boards.greenhouse.io/coursera/jobs/6281175004" },
+  { platform: "greenhouse", slug: "gusto", url: "https://job-boards.greenhouse.io/gusto/jobs/8395031" },
+  { platform: "greenhouse", slug: "typeform", url: "https://job-boards.greenhouse.io/typeform/jobs/8184931" },
+  { platform: "greenhouse", slug: "zscaler", url: "https://job-boards.greenhouse.io/zscaler/jobs/5280084007" },
+  { platform: "greenhouse", slug: "tailscale", url: "https://job-boards.greenhouse.io/tailscale/jobs/4750001005" },
+  { platform: "lever", slug: "contentsquare", url: "https://jobs.lever.co/contentsquare/2d05dbb1-b367-4931-b497-510960f888f5/apply" },
+  { platform: "lever", slug: "pigment", url: "https://jobs.lever.co/pigment/27d0415e-b9fe-446f-bf45-aa95c660b0a8/apply" },
+  { platform: "lever", slug: "swile", url: "https://jobs.lever.co/swile/9601b397-67e5-4c88-a8c0-b07dc8bb5c4d/apply" },
+  { platform: "ashby", slug: "cohere", url: "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128/application" },
+  { platform: "ashby", slug: "elevenlabs", url: "https://jobs.ashbyhq.com/ElevenLabs/c7d59014-b918-4c15-ae33-79f5c9f2cf9f/application" },
+  { platform: "ashby", slug: "lovable", url: "https://jobs.ashbyhq.com/lovable/cfef6fe1-e0c9-4139-8618-b51bfb1dc683/application" },
+  { platform: "ashby", slug: "n8n", url: "https://jobs.ashbyhq.com/n8n/92208273-951b-4388-935b-037624fe1725/application" },
+]
+const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION }
 const setName = SETS[process.argv[2]] ? process.argv[2] : "forms"
 const only = setName === "forms" ? process.argv[2] : process.argv[3]
 const OUT_DIR = setName === "forms" ? OUT : path.join(OUT, "..", setName)

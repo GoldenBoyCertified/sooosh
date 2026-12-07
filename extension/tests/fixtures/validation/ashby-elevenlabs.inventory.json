@@ -1,0 +1,237 @@
+{
+  "source": "https://jobs.ashbyhq.com/ElevenLabs/c7d59014-b918-4c15-ae33-79f5c9f2cf9f/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I'm a user"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "News article"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Job board"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-3",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Social media (LinkedIn, Instagram, X etc)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-4",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "In person event"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-5",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Referral"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-6",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I was reached out to"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025",
+      "id": "b7c72f5b-bd48-42d6-a907-d743d28c582d_9ea8b1bb-a272-4352-9e26-50b387d8c025-labeled-radio-7",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other (please specify)"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "f1d7e277-0c8f-4ff9-87d1-3d17914a8063",
+      "id": "f1d7e277-0c8f-4ff9-87d1-3d17914a8063",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "If other, please specify below"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "e4a64e8d-f4aa-4cc5-964f-38a42480fc66",
+      "id": "e4a64e8d-f4aa-4cc5-964f-38a42480fc66",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Link to your Github profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "c4f15582-25b5-49d8-a22c-b994689cb957",
+      "id": "c4f15582-25b5-49d8-a22c-b994689cb957",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Link to your LinkedIn profile"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "29e8435d-6a3d-4cd4-91b4-8e82afa0c1f3",
+      "id": "29e8435d-6a3d-4cd4-91b4-8e82afa0c1f3",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Why ElevenLabs, and why now?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "94b85326-2bf1-445f-ab41-7f2d316ca9f8",
+      "id": "94b85326-2bf1-445f-ab41-7f2d316ca9f8",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "What's the most impactful thing you've built? What was your specific contribution?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "832af6e6-f4c6-49de-b4d6-e6d3c7041863",
+      "id": "832af6e6-f4c6-49de-b4d6-e6d3c7041863",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "How did you know it worked? What did success actually look like?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "81600888-8c3f-43e6-a3cf-13d5166f5f6c",
+      "id": "81600888-8c3f-43e6-a3cf-13d5166f5f6c",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Have you used ElevenLabs - even in a personal or side project? What did you build or explore?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

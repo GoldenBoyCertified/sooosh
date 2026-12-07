@@ -1,0 +1,303 @@
+{
+  "source": "https://jobs.ashbyhq.com/lovable/cfef6fe1-e0c9-4139-8618-b51bfb1dc683/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What is your full name?"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "What is your email?"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "876402b1-02e2-4d09-8f02-c380ec951e91",
+      "id": "876402b1-02e2-4d09-8f02-c380ec951e91",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": true,
+      "label": "What is your phone number?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "7a2ca704-4140-43d0-a641-dbe4cd869330",
+      "id": "7a2ca704-4140-43d0-a641-dbe4cd869330",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What is your LinkedIn profile URL?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "b2fea4be-22ca-4e13-95d3-365d12e1d7d3",
+      "id": "b2fea4be-22ca-4e13-95d3-365d12e1d7d3",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What is your GitHub username?"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Please upload your resume"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "c37a66af-d6c7-430c-aabc-c84d46c55426",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "80edec0b-b5ed-47b9-8422-fe7b75f89766",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "9ac1b869-5582-4b17-b009-f3aabbf505be",
+      "id": "9ac1b869-5582-4b17-b009-f3aabbf505be",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What date can you join us?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "164002c9-292b-4bbd-a404-e79f312c45ad",
+      "id": "164002c9-292b-4bbd-a404-e79f312c45ad",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What are your compensation expectations?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "8e3b1f89-541f-4dd2-b0ef-44b85013eab9",
+      "id": "8e3b1f89-541f-4dd2-b0ef-44b85013eab9",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Why do you want to join Lovable specifically and what makes you a great fit?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "316d4ed6-4d75-402b-88ab-95f176aeeee2",
+      "id": "316d4ed6-4d75-402b-88ab-95f176aeeee2",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What is the most impressive project you built?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "fe0d887b-17e7-46dd-b08b-ca6d11e9918b",
+      "id": "fe0d887b-17e7-46dd-b08b-ca6d11e9918b",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Is there anything else you'd like us to know about you?"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Twitter/X"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Website"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-3",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Former/current Team Member"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-4",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Tech community or event"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-5",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Word of mouth"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d",
+      "id": "ecf4bd12-9545-4e6c-84d4-70aed0cb8d74_d1fed55b-4547-4369-8530-85804784450d-labeled-radio-6",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb",
+      "id": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Man"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb",
+      "id": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Woman"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb",
+      "id": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Non-Binary"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb",
+      "id": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb-labeled-radio-3",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Another Gender Identity"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb",
+      "id": "16663dee-06f8-413b-877c-129c49d36707_8d7dcc65-3a0b-476a-b679-574b869780bb-labeled-radio-4",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I prefer not to answer"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

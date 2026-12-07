@@ -18,10 +18,12 @@ import { collectFields, type RawField } from "../core/fields"
 
 type Annotation = [op: "=" | "^", text: string, kind: string, type?: string, keyHas?: string]
 const SETS = [
-  { id: "entrenamiento", dir: path.join(__dirname, "fixtures", "forms") },
-  { id: "aparte", dir: path.join(__dirname, "fixtures", "holdout") },
-  { id: "es-pt", dir: path.join(__dirname, "fixtures", "espt") },
-  { id: "local-es", dir: path.join(__dirname, "fixtures", "local") },
+  { id: "entrenamiento", dir: path.join(__dirname, "fixtures", "forms"), medir: true },
+  { id: "aparte", dir: path.join(__dirname, "fixtures", "holdout"), medir: true },
+  { id: "es-pt", dir: path.join(__dirname, "fixtures", "espt"), medir: true },
+  { id: "local-es", dir: path.join(__dirname, "fixtures", "local"), medir: true },
+  // VALIDACIÓN (Fase 1): se anotó y congeló ANTES de mejorar el detector. Su estructura se comprueba siempre; el detector se mide SOLO con VALIDACION=1 (una vez, al cerrar la fase).
+  { id: "validación", dir: path.join(__dirname, "fixtures", "validation"), medir: process.env.VALIDACION === "1" },
 ]
 
 const namesOf = (dir: string) => readdirSync(dir).filter((n) => n.endsWith(".html")).map((n) => n.replace(".html", "")).sort()
@@ -69,7 +71,7 @@ describe("verdad de referencia", () => {
 })
 
 describe("línea base del detector", () => {
-  for (const set of SETS) {
+  for (const set of SETS.filter((s) => s.medir)) {
     test(`${set.id}: mide cobertura, precisión y errores críticos`, () => {
       const expected = expectedOf(set.dir)
       const names = namesOf(set.dir)
