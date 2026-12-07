@@ -2,6 +2,31 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Fase 3 hecha: el panel de revisión (7-dic-2026)
+
+**Qué quedó.** Al pulsar el botón de la extensión, primero se llena y se verifica (etapa 1, como antes) y después aparece el panel de revisión (etapa 2), en Shadow DOM dentro de la página:
+- **Secciones:** «Para revisar» (llenado con señal débil), «Te faltan» (obligatorios primero), «Esperan tu aceptación» (casillas), «Casillas aceptadas» y «Llenados» (plegado). Cada fila tiene **Aceptar, Editar y Vaciar** (en las que faltan, «Escribir»); pasar el cursor o enfocar el nombre resalta el campo en la página y pulsarlo baja hasta él.
+- **«Aceptar los seguros (N)»** confirma de una vez lo llenado con confianza alta. Lo que pide revisión nunca se confirma solo.
+- **Correcciones recordadas** por sitio y etiqueta: lo que editas se vuelve a usar (marcado «Revisa»); lo que vacías ya no se llena en ese sitio. Viven solo en la extensión y «Desconectar y borrar» las elimina.
+- **Casillas de consentimiento:** «Aceptar» marca la casilla con el texto legal completo a la vista y «Deshacer» la desmarca. Con la preferencia `autoAccept` (apagada por defecto) se aceptan todas y se listan; lo demográfico y lo sensible no se toca nunca.
+- **«Ir al botón de enviar»** (siempre): baja, enfoca y resalta el botón de la página; no envía. **«Enviar»** solo existe si la preferencia `showSend` está activa (apagada por defecto): pide una confirmación de una línea, queda desactivado si falta algo obligatorio (y dice qué), y solo pulsa el botón de la página con un clic REAL de la persona (`isTrusted`). Si la página tiene captcha o pasos («Continuar»), lo avisa y no los toca.
+- **Seguridad:** la prueba estática pasó de «nunca hay un clic sobre un botón de enviar» a «solo hay UNO, en `core/submit.ts`, tras comprobar `isTrusted`, y solo lo invoca el controlador del botón del panel». Sigue sin existir `submit()` ni `requestSubmit()`.
+- **Dos hallazgos reales corregidos al probar:** el puente descartaba las preferencias, y cerrar el panel lo volvía a colocar el observador que lo repone (lo borra Greenhouse); ahora se detiene al cerrar.
+- Las preferencias llegan con «Conectar» (`prefs`) y se sanean en `buildStored`; la pantalla de Ajustes que las activa es de la Fase 4. Hoy solo se pueden activar en las pruebas.
+
+**Verificado (resultados reales).** `pnpm lint` 0 errores (16 avisos previos); `pnpm exec tsc --noEmit` limpio; `pnpm build` correcto; `pnpm test` 210 archivos, 1954 pruebas en verde; `pnpm test:extension` 33 pruebas en Chromium (17 del panel: aceptar, editar, vaciar, recordar, casillas, ir al botón, enviar con clic real y con clic falso, obligatorios faltantes, captcha, pasos, teclado, etiquetas accesibles, sin HTML inyectado); `REALES=1` 37 pruebas con páginas reales (nada se envía: toda petición que no es de lectura se aborta). Compilación real sin código de pruebas (`__TEST__` = 0 en `extension/dist`).
+
+**No verificado.** El panel en Safari (Fase 5); el aspecto en pantallas reales (la auditoría visual es tuya); el «Enviar» contra un envío real (por diseño no se prueba).
+
+**Para revisar por Juan** (en tu Chrome: `chrome://extensions` → recargar la extensión; abre un formulario real y pulsa el botón):
+1. Mira el panel: ¿se entiende qué hay que revisar y qué falta? ¿Se lee bien en 375 px y en escritorio?
+2. En un campo de «Para revisar» prueba **Editar** (Enter guarda, Escape cancela) y **Vaciar**; recarga la página y vuelve a pulsar: debe recordar ambas cosas.
+3. Pulsa **«Ir al botón de enviar»**: debe bajar y resaltar el botón sin enviar nada.
+4. Pulsa el nombre de un campo: debe llevarte a él y resaltarlo.
+5. En un formulario con casillas: **Aceptar** una y **Deshacer**.
+6. Cierra con «Cerrar» y con Escape: no debe volver a aparecer.
+7. El «Enviar» y el auto-aceptar aún no se pueden activar desde la app (Fase 4); no los busques.
+
 ## Extensión de formularios — Fase 2 cerrada: la extensión mínima en Chrome (7-dic-2026)
 Plan: `docs/PLAN-EXTENSION-FORMULARIOS.md` (criterios de la Fase 2 marcados). Números de la pasada real: `docs/BENCHMARKS.md`.
 - **Hecho**: una extensión de Chrome (Manifest V3) que se construye con `pnpm build:extension` en `extension/dist`. Botón → espera a que la página se calme → encuentra el formulario → llena → **lee de vuelta**, reintenta una vez y dice lo que sigue perdido → resumen en Shadow DOM (colores generados desde los tokens de `app/globals.css`, solo tema oscuro). Piezas: `extension/src/` (servicio de fondo, puente con la app, script que llena), `extension/panel/` (resumen) y, en `extension/core/`, `store.ts` (frontera de seguridad del perfil), `summary.ts` y `scope.ts` (qué `<form>` es el de la postulación), además de los cambios de las fases anteriores.

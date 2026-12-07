@@ -21,26 +21,46 @@ const code = (file: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "")
 
-describe("la extensión nunca envía un formulario", () => {
+describe("la extensión solo envía un formulario con un clic de la persona", () => {
   const files = ["core", "src", "panel"].flatMap((d) => sources(path.join(ext, d)))
+  const rel = (f: string) => path.relative(ext, f)
   test("hay código que revisar", () => expect(files.length).toBeGreaterThan(8))
-  test("ningún submit(), requestSubmit() ni clic sobre un botón de enviar", () => {
+
+  test("ningún submit() ni requestSubmit() en ninguna parte", () => {
     for (const f of files) {
-      const c = code(f)
-      expect(c, f).not.toMatch(/\.submit\s*\(/)
-      expect(c, f).not.toMatch(/requestSubmit/)
-      expect(c, f).not.toMatch(/(?<!:not\()\[type=["']?submit/) // seleccionar un botón de enviar; excluirlo (:not([type=submit])) está bien
-      expect(c, f).not.toMatch(/type\s*===?\s*["']submit["']/)
+      expect(code(f), rel(f)).not.toMatch(/\.submit\s*\(/)
+      expect(code(f), rel(f)).not.toMatch(/requestSubmit/)
     }
   })
-  test("el único `.click()` del núcleo es el de marcar una casilla que la persona aceptó", () => {
-    const hits = files.filter((f) => /\.click\s*\(/.test(code(f))).map((f) => path.relative(ext, f))
-    expect(hits).toEqual([path.join("core", "fill.ts")])
+  test("solo `core/submit.ts` selecciona botones de enviar (el resto solo los excluye)", () => {
+    for (const f of files.filter((x) => rel(x) !== path.join("core", "submit.ts"))) {
+      expect(code(f), rel(f)).not.toMatch(/(?<!:not\()\[type=["']?submit/) // seleccionar un botón de enviar; excluirlo (:not([type=submit])) está bien
+      expect(code(f), rel(f)).not.toMatch(/type\s*===?\s*["']submit["']/)
+    }
+  })
+  test("los únicos `.click()` son marcar una casilla aceptada (fill.ts) y el envío (submit.ts)", () => {
+    const hits = files.filter((f) => /\.click\s*\(/.test(code(f))).map(rel)
+    expect(hits).toEqual([path.join("core", "fill.ts"), path.join("core", "submit.ts")])
+  })
+  test("el envío exige un clic REAL de una persona: `isTrusted` se comprueba antes de pulsar", () => {
+    const c = code(path.join(ext, "core", "submit.ts"))
+    const check = c.indexOf("isTrusted !== true")
+    const click = c.indexOf("c.el.click()")
+    expect(check).toBeGreaterThan(-1)
+    expect(click).toBeGreaterThan(check)
+  })
+  test("el envío solo se invoca desde el controlador del botón «Enviar» del widget, pasándole el evento", () => {
+    const callers = files.filter((f) => /\bsubmitNow\s*\(/.test(code(f)) && rel(f) !== path.join("core", "submit.ts")).map(rel)
+    expect(callers).toEqual([path.join("src", "content.ts")])
+    expect(code(path.join(ext, "src", "content.ts"))).toMatch(/submitNow\(\s*\w+\s*,\s*ev\s*\)/)
+  })
+  test("el «Enviar» no aparece si la persona no lo activó (preferencia `showSend`)", () => {
+    expect(code(path.join(ext, "src", "content.ts"))).toMatch(/prefs\.showSend/)
   })
 })
 
 describe("el panel", () => {
-  const toast = code(path.join(ext, "panel", "toast.ts"))
+  const toast = code(path.join(ext, "panel", "panel.ts"))
   test("no escribe colores: ni hexadecimales ni rgb()/hsl()/oklch() literales", () => {
     expect(toast).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
     expect(toast).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch)\s*\(/)

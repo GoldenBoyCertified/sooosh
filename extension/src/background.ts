@@ -5,12 +5,18 @@
  * Seguridad (medida en la Fase 0): «conectar» solo se acepta desde un origen de la app; «leer» solo desde scripts de esta misma extensión;
  * y lo que se guarda pasa por `buildStored`, que descarta lo sensible y acota tamaños.
  */
-import { buildStored, type Stored } from "../core/store"
-import { APP_ORIGINS, STORE_KEY } from "./messages"
+import { correctionKey, rememberCorrection, sanitizeCorrections, type Corrections } from "../core/corrections"
+import { buildStored, DEFAULT_PREFS, sanitizePrefs, type Stored } from "../core/store"
+import { APP_ORIGINS, CORRECTIONS_KEY, STORE_KEY } from "./messages"
 
 async function readStored(): Promise<Stored | null> {
   const r = await chrome.storage.local.get(STORE_KEY)
-  return (r[STORE_KEY] as Stored | undefined) ?? null
+  const s = r[STORE_KEY] as Stored | undefined
+  return s ? { ...s, prefs: sanitizePrefs(s.prefs ?? DEFAULT_PREFS) } : null
+}
+async function readCorrections(): Promise<Corrections> {
+  const r = await chrome.storage.local.get(CORRECTIONS_KEY)
+  return sanitizeCorrections(r[CORRECTIONS_KEY])
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, send) => {
@@ -19,7 +25,23 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
       send({ error: "no permitido" })
       return false
     }
-    void readStored().then((stored) => send({ stored }))
+    void Promise.all([readStored(), readCorrections()]).then(([stored, corrections]) => send({ stored, corrections }))
+    return true
+  }
+  if (msg.type === "remember") {
+    // Una corrección de la persona en el panel (vaciar o editar), por sitio y etiqueta. Solo desde scripts de esta misma extensión.
+    if (sender.id !== chrome.runtime.id || typeof msg.host !== "string" || typeof msg.label !== "string") {
+      send({ ok: false, error: "no permitido" })
+      return false
+    }
+    const patch = msg.skip === true ? { skip: true } : typeof msg.value === "string" ? { value: msg.value } : null
+    if (!patch) {
+      send({ ok: false, error: "corrección vacía" })
+      return false
+    }
+    void readCorrections()
+      .then((c) => chrome.storage.local.set({ [CORRECTIONS_KEY]: rememberCorrection(c, correctionKey(msg.host as string, msg.label as string), patch) }))
+      .then(() => send({ ok: true }))
     return true
   }
 

@@ -9,7 +9,15 @@ import type { ProfileValue, ProfileValues } from "./profile"
 /** Tope provisional del CV que se guarda en la extensión. El tamaño que aguantan Chrome y Safari al pasarlo se mide en la Fase 4. */
 export const MAX_CV_BYTES = 3 * 1024 * 1024
 export type StoredCv = { name: string; mime: string; base64: string }
-export type Stored = { values: ProfileValues; cv?: StoredCv; connectedAt: string }
+/** Preferencias de la persona (se definen en Ajustes de la app, Fase 4; llegan con «Conectar»). Todo apagado por defecto. */
+export type Prefs = { showSend: boolean; autoAccept: boolean }
+export const DEFAULT_PREFS: Prefs = { showSend: false, autoAccept: false }
+export type Stored = { values: ProfileValues; cv?: StoredCv; prefs: Prefs; connectedAt: string }
+
+export function sanitizePrefs(raw: unknown): Prefs {
+  const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {}
+  return { showSend: r.showSend === true, autoAccept: r.autoAccept === true }
+}
 
 const VALUE_KINDS = [...FILL_KINDS].filter((k) => k !== "resume_file" && k !== "cover_letter_file") as FillKind[]
 const CV_MIMES = new Set(["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"])
@@ -60,9 +68,9 @@ export function sanitizeValues(raw: unknown, cv?: StoredCv): ProfileValues {
 }
 
 /** Convierte un mensaje de «Conectar» en lo que se guarda, o `null` si no trae nada utilizable. */
-export function buildStored(message: { values?: unknown; cv?: unknown }, now = new Date()): Stored | null {
+export function buildStored(message: { values?: unknown; cv?: unknown; prefs?: unknown }, now = new Date()): Stored | null {
   const cv = sanitizeCv(message.cv)
   const values = sanitizeValues(message.values, cv)
   if (Object.keys(values).filter((k) => k !== "problems").length === 0) return null
-  return { values, cv, connectedAt: now.toISOString() }
+  return { values, cv, prefs: sanitizePrefs(message.prefs), connectedAt: now.toISOString() }
 }

@@ -94,8 +94,8 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 - [x] **Probado por Juan en su Chrome el 7-dic-2026** (extensión sin empaquetar, versión real de `extension/dist`): el botón de la barra inyectó el script (el camino `activeTab`, que las pruebas automáticas no pueden ejercer), llenó el nombre completo, el correo y el teléfono (`+57 300 1234567` con Colombia), adjuntó el CV (`cv-prueba.pdf`) y mostró «Llené 4 de 4 campos»; dejó sin marcar las 3 casillas legales y sin tocar el salario. Con un primer perfil sin nombre completo ni CV listó bien «Te faltan (obligatorios): Nombre completo, CV». No se envió el formulario.
 
 ### Fase 3: el panel de revisión (etapa 2)
-- Panel en Shadow DOM, estados, acciones, «Aceptar los seguros», correcciones recordadas, CSS generado desde los tokens.
-- «Aceptar» por casilla de consentimiento (con el texto legal) y los botones «Ir al botón de enviar» y «Enviar» (este último solo si está activado; ver «Decisiones de Juan del 7-dic-2026, segunda tanda»). La prueba estática de seguridad cambia de «nunca hay un clic sobre un botón de enviar» a «solo hay UNO, en una función que exige un clic de la persona (`isTrusted`) en el widget».
+- [x] Panel en Shadow DOM, estados, acciones, «Aceptar los seguros», correcciones recordadas, CSS generado desde los tokens.
+- [x] «Aceptar» por casilla de consentimiento (con el texto legal) y los botones «Ir al botón de enviar» y «Enviar» (este último solo si está activado; ver «Decisiones de Juan del 7-dic-2026, segunda tanda»). La prueba estática de seguridad cambia de «nunca hay un clic sobre un botón de enviar» a «solo hay UNO, en una función que exige un clic de la persona (`isTrusted`) en el widget».
 - **Criterio de listo:** Juan revisa en su Chrome el panel con un formulario real y puede corregir cualquier campo.
 
 ### Fase 4: conexión con Sooosh y consentimiento

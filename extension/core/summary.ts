@@ -7,7 +7,7 @@ import { NEVER_KINDS } from "./detect"
 import type { FieldState } from "./plan"
 
 /** Estado final de cada campo tras intentar llenarlo: los del plan, más lo que pasó al escribir. */
-export type OutcomeState = FieldState | "lleno" | "lleno_revisa" | "no_pude"
+export type OutcomeState = FieldState | "lleno" | "lleno_revisa" | "no_pude" | "aceptada"
 export type Outcome = { key: string; label: string; kind: Kind; state: OutcomeState; required: boolean; reason?: string }
 
 export type Summary = { headline: string; lines: string[]; llenos: number; total: number }
@@ -38,6 +38,9 @@ export function buildSummary(outcomes: Outcome[]): Summary {
 
   const aceptar = outcomes.filter((o) => o.state === "consentimiento")
   if (aceptar.length) lines.push(`Esperan tu aceptación: ${aceptar.length} ${aceptar.length === 1 ? "casilla" : "casillas"}. No las marqué.`)
+
+  const aceptadas = outcomes.filter((o) => o.state === "aceptada")
+  if (aceptadas.length) lines.push(`Casillas aceptadas: ${list(aceptadas)}.`)
 
   const sensibles = outcomes.filter((o) => o.state === "sensible")
   if (sensibles.length) lines.push(`${sensibles.length} ${sensibles.length === 1 ? "pregunta sensible" : "preguntas sensibles"} (género, salario, permiso de trabajo…): no se llenan solas.`)

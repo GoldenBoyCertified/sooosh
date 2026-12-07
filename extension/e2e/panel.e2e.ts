@@ -1,0 +1,232 @@
+/**
+ * Pruebas del PANEL DE REVISIÓN (Fase 3) en Chromium real: cada acción como la haría una persona (clics reales, escribir, Enter, Escape)
+ * y los límites de seguridad del envío. Toda petición que no sea de lectura se aborta: nada se envía a ninguna empresa.
+ */
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import type { Page } from "playwright"
+import type { CV } from "../../lib/schemas/cv"
+import { buildExtension, connect, disconnect, launch, pressButton, serveFixture, servePage, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
+
+let L: Launched
+beforeAll(async () => {
+  buildExtension()
+  L = await launch()
+})
+afterAll(async () => L?.close())
+afterEach(async () => {
+  // Una pestaña por prueba: `pressButton` busca la pestaña por su URL y dos iguales lo confundirían.
+  for (const p of L.ctx.pages()) if (!p.url().startsWith("chrome-extension") && p.url() !== "about:blank") await p.close().catch(() => {})
+})
+beforeEach(async () => {
+  await disconnect(L.ctx) // también borra las correcciones recordadas: cada prueba empieza limpia
+})
+
+const P = "#sooosh-panel-host"
+const panel = (page: Page) => page.locator(P)
+const click = (page: Page, sel: string) => panel(page).locator(sel).click({ timeout: 8000 })
+const state = (page: Page, key: string) => panel(page).locator(`li[data-key="${key}"]`).getAttribute("data-state")
+const rowCount = (page: Page, section: string) => panel(page).locator(`[data-section="${section}"] li`).count()
+const has = async (page: Page, sel: string) => (await panel(page).locator(sel).count()) > 0
+const stored = (key: string) =>
+  L.sw.evaluate((k) => (globalThis as unknown as { chrome: { storage: { local: { get(k: string): Promise<Record<string, unknown>> } } } }).chrome.storage.local.get(k), key)
+
+const JUAN_CARLOS = { ...TEST_CV, header: { ...TEST_CV.header, fullName: "Juan Carlos Buitrago" } } as unknown as CV
+const NAME_FORM = `<form onsubmit="event.preventDefault()"><label for="nombre">Nombre</label><input id="nombre" name="nombre"><label for="apellidos">Apellidos</label><input id="apellidos" name="apellidos"><label for="email">Email</label><input id="email" type="email" name="email"><label for="linkedin">LinkedIn Profile</label><input id="linkedin" name="linkedin"></form>`
+
+async function openPage(name: string, html: string, opts: Parameters<typeof connect>[1] = {}) {
+  await connect(L.ctx, opts)
+  const page = await L.ctx.newPage()
+  await watchSubmits(page)
+  await page.goto(await servePage(page, name, html))
+  await pressButton(L.sw, page)
+  return page
+}
+
+describe("revisar lo llenado", () => {
+  test("«Aceptar los seguros» confirma de una vez lo llenado con confianza alta", async () => {
+    await connect(L.ctx, { withCv: true })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "forms", "greenhouse-clara"))
+    await pressButton(L.sw, page)
+    expect(await has(page, '[data-action="confirm-safe"]')).toBe(true)
+    await click(page, '[data-action="confirm-safe"]')
+    expect(await has(page, '[data-action="confirm-safe"]')).toBe(false) // ya no queda nada seguro por aceptar
+    await click(page, '[data-action="toggle-filled"]')
+    expect(await rowCount(page, "llenos")).toBeGreaterThan(5)
+    expect(await panel(page).locator('[data-section="llenos"] li[data-confirmed="true"]').count()).toBe(await rowCount(page, "llenos"))
+  })
+
+  test("un dato deducido pide revisión: se acepta uno por uno y pasa a «llenados»", async () => {
+    const page = await openPage("deducido", NAME_FORM, { cv: JUAN_CARLOS })
+    expect(await state(page, "nombre")).toBe("lleno_revisa")
+    expect(await rowCount(page, "revisar")).toBe(2) // nombre y apellidos (partidos por una regla)
+    await click(page, '[data-action="confirm"][data-id="confirm:nombre"]')
+    expect(await rowCount(page, "revisar")).toBe(1)
+  })
+
+  test("editar: escribe el valor en la página y lo recuerda para la próxima vez en ese sitio", async () => {
+    const page = await openPage("editar", NAME_FORM, { cv: JUAN_CARLOS })
+    expect(await valueOf(page, "#nombre")).toBe("Juan")
+    await click(page, '[data-action="edit"][data-id="edit:nombre"]')
+    const input = panel(page).locator('input[data-id="input:nombre"]')
+    await input.fill("Juan Carlos")
+    await input.press("Enter")
+    expect(await valueOf(page, "#nombre")).toBe("Juan Carlos")
+    await click(page, '[data-action="toggle-filled"]') // lo que puso la persona queda en «Llenados» (plegado)
+    expect(await state(page, "nombre")).toBe("lleno")
+    expect(JSON.stringify(await stored("sooosh_correcciones"))).toContain("Juan Carlos")
+
+    // La próxima vez, en el mismo sitio, se usa el valor corregido.
+    await page.close()
+    const again = await L.ctx.newPage()
+    await watchSubmits(again)
+    await again.goto(await servePage(again, "editar", NAME_FORM))
+    await pressButton(L.sw, again)
+    expect(await valueOf(again, "#nombre")).toBe("Juan Carlos")
+    expect(await state(again, "nombre")).toBe("lleno_revisa") // «Revisa»: usó lo que corrigió antes
+  })
+
+  test("vaciar: limpia el campo y la próxima vez en ese sitio ya no se llena", async () => {
+    const page = await openPage("vaciar", NAME_FORM)
+    expect(await valueOf(page, "#linkedin")).toBe("https://linkedin.com/in/ana-prueba")
+    await click(page, '[data-action="toggle-filled"]')
+    await click(page, '[data-action="clear"][data-id="clear:linkedin"]')
+    expect(await valueOf(page, "#linkedin")).toBe("")
+    expect(await state(page, "linkedin")).toBe("sin_dato")
+
+    await page.close()
+    const again = await L.ctx.newPage()
+    await again.goto(await servePage(again, "vaciar", NAME_FORM))
+    await pressButton(L.sw, again)
+    expect(await valueOf(again, "#linkedin")).toBe("")
+    expect(await panel(again).locator('li[data-key="linkedin"]').count()).toBe(0) // «otro»: no se llena ni se lista
+  })
+
+  test("escribir en lo que falta: un campo sin dato se llena desde el panel", async () => {
+    const page = await openPage("escribir", `<form onsubmit="event.preventDefault()"><label for="web">Website</label><input id="web" name="website"><label for="e">Email</label><input id="e" type="email" name="email"></form>`, { cv: { ...TEST_CV, header: { ...TEST_CV.header, links: [] } } as unknown as CV })
+    expect(await state(page, "web")).toBe("sin_dato")
+    await click(page, '[data-action="edit"][data-id="edit:web"]')
+    await panel(page).locator('input[data-id="input:web"]').fill("https://mi-sitio.example.com")
+    await click(page, '[data-action="save"][data-id="save:web"]')
+    expect(await valueOf(page, "#web")).toBe("https://mi-sitio.example.com")
+  })
+})
+
+describe("aceptar casillas", () => {
+  test("«Aceptar» marca la casilla que la persona eligió y «Deshacer» la desmarca; las demás no se tocan", async () => {
+    await connect(L.ctx, { withCv: true })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    await pressButton(L.sw, page)
+    expect(await rowCount(page, "aceptar")).toBe(3)
+    const key = await panel(page).locator('[data-section="aceptar"] li').first().getAttribute("data-key")
+    await click(page, `[data-action="accept"][data-id="accept:${key}"]`)
+    expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(1)
+    expect(await rowCount(page, "aceptadas")).toBe(1)
+    expect(await rowCount(page, "aceptar")).toBe(2)
+    await click(page, `[data-action="undo"][data-id="undo:${key}"]`)
+    expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(0)
+  })
+
+  test("con la preferencia «autoAccept» las acepta todas, las lista, y lo sensible sigue sin tocarse", async () => {
+    await connect(L.ctx, { withCv: true, prefs: { autoAccept: true } })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    const summary = await pressButton(L.sw, page)
+    expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(3)
+    expect(summary.lines.some((l) => l.startsWith("Casillas aceptadas:"))).toBe(true)
+    expect(await rowCount(page, "aceptadas")).toBe(3)
+    expect(await valueOf(page, "input[type=number]")).toBe("") // la expectativa salarial no se toca
+  })
+})
+
+const LONG_FORM = (extra = "") => `<form onsubmit="event.preventDefault()"><label for="name">Nombre completo</label><input id="name" name="name" autocomplete="name"><label for="email">Email</label><input id="email" type="email" name="email">${extra}<div style="height:3000px"></div><button type="submit" id="enviar">Enviar</button></form>`
+
+describe("ir al botón de enviar", () => {
+  test("baja la página hasta el botón, lo enfoca y NO envía", async () => {
+    const page = await openPage("ir-al-boton", LONG_FORM())
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await click(page, '[data-action="go-submit"]')
+    await page.waitForFunction(() => document.activeElement?.id === "enviar" && window.scrollY > 500, null, { timeout: 8000 })
+    expect(await submits(page)).toBe(0)
+  })
+})
+
+describe("enviar: solo si la persona lo activó y solo con su clic", () => {
+  test("sin la preferencia, el botón «Enviar» no existe (el de «Ir al botón» sí)", async () => {
+    const page = await openPage("sin-enviar", LONG_FORM())
+    expect(await has(page, '[data-action="send"]')).toBe(false)
+    expect(await has(page, '[data-action="go-submit"]')).toBe(true)
+  })
+
+  test("con la preferencia: pide confirmación y, con un clic REAL, pulsa el botón de la página una vez", async () => {
+    const page = await openPage("con-enviar", LONG_FORM(), { prefs: { showSend: true } })
+    expect(await submits(page)).toBe(0)
+    await click(page, '[data-action="send"]')
+    expect(await submits(page)).toBe(0) // el primer clic solo pide confirmación
+    await click(page, '[data-action="send-confirm"]')
+    expect(await submits(page)).toBe(1)
+  })
+
+  test("un clic que NO viene de una persona (un script de la página) no envía", async () => {
+    const page = await openPage("clic-falso", LONG_FORM(), { prefs: { showSend: true } })
+    await click(page, '[data-action="send"]')
+    // La página (o cualquier script) intenta pulsar «Sí, enviar» por programa: `isTrusted` es false.
+    await page.evaluate(() => (document.getElementById("sooosh-panel-host")!.shadowRoot!.querySelector('[data-action="send-confirm"]') as HTMLElement).click())
+    expect(await submits(page)).toBe(0)
+    expect(await panel(page).locator(".note").allTextContents()).toContain("El clic no vino de una persona.")
+  })
+
+  test("si falta algo obligatorio, «Enviar» queda desactivado y dice qué falta", async () => {
+    const page = await openPage("falta-algo", LONG_FORM(`<label for="t">Teléfono *</label><input id="t" type="tel" name="phone" required>`), {
+      prefs: { showSend: true },
+      cv: { ...TEST_CV, header: { ...TEST_CV.header, phone: "3001234567", location: "Narnia" } } as unknown as CV,
+    })
+    expect(await panel(page).locator('[data-action="send"]').isDisabled()).toBe(true)
+    expect(await panel(page).locator(".warn").first().textContent()).toContain("Teléfono")
+  })
+
+  test("avisa del captcha y de los pasos intermedios, sin tocarlos", async () => {
+    const conCaptcha = await openPage("captcha", LONG_FORM(`<div class="g-recaptcha" data-sitekey="x"></div>`), { prefs: { showSend: true } })
+    expect((await panel(conCaptcha).locator(".note").allTextContents()).join(" ")).toContain("captcha")
+    const porPasos = await openPage("pasos", `<form><label for="n">Nombre completo</label><input id="n" name="name" autocomplete="name"><button type="button">Continuar</button></form>`, { prefs: { showSend: true } })
+    expect(await has(porPasos, '[data-action="send"]')).toBe(false)
+    expect((await panel(porPasos).locator(".note").allTextContents()).join(" ")).toContain("Continuar")
+  })
+})
+
+describe("accesibilidad y uso del panel", () => {
+  test("cada botón de acción dice sobre qué campo actúa, y la región tiene nombre", async () => {
+    const page = await openPage("a11y", NAME_FORM, { cv: JUAN_CARLOS })
+    expect(await panel(page).locator('[role="region"]').getAttribute("aria-label")).toBe("Sooosh: resumen del formulario")
+    expect(await panel(page).locator('[data-action="confirm"][data-id="confirm:nombre"]').getAttribute("aria-label")).toContain("Nombre")
+    expect(await panel(page).locator('[data-action="edit"][data-id="edit:nombre"]').getAttribute("aria-label")).toContain("Nombre")
+  })
+
+  test("se maneja con el teclado: Tab llega a los botones y Escape cierra", async () => {
+    const page = await openPage("teclado", NAME_FORM, { cv: JUAN_CARLOS })
+    await panel(page).locator('[data-action="confirm"][data-id="confirm:nombre"]').focus()
+    await page.keyboard.press("Enter")
+    expect(await rowCount(page, "revisar")).toBe(1)
+    await panel(page).locator('[data-action="edit"][data-id="edit:apellidos"]').focus()
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("Escape") // cancela la edición, no cierra el panel
+    expect(await has(page, '[role="region"]')).toBe(true)
+    await panel(page).locator('[data-action="confirm"][data-id="confirm:apellidos"]').focus()
+    await page.keyboard.press("Escape")
+    expect(await page.locator(P).count()).toBe(0)
+  })
+
+  test("al pasar el cursor por un campo del panel se resalta en la página", async () => {
+    const page = await openPage("resalta", NAME_FORM, { cv: JUAN_CARLOS })
+    await panel(page).locator('li[data-key="nombre"] .lbl').hover()
+    const ring = await panel(page).locator(".ring").boundingBox()
+    expect(ring?.width ?? 0).toBeGreaterThan(20)
+  })
+
+  test("lo que cuenta la página nunca se inserta como HTML en el panel", async () => {
+    const page = await openPage("sin-html", `<form onsubmit="event.preventDefault()"><label for="x">Nombre completo <img src=x onerror="window.__xss=1"><b>negrita</b></label><input id="x" name="name" autocomplete="name"></form>`, { cv: JUAN_CARLOS })
+    // (El `onerror` de la etiqueta lo ejecuta la propia página, no el panel: lo que importa es que el panel no tenga esos nodos.)
+    expect(await panel(page).locator("b, img").count()).toBe(0)
+  })
+})

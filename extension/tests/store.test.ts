@@ -76,3 +76,14 @@ describe("buildStored", () => {
     expect(s?.values.resume_file).toBeUndefined()
   })
 })
+
+describe("preferencias", () => {
+  test("todo apagado por defecto; solo `true` exacto enciende", async () => {
+    const { sanitizePrefs, buildStored } = await import("../core/store")
+    expect(sanitizePrefs(undefined)).toEqual({ showSend: false, autoAccept: false })
+    expect(sanitizePrefs({ showSend: "true", autoAccept: 1 })).toEqual({ showSend: false, autoAccept: false })
+    expect(sanitizePrefs({ showSend: true, autoAccept: true })).toEqual({ showSend: true, autoAccept: true })
+    expect(buildStored({ values: { email: { value: "a@b.co" } }, prefs: { showSend: true } })?.prefs).toEqual({ showSend: true, autoAccept: false })
+    expect(buildStored({ values: { email: { value: "a@b.co" } } })?.prefs).toEqual({ showSend: false, autoAccept: false })
+  })
+})

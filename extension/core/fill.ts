@@ -137,3 +137,45 @@ export function acceptConsent(field: RawField): FillResult {
   }
   return target.checked ? { ok: true } : { ok: false, reason: "la página no marcó la casilla" }
 }
+
+// ---------------------------------------------------------------- vaciar y deshacer (acciones de la persona en el panel)
+/** Limpia un campo que se llenó. Vale para texto, desplegables nativos y archivos. */
+export function clearField(field: RawField): FillResult {
+  const el = field.controls[0]
+  if (!el) return { ok: false, reason: "el campo ya no está en la página" }
+  if (field.type === "file") {
+    try {
+      ;(el as HTMLInputElement).value = ""
+    } catch {
+      /* algunos entornos no dejan limpiar un archivo */
+    }
+    fire(el, "input")
+    fire(el, "change")
+    return ((el as HTMLInputElement).files?.length ?? 0) === 0 ? { ok: true } : { ok: false, reason: "la página no dejó quitar el archivo" }
+  }
+  if (field.tag === "select") {
+    const first = (el as HTMLSelectElement).options?.[0]
+    if (first) first.selected = true
+    fire(el, "input")
+    fire(el, "change")
+    return { ok: true }
+  }
+  if (!setText(el, "")) return { ok: false, reason: "no se pudo vaciar el campo" }
+  return readBack(el) === "" ? { ok: true } : { ok: false, reason: "la página volvió a escribir un valor", actual: readBack(el) }
+}
+
+/** Desmarca una casilla de aceptación que se había marcado («Deshacer» en el panel). */
+export function undoConsent(field: RawField): FillResult {
+  const boxes = field.controls as HTMLInputElement[]
+  if (!boxes.length) return { ok: false, reason: "el campo ya no está en la página" }
+  for (const b of boxes) {
+    if (!b.checked) continue
+    if (typeof b.click === "function") b.click()
+    if (b.checked) {
+      b.checked = false
+      fire(b, "input")
+      fire(b, "change")
+    }
+  }
+  return boxes.some((b) => b.checked) ? { ok: false, reason: "la página no dejó desmarcarla" } : { ok: true }
+}

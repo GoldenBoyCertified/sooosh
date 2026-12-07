@@ -1,0 +1,310 @@
+/**
+ * El panel de revisión (etapa 2 del plan). Vive en un Shadow DOM dentro de la página de la empresa (cuarta excepción a «solo shadcn»):
+ * colores y radio GENERADOS desde los tokens de la app (`tokens.generated.ts`), solo tema oscuro, textos en español.
+ * Lo que cuenta la página (etiquetas, valores) se pone SIEMPRE con `textContent`, nunca como HTML.
+ * Es solo la VISTA: no sabe escribir en la página. Cada acción de la persona sale por `PanelHandlers` y la aplica `src/content.ts`.
+ * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
+ */
+import { readiness, sectionsOf, type ReviewItem } from "../core/review"
+import { PANEL_TOKENS_CSS } from "./tokens.generated"
+
+const HOST_ID = "sooosh-panel-host"
+
+const CSS = `${PANEL_TOKENS_CSS}
+:host{all:initial}
+*{box-sizing:border-box}
+.p{position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(26rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.75rem;padding:1rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--card-foreground);font:400 .875rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.h{margin:0;font-weight:500;font-size:1rem}
+.l,.warn,.note{margin:0;color:var(--muted-foreground)}
+.warn{color:var(--card-foreground)}
+.sum{display:flex;flex-direction:column;gap:.5rem}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.list{display:flex;flex-direction:column;gap:.75rem;overflow:auto;min-height:0}
+.sec{display:flex;flex-direction:column;gap:.5rem}
+.sh{margin:0;font-size:.75rem;font-weight:500;color:var(--muted-foreground);text-transform:none}
+ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.row{display:flex;flex-direction:column;gap:.25rem;padding:.5rem;border:1px solid var(--border);border-radius:calc(var(--radius) - .25rem)}
+.lbl{all:unset;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
+.lbl:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.val{margin:0;color:var(--muted-foreground);overflow-wrap:anywhere}
+.tag{font-size:.75rem;color:var(--muted-foreground)}
+.ra{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;cursor:pointer;min-height:2.25rem;padding:.25rem .75rem;border-radius:.5rem;border:1px solid var(--border);background:transparent;color:var(--card-foreground)}
+button.b{border:0;background:var(--primary);color:var(--primary-foreground)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{font:inherit;min-height:2.25rem;padding:.25rem .5rem;border-radius:.5rem;border:1px solid var(--border);background:var(--background);color:var(--foreground);min-width:0;flex:1}
+.ring{position:fixed;z-index:2147483646;pointer-events:none;border:2px solid var(--primary);border-radius:.5rem;box-shadow:0 0 0 2px var(--background)}
+`
+
+export type SubmitInfo = { found: boolean; label?: string; final?: boolean; captcha: boolean }
+export type PanelView = { headline: string; lines: string[]; items: ReviewItem[]; showSend: boolean; submit: SubmitInfo; notice?: string }
+export type PanelHandlers = {
+  confirm(key: string): void
+  confirmSafe(): void
+  edit(key: string, value: string): void
+  clear(key: string): void
+  accept(key: string): void
+  undoAccept(key: string): void
+  goToField(key: string): void
+  hover(key: string | null): void
+  goToSubmit(): void
+  send(ev: Event): void
+  close(): void
+}
+
+type Host = HTMLElement & { __shadow?: ShadowRoot }
+let editing: string | null = null
+let confirmingSend = false
+let showFilled = false
+let last: { view: PanelView; h: PanelHandlers } | null = null
+let stopKeeping: (() => void) | null = null
+
+const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s)
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag)
+  if (cls) e.className = cls
+  if (text !== undefined) e.textContent = text
+  return e
+}
+
+function btn(text: string, opts: { action: string; id?: string; primary?: boolean; label?: string; disabled?: boolean }, onClick: (ev: MouseEvent) => void): HTMLButtonElement {
+  const b = el("button", opts.primary ? "b" : "", text)
+  b.type = "button"
+  b.dataset.action = opts.action
+  if (opts.id) b.dataset.id = `${opts.action}:${opts.id}`
+  if (opts.label) b.setAttribute("aria-label", opts.label)
+  b.disabled = !!opts.disabled
+  b.addEventListener("click", onClick)
+  return b
+}
+
+function ensureHost(): { host: Host; shadow: ShadowRoot } | null {
+  let host = document.getElementById(HOST_ID) as Host | null
+  if (!host) {
+    host = document.createElement("div") as Host
+    host.id = HOST_ID
+    // «open» solo en la versión de pruebas, para que Playwright pueda leerlo; la real usa «closed».
+    host.__shadow = host.attachShadow({ mode: __TEST__ ? "open" : "closed" })
+    ;(document.body || document.documentElement).appendChild(host)
+    const keep = () => {
+      if (!host!.isConnected) (document.body || document.documentElement).appendChild(host!)
+    }
+    const mo = new MutationObserver(keep)
+    mo.observe(document, { childList: true, subtree: true })
+    const timer = setInterval(keep, 1000)
+    stopKeeping = () => {
+      mo.disconnect()
+      clearInterval(timer)
+    }
+  }
+  const shadow = host.__shadow ?? host.shadowRoot
+  return shadow ? { host, shadow } : null
+}
+
+function valueText(i: ReviewItem): string {
+  if (i.state === "consentimiento" || i.state === "aceptada") return ""
+  if (i.value) return clip(i.value, 80)
+  return i.reason ?? ""
+}
+
+function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas"): HTMLLIElement {
+  const li = el("li", "row")
+  li.dataset.key = i.key
+  li.dataset.state = i.state
+  li.dataset.confirmed = String(i.confirmed)
+  const name = i.label || "(sin etiqueta)"
+
+  const lbl = el("button", "lbl", kind === "aceptar" || kind === "aceptadas" ? name : clip(name, 60))
+  lbl.type = "button"
+  lbl.setAttribute("aria-label", `Ir al campo: ${clip(name, 200)}`)
+  lbl.addEventListener("click", () => h.goToField(i.key))
+  lbl.addEventListener("mouseenter", () => h.hover(i.key))
+  lbl.addEventListener("mouseleave", () => h.hover(null))
+  lbl.addEventListener("focus", () => h.hover(i.key))
+  lbl.addEventListener("blur", () => h.hover(null))
+  li.append(lbl)
+
+  if (editing === i.key) {
+    const input = el("input")
+    input.type = "text"
+    input.value = i.value ?? ""
+    input.setAttribute("aria-label", `Valor para ${clip(name, 80)}`)
+    input.dataset.id = `input:${i.key}`
+    const save = () => {
+      const v = input.value.trim()
+      editing = null
+      if (v) h.edit(i.key, v)
+      else rerender()
+    }
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") save()
+      if (ev.key === "Escape") {
+        ev.stopPropagation()
+        editing = null
+        rerender()
+      }
+    })
+    const ra = el("div", "ra")
+    ra.append(input, btn("Guardar", { action: "save", id: i.key, primary: true, label: `Guardar el valor de ${clip(name, 60)}` }, save), btn("Cancelar", { action: "cancel", id: i.key }, () => ((editing = null), rerender())))
+    li.append(ra)
+    return li
+  }
+
+  const text = valueText(i)
+  if (text) li.append(el("p", "val", text))
+  if (i.state === "lleno" && i.confirmed) li.append(el("span", "tag", "Confirmado"))
+  if (i.state === "lleno_revisa" && i.confirmed) li.append(el("span", "tag", "Confirmado"))
+
+  const ra = el("div", "ra")
+  const ask = (k: string) => () => ((editing = k), rerender())
+  if (kind === "revisar") {
+    ra.append(
+      btn("Aceptar", { action: "confirm", id: i.key, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)),
+      btn("Editar", { action: "edit", id: i.key, label: `Editar ${clip(name, 60)}` }, ask(i.key)),
+      btn("Vaciar", { action: "clear", id: i.key, label: `Vaciar ${clip(name, 60)}` }, () => h.clear(i.key)),
+    )
+  } else if (kind === "llenos") {
+    ra.append(
+      btn("Editar", { action: "edit", id: i.key, label: `Editar ${clip(name, 60)}` }, ask(i.key)),
+      btn("Vaciar", { action: "clear", id: i.key, label: `Vaciar ${clip(name, 60)}` }, () => h.clear(i.key)),
+    )
+  } else if (kind === "faltan") {
+    if (i.state === "manual") li.append(el("p", "val", "Es un desplegable especial: llénalo tú en la página."))
+    else ra.append(btn("Escribir", { action: "edit", id: i.key, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
+  } else if (kind === "aceptar") {
+    ra.append(btn("Aceptar", { action: "accept", id: i.key, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))
+  } else if (kind === "aceptadas") {
+    ra.append(btn("Deshacer", { action: "undo", id: i.key, label: `Deshacer: ${clip(name, 100)}` }, () => h.undoAccept(i.key)))
+  }
+  if (ra.childNodes.length) li.append(ra)
+  return li
+}
+
+function section(title: string, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas", items: ReviewItem[], h: PanelHandlers): HTMLElement | null {
+  if (!items.length) return null
+  const s = el("section", "sec")
+  s.dataset.section = kind
+  s.append(el("h3", "sh", `${title} (${items.length})`))
+  const ul = el("ul")
+  for (const i of items) ul.append(row(i, h, kind))
+  s.append(ul)
+  return s
+}
+
+function build(view: PanelView, h: PanelHandlers): HTMLElement {
+  const box = el("div", "p")
+  box.setAttribute("role", "region")
+  box.setAttribute("aria-label", "Sooosh: resumen del formulario")
+  box.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && editing === null) h.close()
+  })
+
+  const top = el("div", "top")
+  top.append(el("p", "h", view.headline), btn("Cerrar", { action: "close", label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  box.append(top)
+
+  const sum = el("div", "sum")
+  for (const line of view.lines) sum.append(el("p", "l", line))
+  box.append(sum)
+
+  const s = sectionsOf(view.items)
+  const r = readiness(view.items)
+  const acts = el("div", "acts")
+  const safe = view.items.filter((i) => i.state === "lleno" && !i.confirmed).length
+  if (safe > 0) acts.append(btn(`Aceptar los seguros (${safe})`, { action: "confirm-safe", primary: true }, () => h.confirmSafe()))
+  if (view.submit.found) acts.append(btn("Ir al botón de enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
+  if (view.showSend && view.submit.found && view.submit.final && !confirmingSend) {
+    acts.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
+  }
+  if (acts.childNodes.length) box.append(acts)
+
+  if (view.showSend && view.submit.found && view.submit.final && !r.ready) box.append(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
+  if (view.showSend && confirmingSend) {
+    const c = el("div", "sec")
+    c.dataset.section = "confirmar-envio"
+    c.append(el("p", "warn", r.pendingReview > 0 ? `¿Enviar ahora? Quedan ${r.pendingReview} ${r.pendingReview === 1 ? "campo" : "campos"} por revisar.` : "¿Enviar ahora?"))
+    const ra = el("div", "ra")
+    ra.append(btn("Sí, enviar", { action: "send-confirm", primary: true, disabled: !r.ready }, (ev) => ((confirmingSend = false), h.send(ev))), btn("Cancelar", { action: "send-cancel" }, () => ((confirmingSend = false), rerender())))
+    c.append(ra)
+    box.append(c)
+  }
+  if (view.submit.captcha) box.append(el("p", "note", "Esta página tiene captcha: resuélvelo tú; yo no lo toco."))
+  if (view.submit.found && view.submit.final === false) box.append(el("p", "note", "Esta página tiene pasos: el botón que veo es «Continuar», no el envío."))
+  if (view.notice) box.append(el("p", "note", view.notice))
+
+  const list = el("div", "list")
+  const parts = [
+    section("Para revisar", "revisar", s.revisar, h),
+    section("Te faltan", "faltan", s.faltan, h),
+    section("Esperan tu aceptación", "aceptar", s.porAceptar, h),
+    section("Casillas aceptadas", "aceptadas", s.aceptadas, h),
+  ]
+  for (const p of parts) if (p) list.append(p)
+  if (s.llenos.length) {
+    const toggle = btn(showFilled ? `Ocultar llenados (${s.llenos.length})` : `Ver llenados (${s.llenos.length})`, { action: "toggle-filled" }, () => ((showFilled = !showFilled), rerender()))
+    toggle.setAttribute("aria-expanded", String(showFilled))
+    list.append(toggle)
+    if (showFilled) {
+      const f = section("Llenados", "llenos", s.llenos, h)
+      if (f) list.append(f)
+    }
+  }
+  if (list.childNodes.length) box.append(list)
+  return box
+}
+
+function rerender() {
+  if (last) renderPanel(last.view, last.h)
+}
+
+export function renderPanel(view: PanelView, h: PanelHandlers): void {
+  last = { view, h }
+  const hs = ensureHost()
+  if (!hs) return
+  const { shadow } = hs
+  const prevList = shadow.querySelector(".list") as HTMLElement | null
+  const scroll = prevList?.scrollTop ?? 0
+  const focusId = (shadow.activeElement as HTMLElement | null)?.dataset?.id
+  const ring = shadow.querySelector(".ring")
+  shadow.replaceChildren()
+  const style = document.createElement("style")
+  style.textContent = CSS
+  shadow.append(style, build(view, h))
+  if (ring) shadow.append(ring)
+  const list = shadow.querySelector(".list") as HTMLElement | null
+  if (list) list.scrollTop = scroll
+  if (editing) (shadow.querySelector(`[data-id="input:${CSS_ESC(editing)}"]`) as HTMLElement | null)?.focus()
+  else if (focusId) (shadow.querySelector(`[data-id="${CSS_ESC(focusId)}"]`) as HTMLElement | null)?.focus()
+}
+
+const CSS_ESC = (s: string) => s.replace(/["\\]/g, "\\$&")
+
+/** Resalta un campo de la página con un anillo (sobre el panel, sin tocar los estilos de la página). `null` lo quita. */
+export function setRing(rect: { top: number; left: number; width: number; height: number } | null): void {
+  const hs = ensureHost()
+  if (!hs) return
+  let ring = hs.shadow.querySelector(".ring") as HTMLElement | null
+  if (!rect) {
+    ring?.remove()
+    return
+  }
+  if (!ring) {
+    ring = el("div", "ring")
+    hs.shadow.append(ring)
+  }
+  const pad = 4
+  Object.assign(ring.style, { top: `${rect.top - pad}px`, left: `${rect.left - pad}px`, width: `${rect.width + pad * 2}px`, height: `${rect.height + pad * 2}px` })
+}
+
+export function removePanel(): void {
+  // Primero se deja de vigilar; si no, el observador que repone el panel (lo borra Greenhouse) lo volvería a colocar al cerrarlo.
+  stopKeeping?.()
+  stopKeeping = null
+  document.getElementById(HOST_ID)?.remove()
+  editing = null
+  confirmingSend = false
+  showFilled = false
+  last = null
+}

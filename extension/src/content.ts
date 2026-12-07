@@ -1,19 +1,24 @@
 /**
- * Lo que corre en la página de la empresa cuando la persona pulsa el botón de la extensión (etapa 1 del plan):
- * espera a que la página se calme → encuentra el formulario → decide qué hacer con cada campo → llena → VERIFICA → muestra un resumen.
- * Reglas medidas en las Fases 0 y 1 (docs/INFORME-FASE-0-EXTENSION.md y docs/PLAN-EXTENSION-FORMULARIOS.md):
- *  - Llenar antes de que la página termine de cargarse se pierde: se espera a que el DOM esté quieto, se lee de vuelta tras un momento y se reintenta una vez.
- *  - Nunca se pisa lo que la página ya tiene, ni lo bloqueado; lo sensible y los consentimientos no se tocan; los widgets personalizados se dejan a la persona.
- *  - NUNCA se envía el formulario: aquí no hay ningún clic en «enviar» ni `submit()`; una prueba lo vigila.
+ * Lo que corre en la página de la empresa cuando la persona pulsa el botón de la extensión:
+ *   etapa 1  espera a que la página se calme → encuentra el formulario → decide qué hacer con cada campo → llena → VERIFICA (lee de vuelta, reintenta una vez);
+ *   etapa 2  muestra el panel de revisión: aceptar, editar o vaciar cada campo, aceptar casillas, ir al botón de enviar y, si la persona lo activó, enviar.
+ * Reglas medidas en las Fases 0 a 2 (docs/INFORME-FASE-0-EXTENSION.md y docs/PLAN-EXTENSION-FORMULARIOS.md):
+ *  - Llenar antes de que la página termine de cargarse se pierde: se espera a que el DOM esté quieto, se lee de vuelta y se reintenta una vez.
+ *  - Nunca se pisa lo que la página ya tiene ni lo bloqueado; lo sensible no se toca; los widgets personalizados se dejan a la persona.
+ *  - Los consentimientos solo se marcan cuando la persona pulsa «Aceptar» (o activó la preferencia `autoAccept` en Ajustes).
+ *  - Se envía el formulario SOLO con un clic real de la persona en el botón «Enviar» del panel, y solo si activó `showSend` (decisión de Juan, 7-dic-2026).
  */
+import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { collectFields, type RawField } from "../core/fields"
-import { applyPlanned, readBack, sameValue } from "../core/fill"
+import { acceptConsent, applyPlanned, chooseOption, clearField, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
+import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickRoot } from "../core/scope"
-import type { Stored, StoredCv } from "../core/store"
-import { buildSummary, type Outcome } from "../core/summary"
-import { showPanel } from "../panel/toast"
+import { DEFAULT_PREFS, type Prefs, type Stored, type StoredCv } from "../core/store"
+import { findSubmit, goTo, hasCaptcha, submitNow, type SubmitCandidate } from "../core/submit"
+import type { Outcome } from "../core/summary"
+import { removePanel, renderPanel, setRing, type PanelHandlers, type PanelView } from "../panel/panel"
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
@@ -44,20 +49,34 @@ function toFile(cv: StoredCv): File {
 
 const entry = (f: RawField, p: PlannedField) => ({ key: p.key, label: f.label, kind: p.kind, required: p.required })
 
+/** El elemento que la persona ve para este campo (un archivo suele estar oculto: se usa su contenedor). */
+function visibleTarget(f: RawField): HTMLElement | null {
+  const el = f.controls[0] as HTMLElement | undefined
+  if (!el) return null
+  const r = el.getBoundingClientRect?.()
+  if (r && r.width > 0 && r.height > 0) return el
+  return (el.closest("label, [class*=upload i], [class*=file i], div") as HTMLElement | null) ?? el
+}
+
 async function main(): Promise<void> {
-  const res = (await chrome.runtime.sendMessage({ type: "get" })) as { stored?: Stored | null } | undefined
+  const res = (await chrome.runtime.sendMessage({ type: "get" })) as { stored?: Stored | null; corrections?: Corrections } | undefined
   const stored = res?.stored
+  const host = location.hostname
+  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, send() {}, close: removePanel }
   if (!stored) {
-    showPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."] })
+    renderPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
     return
   }
-  showPanel({ headline: "Leyendo el formulario…", lines: [] })
+  const prefs: Prefs = stored.prefs ?? DEFAULT_PREFS
+  renderPanel({ headline: "Leyendo el formulario…", lines: [], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
   await settle()
 
-  const fields = collectFields(pickRoot(document))
-  const plan = planFill(fields, stored.values, detectAll(fields))
+  const root = pickRoot(document)
+  const fields = collectFields(root)
+  const plan = applyCorrections(planFill(fields, stored.values, detectAll(fields)), fields, res?.corrections ?? {}, host)
   const file = stored.cv ? toFile(stored.cv) : undefined
 
+  // ---- etapa 1: llenar y verificar
   const outcomes: Outcome[] = []
   const written: { field: RawField; plan: PlannedField; outcome: Outcome }[] = []
   plan.forEach((p, i) => {
@@ -67,12 +86,10 @@ async function main(): Promise<void> {
       return
     }
     const r = applyPlanned(f, p, { file })
-    const outcome: Outcome = r.ok ? { ...entry(f, p), state: p.state === "revisa" ? "lleno_revisa" : "lleno" } : { ...entry(f, p), state: "no_pude", reason: r.reason }
+    const outcome: Outcome = r.ok ? { ...entry(f, p), state: p.state === "revisa" ? "lleno_revisa" : "lleno", reason: p.reason } : { ...entry(f, p), state: "no_pude", reason: r.reason }
     outcomes.push(outcome)
     if (r.ok) written.push({ field: f, plan: p, outcome })
   })
-
-  // Verificación: la página puede haber restablecido lo escrito. Se lee de vuelta, se reintenta UNA vez y lo que siga perdido se dice.
   await sleep(1500)
   const lost = (w: (typeof written)[number]) => {
     const el = w.field.controls[0]
@@ -90,14 +107,124 @@ async function main(): Promise<void> {
     }
   }
 
-  showPanel(buildSummary(outcomes))
+  // ---- etapa 2: la revisión
+  let items: ReviewItem[] = toItems(plan, outcomes)
+  const byKey = new Map(fields.map((f) => [f.key, f]))
+  const field = (key: string) => byKey.get(key)
+  let notice: string | undefined
+
+  if (prefs.autoAccept) {
+    for (const i of items.filter((x) => x.state === "consentimiento")) {
+      const f = field(i.key)
+      if (f && acceptConsent(f).ok) items = accepted(items, i.key)
+    }
+  }
+
+  const findButton = (): SubmitCandidate | null => findSubmit(root) ?? findSubmit(document)
+  const view = (): PanelView => {
+    const s = summaryOf(items)
+    const btn = findButton()
+    return { headline: s.headline, lines: s.lines, items, showSend: prefs.showSend, submit: { found: !!btn, label: btn?.label, final: btn?.final, captcha: hasCaptcha(document) }, notice }
+  }
+  const remember = (f: RawField, patch: { skip?: true; value?: string }) => void chrome.runtime.sendMessage({ type: "remember", host, label: f.label, ...patch })
+  const show = () => renderPanel(view(), handlers)
+
+  const handlers: PanelHandlers = {
+    confirm: (key) => ((items = confirmItem(items, key)), show()),
+    confirmSafe: () => ((items = confirmSafe(items)), show()),
+    edit: (key, value) => {
+      const f = field(key)
+      const item = items.find((i) => i.key === key)
+      if (!f || !item) return
+      const el = f.controls[0]
+      const ok = f.tag === "select" ? chooseOption(el, value) && sameValue(item.kind, value, readBack(el)) : setText(el, value) && sameValue(item.kind, value, readBack(el))
+      if (!ok) {
+        notice = `No pude escribir ese valor en «${f.label.slice(0, 40)}»: la página no lo tomó.`
+        show()
+        return
+      }
+      notice = undefined
+      items = edited(items, key, value)
+      remember(f, { value })
+      show()
+    },
+    clear: (key) => {
+      const f = field(key)
+      if (!f) return
+      const r = clearField(f)
+      if (!r.ok) {
+        notice = `No pude vaciar «${f.label.slice(0, 40)}»: ${r.reason ?? "la página no lo dejó"}.`
+        show()
+        return
+      }
+      notice = undefined
+      items = cleared(items, key)
+      remember(f, { skip: true })
+      show()
+    },
+    accept: (key) => {
+      const f = field(key)
+      if (!f) return
+      if (acceptConsent(f).ok) {
+        notice = undefined
+        items = accepted(items, key)
+      } else notice = `No pude marcar esa casilla: la página no lo dejó.`
+      show()
+    },
+    undoAccept: (key) => {
+      const f = field(key)
+      if (f && undoConsent(f).ok) items = unaccepted(items, key)
+      show()
+    },
+    goToField: (key) => {
+      const t = field(key) && visibleTarget(field(key)!)
+      if (!t) return
+      t.scrollIntoView?.({ block: "center", behavior: "smooth" })
+      setTimeout(() => {
+        const r = t.getBoundingClientRect()
+        setRing({ top: r.top, left: r.left, width: r.width, height: r.height })
+        setTimeout(() => setRing(null), 1800)
+      }, 350)
+    },
+    hover: (key) => {
+      const t = key ? field(key) && visibleTarget(field(key)!) : null
+      if (!t) return setRing(null)
+      const r = t.getBoundingClientRect()
+      setRing({ top: r.top, left: r.left, width: r.width, height: r.height })
+    },
+    goToSubmit: () => {
+      const b = findButton()
+      if (!b) return
+      goTo(b)
+      setTimeout(() => {
+        const r = b.el.getBoundingClientRect()
+        setRing({ top: r.top, left: r.left, width: r.width, height: r.height })
+        setTimeout(() => setRing(null), 2500)
+      }, 350)
+    },
+    send: (ev) => {
+      // Solo con la preferencia activada, solo si lo obligatorio está listo y solo con un clic REAL de la persona (`isTrusted`).
+      if (!prefs.showSend || !readiness(items).ready) return
+      const target = findButton()
+      if (!target) return
+      const r = submitNow(target, ev)
+      notice = r.ok ? "Pulsé «Enviar» por ti. Si la página pide algo más, te lo mostrará." : r.reason
+      show()
+    },
+    close: removePanel,
+  }
+  show()
 }
 
 const w = window as unknown as { __sooosh_running?: boolean }
 if (!w.__sooosh_running) {
   w.__sooosh_running = true
   main()
-    .catch((e) => showPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)] }))
+    .catch((e) =>
+      renderPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)], items: [], showSend: false, submit: { found: false, captcha: false } }, {
+        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, send() {}, close: removePanel,
+      }),
+    )
     .finally(() => {
       w.__sooosh_running = false
     })

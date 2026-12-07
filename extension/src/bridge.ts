@@ -5,9 +5,9 @@
  */
 window.addEventListener("message", (e) => {
   if (e.source !== window || e.origin !== location.origin) return
-  const m = e.data as { source?: string; type?: string; values?: unknown; cv?: unknown } | null
+  const m = e.data as { source?: string; type?: string; values?: unknown; cv?: unknown; prefs?: unknown } | null
   if (!m || m.source !== "sooosh-app" || (m.type !== "connect" && m.type !== "disconnect")) return
-  const payload = m.type === "connect" ? { type: "connect", values: m.values, cv: m.cv } : { type: "disconnect" }
+  const payload = m.type === "connect" ? { type: "connect", values: m.values, cv: m.cv, prefs: m.prefs } : { type: "disconnect" }
   void chrome.runtime.sendMessage(payload).then((r) => {
     window.postMessage({ source: "sooosh-ext", type: m.type === "connect" ? "connected" : "disconnected", ...(r as object) }, location.origin)
   })
