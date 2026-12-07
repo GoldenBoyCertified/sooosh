@@ -8,7 +8,7 @@ import type { RawField } from "../core/fields"
 
 const mk = (p: Partial<RawField> & { label: string }): RawField => ({
   key: "k", tag: "input", type: "text", role: "", name: "", id: "", autocomplete: "", placeholder: "", required: false,
-  options: [], group: false, controls: [], disabled: false, readOnly: false, hasValue: false, ...p,
+  options: [], group: false, controls: [], disabled: false, readOnly: false, hasValue: false, value: "", custom: false, ...p,
 })
 const kindOf = (label: string, extra: Partial<RawField> = {}) => detect(mk({ label, ...extra })).kind
 
@@ -128,5 +128,17 @@ describe("archivos", () => {
     expect(detect(mk({ label: "Attach", type: "file", id: "cover_letter" })).kind).toBe("cover_letter_file")
     expect(detect(mk({ label: "Carta de presentación", type: "file" })).kind).toBe("cover_letter_file")
     expect(detect(mk({ label: "Attach", type: "file", id: "question_123" })).kind).toBe("other")
+  })
+})
+
+describe("selector de prefijo telefónico", () => {
+  const prefixes = ["🇦🇷 +54", "🇧🇴 +591", "🇧🇷 +55", "🇨🇱 +56", "🇨🇴 +57", "🇲🇽 +52"]
+  test("un select de prefijos es phone_prefix aunque su etiqueta no diga nada", () => {
+    expect(kindOf("Código de país", { tag: "select", options: prefixes })).toBe("phone_prefix")
+    expect(kindOf("", { tag: "select", options: prefixes })).toBe("phone_prefix")
+  })
+  test("un select de países sin prefijos sigue siendo un país", () => {
+    const countries = ["Select...", "Afghanistan", "Albania", "Colombia", ...Array.from({ length: 30 }, (_, i) => `País ${i}`)]
+    expect(kindOf("Country", { tag: "select", options: countries })).toBe("country")
   })
 })

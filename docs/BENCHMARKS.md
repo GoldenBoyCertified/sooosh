@@ -678,3 +678,18 @@ Medido con `pnpm exec vitest run extension/tests/baseline.test.ts --reporter=ver
   3. **Un solo anotador, que además escribió el vocabulario.** El vocabulario se amplió con criterio general (H-1B, «CTC», «orientação sexual»…), pero conocía los fallos de los conjuntos de desarrollo; no se puede separar del todo generalización y «el vocabulario ya sabía de esto».
   4. Solo tres plataformas (Greenhouse, Lever, Ashby) y ninguna plataforma local; no mide el comportamiento en la página viva (eso es la Fase 2).
 - **Pruebas de la fase:** 156 pruebas en `extension/tests/` (detector con 107 frases en es/en/pt escritas aparte de las fixtures, perfil, plan, llenado y línea base). Prueba de mutación: se rompieron a propósito tres reglas de seguridad (pisar lo que la página ya tenía, verificar el teléfono por dígitos, llenar solo por `name`) y las pruebas fallaron en cada caso (1, 2 y 1 pruebas).
+
+## Extensión de formularios — Fase 2: pasada en formularios reales (7-dic-2026)
+Medido con `REALES=1 pnpm test:extension` (Chromium de Playwright sin ventana, extensión en su versión de pruebas, perfil de prueba inventado: «Ana Cruz», +57 300 123 4567, Bogotá, Colombia; CV falso de 3 líneas). Una ejecución por página; las páginas cambian, así que los números pueden variar. **Toda petición que no es de lectura se aborta**: nada se envía ni se sube a esas empresas (solo pasan las consultas GraphQL de lectura que Ashby necesita para dibujar su formulario).
+
+| Página real | Resumen de la extensión | Qué quedó escrito | Qué dejó a la persona |
+|---|---|---|---|
+| Greenhouse (Clara) | Llené 8 de 10 | nombre, apellido, correo, teléfono (la máscara lo dejó `+57 300 1234567`), LinkedIn, GitHub, sitio web y ubicación | «Country» (desplegable personalizado, obligatorio) y el CV |
+| Lever (Spotify) | Llené 9 de 11 | CV adjunto, nombre, correo, teléfono, empresa, LinkedIn, GitHub, portafolio y el país del desplegable | «Current location» (autocompletado, obligatorio); 1 casilla de aceptación; 9 preguntas sensibles |
+| Ashby (Ramp) | Llené 5 de 6 | nombre, correo, teléfono, CV adjunto y LinkedIn | 2 casillas de aceptación (SMS y WhatsApp) |
+| Bold (Recruitee) | Llené 4 de 4 | nombre, correo, teléfono (`+57 300 1234567`) y CV adjunto | 3 casillas de aceptación; 1 pregunta sensible (salario) |
+
+- **Ninguna casilla ni radio quedó marcado y ningún formulario se envió** (0 eventos `submit`, comprobado en cada página).
+- **El CV en Greenhouse no pudo verificarse:** Greenhouse sube el archivo a Amazon S3 en el instante de elegirlo; la prueba aborta esa subida a propósito y la página lo descarta. En Lever, Ashby y Bold el archivo se quedó adjunto. En una postulación real, Greenhouse sí subiría el archivo.
+- **Los «envíos bloqueados» que informa la prueba** (analítica, captcha, la subida a S3, un POST de Ashby) los generan las propias páginas; ninguno lo originó la extensión. Los contadores se acumulan entre páginas.
+- **Lo que no mide esta pasada:** el botón real de la barra (un robot no puede pulsarlo), Safari, páginas con inicio de sesión (Luk), ni que la empresa acepte el formulario al enviarlo.

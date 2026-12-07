@@ -46,3 +46,6 @@ docs/referencias/
 
 # Registros de Playwright MCP
 /.playwright-mcp/
+
+# Extensión de formularios: salida de la compilación
+/extension/dist/

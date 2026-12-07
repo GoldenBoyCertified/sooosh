@@ -114,6 +114,15 @@ export function normalizePhone(raw: string, countryKey?: string): { value?: stri
   return { note: "el teléfono del perfil no tiene prefijo internacional (+57…) y no se pudo deducir; agrégalo en «Your resume»" }
 }
 
+/** Parte un teléfono internacional («+573001234567») en prefijo y número nacional, con los prefijos conocidos (el más largo primero). */
+export function splitPhone(intl: string): { cc: string; national: string } | undefined {
+  const digits = intl.replace(/\D/g, "")
+  if (!intl.trim().startsWith("+") || digits.length < 8) return undefined
+  const codes = [...new Set(COUNTRIES.map((c) => c.cc))].sort((a, b) => b.length - a.length)
+  const cc = codes.find((c) => digits.startsWith(c))
+  return cc ? { cc, national: digits.slice(cc.length) } : undefined
+}
+
 // ---------------------------------------------------------------- ubicación y enlaces
 export function parseLocation(loc: string): { city?: string; country?: Country } {
   const parts = loc.split(",").map((p) => p.trim()).filter(Boolean)

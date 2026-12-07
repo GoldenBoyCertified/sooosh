@@ -27,6 +27,7 @@ export type FillKind =
   | "last_name"
   | "email"
   | "phone"
+  | "phone_prefix"
   | "country"
   | "city"
   | "location"
@@ -63,7 +64,7 @@ export type Detection = {
 }
 
 export const FILL_KINDS: ReadonlySet<string> = new Set<FillKind>([
-  "full_name", "first_name", "last_name", "email", "phone", "country", "city", "location", "linkedin", "github", "twitter", "website", "current_company", "current_title", "resume_file", "cover_letter_file",
+  "full_name", "first_name", "last_name", "email", "phone", "phone_prefix", "country", "city", "location", "linkedin", "github", "twitter", "website", "current_company", "current_title", "resume_file", "cover_letter_file",
 ])
 export const NEVER_KINDS: ReadonlySet<string> = new Set<NeverKind>([
   "gender", "race_ethnicity", "veteran", "disability", "pronouns", "lgbtq", "work_authorization", "salary", "notice_period", "national_id", "consent",
@@ -117,6 +118,10 @@ function detectOne(f: RawField): One {
 
   const label = norm(f.label)
   if (label === "search" || label === "buscar" || label === "pesquisar") return { kind: "other", score: 0, via: "control interno" }
+  // Un select cuyas opciones son prefijos telefónicos («🇦🇷 +54», «Colombia +57») es el selector de prefijo del teléfono, aunque su etiqueta no diga nada.
+  if (f.tag === "select" && f.options.length >= 5 && f.options.filter((o) => /\+\d{1,4}(?!\d)/.test(o)).length >= f.options.length * 0.6) {
+    return { kind: "phone_prefix", score: 0.9, via: "opciones de prefijo" }
+  }
   const core = coreLabel(f.label)
 
   const strong: Signal[] = []

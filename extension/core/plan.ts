@@ -6,6 +6,7 @@
  *   sin_dato        el campo es de un tipo que el perfil cubre, pero falta el dato (o no se puede usar: teléfono sin prefijo).
  *   ya_tenia_valor  la página ya lo trae lleno: NUNCA se pisa (medido en Luk).
  *   bloqueado       desactivado o de solo lectura: no se toca.
+ *   manual          widget personalizado (react-select, autocompletado…) que no registra lo escrito: se deja a la persona hasta que se soporte (Fase 6).
  *   consentimiento  casilla o pregunta de aceptación: no se marca sola; el panel ofrece «Aceptar» a la persona (decisión de Juan, 7-dic-2026).
  *   sensible        género, raza, salario, permiso de trabajo…: no se llena nunca solo.
  *   otro            no es un dato del perfil (preguntas abiertas, «¿cómo te enteraste?»…).
@@ -13,9 +14,9 @@
 import { detectAll, FILL_KINDS, NEVER_KINDS, SEGURO, type Detection, type Kind } from "./detect"
 import type { RawField } from "./fields"
 import { norm } from "./dictionary"
-import { findCountry, matchCountryOption, type ProfileValues } from "./profile"
+import { findCountry, matchCountryOption, splitPhone, type ProfileValues } from "./profile"
 
-export type FieldState = "seguro" | "revisa" | "sin_dato" | "ya_tenia_valor" | "bloqueado" | "consentimiento" | "sensible" | "otro"
+export type FieldState = "seguro" | "revisa" | "sin_dato" | "ya_tenia_valor" | "bloqueado" | "manual" | "consentimiento" | "sensible" | "otro"
 
 export type PlannedField = {
   key: string
@@ -34,7 +35,22 @@ export type PlannedField = {
 
 type Resolved = { value?: string; derived?: boolean; note?: string; missing?: string }
 
-function resolveValue(f: RawField, d: Detection, values: ProfileValues): Resolved {
+/** El teléfono y su selector de prefijo (si el formulario los separa) se deciden JUNTOS: escribir «+573001234567» en el número con el selector en +56 manda un teléfono equivocado. */
+type PrefixCtx = { present: boolean; option?: string; derived?: boolean; problem?: string; national?: string }
+
+function prefixContext(fields: RawField[], detections: Detection[], values: ProfileValues): PrefixCtx {
+  const idx = detections.findIndex((d) => d.kind === "phone_prefix")
+  if (idx < 0) return { present: false }
+  if (!values.phone) return { present: true, problem: "no está tu teléfono en el perfil" }
+  const split = splitPhone(values.phone.value)
+  if (!split) return { present: true, problem: "el teléfono del perfil no tiene un prefijo reconocible" }
+  const re = new RegExp(`\\+${split.cc}(?!\\d)`)
+  const matches = fields[idx].options.filter((o) => re.test(o))
+  if (!matches.length) return { present: true, problem: `el desplegable de prefijos no trae +${split.cc}` }
+  return { present: true, option: matches[0], derived: !!values.phone.derived || matches.length > 1, national: split.national }
+}
+
+function resolveValue(f: RawField, d: Detection, values: ProfileValues, pc: PrefixCtx): Resolved {
   const kind = d.kind as keyof ProfileValues
   switch (d.kind) {
     case "first_name":
@@ -49,9 +65,14 @@ function resolveValue(f: RawField, d: Detection, values: ProfileValues): Resolve
     }
     case "phone": {
       const v = values.phone
-      if (v) return { value: v.value, derived: v.derived, note: v.note }
-      return { missing: values.problems?.phone ?? "no está en tu perfil" }
+      if (!v) return { missing: values.problems?.phone ?? "no está en tu perfil" }
+      if (pc.present) {
+        return pc.option && pc.national ? { value: pc.national, derived: v.derived, note: v.note } : { missing: `el formulario separa el prefijo y no pude elegirlo (${pc.problem})` }
+      }
+      return { value: v.value, derived: v.derived, note: v.note }
     }
+    case "phone_prefix":
+      return pc.option ? { value: pc.option, derived: pc.derived, note: values.phone?.note } : { missing: pc.problem }
     case "linkedin":
     case "github":
     case "twitter": {
@@ -95,7 +116,13 @@ function resolveValue(f: RawField, d: Detection, values: ProfileValues): Resolve
   }
 }
 
+const LINK_KINDS = new Set<Kind>(["website", "linkedin", "github", "twitter"])
+/** Un campo que solo trae un prefijo («+57») está, en la práctica, vacío. */
+const ONLY_PREFIX = /^\+?\d{1,4}\s*$/
+
 export function planFill(fields: RawField[], values: ProfileValues, detections: Detection[] = detectAll(fields)): PlannedField[] {
+  const pc = prefixContext(fields, detections, values)
+  const usedLinks = new Set<Kind>()
   return fields.map((f, i) => {
     const d = detections[i]
     const base = { key: f.key, label: f.label, kind: d.kind, required: f.required, via: d.via }
@@ -105,12 +132,21 @@ export function planFill(fields: RawField[], values: ProfileValues, detections: 
     if (!FILL_KINDS.has(d.kind)) return { ...base, state: "otro" as const }
 
     if (f.disabled || f.readOnly) return { ...base, state: "bloqueado" as const, reason: "La página no deja cambiar este campo." }
-    if (f.hasValue) return { ...base, state: "ya_tenia_valor" as const, reason: "La página ya lo tenía lleno: no se pisa." }
+    // El selector de prefijo es la excepción al «no pisar»: casi siempre trae uno por defecto (Luk traía +56 para una persona de Colombia) y va ligado al número.
+    const isPrefix = d.kind === "phone_prefix"
+    const emptyEnough = !f.hasValue || (d.kind === "phone" && ONLY_PREFIX.test(f.value))
+    if (!isPrefix && !emptyEnough) return { ...base, state: "ya_tenia_valor" as const, reason: "La página ya lo tenía lleno: no se pisa." }
+    if (f.custom && f.type !== "file") return { ...base, state: "manual" as const, reason: "Es un desplegable especial de la página: llénalo tú." }
 
-    const r = resolveValue(f, d, values)
+    const r = resolveValue(f, d, values, pc)
     if (r.value === undefined) return { ...base, state: "sin_dato" as const, reason: r.missing }
-    const revisa = r.derived || d.score < SEGURO
-    const reason = r.derived ? r.note : d.score < SEGURO ? "Señal débil: confirma que es el campo correcto." : undefined
+    if (LINK_KINDS.has(d.kind)) {
+      if (usedLinks.has(d.kind)) return { ...base, state: "sin_dato" as const, reason: "Ya usé este enlace en otro campo." }
+      usedLinks.add(d.kind)
+    }
+    const cambiaPrefijo = isPrefix && f.hasValue
+    const revisa = r.derived || d.score < SEGURO || cambiaPrefijo
+    const reason = cambiaPrefijo ? "Cambié el prefijo que traía la página por el de tu teléfono." : r.derived ? r.note : d.score < SEGURO ? "Señal débil: confirma que es el campo correcto." : undefined
     return { ...base, state: revisa ? ("revisa" as const) : ("seguro" as const), value: r.value, reason }
   })
 }
@@ -121,6 +157,8 @@ export type PlanSummary = {
   sinDato: number
   yaTenia: number
   bloqueado: number
+  /** Widgets personalizados que se dejan a la persona. */
+  manual: number
   /** Casillas y preguntas de aceptación que esperan a la persona. */
   porAceptar: number
   /** Campos obligatorios de la página que quedan sin llenar y sin remedio automático: lo que «te falta». */
@@ -135,6 +173,7 @@ export function summarize(plan: PlannedField[]): PlanSummary {
     sinDato: count("sin_dato"),
     yaTenia: count("ya_tenia_valor"),
     bloqueado: count("bloqueado"),
+    manual: count("manual"),
     porAceptar: count("consentimiento"),
     faltanObligatorios: plan.filter((p) => p.required && p.state === "sin_dato").map((p) => p.label),
   }

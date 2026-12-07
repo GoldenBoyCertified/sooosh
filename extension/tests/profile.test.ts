@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import type { CV } from "../../lib/schemas/cv"
-import { buildValues, findCountry, matchCountryOption, normalizePhone, parseLocation, splitName } from "../core/profile"
+import { buildValues, findCountry, matchCountryOption, normalizePhone, parseLocation, splitName, splitPhone } from "../core/profile"
 
 const cvOf = (header: Record<string, unknown>, experience: Record<string, unknown>[] = []) =>
   ({ header: { taglines: [], links: [], ...header }, experience, education: [], skills: [] }) as unknown as CV
@@ -120,5 +120,18 @@ describe("buildValues: del CV a los valores", () => {
     expect(x.resume_file).toBeUndefined()
     expect(x.email).toBeUndefined()
     expect(x.linkedin).toBeUndefined()
+  })
+})
+
+describe("splitPhone", () => {
+  test("separa el prefijo conocido más largo del número nacional", () => {
+    expect(splitPhone("+573001234567")).toEqual({ cc: "57", national: "3001234567" })
+    expect(splitPhone("+593 99 123 4567")).toEqual({ cc: "593", national: "991234567" })
+    expect(splitPhone("+1 415 555 0100")).toEqual({ cc: "1", national: "4155550100" })
+  })
+  test("sin «+» o con un prefijo desconocido no se parte (no se adivina)", () => {
+    expect(splitPhone("3001234567")).toBeUndefined()
+    expect(splitPhone("+999123456789")).toBeUndefined()
+    expect(splitPhone("+57")).toBeUndefined()
   })
 })

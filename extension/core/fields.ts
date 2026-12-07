@@ -33,6 +33,19 @@ export type RawField = {
    * Es una lectura de MEJOR ESFUERZO: un desplegable personalizado (react-select) guarda el valor elegido fuera de su `input`, y eso solo se ve en la página viva (Fase 2).
    */
   hasValue: boolean
+  /** El texto que el campo tiene ahora (vacío en grupos y archivos). Sirve para distinguir un campo lleno de uno que solo trae un prefijo («+57»). */
+  value: string
+  /**
+   * Widget personalizado (react-select, autocompletado de ubicaciones, selector de prefijo…): acepta texto escrito pero no REGISTRA la selección.
+   * Escribir ahí y dar el campo por lleno sería mentir (medido en la Fase 0), así que el plan lo deja «manual» hasta que se soporte (Fase 6).
+   */
+  custom: boolean
+}
+
+/** ¿El control es un widget personalizado y no un campo nativo? */
+export function isCustomWidget(el: Element): boolean {
+  const role = (el.getAttribute("role") || "").toLowerCase()
+  return role === "combobox" || role === "listbox" || el.hasAttribute("aria-haspopup") || el.hasAttribute("aria-autocomplete") || el.getAttribute("aria-expanded") !== null
 }
 
 /** ¿El control ya trae algo? Mira la propiedad viva si existe (página real) y, si no, el atributo (HTML guardado). */
@@ -67,7 +80,8 @@ const isNoise = (el: Element) => el.getAttribute("aria-hidden") === "true" || /^
 
 /** Quita asteriscos y «(opcional)» y los textos repetidos («Email Email» → «Email»). */
 export function cleanLabel(s: string): string {
-  const t = squash(s.replace(/[*✱]/g, " ").replace(/\((optional|opcional)\)/gi, " "))
+  // Lever mete su texto de interfaz dentro de la etiqueta («Current location No location found. Try entering…», «Resume/CV ATTACH RESUME/CV Couldn't auto-read…»).
+  const t = squash(s.replace(/[*✱]/g, " ").replace(/\((optional|opcional)\)/gi, " ").replace(/\s*(No location found\b|ATTACH RESUME\/CV|Couldn.t auto-read)[\s\S]*$/i, ""))
   const w = t.split(" ")
   if (w.length >= 2 && w.length % 2 === 0) {
     const h = w.length / 2
@@ -181,6 +195,8 @@ export function collectFields(root: ParentNode): RawField[] {
       disabled: controls.every((c) => c.hasAttribute("disabled") || c.getAttribute("aria-disabled") === "true"),
       readOnly: controls.every((c) => c.hasAttribute("readonly") || c.getAttribute("aria-readonly") === "true"),
       hasValue: controls.some(controlHasValue),
+      value: group || type === "file" || isChoice ? "" : tag === "select" ? "" : String((el as HTMLInputElement).value ?? el.getAttribute("value") ?? ""),
+      custom: controls.some(isCustomWidget),
     })
   }
   return out

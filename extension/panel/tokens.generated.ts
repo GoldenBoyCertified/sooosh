@@ -1,0 +1,2 @@
+// GENERADO por extension/scripts/build.mjs a partir de app/globals.css (tema oscuro). No editar a mano: una prueba comprueba que coincide.
+export const PANEL_TOKENS_CSS = ":host{--background:oklch(0.182 0 0);--foreground:oklch(0.965 0 0);--card:oklch(0.21 0 0);--card-foreground:oklch(0.965 0 0);--border:oklch(1 0 0 / 10%);--muted-foreground:oklch(0.72 0 0);--primary:oklch(0.985 0 0);--primary-foreground:oklch(0.205 0 0);--destructive:oklch(0.72 0.19 22);--radius:0.875rem}"

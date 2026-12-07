@@ -82,6 +82,17 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 - Pruebas Playwright Chromium con la extensión cargada sobre las fixtures servidas en local, más una pasada en los formularios reales de Greenhouse, Lever y Ashby.
 - **Criterio de listo:** en Chrome, un formulario real de cada una de las tres plataformas queda prellenado y nada se envía solo.
 
+**Criterios de la Fase 2** (comprobados el 7-dic-2026; detalle y salvedades en `docs/STATUS.md` y `docs/BENCHMARKS.md`):
+- [x] La extensión (Manifest V3) se construye con `pnpm build:extension` en `extension/dist`: servicio de fondo, puente con la app, script que llena y resumen en Shadow DOM con colores generados desde los tokens de la app. Permisos mínimos: `activeTab`, `scripting`, `storage`; actúa solo cuando la persona pulsa el botón.
+- [x] El perfil llega con «Conectar» (la app lo envía; la extensión no lee la cuenta). Lo sensible no se guarda; los tamaños se acotan; «conectar» solo se acepta desde los orígenes de la app, con dos barreras (el puente solo se inyecta ahí y el servicio de fondo vuelve a comprobar el origen).
+- [x] Llena con el setter nativo, espera a que la página se calme, **lee de vuelta**, reintenta una vez y dice lo que sigue perdido; no pisa lo que la página ya tiene ni lo bloqueado; no marca consentimientos; no toca lo sensible.
+- [x] Widgets personalizados (react-select, autocompletado): estado **«manual»**, se dejan a la persona en vez de escribir texto que la página no registra (soporte en la Fase 6).
+- [x] Teléfono acoplado a su selector de prefijo cuando el formulario los separa; un campo que solo trae «+57» cuenta como vacío; un mismo enlace no se escribe en dos campos.
+- [x] **Nunca envía un formulario:** prueba estática (ningún `submit()`, `requestSubmit()` ni clic sobre un botón de enviar) y, en Chromium, 0 eventos `submit` y 0 casillas marcadas.
+- [x] 16 pruebas en Chromium real sobre fixtures y páginas sintéticas (`pnpm test:extension`) y prueba de mutación: se rompieron tres protecciones (reintento, no pisar, origen del «conectar») y las pruebas fallaron en cada caso; una de ellas (el origen) **no se detectaba** hasta añadir una sonda que ejerce la segunda barrera.
+- [x] **Pasada en formularios reales** (`REALES=1`, con red, toda petición que no sea una consulta de lectura se aborta): Greenhouse, Lever, Ashby y Bold quedan prellenados y no se envía nada.
+- [ ] **Falta, y es de Juan:** probar el botón real en SU Chrome (cargar `extension/dist` como extensión sin empaquetar). Los robots no pueden pulsar el botón de la barra: las pruebas disparan lo mismo con un gancho que solo existe en la versión de pruebas, así que el camino `activeTab` de la versión real no está ejercido.
+
 ### Fase 3: el panel de revisión (etapa 2)
 - Panel en Shadow DOM, estados, acciones, «Aceptar los seguros», correcciones recordadas, CSS generado desde los tokens.
 - **Criterio de listo:** Juan revisa en su Chrome el panel con un formulario real y puede corregir cualquier campo.

@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:extension": "vitest run --config vitest.extension.config.mts",
+    "build:extension": "node extension/scripts/build.mjs",
     "shots": "node scripts/shots.mjs",
     "typecheck": "tsc --noEmit",
     "sync": "node --env-file-if-exists=.env.local scripts/sync.mjs",

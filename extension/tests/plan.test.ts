@@ -99,3 +99,63 @@ describe("el plan de llenado", () => {
     expect(s.faltanObligatorios).toEqual(["Teléfono"])
   })
 })
+
+describe("teléfono y selector de prefijo (caso real de Luk)", () => {
+  const luk = `
+    <label for="pc">Código de país</label><select id="pc"><option>🇦🇷 +54</option><option>🇧🇴 +591</option><option>🇨🇱 +56</option><option>🇨🇴 +57</option><option>🇲🇽 +52</option><option>🇵🇪 +51</option></select>
+    <label for="t">Teléfono (opcional)</label><input id="t" type="tel" name="phone">`
+
+  test("se elige el prefijo del teléfono y en el número va solo el número nacional", () => {
+    const f = fieldsOf(luk)
+    const plan = planFill(f, buildValues(JUAN))
+    expect(plan[0]).toMatchObject({ kind: "phone_prefix", value: "🇨🇴 +57" })
+    expect(plan[1]).toMatchObject({ kind: "phone", value: "3001234567" })
+  })
+  test("un prefijo que la página traía por defecto se cambia, pero se avisa («Revisa»)", () => {
+    const f = fieldsOf(luk.replace("<option>🇨🇱 +56</option>", "<option selected>🇨🇱 +56</option>"))
+    expect(f[0].hasValue).toBe(true)
+    const plan = planFill(f, buildValues(JUAN))
+    expect(plan[0]).toMatchObject({ state: "revisa", value: "🇨🇴 +57" })
+    expect(plan[0].reason).toMatch(/prefijo/)
+  })
+  test("si el desplegable no trae el prefijo del teléfono, NO se escribe un número que quedaría con otro país", () => {
+    const f = fieldsOf(luk.replace("<option>🇨🇴 +57</option>", ""))
+    const plan = planFill(f, buildValues(JUAN))
+    expect(plan[0].state).toBe("sin_dato")
+    expect(plan[1].state).toBe("sin_dato")
+    expect(plan[1].reason).toMatch(/prefijo/)
+  })
+  test("sin selector de prefijo, el teléfono va completo, en formato internacional", () => {
+    const f = fieldsOf(`<label for="t">Número de teléfono</label><input id="t" type="tel" name="phone">`)
+    expect(planFill(f, buildValues(JUAN))[0]).toMatchObject({ kind: "phone", value: "+573001234567" })
+  })
+  test("un campo de teléfono que solo trae el prefijo («+57») cuenta como vacío (Bold)", () => {
+    const f = fieldsOf(`<label for="t">Número de teléfono</label><input id="t" type="tel" name="phone" value="+57">`)
+    expect(f[0].hasValue).toBe(true)
+    expect(planFill(f, buildValues(JUAN))[0]).toMatchObject({ state: "seguro", value: "+573001234567" })
+  })
+  test("pero un teléfono ya escrito sí se respeta", () => {
+    const f = fieldsOf(`<label for="t">Número de teléfono</label><input id="t" type="tel" name="phone" value="+57 311 555 0000">`)
+    expect(planFill(f, buildValues(JUAN))[0].state).toBe("ya_tenia_valor")
+  })
+})
+
+describe("enlaces y widgets personalizados", () => {
+  test("un mismo enlace no se escribe en dos campos (Lever: «Portfolio URL» y «Other website»)", () => {
+    const f = fieldsOf(`<label for="a">Portfolio URL</label><input id="a" name="urls[Portfolio]"><label for="b">Other website</label><input id="b" name="urls[Other]">`)
+    const plan = planFill(f, buildValues(cvOf({ fullName: "Ana Cruz", links: [{ label: "Sitio", url: "https://ana.example.com" }] })))
+    expect(plan.map((p) => p.state)).toEqual(["seguro", "sin_dato"])
+    expect(plan[1].reason).toMatch(/Ya usé/)
+  })
+  test("un desplegable personalizado (role=combobox) se deja a la persona: escribir ahí no registra la selección", () => {
+    const f = fieldsOf(`<label for="p">País</label><input id="p" name="country" role="combobox" aria-expanded="false">`)
+    expect(f[0].custom).toBe(true)
+    const plan = planFill(f, buildValues(JUAN))
+    expect(plan[0].state).toBe("manual")
+    expect(plan[0].value).toBeUndefined()
+  })
+  test("un campo de archivo con aria de widget no se marca como manual (se adjunta igual)", () => {
+    const f = fieldsOf(`<label for="r">Resume</label><input id="r" name="resume" type="file" aria-haspopup="dialog">`)
+    expect(planFill(f, buildValues(JUAN, { hasCv: true }))[0].state).toBe("seguro")
+  })
+})
