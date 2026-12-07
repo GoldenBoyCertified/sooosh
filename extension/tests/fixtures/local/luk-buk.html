@@ -1,0 +1,312 @@
+<!-- fixture: https://www.takealuk.com/onboarding/personal_info (Luk, de Buk) · guardado por Juan el 2026-12-07 desde su sesión · LIMPIADO: sin valores, campos ocultos, tokens, atributos data-*, scripts ni identificadores de la persona. Conserva que Nombre, Apellido y Correo venían ya rellenados y que el Correo estaba desactivado (disabled). -->
+<form class="simple_form stack-lg edit_applicant" id="edit_applicant" action="" accept-charset="UTF-8" method="post">
+      
+      <div class="card">
+  
+  <div class="stack-md">
+    <div class="grid grid-cols-1 md:grid-cols-2 inline-gap-md">
+      <div class="form-group string required applicant_first_name"><label class="block form-label text-gray string required" for="applicant_first_name">Nombre <span class="ml-1">*</span></label><input class="form-input string required" required="required" placeholder="Nombre" type="text" name="applicant[first_name]" id="applicant_first_name"></div>
+
+      <div class="form-group string required applicant_last_name"><label class="block form-label text-gray string required" for="applicant_last_name">Apellido <span class="ml-1">*</span></label><input class="form-input string required" required="required" placeholder="Apellido" type="text" name="applicant[last_name]" id="applicant_last_name"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 inline-gap-md">
+      <div class="form-group email required applicant_email"><label class="block form-label text-gray email required" for="applicant_email">Correo electrónico <span class="ml-1">*</span></label><input class="form-input string email required" disabled="disabled" required="required" type="email" name="applicant[email]" id="applicant_email"></div>
+
+      <div class="form-group">
+  <label class="form-label text-gray" for="applicant_phone">Teléfono (opcional)</label>
+
+  <div class="phone-input-row">
+    <select class="form-select phone-input-country " aria-label="Código de país" name="applicant[phone_country]" id="applicant_phone_country"><option value="AR">🇦🇷 +54</option>
+<option value="BO">🇧🇴 +591</option>
+<option value="BR">🇧🇷 +55</option>
+<option selected="selected" value="CL">🇨🇱 +56</option>
+<option value="CO">🇨🇴 +57</option>
+<option value="CR">🇨🇷 +506</option>
+<option value="CU">🇨🇺 +53</option>
+<option value="DO">🇩🇴 +1</option>
+<option value="EC">🇪🇨 +593</option>
+<option value="GT">🇬🇹 +502</option>
+<option value="HN">🇭🇳 +504</option>
+<option value="MX">🇲🇽 +52</option>
+<option value="NI">🇳🇮 +505</option>
+<option value="PA">🇵🇦 +507</option>
+<option value="PE">🇵🇪 +51</option>
+<option value="PR">🇵🇷 +1</option>
+<option value="PY">🇵🇾 +595</option>
+<option value="SV">🇸🇻 +503</option>
+<option value="UY">🇺🇾 +598</option>
+<option value="VE">🇻🇪 +58</option></select>
+
+    <input autocomplete="tel" inputmode="tel" placeholder="ej. 987654321" class="form-input phone-input-number " type="tel" name="applicant[phone]" id="applicant_phone">
+  </div>
+
+</div>
+
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 inline-gap-md">
+      <div class="form-group string optional applicant_linkedin_url"><label class="block form-label text-gray string optional" for="applicant_linkedin_url">LinkedIn URL (opcional)</label><input class="form-input string optional" placeholder="https://linkedin.com/in/tu-perfil" type="text" name="applicant[linkedin_url]" id="applicant_linkedin_url"></div>
+
+      <div class="form-group string optional applicant_residence"><label class="block form-label text-gray string optional" for="applicant_residence">País de Residencia (opcional)</label>
+        <select name="applicant[residence]" id="applicant_residence"><optgroup label="Recomendados"><option value="Chile">Chile</option>
+<option value="Perú">Perú</option>
+<option value="Colombia">Colombia</option>
+<option value="México">México</option>
+<option value="Brasil">Brasil</option></optgroup><optgroup label="Todos los países"><option value="Afganistán">Afganistán</option>
+<option value="Albania">Albania</option>
+<option value="Alemania">Alemania</option>
+<option value="Andorra">Andorra</option>
+<option value="Angola">Angola</option>
+<option value="Anguila">Anguila</option>
+<option value="Antigua y Barbuda">Antigua y Barbuda</option>
+<option value="Antártida">Antártida</option>
+<option value="Arabia Saudí">Arabia Saudí</option>
+<option value="Argelia">Argelia</option>
+<option value="Argentina">Argentina</option>
+<option value="Armenia">Armenia</option>
+<option value="Aruba">Aruba</option>
+<option value="Australia">Australia</option>
+<option value="Austria">Austria</option>
+<option value="Azerbaiyán">Azerbaiyán</option>
+<option value="Bahamas">Bahamas</option>
+<option value="Bangladés">Bangladés</option>
+<option value="Barbados">Barbados</option>
+<option value="Baréin">Baréin</option>
+<option value="Belice">Belice</option>
+<option value="Benín">Benín</option>
+<option value="Bielorrusia">Bielorrusia</option>
+<option value="Birmania">Birmania</option>
+<option value="Bolivia">Bolivia</option>
+<option value="Bosnia y Herzegovina">Bosnia y Herzegovina</option>
+<option value="Botsuana">Botsuana</option>
+<option value="Brunei Darussalam">Brunei Darussalam</option>
+<option value="Bulgaria">Bulgaria</option>
+<option value="Burquina Faso">Burquina Faso</option>
+<option value="Burundi">Burundi</option>
+<option value="Bután">Bután</option>
+<option value="Bélgica">Bélgica</option>
+<option value="Cabo Verde">Cabo Verde</option>
+<option value="Camboya">Camboya</option>
+<option value="Camerún">Camerún</option>
+<option value="Canadá">Canadá</option>
+<option value="Catar">Catar</option>
+<option value="Chad">Chad</option>
+<option value="Chequia">Chequia</option>
+<option value="China">China</option>
+<option value="Chipre">Chipre</option>
+<option value="Comores, Islas">Comores, Islas</option>
+<option value="Congo">Congo</option>
+<option value="Congo, República Democrática del">Congo, República Democrática del</option>
+<option value="Corea, República Democrática Popular de">Corea, República Democrática Popular de</option>
+<option value="Corea, República de">Corea, República de</option>
+<option value="Costa Rica">Costa Rica</option>
+<option value="Costa de Marfíl">Costa de Marfíl</option>
+<option value="Croacia">Croacia</option>
+<option value="Cuba">Cuba</option>
+<option value="Curazao">Curazao</option>
+<option value="Dinamarca">Dinamarca</option>
+<option value="Dominica">Dominica</option>
+<option value="Ecuador">Ecuador</option>
+<option value="Egipto">Egipto</option>
+<option value="El Salvador">El Salvador</option>
+<option value="Emiratos Árabes Unidos">Emiratos Árabes Unidos</option>
+<option value="Eritrea">Eritrea</option>
+<option value="Eslovaquia">Eslovaquia</option>
+<option value="Eslovenia">Eslovenia</option>
+<option value="España">España</option>
+<option value="Estados Unidos">Estados Unidos</option>
+<option value="Estonia">Estonia</option>
+<option value="Esuatini">Esuatini</option>
+<option value="Etiopía">Etiopía</option>
+<option value="Federación Rusa">Federación Rusa</option>
+<option value="Filipinas">Filipinas</option>
+<option value="Finlandia">Finlandia</option>
+<option value="Fiyi">Fiyi</option>
+<option value="Francia">Francia</option>
+<option value="Gabón">Gabón</option>
+<option value="Gambia">Gambia</option>
+<option value="Georgia">Georgia</option>
+<option value="Ghana">Ghana</option>
+<option value="Gibraltar">Gibraltar</option>
+<option value="Granada">Granada</option>
+<option value="Grecia">Grecia</option>
+<option value="Groenlandia">Groenlandia</option>
+<option value="Guadalupe">Guadalupe</option>
+<option value="Guam">Guam</option>
+<option value="Guatemala">Guatemala</option>
+<option value="Guayana Francesa">Guayana Francesa</option>
+<option value="Guernsey">Guernsey</option>
+<option value="Guinea">Guinea</option>
+<option value="Guinea Ecuatorial">Guinea Ecuatorial</option>
+<option value="Guinea-Bisáu">Guinea-Bisáu</option>
+<option value="Guyana">Guyana</option>
+<option value="Haití">Haití</option>
+<option value="Honduras">Honduras</option>
+<option value="Hong Kong">Hong Kong</option>
+<option value="Hungría">Hungría</option>
+<option value="India">India</option>
+<option value="Indonesia">Indonesia</option>
+<option value="Irak">Irak</option>
+<option value="Irlanda">Irlanda</option>
+<option value="Irán, República islámica de">Irán, República islámica de</option>
+<option value="Isla Bouvet">Isla Bouvet</option>
+<option value="Isla Norfolk">Isla Norfolk</option>
+<option value="Isla de Man">Isla de Man</option>
+<option value="Isla de Navidad">Isla de Navidad</option>
+<option value="Isla de San Martín (zona holandsea)">Isla de San Martín (zona holandsea)</option>
+<option value="Islandia">Islandia</option>
+<option value="Islas BES (Caribe Neerlandés)">Islas BES (Caribe Neerlandés)</option>
+<option value="Islas Bermudas">Islas Bermudas</option>
+<option value="Islas Caimán">Islas Caimán</option>
+<option value="Islas Cocos (Keeling)">Islas Cocos (Keeling)</option>
+<option value="Islas Cook">Islas Cook</option>
+<option value="Islas Falkland (Malvinas)">Islas Falkland (Malvinas)</option>
+<option value="Islas Feroe">Islas Feroe</option>
+<option value="Islas Georgias del Sur y Sándwich del Sur">Islas Georgias del Sur y Sándwich del Sur</option>
+<option value="Islas Heard y McDonald">Islas Heard y McDonald</option>
+<option value="Islas Maldivas">Islas Maldivas</option>
+<option value="Islas Marianas del Norte">Islas Marianas del Norte</option>
+<option value="Islas Marshall">Islas Marshall</option>
+<option value="Islas Salomón">Islas Salomón</option>
+<option value="Islas Turcas y Caicos">Islas Turcas y Caicos</option>
+<option value="Islas Ultramarinas Menores de Estados Unidos">Islas Ultramarinas Menores de Estados Unidos</option>
+<option value="Islas Vírgenes, Británicas">Islas Vírgenes, Británicas</option>
+<option value="Islas Vírgenes, de EEUU">Islas Vírgenes, de EEUU</option>
+<option value="Islas Äland">Islas Äland</option>
+<option value="Israel">Israel</option>
+<option value="Italia">Italia</option>
+<option value="Jamaica">Jamaica</option>
+<option value="Japón">Japón</option>
+<option value="Jersey">Jersey</option>
+<option value="Jordania">Jordania</option>
+<option value="Kazajistán">Kazajistán</option>
+<option value="Kenia">Kenia</option>
+<option value="Kirguistán">Kirguistán</option>
+<option value="Kiribati">Kiribati</option>
+<option value="Kuwait">Kuwait</option>
+<option value="Lesoto">Lesoto</option>
+<option value="Letonia">Letonia</option>
+<option value="Liberia">Liberia</option>
+<option value="Libia">Libia</option>
+<option value="Liechtenstein">Liechtenstein</option>
+<option value="Lituania">Lituania</option>
+<option value="Luxemburgo">Luxemburgo</option>
+<option value="Líbano">Líbano</option>
+<option value="Macao">Macao</option>
+<option value="Macedonia del Norte">Macedonia del Norte</option>
+<option value="Madagascar">Madagascar</option>
+<option value="Malasia">Malasia</option>
+<option value="Malaui">Malaui</option>
+<option value="Malta">Malta</option>
+<option value="Malí">Malí</option>
+<option value="Marruecos">Marruecos</option>
+<option value="Martinica">Martinica</option>
+<option value="Mauricio">Mauricio</option>
+<option value="Mauritania">Mauritania</option>
+<option value="Mayotte">Mayotte</option>
+<option value="Micronesia, Estados Federados de">Micronesia, Estados Federados de</option>
+<option value="Moldavia">Moldavia</option>
+<option value="Mongolia">Mongolia</option>
+<option value="Montenegro">Montenegro</option>
+<option value="Montserrat">Montserrat</option>
+<option value="Mozambique">Mozambique</option>
+<option value="Mónaco">Mónaco</option>
+<option value="Namibia">Namibia</option>
+<option value="Nauru">Nauru</option>
+<option value="Nepal">Nepal</option>
+<option value="Nicaragua">Nicaragua</option>
+<option value="Niger">Niger</option>
+<option value="Nigeria">Nigeria</option>
+<option value="Niue">Niue</option>
+<option value="Noruega">Noruega</option>
+<option value="Nueva Caledonia">Nueva Caledonia</option>
+<option value="Nueva Zelanda">Nueva Zelanda</option>
+<option value="Omán">Omán</option>
+<option value="Pakistán">Pakistán</option>
+<option value="Palaos">Palaos</option>
+<option value="Palestina, Estado de">Palestina, Estado de</option>
+<option value="Panamá">Panamá</option>
+<option value="Papúa Nueva Guinea">Papúa Nueva Guinea</option>
+<option value="Paraguay">Paraguay</option>
+<option value="Países Bajos">Países Bajos</option>
+<option value="Pitcairn">Pitcairn</option>
+<option value="Polinesia Francesa">Polinesia Francesa</option>
+<option value="Polonia">Polonia</option>
+<option value="Portugal">Portugal</option>
+<option value="Puerto Rico">Puerto Rico</option>
+<option value="Reino Unido">Reino Unido</option>
+<option value="República Centroafricana">República Centroafricana</option>
+<option value="República Democrática Popular de Lao">República Democrática Popular de Lao</option>
+<option value="República Dominicana">República Dominicana</option>
+<option value="República árabe de Siria">República árabe de Siria</option>
+<option value="Reunión">Reunión</option>
+<option value="Ruanda">Ruanda</option>
+<option value="Rumanía">Rumanía</option>
+<option value="Sahara Occidental">Sahara Occidental</option>
+<option value="Samoa">Samoa</option>
+<option value="Samoa Estadounidense">Samoa Estadounidense</option>
+<option value="San Bartolomé">San Bartolomé</option>
+<option value="San Cristóbal y Nieves">San Cristóbal y Nieves</option>
+<option value="San Marino">San Marino</option>
+<option value="San Martín (zona francesa)">San Martín (zona francesa)</option>
+<option value="San Pedro y Miquelon">San Pedro y Miquelon</option>
+<option value="San Vicente y las Granadinas">San Vicente y las Granadinas</option>
+<option value="Santa Elena, Ascensión y Tristán de Acuña">Santa Elena, Ascensión y Tristán de Acuña</option>
+<option value="Santa Lucía">Santa Lucía</option>
+<option value="Santa Sede (Ciudad Estado del Vaticano)">Santa Sede (Ciudad Estado del Vaticano)</option>
+<option value="Santo Tomé y Príncipe">Santo Tomé y Príncipe</option>
+<option value="Senegal">Senegal</option>
+<option value="Serbia">Serbia</option>
+<option value="Seychelles">Seychelles</option>
+<option value="Sierra Leona">Sierra Leona</option>
+<option value="Singapur">Singapur</option>
+<option value="Somalia">Somalia</option>
+<option value="Sri Lanka">Sri Lanka</option>
+<option value="Sudáfrica">Sudáfrica</option>
+<option value="Sudán">Sudán</option>
+<option value="Sudán del Sur">Sudán del Sur</option>
+<option value="Suecia">Suecia</option>
+<option value="Suiza">Suiza</option>
+<option value="Surinám">Surinám</option>
+<option value="Svalbard y Jan Mayen">Svalbard y Jan Mayen</option>
+<option value="Tailandia">Tailandia</option>
+<option value="Taiwán">Taiwán</option>
+<option value="Tanzania">Tanzania</option>
+<option value="Tayikistán">Tayikistán</option>
+<option value="Territorio Británico del Océano Índico">Territorio Británico del Océano Índico</option>
+<option value="Territorios Franceses del Sur">Territorios Franceses del Sur</option>
+<option value="Timor Oriental">Timor Oriental</option>
+<option value="Togo">Togo</option>
+<option value="Tokelau">Tokelau</option>
+<option value="Tonga">Tonga</option>
+<option value="Trinidad y Tobago">Trinidad y Tobago</option>
+<option value="Tunez">Tunez</option>
+<option value="Turkmenistán">Turkmenistán</option>
+<option value="Turquía">Turquía</option>
+<option value="Tuvalu">Tuvalu</option>
+<option value="Ucrania">Ucrania</option>
+<option value="Uganda">Uganda</option>
+<option value="Uruguay">Uruguay</option>
+<option value="Uzbekistán">Uzbekistán</option>
+<option value="Vanuatu">Vanuatu</option>
+<option value="Venezuela">Venezuela</option>
+<option value="Vietnam">Vietnam</option>
+<option value="Wallis y Futuna">Wallis y Futuna</option>
+<option value="Yemen">Yemen</option>
+<option value="Yibuti">Yibuti</option>
+<option value="Zambia">Zambia</option>
+<option value="Zimbabue">Zimbabue</option></optgroup></select>
+</div>    </div>
+  </div>
+
+</div>
+
+      <div>
+          <button type="submit" class="btn-primary btn-sm w-full">
+    
+    
+          Continuar
+
+</button>      </div>
+</form>

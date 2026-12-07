@@ -1,0 +1,116 @@
+{
+  "source": "https://jobs.lever.co/jobandtalent/efcbc9ea-674e-4940-8c28-404d38fa5910/apply",
+  "platform": "lever",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "resume",
+      "id": "resume-upload-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume/CV ✱ATTACH RESUME/CVCouldn't auto-read resume.Analyzing resume...Success!"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "name",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Full name✱"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Email✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Phone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "location",
+      "id": "location-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current location No location found. Try entering a different locationLoading"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "org",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[LinkedIn]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "LinkedIn URL✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[GitHub]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "GitHub URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Other Profile Link(s)]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other Profile Link(s) URL"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "consent[marketing]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Yes, Job&Talent can contact me about future job opportunities for up to 2 yearsPrivacy policy"
+    }
+  ]
+}

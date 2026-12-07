@@ -1,0 +1,270 @@
+{
+  "source": "https://job-boards.greenhouse.io/reddit/jobs/8153017",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "preferred_name",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Preferred First Name Preferred First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone* Phone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "candidate-location",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Location (City)* Location (City)*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_68776711",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn Profile LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_68776712",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "How did you hear about this job?* How did you hear about this job?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_68776713",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Please provide the name of your current (or most recent) company* Please provide the name of your current (or most recent) company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_68776714",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "The person in this role is required to live within 50 miles (80 km) commuting distance of the office where the role is listed. Are you currently based within 50 miles of the job location, or able to relocate there before your start date?* The person in this role is required to live within 50 miles (80 km) commuting distance of the office where the role is listed. Are you currently based within 50 miles of the job location, or able to relocate there before your start date?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_68776715",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "If not, tell us a bit more about your location or relocation plans If not, tell us a bit more about your location or relocation plans"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_68776716",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you currently authorized to work in this country?* Are you currently authorized to work in this country?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_68776717",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Do you now, or will you in the future, require immigration sponsorship to work at Reddit?* Do you now, or will you in the future, require immigration sponsorship to work at Reddit?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_68776718",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "By selecting \"I agree,\" I understand that the information I have provided as part of this job application will be processed in accordance with Reddit's Candidate Privacy Policy. * By selecting \"I agree,\" I understand that the information I have provided as part of this job application will be processed in accordance with Reddit's Candidate Privacy Policy. *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    }
+  ]
+}

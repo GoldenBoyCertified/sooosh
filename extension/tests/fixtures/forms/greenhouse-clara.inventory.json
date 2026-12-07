@@ -1,0 +1,248 @@
+{
+  "source": "https://job-boards.greenhouse.io/clara/jobs/5265722007",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone* Phone"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_13134825007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "LinkedIn Profile* LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_13134826007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Github profile* Github profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_13134827007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Website Website"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_13134828007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Location* Location"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_13134829007",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "English Level* English Level*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_13134830007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Why do you want to join Clara, and why are you the right fit for this specific role?* Why do you want to join Clara, and why are you the right fit for this specific role?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_13134831007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Tell us about something concrete you have built or worked on with AI. Share a link if available:* Tell us about something concrete you have built or worked on with AI. Share a link if available:"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_13134832007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Clarity wins. Can you explain your biggest career win in one sentence?* Clarity wins. Can you explain your biggest career win in one sentence?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_13134833007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Change is constant. What’s the last skill, habit, or mindset you upgraded to stay ahead? * Change is constant. What’s the last skill, habit, or mindset you upgraded to stay ahead?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_13134834007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Absolute ownership is how the best teams run: master your role, then elevate others. Tell us about how you've given it all to win.* Absolute ownership is how the best teams run: master your role, then elevate others. Tell us about how you've given it all to win."
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_13134835007",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Please share your monthly salary expectation* Please share your monthly salary expectation"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_13134836007",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Currency* Currency*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    }
+  ]
+}

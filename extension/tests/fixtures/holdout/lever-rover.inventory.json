@@ -1,0 +1,290 @@
+{
+  "source": "https://jobs.lever.co/rover/5a2884b1-7a3d-48d5-9b17-3f45bce4229c/apply",
+  "platform": "lever",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "resume",
+      "id": "resume-upload-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume/CV ✱ATTACH RESUME/CVCouldn't auto-read resume.Analyzing resume...Success!"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "name",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Full name✱"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Email✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone ✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "location",
+      "id": "location-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current location No location found. Try entering a different locationLoading"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "org",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[LinkedIn]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Twitter]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Twitter URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[GitHub]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "GitHub URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Portfolio]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Portfolio URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Other]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other website"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field0]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field1]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field2]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Yes"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field2]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "No"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field4]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field5]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field6]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "YES"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[fb5c103c-4111-4530-94b9-07965c4a027e][field6]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "NO"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "cards[a1052ee5-f575-471e-a4c8-91a5c82bab7f][field0]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Yes"
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "eeo[gender]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "GenderSelect ...MaleFemaleDecline to self-identify",
+      "options": [
+        "Select ...",
+        "Male",
+        "Female",
+        "Decline to self-identify"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "eeo[race]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "RaceSelect ...Hispanic or LatinoWhite (Not Hispanic or Latino)Black or African American (Not Hispanic or Latino)Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)Asian (Not Hispanic or Latino)American Indian or Alaska Native (Not Hispanic or Latino)Two or More Races (Not Hispanic or Latino)Decline to self-identifyHispanic or LatinoA person of Cuban, Mexican, Puerto Rican, South or Central American, or other Spanish culture or origin regardless of race.White (Not Hispanic or Latino)A person having origins in any of the original peoples of Europe, the Middle East, or North Africa.Black or African American (Not Hispanic or Latino)A person having origins in any of the black racial groups of Africa.Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)A person having origins in any of the peoples of Hawaii, Guam, Samoa, or other Pacific Islands.Asian (Not Hispanic or Latino)A person having origins in any of the original peoples of the Far East, Southeast Asia, or the Indian Subcontinent, including, for example, Cambodia, China, India, Japan, Korea, Malaysia, Pakistan, the Philippine Islands, Thailand, and Vietnam.American Indian or Alaska Native (Not Hispanic or Latino)A person having origins in any of the original peoples of North and South America (including Central America), and who maintain tribal affiliation or community attachment.Two or More Races (Not Hispanic or Latino)All persons who identify with more than one of the above five races.",
+      "options": [
+        "Select ...",
+        "Hispanic or Latino",
+        "White (Not Hispanic or Latino)",
+        "Black or African American (Not Hispanic or Latino)",
+        "Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)",
+        "Asian (Not Hispanic or Latino)"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "eeo[veteran]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Veteran statusSelect ...I am a veteranI am not a veteranDecline to self-identify",
+      "options": [
+        "Select ...",
+        "I am a veteran",
+        "I am not a veteran",
+        "Decline to self-identify"
+      ]
+    }
+  ]
+}

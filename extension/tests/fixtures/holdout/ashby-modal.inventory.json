@@ -1,0 +1,72 @@
+{
+  "source": "https://jobs.ashbyhq.com/modal/9b33ebe7-e829-4f03-97ba-5c94dbd7daf6/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "033382d6-c333-4bfc-8ab9-1902af302b52",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

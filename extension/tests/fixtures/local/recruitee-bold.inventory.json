@@ -1,0 +1,105 @@
+{
+  "source": "https://jobs.bold.co/o/product-manager-ai-bold-assistant/c/new",
+  "platform": "recruitee",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "candidate.name",
+      "id": "input-candidate.name-radix-:R197l9r6l:",
+      "autocomplete": "name",
+      "placeholder": "Nombre completo",
+      "required": true,
+      "label": "Nombre completo *"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "candidate.email",
+      "id": "input-candidate.email-radix-:R1h7l9r6l:",
+      "autocomplete": "email",
+      "placeholder": "Tu correo electrónico",
+      "required": true,
+      "label": "Dirección de correo electrónico *"
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "role": "combobox",
+      "name": "",
+      "id": "country-select-input-candidate.phone-radix-:R1p7l9r6l:",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Seleccione el prefijo del país: Colombia"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "candidate.phone",
+      "id": "input-candidate.phone-radix-:R1p7l9r6l:",
+      "autocomplete": "tel",
+      "placeholder": "Tu número de teléfono",
+      "required": true,
+      "label": "Número de teléfono *"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "candidate.textingConsent",
+      "id": "candidateTextingConsent",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Doy mi consentimiento para que se pongan en contacto conmigo a través de mensajes de texto para este y cualquier otro puesto dentro de Bold."
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "candidate.cv",
+      "id": "input-candidate.cv-radix-:R1nl9r6l:",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "CV *"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "role": "",
+      "name": "candidate.openQuestionAnswers.7679144.content",
+      "id": "input-candidate.openQuestionAnswers.7679144.content-radix-:Raqnl9r6l:",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "¿Cuál es tu expectativa salarial para esta posición?"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "candidate.agreements.0.consent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Autorización de Tratamiento de Datos Personales Al realizar la postulación y brindar tus datos personales, en cumplimiento a la normatividad vigente de protección de datos personales, autorizas de forma inequívoca y voluntaria el tratamiento de tus datos personales, de acuerdo con las finalidades contenidas en la Política de Tratamiento de Datos Personales de las Compañías Bold, disponibles en su página web https://bold.co y https://boldcf.co . Como Titular de Datos Personales, te asisten los derechos previstos en la Ley 1581 de 2012 y demás normas que la complementan o modifican, en especial, los derechos a conocer, actualizar, rectificar o solicitar la supresión de tus datos, y revocar la autorización que ha otorgado para el uso de tus Datos Personales. Para el ejercicio de tus derechos como titular, las Compañías Bold ponen a tu disposición los siguientes canales: Para los casos de Bold.co y Bold Capital: Correo electrónico: soporte@bold.co , Chat Bold: https://bold.co / , Llamada Telefónica: 60(1) 508 5776Para los casos de Bold CF: Correo electrónico: soporte@boldcf.co , Chat Bold: https://boldcf.co , Llamada Telefónica: 60(1) 254 3084"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "candidate.agreements.1.consent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Uso de Inteligencia Artificial en el proceso de selección: En Bold usamos herramientas de inteligencia artificial como apoyo en la revisión inicial de hojas de vida, para identificar qué tan bien se ajusta tu perfil a los requisitos del cargo. Estas herramientas no toman decisiones por sí solas: un integrante de nuestro equipo de Talento revisa cada resultado antes de cualquier decisión sobre tu postulación. La información de tu hoja de vida se usará solo para fines del proceso de selección, conforme a nuestra Política de Tratamiento de Datos Personales, y no se usará para entrenar modelos de inteligencia artificial de terceros. Si tienes preguntas sobre este uso, o quieres que tu postulación sea revisada sin el apoyo de estas herramientas, puedes escribirnos por los canales indicados arriba.He leído y acepto que mi postulación sea analizada con el apoyo de herramientas de inteligencia artificial, en los términos aquí descritos."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "source": "https://apply.workable.com/platzi/j/472A5758D2/apply/",
+  "platform": "workable",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "firstname",
+      "id": "firstname",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*First name First name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "lastname",
+      "id": "lastname",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*Last name Last name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "email",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*Email Email"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "phone",
+      "id": "input_phone",
+      "autocomplete": "tel",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "input_files_input_gBBNHG1Xo8x5Q6h9",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "SVGs not supported by this browser. Choose file Resume Choose file"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "QA_12813036",
+      "id": "QA_12813036",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*Share your LinkedIn Profile Share your LinkedIn Profile"
+    },
+    {
+      "tag": "textarea",
+      "type": "text",
+      "role": "",
+      "name": "QA_12813081",
+      "id": "QA_12813081",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*Share your Platzi username with us Share your Platzi username with us"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "input_files_input_v6bpNC92RbS3LlMz",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "SVGs not supported by this browser. Choose file Please go to https://platzi.com/evaluation/test-ingles/ and take the English test. Once you have completed it, upload the document that certifies your current English level Choose file"
+    },
+    {
+      "tag": "textarea",
+      "type": "text",
+      "role": "",
+      "name": "QA_12813038",
+      "id": "QA_12813038",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*6+ years of successful B2B or enterprise software sales experience, with at least 3 years directly selling to public sector clients. 6+ years of successful B2B or enterprise software sales experience, with at least 3 years directly selling to public sector clients."
+    },
+    {
+      "tag": "textarea",
+      "type": "text",
+      "role": "",
+      "name": "QA_12813039",
+      "id": "QA_12813039",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*Expertise in public sector compliance, government funding mechanisms, and complex, long-cycle procurement processes. Expertise in public sector compliance, government funding mechanisms, and complex, long-cycle procurement processes."
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "QA_12813040",
+      "id": "C7HcZuuV25SBU2kx",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "YES"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "QA_12813040",
+      "id": "EXhwIKktErj6NWCT",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "NO"
+    },
+    {
+      "tag": "textarea",
+      "type": "text",
+      "role": "",
+      "name": "QA_12813041",
+      "id": "QA_12813041",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "*Salary expectations — base salary + OTE, specified separately (MXN or COP gross monthly) Salary expectations — base salary + OTE, specified separately (MXN or COP gross monthly)"
+    }
+  ]
+}

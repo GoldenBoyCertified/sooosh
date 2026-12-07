@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Sooosh spike «Conectar» (Fase 0)",
+  "version": "0.0.1",
+  "description": "Experimento descartable de la Fase 0: mide cómo llega el perfil de la app a la extensión. Usa solo datos de prueba.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "https://sooosh.vercel.app/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://job-boards.greenhouse.io/*"],
+      "js": ["fill.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

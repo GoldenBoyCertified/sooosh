@@ -1,0 +1,204 @@
+{
+  "source": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Legal Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "09a328e0-8d57-4f88-86ab-688de1657b17",
+      "id": "09a328e0-8d57-4f88-86ab-688de1657b17",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Preferred Name (if applicable)"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "20f8883c-d278-427c-9465-dc614f612e1f",
+      "id": "20f8883c-d278-427c-9465-dc614f612e1f",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": true,
+      "label": "Phone Number"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Pick date...",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "bed95633-1b6e-4cd0-9eaf-c5a9f75ac35d",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "bda78810-f000-4f1c-99c5-f783e161f2f7",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "d33e2a8f-3742-4e5e-b91c-b7607d3cdf63",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "f189fed2-624b-41a1-a76f-0c67a2611d1a",
+      "id": "f189fed2-624b-41a1-a76f-0c67a2611d1a",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Additional Information"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "I acknowledge that I have opened, read, and understood the Arbitration Agreement. I understand that by submitting my application, I am agreeing to be bound by the terms of the Arbitration Agreement.",
+      "id": "db5f64df-8b5d-48d3-88c9-fb706e128169_a90e16d2-baaf-4c31-b3e5-70b53f261040-labeled-checkbox-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I acknowledge that I have opened, read, and understood the Arbitration Agreement. I understand that by submitting my application, I am agreeing to be bound by the terms of the Arbitration Agreement."
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "I confirm I have read the above.",
+      "id": "db5f64df-8b5d-48d3-88c9-fb706e128169_7fe82de7-a1d7-4d8a-95a5-e5cc9adc84ea-labeled-checkbox-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I confirm I have read the above."
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "5d64748c-1d3f-42d2-a123-48d50010c2c4_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+      "id": "5d64748c-1d3f-42d2-a123-48d50010c2c4_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I identify as one or more of the classifications of protected veteran listed above"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "5d64748c-1d3f-42d2-a123-48d50010c2c4_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+      "id": "5d64748c-1d3f-42d2-a123-48d50010c2c4_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I am not a protected veteran"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "5d64748c-1d3f-42d2-a123-48d50010c2c4_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+      "id": "5d64748c-1d3f-42d2-a123-48d50010c2c4_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I decline to self-identify"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

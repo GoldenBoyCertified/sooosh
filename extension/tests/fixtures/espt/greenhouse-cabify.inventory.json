@@ -1,0 +1,270 @@
+{
+  "source": "https://job-boards.greenhouse.io/cabify/jobs/8895021002",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Nombre* Nombre"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Apellidos* Apellidos"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Correo electrónico* Correo electrónico"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "País País"
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Teléfono Teléfono"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Adjuntar"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_38849416002",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "LinkedIn Profile* LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_38849418002",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Sabemos que la remuneración es un factor importante para todos. ¿Cuál es tu rango de renta líquida mensual esperada (sin variable), en CLP?* Sabemos que la remuneración es un factor importante para todos. ¿Cuál es tu rango de renta líquida mensual esperada (sin variable), en CLP?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849419002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "¿Cuál es tu disponibilidad para incorporarte en caso de avanzar en el proceso?* ¿Cuál es tu disponibilidad para incorporarte en caso de avanzar en el proceso?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849420002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "¿Cuál es tu nivel de inglés?* ¿Cuál es tu nivel de inglés?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849421002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Indícanos tu estatus legal/permiso de trabajo actual.* Indícanos tu estatus legal/permiso de trabajo actual.*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849423002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "¿Has colaborado antes con Cabify, eres titular de licencias VTC, accionista o propietario de flotas de vehículos VTC, o tienes previsto mantener otras actividades externas (empleo, asesoría, docencia, emprendimiento) si te unes al equipo? * ¿Has colaborado antes con Cabify, eres titular de licencias VTC, accionista o propietario de flotas de vehículos VTC, o tienes previsto mantener otras actividades externas (empleo, asesoría, docencia, emprendimiento) si te unes al equipo? *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849424002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "¿Eres actualmente (o has sido en los últimos 5 años) funcionario/a público/a en cargos de decisión, o tienes un vínculo directo con alguien que sea Persona Políticamente Expuesta (PEP)? (Nota: No incluye perfiles de salud, educación o seguridad). * ¿Eres actualmente (o has sido en los últimos 5 años) funcionario/a público/a en cargos de decisión, o tienes un vínculo directo con alguien que sea Persona Políticamente Expuesta (PEP)? (Nota: No incluye perfiles de salud, educación o seguridad). *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849425002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "¿Tienes alguna relación (familiar, sentimental o de amistad) con empleados de Cabify, de la competencia, o con personas que sean titulares de licencias VTC o propietarias de flotas de vehículos VTC? (Incluye si has sido recomendado por alguien interno). * ¿Tienes alguna relación (familiar, sentimental o de amistad) con empleados de Cabify, de la competencia, o con personas que sean titulares de licencias VTC o propietarias de flotas de vehículos VTC? (Incluye si has sido recomendado por alguien interno). *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_38849426002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "¿Eres accionista, directivo o desarrollas tecnología/software para empresas que sean competidoras, proveedoras o socios de negocio o clientes B2B de Cabify en cualquiera de nuestros mercados? * ¿Eres accionista, directivo o desarrollas tecnología/software para empresas que sean competidoras, proveedoras o socios de negocio o clientes B2B de Cabify en cualquiera de nuestros mercados? *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "question_38849427002[]",
+      "id": "question_38849427002[]_256415739002",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Acknowledge/Confirm"
+    }
+  ]
+}

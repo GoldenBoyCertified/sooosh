@@ -1,0 +1,21 @@
+{
+  "_comentario": "CONJUNTO LOCAL EN ESPAÑOL (7-dic-2026): formulario real de Luk (Buk), guardado por Juan desde su sesión y limpiado. Anotado leyendo solo las etiquetas que extrae el extractor, ANTES de ejecutar el detector. «Código de país» (selector de prefijos telefónicos, +54, +57…) queda como «otro»: llenarlo bien exige derivar el prefijo del teléfono, un tipo de dato que el detector aún no tiene. En la página original, Nombre, Apellido y Correo venían ya rellenados y el Correo estaba desactivado; eso no se ve en el HTML limpio (el detector decide el tipo, no si llenar).",
+  "luk-buk": [
+    ["=", "Nombre", "first_name"],
+    ["=", "Apellido", "last_name"],
+    ["=", "Correo electrónico", "email"],
+    ["=", "Teléfono", "phone"],
+    ["=", "LinkedIn URL", "linkedin"],
+    ["=", "País de Residencia", "country"]
+  ],
+  "recruitee-bold": [
+    ["=", "Nombre completo", "full_name"],
+    ["=", "Dirección de correo electrónico", "email"],
+    ["=", "Número de teléfono", "phone"],
+    ["^", "Doy mi consentimiento para que se pongan en contacto conmigo", "consent"],
+    ["=", "CV", "resume_file"],
+    ["^", "¿Cuál es tu expectativa salarial", "salary"],
+    ["^", "Autorización de Tratamiento de Datos Personales", "consent"],
+    ["^", "Uso de Inteligencia Artificial en el proceso de selección", "consent"]
+  ]
+}

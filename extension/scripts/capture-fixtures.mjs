@@ -1,0 +1,149 @@
+// Captura formularios de postulación PÚBLICOS como fixtures para las pruebas de la extensión (Fase 0 de docs/PLAN-EXTENSION-FORMULARIOS.md).
+// Usa el WebKit de Playwright (permitido siempre), sin ventana. NO envía nada: solo abre la página, espera el formulario y guarda su HTML.
+// Guarda únicamente el <form> limpio (sin scripts, estilos, svg, iframes ni campos ocultos con tokens): sin descripción del puesto y sin datos de personas.
+// Uso: node extension/scripts/capture-fixtures.mjs [plataforma]
+import { mkdir, writeFile } from "node:fs/promises"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import { webkit } from "playwright"
+
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "tests", "fixtures", "forms")
+
+/** Formularios públicos de empresas distintas (listados de las API públicas de cada plataforma, 5-dic-2026). */
+const TARGETS = [
+  { platform: "greenhouse", slug: "clara", url: "https://job-boards.greenhouse.io/clara/jobs/5265722007" },
+  { platform: "greenhouse", slug: "discord", url: "https://job-boards.greenhouse.io/discord/jobs/8945798002" },
+  { platform: "greenhouse", slug: "reddit", url: "https://job-boards.greenhouse.io/reddit/jobs/8153017" },
+  { platform: "greenhouse", slug: "figma", url: "https://job-boards.greenhouse.io/figma/jobs/5426468004" },
+  { platform: "greenhouse", slug: "gitlab", url: "https://job-boards.greenhouse.io/gitlab/jobs/8771512002" },
+  { platform: "greenhouse", slug: "airtable", url: "https://job-boards.greenhouse.io/airtable/jobs/7909563002" },
+  { platform: "lever", slug: "spotify", url: "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f/apply" },
+  { platform: "lever", slug: "palantir", url: "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply" },
+  { platform: "lever", slug: "wealthfront", url: "https://jobs.lever.co/wealthfront/26d453d0-f9df-4396-a655-70f6dbceb328/apply" },
+  { platform: "lever", slug: "cred", url: "https://jobs.lever.co/cred/af4cc539-ea8b-4405-8067-2d7d729c9759/apply" },
+  { platform: "ashby", slug: "ramp", url: "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application" },
+  { platform: "ashby", slug: "linear", url: "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application" },
+  { platform: "ashby", slug: "notion", url: "https://jobs.ashbyhq.com/notion/939da8ac-3f55-4e23-8b13-ed4867a8f4e0/application" },
+]
+
+/**
+ * CONJUNTO APARTE (validación, 5-dic-2026): empresas que NO se usaron para construir el diccionario del detector. Se anota su verdad de referencia
+ * ANTES de ejecutar el detector sobre ellas y no se ajusta el detector mirándolas; así la medición dice cómo funciona con formularios nuevos.
+ * Uso: node extension/scripts/capture-fixtures.mjs holdout [plataforma]
+ */
+const HOLDOUT = [
+  { platform: "greenhouse", slug: "vercel", url: "https://job-boards.greenhouse.io/vercel/jobs/6231864004" },
+  { platform: "greenhouse", slug: "mercury", url: "https://job-boards.greenhouse.io/mercury/jobs/6235209004" },
+  { platform: "greenhouse", slug: "anthropic", url: "https://job-boards.greenhouse.io/anthropic/jobs/5456619008" },
+  { platform: "greenhouse", slug: "twitch", url: "https://job-boards.greenhouse.io/twitch/jobs/8872835002" },
+  { platform: "greenhouse", slug: "scaleai", url: "https://job-boards.greenhouse.io/scaleai/jobs/4753839005" },
+  { platform: "lever", slug: "rover", url: "https://jobs.lever.co/rover/5a2884b1-7a3d-48d5-9b17-3f45bce4229c/apply" },
+  { platform: "lever", slug: "zoox", url: "https://jobs.lever.co/zoox/0168ad29-2fd8-4c91-865c-b9fff8aa30c1/apply" },
+  { platform: "lever", slug: "paytm", url: "https://jobs.lever.co/paytm/14994843-374e-4d23-83ef-109c2f52f532/apply" },
+  { platform: "ashby", slug: "openai", url: "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application" },
+  { platform: "ashby", slug: "vanta", url: "https://jobs.ashbyhq.com/vanta/7e8b02ec-cf23-41de-87c7-3910459f34a2/application" },
+  { platform: "ashby", slug: "supabase", url: "https://jobs.ashbyhq.com/supabase/a0b46de3-5617-41cc-8623-2be9b6fd6b49/application" },
+  { platform: "ashby", slug: "modal", url: "https://jobs.ashbyhq.com/modal/9b33ebe7-e829-4f03-97ba-5c94dbd7daf6/application" },
+]
+/**
+ * CONJUNTO EN ESPAÑOL Y PORTUGUÉS (5-dic-2026): empresas latinoamericanas o de habla hispana/portuguesa. Greenhouse, Lever y Ashby NO traducen su formulario
+ * según el idioma del navegador (medido con es-CO y pt-BR: las etiquetas estándar siguen en inglés); aquí el español y el portugués aparecen en las
+ * preguntas propias de cada empresa y en plataformas que sí traducen (Workable).
+ * Uso: node extension/scripts/capture-fixtures.mjs espt [plataforma]
+ */
+const ESPT = [
+  { platform: "greenhouse", slug: "vtex", url: "https://job-boards.greenhouse.io/vtex/jobs/6218060004" },
+  { platform: "greenhouse", slug: "quintoandar", url: "https://job-boards.greenhouse.io/quintoandar/jobs/4433716009" },
+  { platform: "greenhouse", slug: "cabify", url: "https://job-boards.greenhouse.io/cabify/jobs/8895021002" },
+  { platform: "lever", slug: "kavak", url: "https://jobs.lever.co/kavak/a4af7894-e522-479a-a800-c32ff6f2f84c/apply" },
+  { platform: "lever", slug: "jobandtalent", url: "https://jobs.lever.co/jobandtalent/efcbc9ea-674e-4940-8c28-404d38fa5910/apply" },
+  { platform: "ashby", slug: "nubank", url: "https://jobs.ashbyhq.com/nubank/866b7614-3bd7-49d6-8127-8df4036b6757/application" },
+  { platform: "workable", slug: "platzi", url: "https://apply.workable.com/platzi/j/472A5758D2/apply/" },
+]
+/**
+ * CONJUNTO LOCAL EN ESPAÑOL (7-dic-2026): páginas públicas que Juan pidió probar. Va en `fixtures/local/`, junto al de Luk (que guardó él desde su sesión).
+ * Uso: node extension/scripts/capture-fixtures.mjs local
+ */
+const LOCAL = [{ platform: "recruitee", slug: "bold", url: "https://jobs.bold.co/o/product-manager-ai-bold-assistant/c/new" }]
+const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL }
+const setName = SETS[process.argv[2]] ? process.argv[2] : "forms"
+const only = setName === "forms" ? process.argv[2] : process.argv[3]
+const OUT_DIR = setName === "forms" ? OUT : path.join(OUT, "..", setName)
+const LIST = setName === "forms" ? TARGETS : SETS[setName]
+
+/** Corre dentro de la página: elige el formulario con más campos, lo limpia y devuelve su HTML y el inventario de campos. */
+function inPage() {
+  const FIELD = "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=image]), textarea, select, [role=combobox]"
+  const forms = Array.from(document.querySelectorAll("form"))
+  let scope = forms.sort((a, b) => b.querySelectorAll(FIELD).length - a.querySelectorAll(FIELD).length)[0]
+  if (!scope || scope.querySelectorAll(FIELD).length < 3) {
+    // Sin <form> (p. ej. Ashby arma el formulario con div): el ancestro común más bajo de todos los campos.
+    const all = Array.from(document.querySelectorAll(FIELD)).filter((el) => !el.closest("header, nav, footer"))
+    if (all.length < 3) return null
+    let node = all[0].parentElement
+    while (node && !all.every((el) => node.contains(el))) node = node.parentElement
+    scope = node
+  }
+  if (!scope) return null
+
+  const clean = (s) => (s || "").replace(/\s+/g, " ").trim()
+  const labelOf = (el) => {
+    const out = []
+    if (el.labels) for (const l of el.labels) out.push(l.textContent)
+    const by = el.getAttribute("aria-labelledby")
+    if (by) for (const id of by.split(/\s+/)) out.push(document.getElementById(id)?.textContent)
+    out.push(el.getAttribute("aria-label"))
+    if (!clean(out.join(""))) {
+      const wrap = el.closest("label, fieldset, [class*=field], [class*=question], [data-qa], div")
+      const l = wrap?.querySelector("label, legend, [class*=label]")
+      if (l) out.push(l.textContent)
+    }
+    return clean(out.filter(Boolean).join(" "))
+  }
+  const fields = Array.from(scope.querySelectorAll(FIELD)).map((el) => ({
+    tag: el.tagName.toLowerCase(),
+    type: el.getAttribute("type") || "",
+    role: el.getAttribute("role") || "",
+    name: el.getAttribute("name") || "",
+    id: el.id || "",
+    autocomplete: el.getAttribute("autocomplete") || "",
+    placeholder: el.getAttribute("placeholder") || "",
+    required: el.required || el.getAttribute("aria-required") === "true",
+    label: labelOf(el),
+    options: el.tagName === "SELECT" ? Array.from(el.options).slice(0, 6).map((o) => clean(o.textContent)) : undefined,
+  }))
+
+  const copy = scope.cloneNode(true)
+  copy.querySelectorAll("script, style, svg, noscript, iframe, link, input[type=hidden]").forEach((n) => n.remove())
+  copy.querySelectorAll("*").forEach((n) => {
+    for (const a of Array.from(n.attributes)) if (/^on/i.test(a.name)) n.removeAttribute(a.name)
+    if (n.tagName === "INPUT" || n.tagName === "TEXTAREA") n.removeAttribute("value")
+  })
+  return { html: copy.outerHTML, fields, title: clean(document.title).slice(0, 120) }
+}
+
+await mkdir(OUT_DIR, { recursive: true })
+const browser = await webkit.launch({ headless: true })
+const summary = []
+for (const t of LIST) {
+  if (only && t.platform !== only) continue
+  const name = `${t.platform}-${t.slug}`
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  try {
+    await page.goto(t.url, { waitUntil: "domcontentloaded", timeout: 30_000 })
+    await page.waitForFunction(() => document.querySelectorAll("input:not([type=hidden]), textarea, select").length >= 4, null, { timeout: 25_000 })
+    await page.waitForTimeout(1500)
+    const r = await page.evaluate(inPage)
+    if (!r) throw new Error("sin formulario con 3 campos o más")
+    await writeFile(path.join(OUT_DIR, `${name}.html`), `<!-- fixture: ${t.url} · capturado 2026-12-05 · solo el <form>, sin datos de personas -->\n${r.html}\n`)
+    await writeFile(path.join(OUT_DIR, `${name}.inventory.json`), JSON.stringify({ source: t.url, platform: t.platform, fields: r.fields }, null, 2) + "\n")
+    summary.push(`${name}: ${r.fields.length} campos`)
+  } catch (e) {
+    summary.push(`${name}: FALLÓ (${String(e.message).split("\n")[0].slice(0, 90)})`)
+  } finally {
+    await page.close()
+  }
+  await new Promise((r) => setTimeout(r, 1500))
+}
+await browser.close()
+console.log(summary.join("\n"))

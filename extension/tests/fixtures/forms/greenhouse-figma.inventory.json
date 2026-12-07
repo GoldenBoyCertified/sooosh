@@ -1,0 +1,270 @@
+{
+  "source": "https://job-boards.greenhouse.io/figma/jobs/5426468004",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone* Phone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "candidate-location",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Location (City)* Location (City)*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_12497118004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn Profile LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_12497119004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other Website Other Website"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_12497120004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Why do you want to join Figma?* Why do you want to join Figma?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_12497121004",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Pronouns Pronouns"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "question_12497122004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Additional Information Additional Information"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_12497123004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "From where do you intend to work? * From where do you intend to work?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_12497124004",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Preferred First Name Preferred First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_12497125004",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you authorized to work in the country for which you applied? * Are you authorized to work in the country for which you applied? *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_12497126004",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Have you ever worked for Figma before, as an employee or a contractor/consultant? * Have you ever worked for Figma before, as an employee or a contractor/consultant? *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "gender",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Gender Gender"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "hispanic_ethnicity",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Are you Hispanic/Latino? Are you Hispanic/Latino?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "veteran_status",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Veteran Status Veteran Status"
+    }
+  ]
+}

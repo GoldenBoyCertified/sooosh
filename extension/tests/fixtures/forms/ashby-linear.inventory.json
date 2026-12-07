@@ -1,0 +1,182 @@
+{
+  "source": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "1ed7df4b-e6d4-484e-92c3-4a5f5e07fd0c",
+      "id": "1ed7df4b-e6d4-484e-92c3-4a5f5e07fd0c",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Cover letter"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "1c843a13-4fe3-43df-afcf-37a69d88591b",
+      "id": "1c843a13-4fe3-43df-afcf-37a69d88591b",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Github"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "ca5c9d78-ec13-4bf2-86b8-bce6ff32e45e",
+      "id": "ca5c9d78-ec13-4bf2-86b8-bce6ff32e45e",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "LinkedIn"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "2165840e-d858-4ff0-ad26-bd48832fe3a7",
+      "id": "2165840e-d858-4ff0-ad26-bd48832fe3a7",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "X"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "9fd0020d-14f0-47f3-b076-f31e5eaa8295",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "b617d074-3a16-46ec-bb02-550e30cb0e50",
+      "id": "b617d074-3a16-46ec-bb02-550e30cb0e50",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What country are you based in?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "ce587bdf-31fa-4768-9e92-7741b7ad2317",
+      "id": "ce587bdf-31fa-4768-9e92-7741b7ad2317",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Notice Period"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "7d3da580-9e6d-494f-a63b-0a889e0a157a",
+      "id": "7d3da580-9e6d-494f-a63b-0a889e0a157a",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What would you want to work on? Tell us about the features you would want to implement in your first month."
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "e8a6b6ee-0550-4c69-85ab-05bd9b26c702",
+      "id": "e8a6b6ee-0550-4c69-85ab-05bd9b26c702",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Tell us of a time you had to put your PM hat on to solve a complex product problem."
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "c4b19ee4-d084-47fa-89df-ca00e63a7721",
+      "id": "c4b19ee4-d084-47fa-89df-ca00e63a7721",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What are you extremely good at? What could you teach the team?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "018585ea-12fd-472a-bdd6-9ef643dfabdd",
+      "id": "018585ea-12fd-472a-bdd6-9ef643dfabdd",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Has someone at Linear referred you for this role? If so, please include their name here:"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

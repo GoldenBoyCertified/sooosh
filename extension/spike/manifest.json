@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Sooosh spike (Fase 0)",
+  "version": "0.0.1",
+  "description": "Experimento descartable de la Fase 0: no llena nada de la persona, solo mide si el llenado y el panel funcionan.",
+  "content_scripts": [
+    {
+      "matches": ["https://job-boards.greenhouse.io/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -610,3 +610,50 @@ Juan vio «Leyendo tu experiencia 64 %» durante varios minutos con `Juan-Buitra
 - **Velocidad habitual del modelo en este Mac** (2429 llamadas del mismo log con ≥ 300 tokens de entrada y 2422 con ≥ 50 generados): entrada p10/p50/p90 = 69,6 / 95,6 / 137,6 tok/s; generación 7,6 / 9,7 / 19,2 tok/s. La lectura de ese momento (54 y 8,1 tok/s) fue más lenta que la mediana, en parte porque mis pruebas completas y la compilación competían por el equipo; pero la causa de los minutos fue la llamada grande, no la velocidad.
 - **Causa:** el lector determinista armó un puesto con una ubicación de más de 120 caracteres (`experience.5.location`, Zurich: la descripción de la empresa nombraba países y se tomó por un lugar), `cvSchema` rechazó el resultado y el pipeline cayó en «último recurso: método clásico». Corregido (`isPlace` en `lib/cv/heads.ts`: un lugar es corto o una lista corta de lugares; la ubicación se recorta a 120). Con el mismo PDF y el modelo simulado: antes `parseCvText` (8609 caracteres); ahora lectura **estructurada** con 1 llamada pequeña (fortalezas, 3209 caracteres de entrada, `numPredict` 60).
 - **No medido:** el tiempo total de la lectura ya corregida con el modelo real (no se repitió la subida desde la app).
+
+## Extensión de formularios — Fase 0: línea base del detector (5-dic-2026)
+Medido con `pnpm exec vitest run extension/tests/baseline.test.ts --reporter=verbose` (el informe sale por consola). Detector de reglas sin IA (`extension/core/detect.ts`, primera versión) sobre formularios públicos reales guardados como fixtures (`extension/tests/fixtures/`). Una sola ejecución; el detector es determinista.
+Definiciones: **cobertura** = campos que el perfil puede llenar y se llenaron con el dato correcto ÷ campos que debían llenarse; **precisión** = llenados correctos ÷ llenados; **error crítico** = campo llenado con un dato que no le corresponde (incluye llenar uno sensible). La verdad de referencia la anotó a mano Claude (`expected.json` de cada conjunto), no una persona independiente.
+
+| Conjunto | Formularios | Campos lógicos | Debían llenarse | Llenados (correctos) | Cobertura | Precisión | Errores críticos | Sensibles reconocidos |
+|---|---|---|---|---|---|---|---|---|
+| Entrenamiento (con él se escribió el diccionario) | 13 (6 Greenhouse, 4 Lever, 3 Ashby) | 272 | 116 | 116 (116) | 100 % | 100 % | 0 | 50 de 51 |
+| **Aparte** (empresas nuevas; anotado antes de ejecutar el detector) | 12 (5 Greenhouse, 3 Lever, 4 Ashby) | 232 | 104 | 97 (97) | **93,3 %** | **100 %** | **0** | **47 de 59 (79,7 %)** |
+
+- **Lo que cuenta es el conjunto aparte.** El de entrenamiento es circular: el diccionario se escribió mirando esas etiquetas.
+- Los 7 campos del conjunto aparte que no se llenaron quedaron vacíos (fallo seguro): «Where are you currently located?», «Twitter / X profile», «LinkedIn Profile URL», «Current/Most Recent Company Name», «Current/Most Recent Job Title» (el tipo existe pero sin regla), «What is your current location?» y «Other website» de Paytm (la etiqueta dice sitio web y el `name` dice `urls[Twitter]`: el detector se abstuvo al detectar el conflicto, como estaba previsto).
+- Los 12 sensibles no reconocidos tampoco se llenaron (se leen como «otro»), pero no se avisaría «sensible»: reconocimientos de lectura/arbitraje, consentimiento para futuras oportunidades, H-1B, elegibilidad legal, orientación sexual, transgénero, pasaporte y salario expresado como «CTC».
+- **Límites de esta medición:** (1) **todos los formularios están en inglés**; el diccionario en español y portugués existe pero **no está medido**; (2) solo 3 plataformas; (3) un único anotador; (4) el conjunto aparte deja de ser «aparte» en cuanto se ajuste el detector mirando sus fallos: para medir mejoras habrá que sumar un tercer conjunto nuevo.
+
+### Conjunto en español y portugués (5-dic-2026)
+Mismo método y mismo detector (sin cambios entre conjuntos; solo se añadieron al catálogo los tipos `current_title` y `national_id`, sin reglas). 7 formularios de empresas latinoamericanas o de habla hispana/portuguesa, anotados antes de ejecutar el detector. Captura: `node extension/scripts/capture-fixtures.mjs espt`.
+
+| Conjunto | Formularios | Campos lógicos | Debían llenarse | Llenados (correctos) | Cobertura | Precisión | Errores críticos | Sensibles reconocidos |
+|---|---|---|---|---|---|---|---|---|
+| **Español y portugués** | 7 (3 Greenhouse, 2 Lever, 1 Ashby, 1 Workable) | 127 | 53 | 49 (48) | **90,6 %** | **98,0 %** | **1** | **21 de 36 (58,3 %)** |
+
+- **Idioma de los formularios (medido):** Greenhouse, Lever y Ashby **no** traducen su formulario según el idioma del navegador (probado con es-CO y pt-BR). Greenhouse sí traduce **por tablero**, según lo configure la empresa: Cabify salió en español («Nombre», «Apellidos», «Correo electrónico», «Teléfono») y QuintoAndar en portugués («Nome», «Sobrenome», «Telefone», «Localização (Cidade)»). VTEX, Kavak, Jobandtalent, Nubank y Platzi salieron con las etiquetas estándar en inglés.
+- **El error crítico:** `lever-kavak` · «Kavak» (`urls[Other]`): una etiqueta que solo dice el nombre de la empresa y un `name` de sitio web; el detector se fio solo del nombre y lo llenaría como «website». La verdad de referencia lo anota como «otro» por criterio conservador (la etiqueta no dice qué es); es discutible, pero indica que una señal de nombre sin apoyo de la etiqueta no debería llegar a «Seguro».
+- **No llenados que debían (5):** «What is your current location (city, state and country)?», «Localização (Cidade)», «Other Profile Link(s) URL», «Share your LinkedIn Profile» y «Nome». Este último es el caso de fondo: en portugués «Nome» puede ser el nombre completo o el nombre de pila; el detector se abstuvo por conflicto, correctamente, pero se resuelve mirando el formulario entero («Nome» junto a «Sobrenome» es el nombre de pila).
+- **Sensibles no reconocidos (15):** la mayoría en portugués («nacionalidade», «orientação sexual», «neurodivergente», «CPF», «concordo», «pretensão salarial», «legalmente autorizado(a)») y en español («disponibilidad para incorporarte», «Acknowledge/Confirm»). No se llenan (salen como «otro»), pero no se avisaría «sensible».
+- **Límite:** 7 formularios, un anotador, solo 4 plataformas, y ninguno de Colombia o México en las plataformas locales (Computrabajo, Buk, Gupy, Infoempleo): son sitios con cuenta o formularios propios que no se pudieron guardar por API.
+
+### Conjunto local en español: Luk (Buk) (7-dic-2026)
+Mismo método y mismo detector, sin cambios. Un formulario **real** de una plataforma local (`takealuk.com/onboarding/personal_info`), que Juan guardó desde su sesión; se limpió (sin valores, campos ocultos, tokens ni identificadores) y se anotó antes de ejecutar el detector.
+
+| Conjunto | Formularios | Campos lógicos | Debían llenarse | Llenados (correctos) | Cobertura | Precisión | Errores críticos |
+|---|---|---|---|---|---|---|---|
+| Local en español (Luk) | 1 | 7 | 6 | 6 (6) | 100 % | 100 % | 0 |
+
+- **Es un solo formulario con 6 campos: no es una estadística**, solo un caso real. «Código de país» (selector de prefijos telefónicos con banderas) se anotó como «otro».
+- **Lo que enseña (no se ve en la tabla):** el detector acierta el tipo, pero en la página original **Nombre, Apellido y Correo venían ya rellenados** (el Correo estaba `disabled`) y «Chile» venía de país por defecto aunque la persona es colombiana. Llenar tal cual habría pisado datos y fallado en el campo bloqueado. Regla nueva en el plan (principio 8): nunca se pisa un campo con valor ni uno desactivado o de solo lectura; se avisa «la página ya tenía X». El extractor debe exponer `disabled`, `readonly` y «tenía valor».
+
+### Conjunto local en español: Bold (Recruitee) (7-dic-2026)
+Formulario público `jobs.bold.co/o/product-manager-ai-bold-assistant/c/new` (plataforma Recruitee, empresa colombiana), que Juan pidió probar. Capturado con `node extension/scripts/capture-fixtures.mjs local`; anotado antes de ejecutar el detector. Con él, el conjunto «local en español» queda en **2 formularios y 16 campos lógicos**: 10 que debían llenarse (10 llenados, 10 correctos: cobertura 100 %, precisión 100 %), 0 errores críticos y sensibles reconocidos 3 de 4 (75 %). **Dos formularios no son una estadística.**
+- Bold declara `autocomplete="name"`, `"email"` y `"tel"` (la señal más fuerte): es un caso fácil para el detector.
+- El único sensible no reconocido: «Autorización de Tratamiento de Datos Personales…» (la regla busca «autorizo», no «autorización»). Se lee como «otro» y no se llena igual.
+- Dos de los tres consentimientos de Bold son casillas **obligatorias** (datos personales y uso de IA en la selección): el panel debe listarlas como «requiere tu aceptación» y nunca marcarlas.
+
+**Prueba de llenado en la página real** (`node extension/scripts/spike-fill-bold.mjs`, WebKit sin ventana, datos de prueba, sin enviar nada; el código corre en el mundo de la página, no como script de extensión):
+- Nombre y correo: se llenan y se mantienen a los 4 s; son campos **no controlados** por React (se leen al enviar), no hay aviso de error.
+- **Teléfono: el formato importa.** El campo viene con `+57` y una máscara. Con `3000000000` quedó `+30 00000000` y el selector cambió a **Grecia**. Probado con 4 formatos: `+573001234567` y `+57 300 1234567` quedan bien (`+57 300 1234567`, Colombia); `3001234567` y `300 1234567` quedan mal (`+30 01234567`, Grecia).

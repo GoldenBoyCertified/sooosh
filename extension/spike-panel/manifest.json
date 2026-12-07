@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Sooosh spike panel (Fase 0)",
+  "version": "0.0.1",
+  "description": "Experimento descartable de la Fase 0: mide si un panel en Shadow DOM sobrevive en formularios reales de varias plataformas.",
+  "content_scripts": [
+    {
+      "matches": ["https://job-boards.greenhouse.io/*", "https://jobs.lever.co/*", "https://jobs.ashbyhq.com/*", "https://jobs.bold.co/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

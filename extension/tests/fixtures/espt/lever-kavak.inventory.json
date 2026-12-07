@@ -1,0 +1,127 @@
+{
+  "source": "https://jobs.lever.co/kavak/a4af7894-e522-479a-a800-c32ff6f2f84c/apply",
+  "platform": "lever",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "resume",
+      "id": "resume-upload-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume/CV ATTACH RESUME/CVCouldn't auto-read resume.Analyzing resume...Success!"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "name",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Full name✱"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Email✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Phone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "location",
+      "id": "location-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current location No location found. Try entering a different locationLoading"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "org",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[LinkedIn]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Twitter]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Twitter URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[GitHub]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "GitHub URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Portfolio]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Portfolio URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Other]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Kavak"
+    }
+  ]
+}

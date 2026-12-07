@@ -1,0 +1,408 @@
+{
+  "source": "https://jobs.lever.co/zoox/0168ad29-2fd8-4c91-865c-b9fff8aa30c1/apply",
+  "platform": "lever",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "resume",
+      "id": "resume-upload-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume/CV ✱ATTACH RESUME/CVCouldn't auto-read resume.Analyzing resume...Success!"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "name",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Full name✱"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "He/him"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "She/her"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "They/them"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Xe/xem"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Ze/hir"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Ey/em"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Hir/hir"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Fae/faer"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Hu/hu"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "useNameOnlyPronounsOption",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Use name only"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "",
+      "id": "customPronounsOption",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Custom"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "pronouns",
+      "id": "customPronounsTextField",
+      "autocomplete": "",
+      "placeholder": "Write here...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Email✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone ✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "location",
+      "id": "location-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current location No location found. Try entering a different locationLoading"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "org",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[LinkedIn]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Other]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other website"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field0]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field1]",
+      "id": "university-picker-a2372ae3-9a0f-4019-9829-c498361f9ca1-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "",
+      "options": [
+        "Select a university or college",
+        "ACAP University College",
+        "Auckland University of Technology",
+        "Australian Catholic University",
+        "Australian National University",
+        "Bond University"
+      ]
+    },
+    {
+      "tag": "span",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Select a university or college"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field2]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Zoox Careers Page"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Employee Referral"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Indeed / Glassdoor"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "LinkedIn"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Recruiter Outreach"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Social Media"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[a2372ae3-9a0f-4019-9829-c498361f9ca1][field4]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "eeo[gender]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "GenderSelect ...MaleFemaleDecline to self-identify",
+      "options": [
+        "Select ...",
+        "Male",
+        "Female",
+        "Decline to self-identify"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "eeo[race]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "RaceSelect ...Hispanic or LatinoWhite (Not Hispanic or Latino)Black or African American (Not Hispanic or Latino)Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)Asian (Not Hispanic or Latino)American Indian or Alaska Native (Not Hispanic or Latino)Two or More Races (Not Hispanic or Latino)Decline to self-identifyHispanic or LatinoA person of Cuban, Mexican, Puerto Rican, South or Central American, or other Spanish culture or origin regardless of race.White (Not Hispanic or Latino)A person having origins in any of the original peoples of Europe, the Middle East, or North Africa.Black or African American (Not Hispanic or Latino)A person having origins in any of the black racial groups of Africa.Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)A person having origins in any of the peoples of Hawaii, Guam, Samoa, or other Pacific Islands.Asian (Not Hispanic or Latino)A person having origins in any of the original peoples of the Far East, Southeast Asia, or the Indian Subcontinent, including, for example, Cambodia, China, India, Japan, Korea, Malaysia, Pakistan, the Philippine Islands, Thailand, and Vietnam.American Indian or Alaska Native (Not Hispanic or Latino)A person having origins in any of the original peoples of North and South America (including Central America), and who maintain tribal affiliation or community attachment.Two or More Races (Not Hispanic or Latino)All persons who identify with more than one of the above five races.",
+      "options": [
+        "Select ...",
+        "Hispanic or Latino",
+        "White (Not Hispanic or Latino)",
+        "Black or African American (Not Hispanic or Latino)",
+        "Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)",
+        "Asian (Not Hispanic or Latino)"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "eeo[veteran]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Veteran statusSelect ...I am a veteranI am not a veteranDecline to self-identify",
+      "options": [
+        "Select ...",
+        "I am a veteran",
+        "I am not a veteran",
+        "Decline to self-identify"
+      ]
+    }
+  ]
+}

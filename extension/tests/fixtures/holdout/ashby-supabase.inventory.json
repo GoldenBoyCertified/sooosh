@@ -1,0 +1,160 @@
+{
+  "source": "https://jobs.ashbyhq.com/supabase/a0b46de3-5617-41cc-8623-2be9b6fd6b49/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "5c60106e-bfac-4204-8e04-f490aceae780",
+      "id": "5c60106e-bfac-4204-8e04-f490aceae780",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Passport Country"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "15c66e51-3f59-4684-997e-86fd80103c7a",
+      "id": "15c66e51-3f59-4684-997e-86fd80103c7a",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Country of Residence"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "27cb2e41-18c5-45f9-a60e-bfe732273692",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "238da55a-7c7e-4f7a-9cae-53fb3ac9badb",
+      "id": "238da55a-7c7e-4f7a-9cae-53fb3ac9badb",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Twitter / X profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "f4337c35-1043-450b-b4f0-1eb10defc88f",
+      "id": "f4337c35-1043-450b-b4f0-1eb10defc88f",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Github Profile"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "d9415c3c-22be-43c9-9616-c64bd942004f",
+      "id": "d9415c3c-22be-43c9-9616-c64bd942004f",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Linkedin"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "33653c13-8823-4187-a806-079124784eeb",
+      "id": "33653c13-8823-4187-a806-079124784eeb",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Tell us about your experience working in an async and/or remote environment. What practices or approaches have worked well for you? What challenges have you faced?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "c3c51ba4-c1aa-4708-9755-053793af43ed",
+      "id": "c3c51ba4-c1aa-4708-9755-053793af43ed",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Have you made any open source contributions in the past that you'd like to share with us?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "a6c582e1-3e7c-4bfb-b9f7-f070c7ba1479",
+      "id": "a6c582e1-3e7c-4bfb-b9f7-f070c7ba1479",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Where did you hear about this vacancy?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

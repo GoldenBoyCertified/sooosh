@@ -1,0 +1,171 @@
+{
+  "source": "https://jobs.ashbyhq.com/vanta/7e8b02ec-cf23-41de-87c7-3910459f34a2/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Full Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "CV / Resume"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "220f31de-81af-41e1-86f0-228375416ab9",
+      "id": "220f31de-81af-41e1-86f0-228375416ab9",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "LinkedIn Profile URL"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "5a974e8f-1ede-47f1-b1c4-472133aa21c1",
+      "id": "5a974e8f-1ede-47f1-b1c4-472133aa21c1",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": true,
+      "label": "Phone Number"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "communicationConsent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Yes - I consent to receiving text messages"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "communicationConsent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "No - I do not consent to receiving text messages"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "bda8d900-0cf3-45fd-92b5-b27939491378",
+      "id": "bda8d900-0cf3-45fd-92b5-b27939491378",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Current/Most Recent Company Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "5a3467b2-1e5c-4109-93a2-9003d24a8d48",
+      "id": "5a3467b2-1e5c-4109-93a2-9003d24a8d48",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Current/Most Recent Job Title"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "cced99e2-faf1-4d53-8a85-2b2736f4f845",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "70a1df71-30f4-444f-b0a6-1fdeb81c1bcd",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "I agree",
+      "id": "4324cc30-917f-4ef4-a6fe-7efd0668e2d8__systemfield_data_consent_ack-labeled-checkbox-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I agree"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}
