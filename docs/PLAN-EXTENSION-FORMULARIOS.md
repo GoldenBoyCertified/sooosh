@@ -12,7 +12,7 @@ Esto activa lo que `docs/PLAN-POSTULACION.md` dejaba en «Después» («formular
 
 ## Principios (no se negocian)
 1. **Nunca inventar datos.** Un campo se llena solo si el dato sale del perfil de la persona («Your resume»). Si falta, queda vacío y se avisa. Lo mismo para respuestas de texto libre: solo un borrador hecho con datos del CV, marcado «revisa».
-2. **Nunca se envía solo.** El botón de enviar lo pulsa siempre la persona. Nada de postular en masa.
+2. **Nunca se envía solo.** El botón de enviar lo pulsa siempre la persona. Nada de postular en masa. *(Decisión de Juan, 7-dic-2026: el widget ofrece «Ir al botón de enviar» —baja, enfoca y resalta el botón de la página— y, si la persona lo activa en Ajustes, «Enviar», que pulsa el botón de la página solo cuando ella lo pide con un clic suyo en el widget y con una confirmación de una línea. Nunca por su cuenta, nunca en masa.)*
 3. **Sin saltarse protecciones:** no se toca ningún captcha, no se llena un formulario que exija sesión en un sitio donde la persona no la tiene, no se esquiva ningún bloqueo.
 4. **Reglas antes que IA.** El diccionario multilingüe resuelve la mayoría. Ollama local solo opina sobre campos ambiguos, con la etiqueta y las opciones del campo, **nunca con los datos de la persona**. Sin Ollama (por ejemplo, producción) el campo ambiguo queda vacío y se le pide elegir. Costo cero: ninguna API de IA en la nube.
 5. **Datos sensibles: nunca automáticos.** Pretensión salarial, moneda, género, etnia, discapacidad, veterano, estatus migratorio, autorización de trabajo, fecha de nacimiento, documento de identidad, casillas de consentimiento y de términos. Solo si la persona los guarda expresamente en su perfil y los marca como «permitir llenar», y aun así pasan por la etapa 2.
@@ -95,12 +95,15 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 
 ### Fase 3: el panel de revisión (etapa 2)
 - Panel en Shadow DOM, estados, acciones, «Aceptar los seguros», correcciones recordadas, CSS generado desde los tokens.
+- «Aceptar» por casilla de consentimiento (con el texto legal) y los botones «Ir al botón de enviar» y «Enviar» (este último solo si está activado; ver «Decisiones de Juan del 7-dic-2026, segunda tanda»). La prueba estática de seguridad cambia de «nunca hay un clic sobre un botón de enviar» a «solo hay UNO, en una función que exige un clic de la persona (`isTrusted`) en el widget».
 - **Criterio de listo:** Juan revisa en su Chrome el panel con un formulario real y puede corregir cualquier campo.
 
 ### Fase 4: conexión con Sooosh y consentimiento
 - Implementar la conexión por copia local mínima, con «Conectar» y «Desconectar y borrar».
 - Rutas nuevas agregadas a `lib/auth/api-policy.ts` (una prueba falla si falta). Actualizar `docs/CONSENTIMIENTO.md`.
 - Pantalla en Ajustes: qué campos se pueden llenar, cuáles son sensibles y están apagados.
+- Ajustes nuevos (decisión de Juan, 7-dic-2026): interruptor «Aceptar solo las casillas de aceptación», interruptor «Mostrar el botón Enviar en el widget» y la sección de **expectativa salarial** (valor preferido, rango mínimo y máximo, moneda, periodo, bruto o neto). Van a la cuenta con RLS y con el consentimiento de `docs/CONSENTIMIENTO.md`; viajan en «Conectar», solo si están activados, y se reenvían si cambian mientras la persona está conectada. La extensión los guarda aparte de los datos del CV y «Desconectar y borrar» los elimina.
+- Inteligencia del salario en `extension/core`: tipos nuevos (cifra, mínimo, máximo, rango en un solo campo, moneda, periodo), detección de moneda y periodo a partir de la etiqueta y del entorno del campo, y formato del número (separadores de miles). Fixtures de preguntas salariales de Greenhouse, Lever, Ashby, Recruitee y plataformas locales, anotadas ANTES de ejecutar el detector.
 - **Criterio de listo:** sin sesión o sin conexión la extensión no tiene datos; al desconectar se borra todo lo guardado.
 
 ### Fase 5: Safari
@@ -146,6 +149,11 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 ## Decisiones de Juan del 7-dic-2026 (a raíz de la prueba en Bold)
 1. **«Conectar» entrega también una copia del CV en PDF a la extensión** (el que la persona elija: el original que subió o el CV ATS generado). Se guarda solo en el almacenamiento de la extensión y «Desconectar y borrar» la elimina junto con el perfil. La extensión lo adjunta asignando el archivo al campo de carga (`DataTransfer` + eventos `input`/`change`; medido en Bold). Pendiente de medir: el tamaño máximo que aguantan Chrome y Safari al pasar el archivo de la app a la extensión y al guardarlo.
 2. **Las casillas de consentimiento nunca se marcan solas, pero el panel ofrece «Aceptar» por casilla.** El panel muestra el texto legal completo de cada casilla y un botón «Aceptar»; la extensión la marca solo cuando la persona lo pulsa. Aplica a datos personales, uso de IA en la selección, mensajes de texto y similares; no aplica a género, raza, salario ni demás datos sensibles, que siguen sin llenarse.
+
+## Decisiones de Juan del 7-dic-2026, segunda tanda (después de probar la extensión en su Chrome)
+1. **Botones de envío en el widget:** «Ir al botón de enviar» siempre; «Enviar» opcional (apagado por defecto, se activa en Ajustes, con confirmación de una línea). Resuelve botones que quedan muy abajo o con poca accesibilidad. Límites conocidos: no se toca un captcha (se avisa a la persona); en formularios por pasos «Continuar» no es «Enviar»; algunas webs rechazan clics hechos por programa, y entonces se deja a la persona. El clic solo cuenta si viene de la persona en el widget (el Shadow DOM cerrado y `isTrusted` lo garantizan).
+2. **Aceptar casillas por la persona, en Ajustes:** un interruptor (apagado por defecto) para que el widget acepte **todas** las casillas de aceptación, obligatorias y opcionales (decisión de Juan). El widget lista cada una que aceptó, con su texto, y un «Deshacer». Lo demográfico (género, raza, discapacidad…) NO entra: sigue sin llenarse.
+3. **Expectativa salarial inteligente, en Ajustes y en el widget:** la persona define en la app un **valor preferido** y/o un **rango** (mínimo y máximo), con **moneda**, **periodo** (mensual o anual) y si es **bruto o neto**. Esos datos los pone ella; nunca se inventan. El widget detecta qué pide cada formulario: una cifra, un rango en dos campos («mínimo / máximo», «desde / hasta») o un rango en un solo campo de texto, y la moneda y el periodo a partir de la etiqueta y del entorno del campo (por ejemplo el «COP» que Bold pone junto al campo, o un desplegable «Currency»). Si la moneda, el periodo o bruto/neto no coinciden, no lo llena y lo dice; si no puede confirmarlos, lo llena marcado «Revisa» para que la persona lo confirme. Se mide con fixtures anotadas antes de ejecutar el detector, como el resto.
 
 ## Decisiones técnicas (5-dic-2026, tomadas por Claude por delegación de Juan)
 Criterio: que funcione correctamente, sea efectiva y segura, y haga lo que Juan pidió (prellenar y que la persona valide cada dato).
