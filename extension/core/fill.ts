@@ -1,0 +1,139 @@
+/**
+ * El LLENADO: escribe en la página y COMPRUEBA que quedó. Usa solo el DOM estándar (se prueba con linkedom; la técnica contra frameworks reales se midió en la Fase 0).
+ * Lo que enseñaron las pruebas en páginas reales:
+ *  - Asignar `el.value = …` no basta: React lo ignora. Se usa el SETTER NATIVO del prototipo y se disparan `input` y `change`.
+ *  - Llenar antes de que la página termine de cargarse se pierde (React restablece el valor): la extensión espera a que se calme (Fase 2) y aquí se LEE DE VUELTA.
+ *  - Una máscara reformatea («+573001234567» → «+57 300 1234567»): se comparan solo los dígitos.
+ *  - Un teléfono sin prefijo puede cambiar el país en silencio: por eso el teléfono llega siempre en formato internacional (ver profile.ts).
+ */
+import type { Kind } from "./detect"
+import { norm } from "./dictionary"
+import type { RawField } from "./fields"
+import type { PlannedField } from "./plan"
+
+type Win = { Event: typeof Event; DataTransfer?: typeof DataTransfer }
+const view = (el: Element): Win => ((el.ownerDocument.defaultView as unknown) ?? globalThis) as Win
+
+function fire(el: Element, type: string) {
+  el.dispatchEvent(new (view(el).Event)(type, { bubbles: true }))
+}
+
+/** El setter de `value` del prototipo (el que no pasa por el rastreador de React). */
+function nativeSetter(el: Element): ((v: string) => void) | null {
+  let proto: object | null = Object.getPrototypeOf(el)
+  while (proto) {
+    const d = Object.getOwnPropertyDescriptor(proto, "value")
+    if (d?.set) return (v) => d.set!.call(el, v)
+    proto = Object.getPrototypeOf(proto)
+  }
+  return null
+}
+
+export const digitsOnly = (s: string) => s.replace(/\D/g, "")
+
+/** ¿Lo que quedó en la página equivale a lo que se quiso escribir? */
+export function sameValue(kind: Kind, expected: string, actual: string): boolean {
+  if (kind === "phone") return digitsOnly(expected) === digitsOnly(actual) && digitsOnly(expected) !== ""
+  return norm(expected) === norm(actual)
+}
+
+export function readBack(el: Element): string {
+  const tag = el.tagName.toLowerCase()
+  if (tag === "select") {
+    const s = el as HTMLSelectElement
+    const chosen = Array.from(s.options ?? []).find((o) => o.selected) ?? s.selectedOptions?.[0]
+    return chosen?.textContent?.trim() ?? ""
+  }
+  return String((el as HTMLInputElement).value ?? el.getAttribute("value") ?? "")
+}
+
+export function setText(el: Element, value: string): boolean {
+  const set = nativeSetter(el)
+  if (!set) return false
+  ;(el as HTMLElement).focus?.()
+  set(value)
+  fire(el, "input")
+  fire(el, "change")
+  ;(el as HTMLElement).blur?.()
+  return true
+}
+
+export function chooseOption(el: Element, optionText: string): boolean {
+  const select = el as HTMLSelectElement
+  const opt = Array.from(select.options ?? []).find((o) => norm(o.textContent || "") === norm(optionText))
+  if (!opt) return false
+  // `selected` funciona en cualquier DOM; el setter nativo (si existe) deja a frameworks que vigilan `value` enterados.
+  try {
+    nativeSetter(el)?.(opt.value)
+  } catch {
+    /* un DOM sin setter de `value` en select: basta con `selected` */
+  }
+  opt.selected = true
+  fire(el, "input")
+  fire(el, "change")
+  return true
+}
+
+/** Adjunta un archivo como lo haría una persona al elegirlo. En una página real usa `DataTransfer`; si no existe (entornos sin navegador), devuelve `false`. */
+export function attachFile(el: Element, file: File): boolean {
+  const DT = view(el).DataTransfer ?? (globalThis as { DataTransfer?: typeof DataTransfer }).DataTransfer
+  if (!DT) return false
+  const dt = new DT()
+  dt.items.add(file)
+  ;(el as HTMLInputElement).files = dt.files
+  fire(el, "input")
+  fire(el, "change")
+  return ((el as HTMLInputElement).files?.length ?? 0) > 0
+}
+
+export type FillResult = { ok: boolean; reason?: string; actual?: string }
+
+/** Escribe un valor planeado en el campo y lo verifica. NO se llama para `consentimiento`, `sensible` ni los estados que no llenan. */
+export function applyPlanned(field: RawField, plan: PlannedField, opts: { file?: File } = {}): FillResult {
+  if (plan.state !== "seguro" && plan.state !== "revisa") return { ok: false, reason: `el estado «${plan.state}» no se llena` }
+  if (plan.value === undefined) return { ok: false, reason: "no hay valor" }
+  const el = field.controls[0]
+  if (!el) return { ok: false, reason: "el campo ya no está en la página" }
+
+  if (field.type === "file") {
+    if (!opts.file) return { ok: false, reason: "no hay archivo para adjuntar" }
+    return attachFile(el, opts.file) ? { ok: true } : { ok: false, reason: "la página no aceptó el archivo" }
+  }
+  if (field.tag === "select") {
+    if (!chooseOption(el, plan.value)) return { ok: false, reason: "la opción no está en el desplegable" }
+    const actual = readBack(el)
+    return sameValue(plan.kind, plan.value, actual) ? { ok: true, actual } : { ok: false, reason: "la página no tomó la opción", actual }
+  }
+  if (!setText(el, plan.value)) return { ok: false, reason: "no se pudo escribir en el campo" }
+  const actual = readBack(el)
+  return sameValue(plan.kind, plan.value, actual) ? { ok: true, actual } : { ok: false, reason: "lo escrito no quedó (la página lo cambió o lo borró)", actual }
+}
+
+// ---------------------------------------------------------------- consentimientos: solo cuando la persona pulsa «Aceptar» en el panel
+const YES = /^(yes|yes i consent|i consent|i agree|i accept|accept|agree|si|sí|acepto|acepto los terminos|sim|concordo|eu concordo|eu aceito|aceito)\b/
+const NO = /(\bno\b|do not|don t|not consent|nao|não|rechazo|no acepto)/
+
+/** Marca la opción afirmativa de una casilla de aceptación (o de un par «Sí consiento / No consiento»). */
+export function acceptConsent(field: RawField): FillResult {
+  const boxes = field.controls as HTMLInputElement[]
+  if (!boxes.length) return { ok: false, reason: "el campo ya no está en la página" }
+  let target: HTMLInputElement | undefined
+  if (field.group) {
+    target = boxes.find((b, i) => {
+      const t = norm(field.options[i] ?? "")
+      return YES.test(t) && !NO.test(t)
+    })
+    if (!target) return { ok: false, reason: "no encontré la opción afirmativa" }
+  } else {
+    target = boxes[0]
+  }
+  if (!target.checked) {
+    if (typeof target.click === "function") target.click()
+    if (!target.checked) {
+      target.checked = true
+      fire(target, "input")
+      fire(target, "change")
+    }
+  }
+  return target.checked ? { ok: true } : { ok: false, reason: "la página no marcó la casilla" }
+}

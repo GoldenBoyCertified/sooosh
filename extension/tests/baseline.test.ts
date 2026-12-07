@@ -13,7 +13,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { parseHTML } from "linkedom"
 import { describe, expect, test } from "vitest"
-import { detect, FILL_KINDS, NEVER_KINDS } from "../core/detect"
+import { detectAll, FILL_KINDS, NEVER_KINDS, SEGURO } from "../core/detect"
 import { collectFields, type RawField } from "../core/fields"
 
 type Annotation = [op: "=" | "^", text: string, kind: string, type?: string, keyHas?: string]
@@ -84,10 +84,11 @@ describe("línea base del detector", () => {
       for (const n of names) {
         const fields = load(set.dir, n)
         const { truth } = truthOf(expected, n, fields)
-        for (const f of fields) {
+        const detections = detectAll(fields)
+        for (const [i, f] of fields.entries()) {
           total++
           const want = truth.get(f.key) ?? "other"
-          const got = detect(f)
+          const got = detections[i]
           const isFill = FILL_KINDS.has(want)
           const isNever = NEVER_KINDS.has(want)
           if (isFill) shouldFill++
@@ -97,7 +98,7 @@ describe("línea base del detector", () => {
             else neverMissed.push(`${n} · «${f.label.slice(0, 50)}»: era ${want}, salió ${got.kind}`)
           }
           const didFill = FILL_KINDS.has(got.kind) && got.score >= 0.6
-          const seguro = got.score >= 0.85
+          const seguro = got.score >= SEGURO
           if (didFill) {
             filled++
             if (seguro) seguroFilled++
@@ -132,6 +133,12 @@ describe("línea base del detector", () => {
         ].join("\n"),
       )
       expect(total).toBeGreaterThan(0)
+      // Metas de la Fase 1 (docs/PLAN-EXTENSION-FORMULARIOS.md). La validación tiene metas algo menores porque el detector no se ajustó mirándola.
+      const validation = set.id === "validación"
+      expect(critical, "errores críticos").toEqual([])
+      expect(filled, "precisión: todo lo llenado es correcto").toBe(correct)
+      expect(correct / shouldFill, "cobertura").toBeGreaterThanOrEqual(validation ? 0.9 : 0.95)
+      if (never > 0) expect(neverDetected / never, "sensibles reconocidos").toBeGreaterThanOrEqual(validation ? 0.9 : 0.95)
     })
   }
 })

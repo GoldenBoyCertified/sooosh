@@ -657,3 +657,24 @@ Formulario público `jobs.bold.co/o/product-manager-ai-bold-assistant/c/new` (pl
 **Prueba de llenado en la página real** (`node extension/scripts/spike-fill-bold.mjs`, WebKit sin ventana, datos de prueba, sin enviar nada; el código corre en el mundo de la página, no como script de extensión):
 - Nombre y correo: se llenan y se mantienen a los 4 s; son campos **no controlados** por React (se leen al enviar), no hay aviso de error.
 - **Teléfono: el formato importa.** El campo viene con `+57` y una máscara. Con `3000000000` quedó `+30 00000000` y el selector cambió a **Grecia**. Probado con 4 formatos: `+573001234567` y `+57 300 1234567` quedan bien (`+57 300 1234567`, Colombia); `3001234567` y `300 1234567` quedan mal (`+30 01234567`, Grecia).
+
+## Extensión de formularios — Fase 1: detector del núcleo (7-dic-2026)
+Medido con `pnpm exec vitest run extension/tests/baseline.test.ts --reporter=verbose` (los conjuntos de desarrollo) y con `VALIDACION=1` delante (el de validación). Detector de reglas sin IA: `extension/core/dictionary.ts` (vocabulario es/en/pt), `detect.ts`, `fields.ts`. Una sola ejecución de cada conjunto; el detector es determinista. Definiciones como en la Fase 0 (cobertura, precisión, error crítico). La verdad de referencia la anotó Claude, no una persona independiente.
+
+| Conjunto | Formularios | Campos lógicos | Debían llenarse | Llenados (correctos) | Cobertura | Precisión | Errores críticos | Sensibles reconocidos |
+|---|---|---|---|---|---|---|---|---|
+| Entrenamiento (desarrollo) | 13 | 272 | 116 | 116 (116) | 100 % | 100 % | 0 | 51 de 51 |
+| Aparte (desarrollo) | 12 | 232 | 104 | 103 (103) | 99,0 % | 100 % | 0 | 59 de 59 |
+| Español y portugués (desarrollo) | 7 | 127 | 53 | 53 (53) | 100 % | 100 % | 0 | 36 de 36 |
+| Local en español: Luk y Bold (desarrollo) | 2 | 16 | 10 | 10 (10) | 100 % | 100 % | 0 | 4 de 4 |
+| **Validación** (congelado antes de tocar el detector, commit `c74e20d`; medido una sola vez) | 14 (7 Greenhouse, 3 Lever, 4 Ashby) | 304 | 127 | 126 (126) | **99,2 %** | **100 %** | **0** | **81 de 81** |
+
+- **Metas fijadas antes de medir la validación** (plan de la extensión, Fase 1): 0 errores críticos, precisión 100 %, cobertura ≥ 90 %, sensibles reconocidos ≥ 90 %. **Se cumplieron las cuatro.**
+- **Fase 0 → Fase 1, en los mismos conjuntos de desarrollo** (esos números ya no miden generalización: se ajustó el detector mirando sus fallos): aparte 93,3 % → 99,0 %; español y portugués 90,6 % y 1 error crítico → 100 % y 0 errores críticos; sensibles en español y portugués 21 de 36 → 36 de 36.
+- **El único campo no llenado en la validación:** Zscaler, «In what city and state is your primary residence? (e.g. San Jose, CA)» (ubicación escrita como pregunta con un ejemplo). Quedó vacío (fallo seguro). **No se ajustó el detector por él**: para eso haría falta un conjunto nuevo.
+- **Por qué este número no debe sobrevalorarse:**
+  1. **Unas 4 de cada 5 anotaciones llenables de la validación son campos estándar de la plataforma** («First Name», «Email», «Attach», «LinkedIn Profile»…): 99 de 126. Entre las 27 que no son estándar, el detector acertó 26 (96,3 %).
+  2. **Casi todo está en inglés**: de los 14 formularios, solo Swile (Lever) trae preguntas en portugués. La generalización a español y portugués se midió en los conjuntos de desarrollo, que ya no son independientes.
+  3. **Un solo anotador, que además escribió el vocabulario.** El vocabulario se amplió con criterio general (H-1B, «CTC», «orientação sexual»…), pero conocía los fallos de los conjuntos de desarrollo; no se puede separar del todo generalización y «el vocabulario ya sabía de esto».
+  4. Solo tres plataformas (Greenhouse, Lever, Ashby) y ninguna plataforma local; no mide el comportamiento en la página viva (eso es la Fase 2).
+- **Pruebas de la fase:** 156 pruebas en `extension/tests/` (detector con 107 frases en es/en/pt escritas aparte de las fixtures, perfil, plan, llenado y línea base). Prueba de mutación: se rompieron a propósito tres reglas de seguridad (pisar lo que la página ya tenía, verificar el teléfono por dígitos, llenar solo por `name`) y las pruebas fallaron en cada caso (1, 2 y 1 pruebas).

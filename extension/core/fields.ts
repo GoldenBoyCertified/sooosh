@@ -24,6 +24,30 @@ export type RawField = {
   group: boolean
   /** Controles del campo (uno, o todos los de un grupo). */
   controls: Element[]
+  /** Desactivado (`disabled`): la página no deja escribir. Un grupo cuenta como desactivado solo si lo están todos sus controles. */
+  disabled: boolean
+  /** De solo lectura (`readonly`). */
+  readOnly: boolean
+  /**
+   * La página ya lo tiene lleno (valor escrito, opción elegida, casilla marcada, archivo adjunto). Principio 8 del plan: nunca se pisa.
+   * Es una lectura de MEJOR ESFUERZO: un desplegable personalizado (react-select) guarda el valor elegido fuera de su `input`, y eso solo se ve en la página viva (Fase 2).
+   */
+  hasValue: boolean
+}
+
+/** ¿El control ya trae algo? Mira la propiedad viva si existe (página real) y, si no, el atributo (HTML guardado). */
+export function controlHasValue(el: Element): boolean {
+  const tag = el.tagName.toLowerCase()
+  const type = (el.getAttribute("type") || "").toLowerCase()
+  if (type === "checkbox" || type === "radio") return (el as HTMLInputElement).checked === true || el.hasAttribute("checked")
+  if (type === "file") return ((el as HTMLInputElement).files?.length ?? 0) > 0
+  if (tag === "select") {
+    const chosen = (el as HTMLSelectElement).selectedOptions?.[0] ?? Array.from(el.querySelectorAll("option")).find((o) => o.hasAttribute("selected"))
+    const text = squash(chosen?.textContent || "")
+    return !!chosen && !!text && !/^(select|selecciona|seleccione|elige|escolha|choose|please select|-+|\.{3})/i.test(text)
+  }
+  const live = "value" in el ? String((el as HTMLInputElement).value ?? "") : ""
+  return squash(live || el.getAttribute("value") || "") !== ""
 }
 
 const CONTROL =
@@ -154,6 +178,9 @@ export function collectFields(root: ParentNode): RawField[] {
       options: group ? optionTexts : tag === "select" ? Array.from(el.querySelectorAll("option")).map((o) => squash(o.textContent || "")) : [],
       group,
       controls,
+      disabled: controls.every((c) => c.hasAttribute("disabled") || c.getAttribute("aria-disabled") === "true"),
+      readOnly: controls.every((c) => c.hasAttribute("readonly") || c.getAttribute("aria-readonly") === "true"),
+      hasValue: controls.some(controlHasValue),
     })
   }
   return out

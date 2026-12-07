@@ -113,4 +113,4 @@ Detalle y tabla en `docs/BENCHMARKS.md`. Un primer detector de reglas (`extensio
 - `extension/tests/baseline.test.ts` — mide los dos conjuntos.
 - `vitest.config.mts` — ahora también busca pruebas en `extension/`.
 - `extension/spike-connect/` y `extension/scripts/spike-connect.mjs` — el experimento de «Conectar» (sección 3b); el puente y el servicio de fondo son el punto de partida de la Fase 4.
-- `extension/spike/` y `extension/scripts/spike-chromium.mjs`, `spike-combobox.mjs` — experimentos descartables (se borran al empezar la Fase 1; el conocimiento queda en este informe).
+- `extension/spike/` y `extension/scripts/spike-chromium.mjs`, `spike-combobox.mjs` — experimentos descartables. **No se borraron al empezar la Fase 1**: `extension/spike/content.js` guarda la técnica de los desplegables con eventos de teclado carácter a carácter (react-select), que hará falta en la Fase 6; se borran cuando el panel real y esa técnica los sustituyan (el conocimiento está en este informe).

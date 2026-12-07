@@ -70,6 +70,13 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 - Pruebas Vitest sobre las fixtures, incluidas etiquetas en los tres idiomas, campos sin etiqueta clara y datos faltantes.
 - **Criterio de listo:** las metas de la sección de métricas, medidas y registradas; cero errores críticos en las fixtures.
 
+**Metas de la Fase 1, fijadas el 7-dic-2026 ANTES de medir el conjunto de validación** (14 formularios congelados en el commit `c74e20d`; se mide una sola vez, al cerrar la fase, con `VALIDACION=1`):
+- [x] El detector, el perfil, el plan y el llenado existen en `extension/core/` sin depender del navegador (`dictionary.ts`, `detect.ts`, `fields.ts`, `profile.ts`, `plan.ts`, `fill.ts`).
+- [x] Pruebas con frases en español, inglés y portugués escritas aparte de las fixtures, campos sin etiqueta clara, datos faltantes, los estados del plan y el llenado simulando lo medido en páginas reales.
+- [x] **0 errores críticos** en los cuatro conjuntos de desarrollo (entrenamiento, aparte, es-pt, local).
+- [x] En el conjunto de **validación**: **0 errores críticos**, **precisión 100 %**, **cobertura ≥ 90 %** y **sensibles reconocidos ≥ 90 %**. Si no se cumple, no se ajusta el detector mirando esos fallos: se documenta, se captura un conjunto nuevo y se mide de nuevo. **Medido el 7-dic-2026, una sola vez: cobertura 99,2 %, precisión 100 %, 0 errores críticos, sensibles 81 de 81** (con las salvedades de `docs/BENCHMARKS.md`: casi todo en inglés y ~4 de cada 5 campos son estándar de la plataforma).
+- [x] Las reglas de seguridad de la Fase 0 están en código y en pruebas: no pisar lo que la página ya tiene ni lo bloqueado; teléfono solo internacional y verificado por dígitos; «name» solo sin apoyo de la etiqueta no llena; consentimientos solo con «Aceptar» de la persona; lo sensible nunca se llena.
+
 ### Fase 2: extensión mínima en Chrome (etapa 1)
 - Botón de la extensión → detecta → llena. Sin panel todavía: un resumen simple («Llené 8 de 11; te faltan: …»).
 - Pruebas Playwright Chromium con la extensión cargada sobre las fixtures servidas en local, más una pasada en los formularios reales de Greenhouse, Lever y Ashby.
