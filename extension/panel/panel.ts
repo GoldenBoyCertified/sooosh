@@ -22,8 +22,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .tools{display:flex;gap:.25rem}
 .l,.note{margin:0;font-size:.75rem;color:var(--soft)}
 .warn{margin:0;font-size:.75rem;color:var(--ink)}
-.sum{display:none;flex-direction:column;gap:.25rem;padding:.5rem;border-radius:.5rem;background:var(--line)}
-.sum.on{display:flex}
+.sum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:.25rem}
 .list{display:flex;flex-direction:column;gap:.5rem;overflow:auto;min-height:0}
 .sec{display:flex;flex-direction:column;gap:.25rem}
@@ -74,7 +73,6 @@ type Host = HTMLElement & { __shadow?: ShadowRoot }
 let editing: string | null = null
 let confirmingSend = false
 let showFilled = false
-let showInfo = false
 const expanded = new Set<string>()
 let last: { view: PanelView; h: PanelHandlers } | null = null
 let stopKeeping: (() => void) | null = null
@@ -230,9 +228,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
 
   const top = el("div", "top")
   const tools = el("div", "tools")
-  const info = btn("i", { action: "info", icon: true, label: showInfo ? "Ocultar detalles" : "Ver detalles" }, () => ((showInfo = !showInfo), rerender()))
-  info.setAttribute("aria-expanded", String(showInfo))
-  tools.append(info, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  tools.append(btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   const loading = view.progress !== undefined
   if (loading) {
     const pct = Math.max(0, Math.min(100, Math.round(view.progress!)))
@@ -252,7 +248,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   top.append(el("p", "h", view.headline), tools)
   box.append(top)
 
-  const sum = el("div", showInfo ? "sum on" : "sum")
+  const sum = el("div", "sum")
   const sec = sectionsOf(view.items)
   // Esas dos líneas repiten lo que ya muestran sus secciones: solo se dejan si la sección no se pinta.
   const dup = (l: string) => (l.startsWith("Casillas aceptadas:") && sec.aceptadas.length > 0) || (l.startsWith("Esperan tu aceptación:") && sec.porAceptar.length > 0)
@@ -357,7 +353,6 @@ export function removePanel(): void {
   editing = null
   confirmingSend = false
   showFilled = false
-  showInfo = false
   expanded.clear()
   last = null
 }
