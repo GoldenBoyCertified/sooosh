@@ -13,9 +13,12 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(21rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);font:400 .8125rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(21rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .8125rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:.875rem}
+.pct{font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--soft)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:.1875rem;background:var(--line)}
+.bar>i{display:block;height:100%;background:var(--ink);transition:width .2s ease-out}
 .tools{display:flex;gap:.25rem}
 .l,.note{margin:0;font-size:.75rem;color:var(--soft)}
 .warn{margin:0;font-size:.75rem;color:var(--ink)}
@@ -52,7 +55,7 @@ input{font:inherit;height:1.5rem;padding:0 .5rem;border-radius:.375rem;border:1p
 `
 
 export type SubmitInfo = { found: boolean; label?: string; final?: boolean; captcha: boolean }
-export type PanelView = { headline: string; lines: string[]; items: ReviewItem[]; showSend: boolean; submit: SubmitInfo; notice?: string }
+export type PanelView = { headline: string; lines: string[]; items: ReviewItem[]; showSend: boolean; submit: SubmitInfo; notice?: string; /** 0–100 mientras trabaja: barra pegada al borde inferior y porcentaje. */ progress?: number }
 export type PanelHandlers = {
   confirm(key: string): void
   confirmSafe(): void
@@ -230,6 +233,22 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const info = btn("i", { action: "info", icon: true, label: showInfo ? "Ocultar detalles" : "Ver detalles" }, () => ((showInfo = !showInfo), rerender()))
   info.setAttribute("aria-expanded", String(showInfo))
   tools.append(info, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  const loading = view.progress !== undefined
+  if (loading) {
+    const pct = Math.max(0, Math.min(100, Math.round(view.progress!)))
+    const pc = el("span", "pct", `${pct} %`)
+    pc.dataset.progress = String(pct)
+    tools.prepend(pc)
+    const bar = el("div", "bar")
+    bar.setAttribute("role", "progressbar")
+    bar.setAttribute("aria-valuemin", "0")
+    bar.setAttribute("aria-valuemax", "100")
+    bar.setAttribute("aria-valuenow", String(pct))
+    const fill = el("i")
+    fill.style.width = `${pct}%`
+    bar.append(fill)
+    box.append(bar)
+  }
   top.append(el("p", "h", view.headline), tools)
   box.append(top)
 

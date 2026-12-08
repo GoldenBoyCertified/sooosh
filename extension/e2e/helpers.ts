@@ -140,7 +140,7 @@ export async function pressButton(sw: Worker, page: Page): Promise<{ headline: s
   await page.waitForFunction(
     () => {
       const h = document.getElementById("sooosh-panel-host")?.shadowRoot?.querySelector(".h")?.textContent ?? ""
-      return h !== "" && !/^Leyendo/.test(h)
+      return h !== "" && !/^(Leyendo|Llenando|Verificando)/.test(h)
     },
     null,
     { timeout: 60_000 },

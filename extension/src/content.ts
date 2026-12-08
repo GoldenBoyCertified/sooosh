@@ -68,8 +68,14 @@ async function main(): Promise<void> {
     return
   }
   const prefs: Prefs = stored.prefs ?? DEFAULT_PREFS
-  renderPanel({ headline: "Leyendo el formulario…", lines: [], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
+  const loading = (headline: string, progress: number) => renderPanel({ headline, lines: [], items: [], showSend: false, submit: { found: false, captcha: false }, progress }, noHandlers)
+  // Lo que tarda la lectura no se puede saber de antemano (depende de la página): el avance sube sin llegar a 55 % hasta que la página se asienta.
+  let pct = 0
+  loading("Leyendo el formulario…", pct)
+  const ticker = setInterval(() => loading("Leyendo el formulario…", (pct += (55 - pct) * 0.08)), 150)
   await settle()
+  clearInterval(ticker)
+  loading("Llenando campos…", 60)
 
   const root = pickRoot(document)
   const fields = collectFields(root)
@@ -90,6 +96,7 @@ async function main(): Promise<void> {
     outcomes.push(outcome)
     if (r.ok) written.push({ field: f, plan: p, outcome })
   })
+  loading("Verificando…", 88)
   await sleep(1500)
   const lost = (w: (typeof written)[number]) => {
     const el = w.field.controls[0]
@@ -99,7 +106,10 @@ async function main(): Promise<void> {
   }
   const retry = written.filter(lost)
   for (const w of retry) applyPlanned(w.field, w.plan, { file })
-  if (retry.length) await sleep(1000)
+  if (retry.length) {
+    loading("Verificando…", 95)
+    await sleep(1000)
+  }
   for (const w of retry) {
     if (lost(w)) {
       w.outcome.state = "no_pude"
