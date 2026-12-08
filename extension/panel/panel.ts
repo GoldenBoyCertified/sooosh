@@ -13,27 +13,41 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(26rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.75rem;padding:1rem;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--foreground) 16%,transparent);background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(1.5rem) saturate(1.6);backdrop-filter:blur(1.5rem) saturate(1.6);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--foreground) 22%,transparent),0 .75rem 2rem color-mix(in srgb,var(--background) 45%,transparent);color:var(--card-foreground);font:400 .875rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
-.h{margin:0;font-weight:500;font-size:1rem}
-.l,.warn,.note{margin:0;color:var(--muted-foreground)}
-.warn{color:var(--card-foreground)}
-.sum{display:flex;flex-direction:column;gap:.5rem}
-.acts{display:flex;flex-wrap:wrap;gap:.5rem}
-.list{display:flex;flex-direction:column;gap:.75rem;overflow:auto;min-height:0;padding-bottom:.25rem}
-.sec{display:flex;flex-direction:column;gap:.5rem}
-.sh{margin:0;font-size:.75rem;font-weight:500;color:var(--muted-foreground);text-transform:none}
-ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.5rem}
-.row{display:flex;flex-direction:column;gap:.5rem;padding:.5rem;border:1px solid var(--border);border-radius:calc(var(--radius) - .25rem);background:color-mix(in srgb,var(--foreground) 5%,transparent)}
-.lbl{all:unset;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
-.lbl:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.val{margin:0;color:var(--muted-foreground);overflow-wrap:anywhere}
-.tag{font-size:.75rem;color:var(--muted-foreground)}
-.ra{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-button{font:inherit;cursor:pointer;min-height:2.25rem;padding:.25rem .75rem;border-radius:.5rem;border:1px solid var(--border);background:transparent;color:var(--card-foreground)}
-button.b{border:0;background:var(--primary);color:var(--primary-foreground)}
-button:disabled{opacity:.5;cursor:not-allowed}
-input{font:inherit;min-height:2.25rem;padding:.25rem .5rem;border-radius:.5rem;border:1px solid var(--border);background:var(--background);color:var(--foreground);min-width:0;flex:1}
+.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(21rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 .25rem 1rem color-mix(in srgb,var(--background) 28%,transparent);color:var(--ink);font:400 .8125rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.h{margin:0;font-weight:600;font-size:.875rem}
+.tools{display:flex;gap:.25rem}
+.l,.note{margin:0;font-size:.75rem;color:var(--soft)}
+.warn{margin:0;font-size:.75rem;color:var(--ink)}
+.sum{display:none;flex-direction:column;gap:.25rem;padding:.5rem;border-radius:.5rem;background:var(--line)}
+.sum.on{display:flex}
+.acts{display:flex;flex-wrap:wrap;gap:.25rem}
+.list{display:flex;flex-direction:column;gap:.5rem;overflow:auto;min-height:0}
+.sec{display:flex;flex-direction:column;gap:.25rem}
+.sh{margin:0;font-size:.6875rem;font-weight:600;color:var(--soft)}
+ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem .5rem;padding:.375rem 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.txt{display:flex;flex-direction:column;min-width:0}
+.lbl{all:unset;cursor:pointer;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legal{margin:0;font-size:.75rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.legal.open{-webkit-line-clamp:unset;max-height:10rem;overflow:auto;display:block}
+.val{margin:0;font-size:.75rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:.6875rem;color:var(--soft)}
+.ra{display:flex;gap:.25rem;align-items:center}
+.row>.ra,.row>.edit{grid-column:auto}
+.edit{grid-column:1 / -1;display:flex;gap:.25rem;align-items:center}
+.lbl:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink)}
+.ib{width:1.5rem;height:1.5rem;padding:0;border-radius:.375rem;display:inline-flex;align-items:center;justify-content:center;font-size:.875rem;line-height:1}
+.ib:hover,.pb:hover{background:var(--line)}
+.ib.b{background:var(--ink);color:var(--paper)}
+.pb{height:1.5rem;padding:0 .5rem;border-radius:.375rem;font-size:.75rem;font-weight:500;border:1px solid var(--line)}
+.pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
+.list>.pb{align-self:flex-start}
+.more{font-size:.6875rem;color:var(--soft);text-decoration:underline;padding:0;justify-self:start}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;height:1.5rem;padding:0 .5rem;border-radius:.375rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
 .ring{position:fixed;z-index:2147483646;pointer-events:none;border:2px solid var(--primary);border-radius:.5rem;box-shadow:0 0 0 2px var(--background)}
 `
 
@@ -57,6 +71,8 @@ type Host = HTMLElement & { __shadow?: ShadowRoot }
 let editing: string | null = null
 let confirmingSend = false
 let showFilled = false
+let showInfo = false
+const expanded = new Set<string>()
 let last: { view: PanelView; h: PanelHandlers } | null = null
 let stopKeeping: (() => void) | null = null
 
@@ -69,12 +85,15 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e
 }
 
-function btn(text: string, opts: { action: string; id?: string; primary?: boolean; label?: string; disabled?: boolean }, onClick: (ev: MouseEvent) => void): HTMLButtonElement {
-  const b = el("button", opts.primary ? "b" : "", text)
+function btn(text: string, opts: { action: string; id?: string; primary?: boolean; icon?: boolean; label?: string; disabled?: boolean }, onClick: (ev: MouseEvent) => void): HTMLButtonElement {
+  const b = el("button", `${opts.icon ? "ib" : "pb"}${opts.primary ? " b" : ""}`, text)
   b.type = "button"
   b.dataset.action = opts.action
   if (opts.id) b.dataset.id = `${opts.action}:${opts.id}`
-  if (opts.label) b.setAttribute("aria-label", opts.label)
+  if (opts.label) {
+    b.setAttribute("aria-label", opts.label)
+    b.title = opts.label
+  }
   b.disabled = !!opts.disabled
   b.addEventListener("click", onClick)
   return b
@@ -115,8 +134,11 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   li.dataset.state = i.state
   li.dataset.confirmed = String(i.confirmed)
   const name = i.label || "(sin etiqueta)"
+  const legal = kind === "aceptar" || kind === "aceptadas"
+  const short = clip(name, 60)
+  const txt = el("div", "txt")
 
-  const lbl = el("button", "lbl", kind === "aceptar" || kind === "aceptadas" ? name : clip(name, 60))
+  const lbl = el("button", "lbl", legal ? "" : short)
   lbl.type = "button"
   lbl.setAttribute("aria-label", `Ir al campo: ${clip(name, 200)}`)
   lbl.addEventListener("click", () => h.goToField(i.key))
@@ -124,9 +146,11 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   lbl.addEventListener("mouseleave", () => h.hover(null))
   lbl.addEventListener("focus", () => h.hover(i.key))
   lbl.addEventListener("blur", () => h.hover(null))
-  li.append(lbl)
 
   if (editing === i.key) {
+    li.append(txt)
+    txt.append(lbl)
+    if (legal) lbl.textContent = short
     const input = el("input")
     input.type = "text"
     input.value = i.value ?? ""
@@ -139,45 +163,45 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
       else rerender()
     }
     input.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") save()
       if (ev.key === "Escape") {
         ev.stopPropagation()
         editing = null
         rerender()
       }
+      if (ev.key === "Enter") save()
     })
-    const ra = el("div", "ra")
-    ra.append(input, btn("Guardar", { action: "save", id: i.key, primary: true, label: `Guardar el valor de ${clip(name, 60)}` }, save), btn("Cancelar", { action: "cancel", id: i.key }, () => ((editing = null), rerender())))
-    li.append(ra)
+    const ed = el("div", "edit")
+    ed.append(input, btn("✓", { action: "save", id: i.key, icon: true, primary: true, label: `Guardar el valor de ${clip(name, 60)}` }, save), btn("×", { action: "cancel", id: i.key, icon: true, label: "Cancelar" }, () => ((editing = null), rerender())))
+    li.append(ed)
     return li
   }
 
-  const text = valueText(i)
-  if (text) li.append(el("p", "val", text))
-  if (i.state === "lleno" && i.confirmed) li.append(el("span", "tag", "Confirmado"))
-  if (i.state === "lleno_revisa" && i.confirmed) li.append(el("span", "tag", "Confirmado"))
+  if (legal) {
+    // El texto legal se muestra completo al abrirlo: la persona debe poder leerlo antes de aceptar.
+    const p = el("p", `legal${expanded.has(i.key) ? " open" : ""}`, name)
+    txt.append(p)
+    const more = btn(expanded.has(i.key) ? "menos" : "leer completo", { action: "more", id: i.key }, () => (expanded.has(i.key) ? expanded.delete(i.key) : expanded.add(i.key), rerender()))
+    more.className = "more"
+    txt.append(more)
+  } else {
+    txt.append(lbl)
+    const text = valueText(i)
+    if (text) txt.append(el("p", "val", i.confirmed ? `${text} · confirmado` : text))
+    else if (i.confirmed) txt.append(el("span", "tag", "Confirmado"))
+    if (kind === "faltan" && i.state === "manual") txt.append(el("p", "val", "Desplegable especial: llénalo tú."))
+  }
+  li.append(txt)
 
   const ra = el("div", "ra")
   const ask = (k: string) => () => ((editing = k), rerender())
-  if (kind === "revisar") {
-    ra.append(
-      btn("Aceptar", { action: "confirm", id: i.key, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)),
-      btn("Editar", { action: "edit", id: i.key, label: `Editar ${clip(name, 60)}` }, ask(i.key)),
-      btn("Vaciar", { action: "clear", id: i.key, label: `Vaciar ${clip(name, 60)}` }, () => h.clear(i.key)),
-    )
-  } else if (kind === "llenos") {
-    ra.append(
-      btn("Editar", { action: "edit", id: i.key, label: `Editar ${clip(name, 60)}` }, ask(i.key)),
-      btn("Vaciar", { action: "clear", id: i.key, label: `Vaciar ${clip(name, 60)}` }, () => h.clear(i.key)),
-    )
-  } else if (kind === "faltan") {
-    if (i.state === "manual") li.append(el("p", "val", "Es un desplegable especial: llénalo tú en la página."))
-    else ra.append(btn("Escribir", { action: "edit", id: i.key, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
-  } else if (kind === "aceptar") {
-    ra.append(btn("Aceptar", { action: "accept", id: i.key, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))
-  } else if (kind === "aceptadas") {
-    ra.append(btn("Deshacer", { action: "undo", id: i.key, label: `Deshacer: ${clip(name, 100)}` }, () => h.undoAccept(i.key)))
-  }
+  const edit = () => btn("✎", { action: "edit", id: i.key, icon: true, label: `Editar ${clip(name, 60)}` }, ask(i.key))
+  const clear = () => btn("×", { action: "clear", id: i.key, icon: true, label: `Vaciar ${clip(name, 60)}` }, () => h.clear(i.key))
+  if (kind === "revisar") ra.append(btn("✓", { action: "confirm", id: i.key, icon: true, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)), edit(), clear())
+  else if (kind === "llenos") ra.append(edit(), clear())
+  else if (kind === "faltan") {
+    if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
+  } else if (kind === "aceptar") ra.append(btn("Aceptar", { action: "accept", id: i.key, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))
+  else if (kind === "aceptadas") ra.append(btn("Deshacer", { action: "undo", id: i.key, label: `Deshacer: ${clip(name, 100)}` }, () => h.undoAccept(i.key)))
   if (ra.childNodes.length) li.append(ra)
   return li
 }
@@ -202,10 +226,14 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   })
 
   const top = el("div", "top")
-  top.append(el("p", "h", view.headline), btn("Cerrar", { action: "close", label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  const tools = el("div", "tools")
+  const info = btn("i", { action: "info", icon: true, label: showInfo ? "Ocultar detalles" : "Ver detalles" }, () => ((showInfo = !showInfo), rerender()))
+  info.setAttribute("aria-expanded", String(showInfo))
+  tools.append(info, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  top.append(el("p", "h", view.headline), tools)
   box.append(top)
 
-  const sum = el("div", "sum")
+  const sum = el("div", showInfo ? "sum on" : "sum")
   const sec = sectionsOf(view.items)
   // Esas dos líneas repiten lo que ya muestran sus secciones: solo se dejan si la sección no se pinta.
   const dup = (l: string) => (l.startsWith("Casillas aceptadas:") && sec.aceptadas.length > 0) || (l.startsWith("Esperan tu aceptación:") && sec.porAceptar.length > 0)
@@ -216,8 +244,8 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const r = readiness(view.items)
   const acts = el("div", "acts")
   const safe = view.items.filter((i) => i.state === "lleno" && !i.confirmed).length
-  if (safe > 0) acts.append(btn(`Aceptar los seguros (${safe})`, { action: "confirm-safe", primary: true }, () => h.confirmSafe()))
-  if (view.submit.found) acts.append(btn("Ir al botón de enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
+  if (safe > 0) acts.append(btn(`Aceptar seguros (${safe})`, { action: "confirm-safe", primary: true }, () => h.confirmSafe()))
+  if (view.submit.found) acts.append(btn("Ir a enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
   if (view.showSend && view.submit.found && view.submit.final && !confirmingSend) {
     acts.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
   }
@@ -241,7 +269,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const parts = [
     section("Para revisar", "revisar", s.revisar, h),
     section("Te faltan", "faltan", s.faltan, h),
-    section("Esperan tu aceptación", "aceptar", s.porAceptar, h),
+    section("Casillas por aceptar", "aceptar", s.porAceptar, h),
     section("Casillas aceptadas", "aceptadas", s.aceptadas, h),
   ]
   for (const p of parts) if (p) list.append(p)
@@ -310,5 +338,7 @@ export function removePanel(): void {
   editing = null
   confirmingSend = false
   showFilled = false
+  showInfo = false
+  expanded.clear()
   last = null
 }

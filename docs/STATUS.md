@@ -2,6 +2,18 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Panel más limpio (8-dic-2026)
+
+Juan pidió quitar todo el vidrio y bajar la carga cognitiva. El panel ahora es una tarjeta blanca sólida (tokens `--primary`/`--primary-foreground`) con sombra muy sutil y 21 rem de ancho.
+- Cabecera de una línea: titular + «i» (muestra u oculta los detalles del resumen, que antes siempre estaban a la vista) + «×».
+- Botones pequeños (1,5 rem): filas con ✓ aceptar, ✎ editar, × vaciar (con `title` y `aria-label`); solo «Aceptar seguros», «Ir a enviar» y «Enviar» llevan texto.
+- Una línea por campo (etiqueta y valor recortados), sin cajas ni bordes por fila.
+- Textos legales de casillas: 2 líneas y «leer completo» para verlos enteros antes de aceptar.
+
+**Verificado.** `tsc` y eslint de `extension/` limpios; 232 unitarias; `pnpm test:extension` 33 en verde (4 omitidas). No he mirado el aspecto.
+
+**Para revisar por Juan** (recarga la extensión): ¿se lee limpio y con poco ruido? ¿Los íconos ✓ ✎ × se entienden o prefieres otro ícono/texto? ¿Falta o sobra algo a la vista?
+
 ## Extensión de formularios — Vidrio WebGL descartado (8-dic-2026)
 
 Juan lo probó en su Chrome: se veía más oscuro y no daba la distorsión esperada; decidió no pagar costo de carga y rendimiento por ello. Se quitó el prototipo (`panel/glass.ts`, su prueba, el mensaje `capture` del servicio de fondo y el permiso `<all_urls>` de la versión de pruebas). Queda el vidrio simple de CSS y los arreglos del resumen y las filas. Verificado: `tsc` y eslint limpios; `pnpm test:extension` 33 pasan (4 omitidas). Para revisar: nada pendiente de esto.

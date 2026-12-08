@@ -66,8 +66,8 @@ describe("el panel", () => {
     expect(toast).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch)\s*\(/)
   })
   test("usa los tokens de la app", () => {
-    expect(toast).toMatch(/var\(--card\)/)
-    expect(toast).toMatch(/var\(--border\)/)
+    expect(toast).toMatch(/var\(--primary\)/)
+    expect(toast).toMatch(/var\(--primary-foreground\)/)
     expect(toast).toMatch(/var\(--radius\)/)
   })
   test("nunca inserta HTML de la página: nada de innerHTML ni insertAdjacentHTML", () => {
