@@ -134,7 +134,7 @@ describe("aceptar casillas", () => {
     await page.goto(await serveFixture(page, "local", "recruitee-bold"))
     const summary = await pressButton(L.sw, page)
     expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(3)
-    expect(summary.lines.some((l) => l.startsWith("Casillas aceptadas:"))).toBe(true)
+    expect(summary.lines.some((l) => l.startsWith("Casillas aceptadas:"))).toBe(false) // ya las muestra su sección: no se repiten en el resumen
     expect(await rowCount(page, "aceptadas")).toBe(3)
     expect(await valueOf(page, "input[type=number]")).toBe("") // la expectativa salarial no se toca
   })

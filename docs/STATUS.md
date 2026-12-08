@@ -2,6 +2,24 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Prototipo de vidrio líquido en el panel (7-dic-2026)
+
+**Qué es.** El panel ya no es un bloque negro: es vidrio con refracción real, igual en Chrome y Safari. `backdrop-filter: url()` solo funciona en Chromium, así que no se usa. En su lugar el servicio de fondo toma una captura de la pestaña (`captureVisibleTab`, cubierta por `activeTab`, o sea solo tras pulsar el botón) y un shader WebGL (`extension/panel/glass.ts`) dibuja la lente: desplazamiento en el borde, desenfoque, aberración cromática, brillo de borde y tinte. El tinte y el brillo salen de los tokens `--card` y `--foreground`; no hay colores escritos.
+- La captura vive solo en memoria de la página: no se guarda ni se envía; no se copia el DOM ni se leen campos.
+- Con scroll, la imagen se desplaza con la página y al terminar se vuelve a capturar (el panel se oculta unos milisegundos para no salir en su propia foto: puede notarse un parpadeo).
+- Sin captura, sin WebGL o con «reducir movimiento» queda el vidrio simple de CSS (`data-glass="flat"`).
+- También arreglé tres cosas de tu captura: «Casillas aceptadas» ya no sale duplicada en el resumen, las filas respiran más y la lista tiene relleno abajo.
+
+**Verificado.** `tsc` limpio, eslint de `extension/` sin errores, 232 pruebas unitarias; `pnpm test:extension` 38 pruebas en Chromium (5 nuevas del vidrio: los píxeles de la página llegan al shader, el panel no sale en su foto, el scroll mueve la imagen y recaptura, «reducir movimiento» y captura fallida dan el vidrio simple) y `REALES=1` con páginas reales en verde. La versión de pruebas lleva `<all_urls>` solo para poder capturar en headless; la real sigue con `activeTab`.
+
+**No verificado.** El aspecto (es tuyo), Safari (que `captureVisibleTab` y WebGL funcionen allí), el costo en páginas muy pesadas y el parpadeo al recapturar.
+
+**Para revisar por Juan** (recarga la extensión en `chrome://extensions` y pulsa el botón en un formulario):
+1. ¿Se ve como vidrio con el borde curvando lo de atrás? ¿El texto se lee bien sobre una página blanca y una oscura?
+2. Haz scroll: ¿la imagen del vidrio acompaña a la página y luego se asienta? ¿Molesta el parpadeo?
+3. Activa «Reducir movimiento» del sistema: debe verse el vidrio simple.
+4. En Safari (Fase 5): decirme si sale el vidrio o el simple.
+
 ## Extensión de formularios — Fase 3 hecha: el panel de revisión (7-dic-2026)
 
 **Qué quedó.** Al pulsar el botón de la extensión, primero se llena y se verifica (etapa 1, como antes) y después aparece el panel de revisión (etapa 2), en Shadow DOM dentro de la página:

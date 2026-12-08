@@ -54,7 +54,7 @@ describe("sobre las fixtures de formularios reales", () => {
     expect(await valueOf(page, "[name='urls[Portfolio]']")).toBe("https://ana-prueba.example.com")
     expect(await valueOf(page, "[name='urls[Other]']")).toBe("") // el mismo enlace no va en dos campos
     expect(summary.headline).toBe("Llené 10 de 11 campos.")
-    expect(summary.lines).toContain("Esperan tu aceptación: 1 casilla. No las marqué.")
+    expect(await page.evaluate(() => document.getElementById("sooosh-panel-host")!.shadowRoot!.querySelectorAll('[data-section="aceptar"] li').length)).toBe(1) // la sección lo dice; el resumen ya no repite la línea
     expect(await checkedCount(page)).toBe(0)
     expect(await submits(page)).toBe(0)
   })
@@ -65,7 +65,7 @@ describe("sobre las fixtures de formularios reales", () => {
     expect(await valueOf(page, "[name=_systemfield_email]")).toBe("ana.prueba@example.com")
     expect(await valueOf(page, "input[type=tel]")).toBe("+573001234567")
     expect(summary.headline).toBe("Llené 5 de 6 campos.")
-    expect(summary.lines).toContain("Esperan tu aceptación: 2 casillas. No las marqué.")
+    expect(await page.evaluate(() => document.getElementById("sooosh-panel-host")!.shadowRoot!.querySelectorAll('[data-section="aceptar"] li').length)).toBe(2) // la sección lo dice; el resumen ya no repite la línea
     expect(await checkedCount(page)).toBe(0)
     expect(await submits(page)).toBe(0)
   })
@@ -86,7 +86,7 @@ describe("sobre las fixtures de formularios reales", () => {
     expect(await valueOf(page, "input[autocomplete=name]")).toBe("Ana Cruz")
     expect(await valueOf(page, "input[autocomplete=tel]")).toBe("+573001234567")
     expect(summary.headline).toBe("Llené 4 de 4 campos.")
-    expect(summary.lines).toContain("Esperan tu aceptación: 3 casillas. No las marqué.")
+    expect(await page.evaluate(() => document.getElementById("sooosh-panel-host")!.shadowRoot!.querySelectorAll('[data-section="aceptar"] li').length)).toBe(3) // la sección lo dice; el resumen ya no repite la línea
     expect(await checkedCount(page)).toBe(0)
   })
 })

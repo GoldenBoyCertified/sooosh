@@ -2,7 +2,7 @@
 declare const __TEST__: boolean
 
 type ExtMessage = Record<string, unknown>
-type ExtSender = { id?: string; url?: string; tab?: { id?: number } }
+type ExtSender = { id?: string; url?: string; tab?: { id?: number; windowId?: number } }
 
 declare const chrome: {
   runtime: {
@@ -18,5 +18,6 @@ declare const chrome: {
     }
   }
   scripting: { executeScript(options: { target: { tabId: number }; files: string[] }): Promise<unknown> }
+  tabs: { captureVisibleTab(windowId: number, options: { format: "jpeg" | "png"; quality?: number }): Promise<string> }
   action: { onClicked: { addListener(listener: (tab: { id?: number }) => void): void } }
 }

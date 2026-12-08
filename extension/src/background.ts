@@ -28,6 +28,19 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
     void Promise.all([readStored(), readCorrections()]).then(([stored, corrections]) => send({ stored, corrections }))
     return true
   }
+  if (msg.type === "capture") {
+    // Foto de la pestaña para el vidrio del panel. Solo desde scripts de esta extensión y solo de la pestaña que lo pide; `activeTab` la limita a tras pulsar el botón.
+    const windowId = sender.tab?.windowId
+    if (sender.id !== chrome.runtime.id || windowId === undefined) {
+      send({ error: "no permitido" })
+      return false
+    }
+    void chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality: 80 }).then(
+      (url) => send({ url }),
+      () => send({ error: "sin permiso para capturar" }),
+    )
+    return true
+  }
   if (msg.type === "remember") {
     // Una corrección de la persona en el panel (vaciar o editar), por sitio y etiqueta. Solo desde scripts de esta misma extensión.
     if (sender.id !== chrome.runtime.id || typeof msg.host !== "string" || typeof msg.label !== "string") {

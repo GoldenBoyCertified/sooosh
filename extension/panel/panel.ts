@@ -6,6 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
+import { createGlass, type Glass } from "./glass"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
 
 const HOST_ID = "sooosh-panel-host"
@@ -13,18 +14,21 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(26rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.75rem;padding:1rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--card-foreground);font:400 .875rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p{position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(26rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.75rem;padding:1rem;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--foreground) 16%,transparent);background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(1.5rem) saturate(1.6);backdrop-filter:blur(1.5rem) saturate(1.6);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--foreground) 22%,transparent),0 .75rem 2rem color-mix(in srgb,var(--background) 45%,transparent);color:var(--card-foreground);font:400 .875rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p[data-glass="webgl"]{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.p>:not(.glass){position:relative;z-index:1}
+.glass{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:500;font-size:1rem}
 .l,.warn,.note{margin:0;color:var(--muted-foreground)}
 .warn{color:var(--card-foreground)}
 .sum{display:flex;flex-direction:column;gap:.5rem}
 .acts{display:flex;flex-wrap:wrap;gap:.5rem}
-.list{display:flex;flex-direction:column;gap:.75rem;overflow:auto;min-height:0}
+.list{display:flex;flex-direction:column;gap:.75rem;overflow:auto;min-height:0;padding-bottom:.25rem}
 .sec{display:flex;flex-direction:column;gap:.5rem}
 .sh{margin:0;font-size:.75rem;font-weight:500;color:var(--muted-foreground);text-transform:none}
 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.5rem}
-.row{display:flex;flex-direction:column;gap:.25rem;padding:.5rem;border:1px solid var(--border);border-radius:calc(var(--radius) - .25rem)}
+.row{display:flex;flex-direction:column;gap:.5rem;padding:.5rem;border:1px solid var(--border);border-radius:calc(var(--radius) - .25rem);background:color-mix(in srgb,var(--foreground) 5%,transparent)}
 .lbl{all:unset;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
 .lbl:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .val{margin:0;color:var(--muted-foreground);overflow-wrap:anywhere}
@@ -59,6 +63,7 @@ let confirmingSend = false
 let showFilled = false
 let last: { view: PanelView; h: PanelHandlers } | null = null
 let stopKeeping: (() => void) | null = null
+let glass: Glass | null = null
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s)
 
@@ -91,6 +96,14 @@ function ensureHost(): { host: Host; shadow: ShadowRoot } | null {
     const keep = () => {
       if (!host!.isConnected) (document.body || document.documentElement).appendChild(host!)
     }
+    glass = createGlass({
+      hide: () => (host!.style.visibility = "hidden"),
+      show: () => (host!.style.visibility = ""),
+      capture: async () => {
+        const r = (await chrome.runtime.sendMessage({ type: "capture" })) as { url?: string } | undefined
+        return typeof r?.url === "string" && r.url.startsWith("data:image/") ? r.url : null
+      },
+    })
     const mo = new MutationObserver(keep)
     mo.observe(document, { childList: true, subtree: true })
     const timer = setInterval(keep, 1000)
@@ -206,7 +219,10 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   box.append(top)
 
   const sum = el("div", "sum")
-  for (const line of view.lines) sum.append(el("p", "l", line))
+  const sec = sectionsOf(view.items)
+  // Esas dos líneas repiten lo que ya muestran sus secciones: solo se dejan si la sección no se pinta.
+  const dup = (l: string) => (l.startsWith("Casillas aceptadas:") && sec.aceptadas.length > 0) || (l.startsWith("Esperan tu aceptación:") && sec.porAceptar.length > 0)
+  for (const line of view.lines.filter((l) => !dup(l))) sum.append(el("p", "l", line))
   box.append(sum)
 
   const s = sectionsOf(view.items)
@@ -271,7 +287,9 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   shadow.replaceChildren()
   const style = document.createElement("style")
   style.textContent = CSS
-  shadow.append(style, build(view, h))
+  const box = build(view, h)
+  shadow.append(style, box)
+  glass?.mount(box)
   if (ring) shadow.append(ring)
   const list = shadow.querySelector(".list") as HTMLElement | null
   if (list) list.scrollTop = scroll
@@ -302,6 +320,8 @@ export function removePanel(): void {
   // Primero se deja de vigilar; si no, el observador que repone el panel (lo borra Greenhouse) lo volvería a colocar al cerrarlo.
   stopKeeping?.()
   stopKeeping = null
+  glass?.destroy()
+  glass = null
   document.getElementById(HOST_ID)?.remove()
   editing = null
   confirmingSend = false
