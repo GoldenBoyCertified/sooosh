@@ -29,7 +29,7 @@ for (const entry of ["background", "bridge", "content"]) {
 
 // 3) El manifiesto. En la versión de pruebas se añade el permiso de sitios para que `executeScript` funcione sin pulsar el botón.
 const manifest = JSON.parse(readFileSync(path.join(ext, "manifest.json"), "utf8"))
-if (test) manifest.host_permissions = ["<all_urls>"] // `captureVisibleTab` pide <all_urls> o activeTab; en la real lo da activeTab al pulsar el botón
+if (test) manifest.host_permissions = ["http://*/*", "https://*/*"]
 writeFileSync(path.join(dist, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n")
 copyFileSync(path.join(ext, "manifest.json"), path.join(dist, "manifest.source.json"))
 // Solo en la versión de pruebas: una página de la extensión desde la que se puede enviar mensajes a mano, para comprobar que el servicio de fondo

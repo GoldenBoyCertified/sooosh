@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Vidrio WebGL descartado (8-dic-2026)
+
+Juan lo probó en su Chrome: se veía más oscuro y no daba la distorsión esperada; decidió no pagar costo de carga y rendimiento por ello. Se quitó el prototipo (`panel/glass.ts`, su prueba, el mensaje `capture` del servicio de fondo y el permiso `<all_urls>` de la versión de pruebas). Queda el vidrio simple de CSS y los arreglos del resumen y las filas. Verificado: `tsc` y eslint limpios; `pnpm test:extension` 33 pasan (4 omitidas). Para revisar: nada pendiente de esto.
+
 ## Extensión de formularios — Prototipo de vidrio líquido en el panel (7-dic-2026)
 
 **Qué es.** El panel ya no es un bloque negro: es vidrio con refracción real, igual en Chrome y Safari. `backdrop-filter: url()` solo funciona en Chromium, así que no se usa. En su lugar el servicio de fondo toma una captura de la pestaña (`captureVisibleTab`, cubierta por `activeTab`, o sea solo tras pulsar el botón) y un shader WebGL (`extension/panel/glass.ts`) dibuja la lente: desplazamiento en el borde, desenfoque, aberración cromática, brillo de borde y tinte. El tinte y el brillo salen de los tokens `--card` y `--foreground`; no hay colores escritos.

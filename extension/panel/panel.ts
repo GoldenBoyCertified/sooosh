@@ -6,7 +6,6 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { createGlass, type Glass } from "./glass"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
 
 const HOST_ID = "sooosh-panel-host"
@@ -15,9 +14,6 @@ const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
 .p{position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(26rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.75rem;padding:1rem;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--foreground) 16%,transparent);background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(1.5rem) saturate(1.6);backdrop-filter:blur(1.5rem) saturate(1.6);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--foreground) 22%,transparent),0 .75rem 2rem color-mix(in srgb,var(--background) 45%,transparent);color:var(--card-foreground);font:400 .875rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.p[data-glass="webgl"]{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.p>:not(.glass){position:relative;z-index:1}
-.glass{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:500;font-size:1rem}
 .l,.warn,.note{margin:0;color:var(--muted-foreground)}
@@ -63,7 +59,6 @@ let confirmingSend = false
 let showFilled = false
 let last: { view: PanelView; h: PanelHandlers } | null = null
 let stopKeeping: (() => void) | null = null
-let glass: Glass | null = null
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s)
 
@@ -96,14 +91,6 @@ function ensureHost(): { host: Host; shadow: ShadowRoot } | null {
     const keep = () => {
       if (!host!.isConnected) (document.body || document.documentElement).appendChild(host!)
     }
-    glass = createGlass({
-      hide: () => (host!.style.visibility = "hidden"),
-      show: () => (host!.style.visibility = ""),
-      capture: async () => {
-        const r = (await chrome.runtime.sendMessage({ type: "capture" })) as { url?: string } | undefined
-        return typeof r?.url === "string" && r.url.startsWith("data:image/") ? r.url : null
-      },
-    })
     const mo = new MutationObserver(keep)
     mo.observe(document, { childList: true, subtree: true })
     const timer = setInterval(keep, 1000)
@@ -289,7 +276,6 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   style.textContent = CSS
   const box = build(view, h)
   shadow.append(style, box)
-  glass?.mount(box)
   if (ring) shadow.append(ring)
   const list = shadow.querySelector(".list") as HTMLElement | null
   if (list) list.scrollTop = scroll
@@ -320,8 +306,6 @@ export function removePanel(): void {
   // Primero se deja de vigilar; si no, el observador que repone el panel (lo borra Greenhouse) lo volvería a colocar al cerrarlo.
   stopKeeping?.()
   stopKeeping = null
-  glass?.destroy()
-  glass = null
   document.getElementById(HOST_ID)?.remove()
   editing = null
   confirmingSend = false
