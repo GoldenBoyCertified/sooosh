@@ -105,13 +105,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e
 }
 
-/** Íconos de trazo, todos de la misma familia (24×24, trazo 2, extremos redondeados): se dibujan con el DOM, nunca con HTML. */
+/** Íconos de Lucide (la librería de shadcn en este proyecto: `iconLibrary: "lucide"`), con sus trazos originales: check, pencil, x y chevron-down. Se dibujan con el DOM, nunca con HTML. */
 const ICONS: Record<string, string[]> = {
-  "✓": ["M5 12.5l4.5 4.5L19 7.5"],
-  "✎": ["M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7", "M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"],
-  "×": ["M6 6l12 12", "M18 6L6 18"],
-  "▾": ["M6 9.5l6 6 6-6"],
-  "▴": ["M6 14.5l6-6 6 6"],
+  "✓": ["M20 6 9 17l-5-5"],
+  "✎": ["M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", "m15 5 4 4"],
+  "×": ["M18 6 6 18", "m6 6 12 12"],
+  "▾": ["m6 9 6 6 6-6"],
 }
 function icon(glyph: string): SVGSVGElement | null {
   const d = ICONS[glyph]
