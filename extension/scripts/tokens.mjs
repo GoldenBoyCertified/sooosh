@@ -3,6 +3,9 @@
 // Una prueba comprueba que extension/panel/tokens.generated.ts coincide con lo que sale de globals.css.
 const WANTED = ["background", "foreground", "card", "card-foreground", "border", "muted-foreground", "primary", "primary-foreground", "destructive"]
 
+// Tokens documentados que solo usa el panel (docs/DESIGN-TOKENS.md): `success`, el verde de «hecho» que pidió Juan el 8-dic-2026.
+const EXTRA = { success: "oklch(0.6 0.16 150)" }
+
 function block(css, selector) {
   const m = new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([^}]*)\\}`, "s").exec(css)
   if (!m) throw new Error(`No encontré ${selector} en globals.css`)
@@ -21,6 +24,7 @@ export function readTokens(globalsCss) {
   }
   if (!root.radius) throw new Error("Falta el token --radius")
   out.radius = root.radius
+  Object.assign(out, EXTRA)
   return out
 }
 

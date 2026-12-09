@@ -69,11 +69,14 @@ button.b:focus-visible{opacity:.85}
 button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink)}
 .ib{width:2rem;height:2rem;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;flex:none}
 .ib:hover,.pb:hover{background:var(--line)}
+.ib.b.done,.pb.b.done{background:var(--success);color:var(--paper);border-color:transparent}
+button.done:disabled{opacity:1;cursor:default}
+.ib.sm{width:1.75rem;height:1.75rem}
 .ib.b{background:var(--ink);color:var(--paper)}
 .pb{height:2rem;padding:0 .875rem;border-radius:999px;font-size:.875rem;white-space:nowrap;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
-.chead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:.125rem;row-gap:0}
+.chead{min-height:2rem;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:.125rem;row-gap:0}
 .chead .sh{margin-right:.375rem}
 .chead .sh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd{grid-column:1 / -1;margin:0;font-size:.8125rem;line-height:1.25;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
