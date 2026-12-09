@@ -55,7 +55,8 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .pb{height:2rem;padding:0 .875rem;border-radius:999px;font-size:.875rem;white-space:nowrap;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
-.chead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:.5rem;row-gap:0}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:.125rem;row-gap:0}
+.chead .sh{margin-right:.375rem}
 .chead .sh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd{grid-column:1 / -1;margin:0;font-size:.8125rem;line-height:1.25;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pb.sm{height:1.75rem;padding:0 .75rem;font-size:.8125rem;overflow:hidden}
