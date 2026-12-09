@@ -106,7 +106,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** Íconos de trazo, todos de la misma familia (24×24, trazo 2, extremos redondeados): se dibujan con el DOM, nunca con HTML. */
 const ICONS: Record<string, string[]> = {
   "✓": ["M5 12.5l4.5 4.5L19 7.5"],
-  "✎": ["M4 20h4L19 9l-4-4L4 16z", "M13.5 6.5l4 4"],
+  "✎": ["M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7", "M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"],
   "×": ["M6 6l12 12", "M18 6L6 18"],
   "▾": ["M6 9.5l6 6 6-6"],
   "▴": ["M6 14.5l6-6 6 6"],
