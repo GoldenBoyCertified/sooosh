@@ -113,6 +113,17 @@ export function applyPlanned(field: RawField, plan: PlannedField, opts: { file?:
 const YES = /^(yes|yes i consent|i consent|i agree|i accept|accept|agree|si|sí|acepto|acepto los terminos|sim|concordo|eu concordo|eu aceito|aceito)\b/
 const NO = /(\bno\b|do not|don t|not consent|nao|não|rechazo|no acepto)/
 
+/** ¿Ya está aceptada en la página? (la marcó la persona antes, o la página la trae marcada). Para un par «Sí / No», cuenta la opción afirmativa. */
+export function isConsentAccepted(field: RawField): boolean {
+  const boxes = field.controls as HTMLInputElement[]
+  if (!boxes.length) return false
+  if (!field.group) return boxes[0].checked === true
+  return boxes.some((b, i) => {
+    const t = norm(field.options[i] ?? "")
+    return b.checked && YES.test(t) && !NO.test(t)
+  })
+}
+
 /** Marca la opción afirmativa de una casilla de aceptación (o de un par «Sí consiento / No consiento»). */
 export function acceptConsent(field: RawField): FillResult {
   const boxes = field.controls as HTMLInputElement[]

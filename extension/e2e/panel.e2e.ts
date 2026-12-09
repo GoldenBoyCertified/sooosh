@@ -173,6 +173,22 @@ describe("aceptar casillas", () => {
     expect(await panel(page).locator('[data-action="accepted-done"]').isDisabled()).toBe(true)
   })
 
+  test("si la persona ya las marcó y vuelve a abrir el panel, no se las pide otra vez: salen como aceptadas", async () => {
+    await connect(L.ctx, { withCv: true })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    await pressButton(L.sw, page)
+    await click(page, '[data-action="accept-all"]')
+    await panel(page).locator('[data-section="aceptar"]').waitFor({ state: "detached", timeout: 8000 })
+    await click(page, '[data-action="close"]')
+    await page.locator(P).waitFor({ state: "detached", timeout: 8000 })
+    await pressButton(L.sw, page) // segunda vez en la misma página
+    expect(await rowCount(page, "aceptar")).toBe(0)
+    expect(await rowCount(page, "aceptadas")).toBe(3)
+    expect(await has(page, '[data-action="accept-all"]')).toBe(false)
+    expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(3) // y siguen marcadas
+  })
+
   test("con la preferencia «autoAccept» las acepta todas, las lista, y lo sensible sigue sin tocarse", async () => {
     await connect(L.ctx, { withCv: true, prefs: { autoAccept: true } })
     const page = await L.ctx.newPage()

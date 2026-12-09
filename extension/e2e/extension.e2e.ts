@@ -145,7 +145,7 @@ describe("situaciones que las páginas reales provocan", () => {
     await pressButton(L.sw, page)
     const again = await pressButton(L.sw, page)
     expect(await panels(page)).toBe(1)
-    expect(again.headline).toBe("No cambié nada: la página ya tenía lleno lo que puedo llenar.")
+    expect(again.headline).toBe("Todo ya estaba lleno.")
   })
 
   test("sin perfil conectado lo dice y no escribe nada", async () => {

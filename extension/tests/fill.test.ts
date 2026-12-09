@@ -4,7 +4,7 @@
  */
 import { parseHTML } from "linkedom"
 import { describe, expect, test } from "vitest"
-import { acceptConsent, applyPlanned, attachFile, digitsOnly, sameValue } from "../core/fill"
+import { acceptConsent, applyPlanned, attachFile, digitsOnly, isConsentAccepted, sameValue } from "../core/fill"
 import { collectFields, type RawField } from "../core/fields"
 import type { PlannedField } from "../core/plan"
 
@@ -114,6 +114,19 @@ describe("consentimientos: solo cuando la persona los acepta", () => {
     const [no, yes] = field.controls as HTMLInputElement[]
     expect(yes.checked).toBe(true)
     expect(Boolean(no.checked)).toBe(false)
+  })
+  test("detecta si ya está aceptada: una casilla marcada, o el «Sí» de un par", () => {
+    const one = collectFields(doc(`<label><input type="checkbox" name="c"> Acepto la política de privacidad</label>`))[0]
+    expect(isConsentAccepted(one)).toBe(false)
+    ;(one.controls[0] as HTMLInputElement).checked = true
+    expect(isConsentAccepted(one)).toBe(true)
+    const pair = collectFields(doc(`<fieldset><legend>Comunicaciones</legend><label><input type="radio" name="g" value="no"> No - I do not consent</label><label><input type="radio" name="g" value="yes"> Yes - I consent</label></fieldset>`))[0]
+    const [no, yes] = pair.controls as HTMLInputElement[]
+    no.checked = true
+    expect(isConsentAccepted(pair)).toBe(false) // marcó el «No»: no está aceptada
+    no.checked = false
+    yes.checked = true
+    expect(isConsentAccepted(pair)).toBe(true)
   })
   test("si no hay opción afirmativa clara, no marca nada", () => {
     const d = doc(`<fieldset><legend>Elige</legend><label><input type="radio" name="g"> No consiento</label><label><input type="radio" name="g"> Rechazo</label></fieldset>`)

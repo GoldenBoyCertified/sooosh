@@ -50,7 +50,7 @@ export function buildSummary(outcomes: Outcome[]): Summary {
     total === 0
       ? "No encontré campos para llenar en esta página."
       : llenos.length === 0 && yaTeniaN > 0
-        ? "No cambié nada: la página ya tenía lleno lo que puedo llenar."
+        ? "Todo ya estaba lleno."
         : `Llené ${llenos.length} de ${total} ${total === 1 ? "campo" : "campos"}.`
   return { headline, lines, llenos: llenos.length, total }
 }

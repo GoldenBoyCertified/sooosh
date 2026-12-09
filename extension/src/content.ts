@@ -11,7 +11,7 @@
 import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { collectFields, type RawField } from "../core/fields"
-import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, readBack, sameValue, setText, undoConsent } from "../core/fill"
+import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickRoot } from "../core/scope"
@@ -88,6 +88,11 @@ async function main(): Promise<void> {
   plan.forEach((p, i) => {
     const f = fields[i]
     if (p.state !== "seguro" && p.state !== "revisa") {
+      // Una casilla que ya está marcada en la página (la aceptó la persona antes, p. ej. al abrir el panel por segunda vez) no vuelve a pedir aceptación.
+      if (p.state === "consentimiento" && isConsentAccepted(f)) {
+        outcomes.push({ ...entry(f, p), state: "aceptada", reason: undefined })
+        return
+      }
       outcomes.push({ ...entry(f, p), state: p.state, reason: p.reason })
       return
     }

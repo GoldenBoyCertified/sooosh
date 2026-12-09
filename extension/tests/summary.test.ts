@@ -38,7 +38,7 @@ describe("el resumen", () => {
   })
   test("al pulsar de nuevo sobre un formulario ya lleno, no dice «Llené 0»", () => {
     const s = buildSummary([o({ label: "Email", state: "ya_tenia_valor" }), o({ label: "Nombre", kind: "first_name", state: "ya_tenia_valor" })])
-    expect(s.headline).toBe("No cambié nada: la página ya tenía lleno lo que puedo llenar.")
+    expect(s.headline).toBe("Todo ya estaba lleno.")
   })
   test("sin campos que llenar lo dice", () => {
     expect(buildSummary([o({ label: "¿Por qué?", kind: "other", state: "otro" })]).headline).toBe("No encontré campos para llenar en esta página.")
