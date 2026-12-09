@@ -16,7 +16,7 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);--inputb:color-mix(in srgb,var(--ink) 15%,transparent);--ringc:color-mix(in srgb,var(--ink) 50%,transparent);--ring50:color-mix(in srgb,var(--ink) 25%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 -1rem .25rem;padding:0 1rem .75rem;border-bottom:1px solid var(--line)}
@@ -50,7 +50,12 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .val{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editview{display:flex;flex-direction:column;gap:.5rem}
 .edlabel{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.25}
-input.big{height:3rem;padding:.25rem 1rem;font-size:1.125rem;border-radius:.75rem;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:transparent}
+/* Campo de edición con los mismos estados que el Input de shadcn: borde gris, foco (borde + aro interior suave), inactivo y no válido. */
+input.big{height:2.75rem;padding:.25rem .875rem;font-size:1rem;border-radius:.75rem;border:1px solid var(--inputb);background:transparent;outline:none;transition:border-color .15s,box-shadow .15s}
+input.big::placeholder{color:var(--soft)}
+input.big:focus-visible{border-color:var(--ringc);box-shadow:inset 0 0 0 2px var(--ring50)}
+input.big:disabled{pointer-events:none;cursor:not-allowed;background:color-mix(in srgb,var(--ink) 5%,transparent);opacity:.5}
+input.big[aria-invalid="true"]{border-color:var(--destructive);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--destructive) 20%,transparent)}
 .why{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
@@ -61,7 +66,6 @@ input.big{height:3rem;padding:.25rem 1rem;font-size:1.125rem;border-radius:.75re
 button:focus-visible:not(.b):not(.cb){background:var(--line)}
 button.b:focus-visible{opacity:.85}
 .cb:focus-visible{border-color:var(--ink)}
-input:focus-visible{border-color:var(--ink)}
 button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink)}
 .ib{width:2rem;height:2rem;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;flex:none}
 .ib:hover,.pb:hover{background:var(--line)}
@@ -332,10 +336,11 @@ function editView(i: ReviewItem, h: PanelHandlers): { body: HTMLElement; foot: H
   const cancel = () => ((editing = null), rerender())
   const save = () => {
     const v = input.value.trim()
+    if (!v) return input.setAttribute("aria-invalid", "true") // vacío: se queda aquí marcado como no válido
     editing = null
-    if (v) h.edit(i.key, v)
-    else rerender()
+    h.edit(i.key, v)
   }
+  input.addEventListener("input", () => input.removeAttribute("aria-invalid"))
   input.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") {
       ev.stopPropagation()
