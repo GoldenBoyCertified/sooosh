@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import type { CV } from "../../lib/schemas/cv"
-import { buildExtension, checkedCount, DIST, connect, disconnect, launch, panels, panelText, pressButton, servePage, serveFixture, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
+import { askApp, buildExtension, checkedCount, DIST, connect, disconnect, launch, panels, panelText, pressButton, servePage, serveFixture, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
 
 let L: Launched
 beforeAll(async () => {
@@ -23,6 +23,28 @@ async function run(dir: string, name: string, opts: { withCv?: boolean; cv?: CV 
   const summary = await pressButton(L.sw, page)
   return { page, summary }
 }
+
+describe("la app y la extensión (Ajustes: estado, preferencias, desconectar)", () => {
+  test("«status» dice si hay perfil sin entregar los datos; «prefs» cambia solo las preferencias; «disconnect» borra todo", async () => {
+    await disconnect(L.ctx)
+    const sin = await askApp(L.ctx, { type: "status" })
+    expect(sin).toMatchObject({ type: "status", ok: true, connected: false, campos: 0 })
+    // Sin conexión no hay nada que actualizar.
+    expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: true } })).toMatchObject({ ok: false })
+
+    await connect(L.ctx, { withCv: true, prefs: { showSend: false, autoAccept: false } })
+    const con = await askApp(L.ctx, { type: "status" })
+    expect(con).toMatchObject({ connected: true, cv: true, prefs: { showSend: false, autoAccept: false } })
+    expect(Number(con.campos)).toBeGreaterThan(3)
+    expect(JSON.stringify(con)).not.toContain("example.com") // ni el correo ni ningún dato del perfil sale en la respuesta
+
+    expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false } })).toMatchObject({ ok: true })
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, prefs: { showSend: true, autoAccept: false }, cv: true }) // los datos y el CV siguen ahí
+
+    await askApp(L.ctx, { type: "disconnect" })
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: false, campos: 0 })
+  })
+})
 
 describe("sobre las fixtures de formularios reales", () => {
   test("Greenhouse (Clara): llena lo seguro, deja el desplegable de país a la persona y no envía nada", async () => {

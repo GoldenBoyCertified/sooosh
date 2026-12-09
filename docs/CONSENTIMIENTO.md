@@ -68,6 +68,13 @@ Esto es **aparte** de la medición de uso. Lo anterior («Qué NO se guarda nunc
 - **Pendiente (fase 4, Ajustes)**: ver y borrar CV guardados, exportar y eliminar la cuenta con todos sus datos.
 - Los eventos de medición siguen sin unirse a la cuenta (siguen con su identificador aleatorio).
 
+## Extensión de formularios (8-dic-2026, Fase 4a)
+Es una función aparte, que la persona activa a propósito en Ajustes → «Extensión de formularios» pulsando **«Conectar»**; no se activa sola ni forma parte de la medición de uso.
+- **Qué se copia a la extensión**: solo los valores que se pueden llenar y que salen del perfil de «Your resume» (nombre, correo, teléfono, ciudad, país, enlaces, empresa y cargo actuales). Lo sensible (género, raza, discapacidad, estatus migratorio, salario, número de documento…) no se copia. La copia vive únicamente en el almacenamiento de la extensión, en el navegador de la persona; la extensión nunca lee la cuenta ni inicia sesión.
+- **Preferencias en la cuenta**: «Aceptar solo las casillas de aceptación» y «Mostrar el botón Enviar en el widget» se guardan en `profiles.extension_prefs` (migración `0036`, RLS) y viajan a la extensión con «Conectar» o, si ya está conectada, solas. Las dos arrancan **apagadas**.
+- **Qué NO hace**: no envía formularios por su cuenta (el botón «Enviar», si se activa, exige un clic de la persona y su confirmación), no acepta casillas si la persona no activó la preferencia, no toca captchas.
+- **Borrar**: «Desconectar y borrar» vacía todo lo guardado en la extensión (perfil, CV, preferencias y correcciones). Cerrar sesión, cambiar de cuenta o borrar los datos locales de la app le piden lo mismo. Sin sesión o sin conexión, la extensión no tiene datos.
+
 ## Aviso legal
 En Colombia (Ley 1581 de 2012), Argentina (Ley 25.326) y Chile (Ley 19.628 y su actualización) el tratamiento de datos personales exige autorización previa, informada y revocable. Un identificador aleatorio ligado a hábitos de búsqueda puede considerarse dato personal. **Este texto no es asesoría legal: conviene que un abogado lo revise** antes de producción (política de tratamiento de datos, responsable, canal para ejercer derechos).
 

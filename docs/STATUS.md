@@ -2,6 +2,22 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Fase 4a hecha: conexión y preferencias (8-dic-2026)
+
+**Qué hay.** En **Ajustes → «Extensión de formularios»** (`components/settings/extension-settings.tsx`): estado («Conectada» / «Sin conectar» / «No detecto la extensión»), **«Conectar»** (entrega a la extensión solo los valores llenables que salen de «Your resume», con `buildValues`), **«Desconectar y borrar»** y los interruptores **«Aceptar solo las casillas de aceptación»** y **«Mostrar el botón Enviar en el widget»** (apagados por defecto; si ya está conectada, el cambio se reenvía solo).
+- **Cuenta**: `profiles.extension_prefs` (migración `0036`, **ya aplicada** al proyecto Sooosh), `GET/PUT /api/extension` (ruta de sesión en `lib/auth/api-policy.ts`), `lib/extension/*`.
+- **Puente**: el script de la extensión en el origen de la app ahora también entiende `status` (solo dice si hay perfil conectado, nunca lo entrega) y `prefs`. Cerrar sesión, cambiar de cuenta o borrar los datos locales mandan `disconnect` a la extensión (`clearLocalAccountData`).
+- **Consentimiento**: sección nueva en `docs/CONSENTIMIENTO.md`.
+- **Aún no**: el CV en PDF no viaja con «Conectar» (hoy se adjunta a mano desde el panel); la expectativa salarial es la 4b.
+
+**Verificado.** `pnpm lint` 0 errores (16 avisos que ya existían), `pnpm exec tsc --noEmit` limpio, `pnpm build` en verde, `pnpm test` 214 archivos / 1969 pruebas en verde (nuevas: preferencias, puente de la app, cuenta con la migración 0036 en PGlite, borrado al cerrar sesión; la exportación de la cuenta ahora incluye las preferencias). `pnpm test:extension` 38 en Chromium (nueva: «status», «prefs» y «disconnect» contra la extensión real: la respuesta de «status» no trae ningún dato del perfil). La migración 0036 se aplicó al proyecto Sooosh con el conector. **No** probé la pantalla de Ajustes en un navegador (auditoría visual y prueba real son tuyas).
+
+**Para revisar por Juan** (recarga la extensión en `chrome://extensions`, abre `localhost:3000/ajustes` en Chrome, no en Safari):
+1. En «Extensión de formularios» ¿dice «Sin conectar»? Pulsa **Conectar**: debe decir «Conectada» y cuántos datos copió.
+2. Abre un formulario (Bold) y pulsa el botón de la extensión: ahora debe llenar con **tu** nombre y correo, no con «Ana Cruz».
+3. Activa «Mostrar el botón Enviar»: el widget debe mostrar «Enviar» (sin enviar nada sin tu confirmación). Desactívalo.
+4. **Desconectar y borrar**: el widget vuelve a decir «Aún no hay un perfil conectado».
+
 ## Extensión de formularios — Panel más limpio (8-dic-2026)
 
 Juan pidió quitar todo el vidrio y bajar la carga cognitiva. El panel ahora es una tarjeta blanca sólida (tokens `--primary`/`--primary-foreground`) con sombra muy sutil y 21 rem de ancho.

@@ -236,6 +236,8 @@ export const profiles = pgTable("profiles", {
   cvDesign: jsonb("cv_design"),
   /** el perfil de «Your resume» (CV editable y su fecha de guardado): migración 0034 */
   resume: jsonb("resume"),
+  /** preferencias de la extensión de formularios `{ showSend, autoAccept }` (migración 0036) */
+  extensionPrefs: jsonb("extension_prefs"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 })

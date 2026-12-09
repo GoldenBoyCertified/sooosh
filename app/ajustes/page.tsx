@@ -8,11 +8,13 @@ import { DataControls } from "@/components/auth/data-controls"
 import { DevicesList } from "@/components/auth/devices-list"
 import { RememberSwitch } from "@/components/auth/remember-switch"
 import { LogoutButton } from "@/components/auth/logout-button"
+import { ExtensionSettings } from "@/components/settings/extension-settings"
 import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfileSettings } from "@/components/settings/profile-settings"
 import { SettingsSection } from "@/components/settings/settings-section"
 import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
 import { requireProfile } from "@/lib/auth/session"
+import { getExtensionPrefs } from "@/lib/extension/prefs-account"
 import { getDb } from "@/lib/db"
 import { trustedDevices } from "@/lib/db/schema"
 
@@ -29,12 +31,17 @@ async function Settings() {
     .orderBy(desc(trustedDevices.lastSeenAt))
   const devices = rows.map((r) => ({ ...r, lastSeenAt: new Date(/[zZ]|[+-]\d\d(:?\d\d)?$/.test(r.lastSeenAt) ? r.lastSeenAt : `${r.lastSeenAt}Z`).toISOString(), current: r.id === user.deviceId }))
 
+  const extensionPrefs = await getExtensionPrefs(getDb(), user.id)
+
   return (
     <ProfileSettings key={JSON.stringify(profile)} form={{ action: updateProfile, defaultName: profile.name, defaultCountry: profile.country, defaultCity: profile.city ?? "", defaultRoles: profile.roleInterests, countries }}>
       <SettingsSection id="cuenta" title="Cuenta" description={`Entras con Google como ${user.email}.`}>
         <LogoutButton />
       </SettingsSection>
       <CvDesignSettings country={profile.country} />
+      <SettingsSection id="extension" title="Extensión de formularios" description="Prellena postulaciones en Chrome o Safari con los datos de «Your resume».">
+        <ExtensionSettings initial={extensionPrefs} />
+      </SettingsSection>
       <SettingsSection id="dispositivos" title="Dispositivos con sesión" description="En un dispositivo nuevo siempre se pide entrar. Cierra aquí los que ya no uses.">
         <RememberSwitch initial={user.remember} />
         <DevicesList devices={devices} />

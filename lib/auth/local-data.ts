@@ -20,6 +20,8 @@ export function clearLocalAccountData(opts: { silent?: boolean } = {}): void {
     drop.forEach((k) => localStorage.removeItem(k))
     sessionStorage.clear()
     if (!opts.silent) window.dispatchEvent(new Event("sooosh:perfil-busqueda-cambio"))
+    // Sin sesión la extensión de formularios tampoco debe conservar los datos de esta persona: se le pide borrarlos (si no está instalada, nadie escucha).
+    window.postMessage?.({ source: "sooosh-app", type: "disconnect" }, window.location?.origin ?? "*")
   } catch {
     /* sin almacenamiento */
   }

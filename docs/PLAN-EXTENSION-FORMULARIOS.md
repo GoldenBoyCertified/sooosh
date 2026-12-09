@@ -99,10 +99,10 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 - **Criterio de listo:** Juan revisa en su Chrome el panel con un formulario real y puede corregir cualquier campo.
 
 ### Fase 4: conexión con Sooosh y consentimiento
-- Implementar la conexión por copia local mínima, con «Conectar» y «Desconectar y borrar».
-- Rutas nuevas agregadas a `lib/auth/api-policy.ts` (una prueba falla si falta). Actualizar `docs/CONSENTIMIENTO.md`.
+- [x] (4a) Implementar la conexión por copia local mínima, con «Conectar» y «Desconectar y borrar».
+- [x] (4a) Rutas nuevas agregadas a `lib/auth/api-policy.ts` (una prueba falla si falta). Actualizar `docs/CONSENTIMIENTO.md`.
 - Pantalla en Ajustes: qué campos se pueden llenar, cuáles son sensibles y están apagados.
-- Ajustes nuevos (decisión de Juan, 7-dic-2026): interruptor «Aceptar solo las casillas de aceptación», interruptor «Mostrar el botón Enviar en el widget» y la sección de **expectativa salarial** (valor preferido, rango mínimo y máximo, moneda, periodo, bruto o neto). Van a la cuenta con RLS y con el consentimiento de `docs/CONSENTIMIENTO.md`; viajan en «Conectar», solo si están activados, y se reenvían si cambian mientras la persona está conectada. La extensión los guarda aparte de los datos del CV y «Desconectar y borrar» los elimina.
+- (4a hecho: los dos interruptores; 4b pendiente: la expectativa salarial) Ajustes nuevos (decisión de Juan, 7-dic-2026): interruptor «Aceptar solo las casillas de aceptación», interruptor «Mostrar el botón Enviar en el widget» y la sección de **expectativa salarial** (valor preferido, rango mínimo y máximo, moneda, periodo, bruto o neto). Van a la cuenta con RLS y con el consentimiento de `docs/CONSENTIMIENTO.md`; viajan en «Conectar», solo si están activados, y se reenvían si cambian mientras la persona está conectada. La extensión los guarda aparte de los datos del CV y «Desconectar y borrar» los elimina.
 - Inteligencia del salario en `extension/core`: tipos nuevos (cifra, mínimo, máximo, rango en un solo campo, moneda, periodo), detección de moneda y periodo a partir de la etiqueta y del entorno del campo, y formato del número (separadores de miles). Fixtures de preguntas salariales de Greenhouse, Lever, Ashby, Recruitee y plataformas locales, anotadas ANTES de ejecutar el detector.
 - **Criterio de listo:** sin sesión o sin conexión la extensión no tiene datos; al desconectar se borra todo lo guardado.
 

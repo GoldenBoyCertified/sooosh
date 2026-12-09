@@ -33,6 +33,13 @@ describe("datos personales locales", () => {
     expect(events).toHaveLength(1)
   })
 
+  it("al borrar los datos locales también le pide a la extensión de formularios que borre los suyos", () => {
+    const sent: unknown[] = []
+    vi.stubGlobal("window", { dispatchEvent: () => true, postMessage: (m: unknown) => sent.push(m), location: { origin: "http://localhost:3000" } })
+    clearLocalAccountData({ silent: true })
+    expect(sent).toEqual([{ source: "sooosh-app", type: "disconnect" }])
+  })
+
   it("en silencio (al cerrar sesión) no avisa a la pantalla", () => {
     clearLocalAccountData({ silent: true })
     expect(events).toHaveLength(0)

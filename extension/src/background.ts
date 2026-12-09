@@ -65,6 +65,20 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
     void chrome.storage.local.set({ [STORE_KEY]: stored }).then(() => send({ ok: true, campos: Object.keys(stored.values).filter((k) => k !== "problems").length, cv: !!stored.cv }))
     return true
   }
+  if (msg.type === "prefs") {
+    // Si la persona cambia un interruptor en Ajustes mientras está conectada, se reenvía solo eso; sin conexión no hay nada que actualizar.
+    void readStored().then(async (st) => {
+      if (!st) return send({ ok: false, error: "no hay un perfil conectado" })
+      await chrome.storage.local.set({ [STORE_KEY]: { ...st, prefs: sanitizePrefs(msg.prefs) } })
+      send({ ok: true })
+    })
+    return true
+  }
+  if (msg.type === "status") {
+    // Solo dice SI hay un perfil conectado y cuándo; nunca entrega datos (los pide la app en Ajustes para mostrar «Conectado»).
+    void readStored().then((st) => send({ ok: true, connected: !!st, connectedAt: st?.connectedAt, cv: !!st?.cv, campos: st ? Object.keys(st.values).filter((k) => k !== "problems").length : 0, prefs: st?.prefs }))
+    return true
+  }
   if (msg.type === "disconnect") {
     void chrome.storage.local.clear().then(() => send({ ok: true }))
     return true

@@ -182,3 +182,27 @@ export async function watchSubmits(page: Page): Promise<void> {
 export const submits = (page: Page) => page.evaluate(() => (window as unknown as { __submits?: number }).__submits ?? 0)
 export const checkedCount = (page: Page) => page.evaluate(() => Array.from(document.querySelectorAll<HTMLInputElement>("input[type=checkbox], input[type=radio]")).filter((i) => i.checked).length)
 export const panels = (page: Page) => page.evaluate(() => document.querySelectorAll("#sooosh-panel-host").length)
+
+/** Manda un mensaje de la app a la extensión (como lo haría Ajustes) y devuelve su respuesta. */
+export async function askApp(ctx: BrowserContext, message: object): Promise<Record<string, unknown>> {
+  const app = await ctx.newPage()
+  await app.route(`${FAKE_APP}/**`, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>app falsa</title><body>app</body>" }))
+  await app.goto(`${FAKE_APP}/`)
+  const reply = await app.evaluate(
+    (m) =>
+      new Promise<Record<string, unknown>>((resolve) => {
+        const on = (e: MessageEvent) => {
+          if (e.source === window && e.data?.source === "sooosh-ext") {
+            window.removeEventListener("message", on)
+            resolve(e.data)
+          }
+        }
+        window.addEventListener("message", on)
+        window.postMessage({ source: "sooosh-app", ...m }, location.origin)
+        setTimeout(() => resolve({ timeout: true }), 8000)
+      }),
+    message,
+  )
+  await app.close()
+  return reply
+}
