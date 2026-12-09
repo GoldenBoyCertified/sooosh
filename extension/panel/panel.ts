@@ -55,10 +55,12 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .list>.pb{align-self:flex-start}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
-.foot{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.5rem;border-top:1px solid var(--line)}
-.foot .warn{flex:1 1 100%}
-.foot .ra{flex:1 1 100%}
-.foot .pb{flex:1;justify-content:center}
+.foot{display:flex;flex-direction:column;margin:0 -1rem -1rem;padding:0;border-top:1px solid var(--line)}
+.fa{display:flex}
+.fa .pb{flex:1;height:2.75rem;border:0;border-radius:0;justify-content:center;font-size:.9375rem}
+.fa .pb+.pb{border-left:1px solid var(--line)}
+.fn{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.5rem 1rem .75rem;text-align:center}
+.foot .lnk{align-self:center}
 .sht{all:unset;cursor:pointer}
 .sht:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:.25rem}
 .body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease-out,visibility 0s .22s}
@@ -341,33 +343,39 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   for (const p of parts) if (p) list.append(p)
   if (list.childNodes.length) box.append(list)
 
-  // Avisos: todos juntos, en letra pequeña.
-  if (view.submit.captcha && !view.submit.captchaVisible) box.append(el("p", "note", "Esta página usa un captcha invisible: puede pedirte resolverlo al enviar."))
+  // Pie a todo el ancho y sin relleno: los botones de navegación hacia el envío y, DEBAJO y centrados, los avisos (captcha, pasos, lo que falta).
+  const notes: HTMLElement[] = []
+  if (view.submit.captcha && !view.submit.captchaVisible) notes.push(el("p", "note", "Esta página usa un captcha invisible: puede pedirte resolverlo al enviar."))
   else if (view.submit.captcha) {
     // Un enlace que lleva hasta el captcha; la persona lo resuelve (la extensión no lo toca).
     const c = btn("⚠ Captcha: ir a resolverlo", { action: "go-captcha", label: "Ir al captcha de la página; lo resuelves tú" }, () => h.goToCaptcha())
     c.className = "lnk note"
-    box.append(c)
+    notes.push(c)
   }
-  if (view.submit.found && view.submit.final === false) box.append(el("p", "note", "Esta página tiene pasos: el botón que veo es «Continuar», no el envío."))
-  if (view.notice) box.append(el("p", "note", view.notice))
-  if (view.showSend && view.submit.found && view.submit.final && !r.ready) box.append(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
+  if (view.submit.found && view.submit.final === false) notes.push(el("p", "note", "Esta página tiene pasos: el botón que veo es «Continuar», no el envío."))
+  if (view.notice) notes.push(el("p", "note", view.notice))
+  if (view.showSend && view.submit.found && view.submit.final && !r.ready) notes.push(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
 
-  // Pie: la navegación hacia el envío, siempre al final y a la derecha.
+  const foot = el("div", "foot")
   if (view.showSend && confirmingSend) {
-    const c = el("div", "foot")
-    c.dataset.section = "confirmar-envio"
-    c.append(el("p", "warn", r.pendingReview > 0 ? `¿Enviar ahora? Quedan ${r.pendingReview} ${r.pendingReview === 1 ? "campo" : "campos"} por revisar.` : "¿Enviar ahora?"))
-    const ra = el("div", "ra")
-    ra.append(btn("Cancelar", { action: "send-cancel" }, () => ((confirmingSend = false), rerender())), btn("Sí, enviar", { action: "send-confirm", primary: true, disabled: !r.ready }, (ev) => ((confirmingSend = false), h.send(ev))))
-    c.append(ra)
-    box.append(c)
+    foot.dataset.section = "confirmar-envio"
+    const q = el("div", "fn")
+    q.append(el("p", "warn", r.pendingReview > 0 ? `¿Enviar ahora? Quedan ${r.pendingReview} ${r.pendingReview === 1 ? "campo" : "campos"} por revisar.` : "¿Enviar ahora?"))
+    const fa = el("div", "fa")
+    fa.append(btn("Cancelar", { action: "send-cancel" }, () => ((confirmingSend = false), rerender())), btn("Sí, enviar", { action: "send-confirm", primary: true, disabled: !r.ready }, (ev) => ((confirmingSend = false), h.send(ev))))
+    foot.append(q, fa)
   } else if (view.submit.found) {
-    const foot = el("div", "foot")
-    foot.append(btn("Ir a enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
-    if (view.showSend && view.submit.final) foot.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
-    box.append(foot)
+    const fa = el("div", "fa")
+    fa.append(btn("Ir a enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
+    if (view.showSend && view.submit.final) fa.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
+    foot.append(fa)
   }
+  if (notes.length && !(view.showSend && confirmingSend)) {
+    const fn = el("div", "fn")
+    fn.append(...notes)
+    foot.append(fn)
+  }
+  if (foot.childNodes.length) box.append(foot)
   return box
 }
 
