@@ -296,7 +296,7 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
   // Encabezado: título y chevron en la misma línea (centrados entre sí), una descripción de una línea debajo y, debajo de ella, la acción del grupo.
   const head = el("div", "chead")
   const label = el("h3", "sh")
-  const t = el("button", "sht", `${title} (${items.length})`)
+  const t = el("button", "sht", title)
   t.type = "button"
   label.append(t)
   const chev = btn("▾", { action: TOGGLE_ID[kind], icon: true, label: `Mostrar u ocultar: ${title}` }, () => undefined)
@@ -375,7 +375,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const parts = [
     section("Para revisar", "revisar", s.revisar, h),
     section("Te faltan", "faltan", s.faltan, h),
-    section("Casillas por aceptar", "aceptar", s.porAceptar, h, { text: n === 1 ? "Aceptar" : "Aceptar todas", id: "accept-all", label: `Aceptar ${n === 1 ? "la casilla" : `las ${n} casillas`}`, onClick: () => s.porAceptar.forEach((i) => h.accept(i.key)) }),
+    section("Casillas por aceptar", "aceptar", s.porAceptar, h, { text: n === 1 ? "Aceptar (1)" : `Aceptar todas (${n})`, id: "accept-all", label: `Aceptar ${n === 1 ? "la casilla" : `las ${n} casillas`}`, onClick: () => s.porAceptar.forEach((i) => h.accept(i.key)) }),
     section("Casillas aceptadas", "aceptadas", s.aceptadas, h, { text: "Aceptadas", id: "accepted", label: "Las casillas ya están aceptadas", onClick: () => undefined, done: true }),
     section("Llenados", "llenos", s.llenos, h, safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : s.llenos.every((i) => i.confirmed) ? { text: "Aceptados", id: "confirm-safe", label: "Los valores ya están aceptados", onClick: () => undefined, done: true } : undefined),
   ]
