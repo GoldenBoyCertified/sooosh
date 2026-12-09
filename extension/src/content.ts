@@ -16,7 +16,7 @@ import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickRoot } from "../core/scope"
 import { DEFAULT_PREFS, type Prefs, type Stored, type StoredCv } from "../core/store"
-import { findSubmit, goTo, hasCaptcha, submitNow, type SubmitCandidate } from "../core/submit"
+import { findCaptcha, findSubmit, goTo, hasCaptcha, submitNow, type SubmitCandidate } from "../core/submit"
 import type { Outcome } from "../core/summary"
 import { removePanel, renderPanel, setRing, type PanelHandlers, type PanelView } from "../panel/panel"
 
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
   const res = (await chrome.runtime.sendMessage({ type: "get" })) as { stored?: Stored | null; corrections?: Corrections } | undefined
   const stored = res?.stored
   const host = location.hostname
-  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, send() {}, close: removePanel }
+  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel }
   if (!stored) {
     renderPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
     return
@@ -212,6 +212,16 @@ async function main(): Promise<void> {
         setTimeout(() => setRing(null), 2500)
       }, 350)
     },
+    goToCaptcha: () => {
+      const c = findCaptcha(document)
+      if (!c) return
+      c.scrollIntoView?.({ block: "center", behavior: "smooth" })
+      setTimeout(() => {
+        const r = c.getBoundingClientRect()
+        setRing({ top: r.top, left: r.left, width: r.width, height: r.height })
+        setTimeout(() => setRing(null), 2500)
+      }, 350)
+    },
     send: (ev) => {
       // Solo con la preferencia activada, solo si lo obligatorio está listo y solo con un clic REAL de la persona (`isTrusted`).
       if (!prefs.showSend || !readiness(items).ready) return
@@ -232,7 +242,7 @@ if (!w.__sooosh_running) {
   main()
     .catch((e) =>
       renderPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)], items: [], showSend: false, submit: { found: false, captcha: false } }, {
-        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, send() {}, close: removePanel,
+        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel,
       }),
     )
     .finally(() => {

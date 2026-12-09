@@ -120,6 +120,7 @@ describe("aceptar casillas", () => {
     await pressButton(L.sw, page)
     expect(await rowCount(page, "aceptar")).toBe(3)
     const key = await panel(page).locator('[data-section="aceptar"] li').first().getAttribute("data-key")
+    await click(page, '[data-action="toggle-consents"]')
     await click(page, `[data-action="accept"][data-id="accept:${key}"]`)
     expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(1)
     expect(await rowCount(page, "aceptadas")).toBe(1)
@@ -188,7 +189,10 @@ describe("enviar: solo si la persona lo activó y solo con su clic", () => {
 
   test("avisa del captcha y de los pasos intermedios, sin tocarlos", async () => {
     const conCaptcha = await openPage("captcha", LONG_FORM(`<div class="g-recaptcha" data-sitekey="x"></div>`), { prefs: { showSend: true } })
-    expect((await panel(conCaptcha).locator(".note").allTextContents()).join(" ")).toContain("captcha")
+    expect((await panel(conCaptcha).locator(".note").allTextContents()).join(" ")).toContain("Captcha")
+    // El enlace lleva hasta el captcha (lo resalta con el anillo) y no lo toca.
+    await click(conCaptcha, '[data-action="go-captcha"]')
+    await panel(conCaptcha).locator(".ring").waitFor({ timeout: 8000 })
     const porPasos = await openPage("pasos", `<form><label for="n">Nombre completo</label><input id="n" name="name" autocomplete="name"><button type="button">Continuar</button></form>`, { prefs: { showSend: true } })
     expect(await has(porPasos, '[data-action="send"]')).toBe(false)
     expect((await panel(porPasos).locator(".note").allTextContents()).join(" ")).toContain("Continuar")

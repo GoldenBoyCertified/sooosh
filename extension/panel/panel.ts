@@ -47,6 +47,10 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .pb{height:1.5rem;padding:0 .5rem;border-radius:.375rem;font-size:.75rem;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.chead .sh{font-size:.75rem;color:var(--ink);font-weight:500}
+.consents[hidden]{display:none}
+.lnk{align-self:flex-start;padding:0;font-size:.75rem;text-decoration:underline;color:var(--ink)}
 .more{font-size:.6875rem;color:var(--soft);text-decoration:underline;padding:0;justify-self:start}
 button:disabled{opacity:.45;cursor:not-allowed}
 input{font:inherit;height:1.5rem;padding:0 .5rem;border-radius:.375rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
@@ -65,6 +69,7 @@ export type PanelHandlers = {
   goToField(key: string): void
   hover(key: string | null): void
   goToSubmit(): void
+  goToCaptcha(): void
   send(ev: Event): void
   close(): void
 }
@@ -73,6 +78,7 @@ type Host = HTMLElement & { __shadow?: ShadowRoot }
 let editing: string | null = null
 let confirmingSend = false
 let showFilled = false
+let showConsents = false
 const expanded = new Set<string>()
 let last: { view: PanelView; h: PanelHandlers } | null = null
 let stopKeeping: (() => void) | null = null
@@ -201,7 +207,7 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   else if (kind === "llenos") ra.append(edit(), clear())
   else if (kind === "faltan") {
     if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
-  } else if (kind === "aceptar") ra.append(btn("Aceptar", { action: "accept", id: i.key, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))
+  } else if (kind === "aceptar") ra.append(btn("✓", { action: "accept", id: i.key, icon: true, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))
   else if (kind === "aceptadas") ra.append(btn("Deshacer", { action: "undo", id: i.key, label: `Deshacer: ${clip(name, 100)}` }, () => h.undoAccept(i.key)))
   if (ra.childNodes.length) li.append(ra)
   return li
@@ -211,9 +217,22 @@ function section(title: string, kind: "revisar" | "llenos" | "faltan" | "aceptar
   if (!items.length) return null
   const s = el("section", "sec")
   s.dataset.section = kind
-  s.append(el("h3", "sh", `${title} (${items.length})`))
   const ul = el("ul")
   for (const i of items) ul.append(row(i, h, kind))
+  if (kind === "aceptar") {
+    // Una sola línea: «N casillas por aceptar», con un botón para aceptarlas todas y un chevron para leerlas y aceptarlas una a una.
+    const head = el("div", "chead")
+    head.append(el("h3", "sh", `${items.length} ${items.length === 1 ? "casilla por aceptar" : "casillas por aceptar"}`))
+    const ra = el("div", "ra")
+    ra.append(btn(items.length === 1 ? "Aceptar" : "Aceptar todas", { action: "accept-all", primary: true, label: `Aceptar ${items.length === 1 ? "la casilla" : `las ${items.length} casillas`}` }, () => items.forEach((i) => h.accept(i.key))))
+    const chev = btn(showConsents ? "▴" : "▾", { action: "toggle-consents", icon: true, label: showConsents ? "Ocultar las casillas" : "Leer las casillas" }, () => ((showConsents = !showConsents), rerender()))
+    chev.setAttribute("aria-expanded", String(showConsents))
+    ra.append(chev)
+    head.append(ra)
+    s.append(head)
+    ul.hidden = !showConsents
+    ul.className = "consents"
+  } else s.append(el("h3", "sh", `${title} (${items.length})`))
   s.append(ul)
   return s
 }
@@ -276,7 +295,12 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     c.append(ra)
     box.append(c)
   }
-  if (view.submit.captcha) box.append(el("p", "note", "Esta página tiene captcha: resuélvelo tú; yo no lo toco."))
+  if (view.submit.captcha) {
+    // Un enlace que lleva hasta el captcha; la persona lo resuelve (la extensión no lo toca).
+    const c = btn("⚠ Captcha: ir a resolverlo", { action: "go-captcha", label: "Ir al captcha de la página; lo resuelves tú" }, () => h.goToCaptcha())
+    c.className = "lnk note"
+    box.append(c)
+  }
   if (view.submit.found && view.submit.final === false) box.append(el("p", "note", "Esta página tiene pasos: el botón que veo es «Continuar», no el envío."))
   if (view.notice) box.append(el("p", "note", view.notice))
 
@@ -353,6 +377,7 @@ export function removePanel(): void {
   editing = null
   confirmingSend = false
   showFilled = false
+  showConsents = false
   expanded.clear()
   last = null
 }

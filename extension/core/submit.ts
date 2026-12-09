@@ -38,7 +38,8 @@ export function findSubmit(root: ParentNode): SubmitCandidate | null {
 }
 
 const CAPTCHA = 'iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="turnstile"], iframe[title*="captcha" i], .g-recaptcha, .h-captcha, [data-sitekey]'
-export const hasCaptcha = (doc: Document) => doc.querySelector(CAPTCHA) !== null
+export const findCaptcha = (doc: Document): HTMLElement | null => doc.querySelector<HTMLElement>(CAPTCHA)
+export const hasCaptcha = (doc: Document) => findCaptcha(doc) !== null
 
 /** Lleva a la persona hasta el botón: baja la página, lo enfoca (sin pulsarlo). No envía nada. */
 export function goTo(c: SubmitCandidate): void {
