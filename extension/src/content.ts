@@ -11,7 +11,7 @@
 import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { collectFields, type RawField } from "../core/fields"
-import { acceptConsent, applyPlanned, chooseOption, clearField, readBack, sameValue, setText, undoConsent } from "../core/fill"
+import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickRoot } from "../core/scope"
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
   const res = (await chrome.runtime.sendMessage({ type: "get" })) as { stored?: Stored | null; corrections?: Corrections } | undefined
   const stored = res?.stored
   const host = location.hostname
-  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel }
+  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel }
   if (!stored) {
     renderPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
     return
@@ -158,6 +158,18 @@ async function main(): Promise<void> {
       remember(f, { value })
       show()
     },
+    uploadFile: (key, file) => {
+      const f = field(key)
+      if (!f) return
+      if (!attachFile(f.controls[0], file)) {
+        notice = `No pude adjuntar ese archivo en «${f.label.slice(0, 40)}»: la página no lo tomó.`
+        show()
+        return
+      }
+      notice = undefined
+      items = edited(items, key, file.name) // lo eligió la persona: queda lleno y confirmado (el archivo no se recuerda)
+      show()
+    },
     clear: (key) => {
       const f = field(key)
       if (!f) return
@@ -242,7 +254,7 @@ if (!w.__sooosh_running) {
   main()
     .catch((e) =>
       renderPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)], items: [], showSend: false, submit: { found: false, captcha: false } }, {
-        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel,
+        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel,
       }),
     )
     .finally(() => {

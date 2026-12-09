@@ -6,7 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, ChevronRight, createElement, Pencil, X, type IconNode } from "lucide"
+import { Check, ChevronDown, ChevronRight, createElement, FileText, Pencil, Upload, X, type IconNode } from "lucide"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -56,6 +56,14 @@ input.big::placeholder{color:var(--soft)}
 input.big:focus-visible{border-color:var(--ringc);box-shadow:inset 0 0 0 2px var(--ring50)}
 input.big:disabled{pointer-events:none;cursor:not-allowed;background:color-mix(in srgb,var(--ink) 5%,transparent);opacity:.5}
 input.big[aria-invalid="true"]{border-color:var(--destructive);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--destructive) 20%,transparent)}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;height:7rem;padding:0 1rem;border:1px dashed var(--inputb);border-radius:.75rem;cursor:pointer;font-size:.875rem;color:var(--soft);transition:border-color .15s,background-color .15s,box-shadow .15s}
+.drop:hover,.drop.over{border-color:var(--ringc);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.drop:focus-within{border-color:var(--ringc);box-shadow:inset 0 0 0 2px var(--ring50)}
+.drop[aria-invalid="true"]{border-color:var(--destructive);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--destructive) 20%,transparent)}
+.dico{display:inline-flex;color:var(--ink)}
+.dico svg{width:1.5rem;height:1.5rem}
+.dmsg{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .why{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
@@ -113,6 +121,8 @@ export type PanelHandlers = {
   accept(key: string): void
   undoAccept(key: string): void
   goToField(key: string): void
+  /** La persona eligió otro archivo para un campo de carga: se adjunta en la página. */
+  uploadFile(key: string, file: File): void
   hover(key: string | null): void
   goToSubmit(): void
   goToCaptcha(): void
@@ -137,7 +147,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 /** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight }
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
   return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
@@ -187,6 +197,11 @@ function valueText(i: ReviewItem): string {
   if (i.value) return clip(i.value, 80)
   return i.reason ?? ""
 }
+
+const FILE_KINDS: ReadonlySet<string> = new Set(["resume_file", "cover_letter_file"])
+const ACCEPT_EXT = /\.(pdf|docx?)$/i
+const MAX_UPLOAD = 10 * 1024 * 1024
+let pendingFile: File | null = null
 
 function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas"): HTMLLIElement {
   const li = el("li", "row")
@@ -246,7 +261,8 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
 
   const ra = el("div", "ra")
   const ask = (k: string) => () => ((editing = k), rerender())
-  const edit = () => btn("✎", { action: "edit", id: i.key, icon: true, label: `Editar ${clip(name, 60)}` }, ask(i.key))
+  const isFile = FILE_KINDS.has(i.kind)
+  const edit = () => btn(isFile ? "⇪" : "✎", { action: "edit", id: i.key, icon: true, label: `${isFile ? "Cambiar el archivo de" : "Editar"} ${clip(name, 60)}` }, ask(i.key))
   if (kind === "revisar") ra.append(btn("✓", { action: "confirm", id: i.key, icon: true, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)), edit())
   else if (kind === "llenos") ra.append(edit())
   else if (kind === "faltan") {
@@ -320,6 +336,7 @@ function inputSpec(kind: string): InputSpec {
 /** Editar un dato: el panel se reduce a la marca, un campo grande del tipo que corresponde y los botones «Cancelar» y «Corregir». */
 function editView(i: ReviewItem, h: PanelHandlers): { body: HTMLElement; foot: HTMLElement } {
   const name = i.label || "(sin etiqueta)"
+  if (FILE_KINDS.has(i.kind)) return fileEditView(i, h, name)
   const spec = inputSpec(i.kind)
   const body = el("div", "editview")
   body.dataset.fx = "editview"
@@ -358,6 +375,72 @@ function editView(i: ReviewItem, h: PanelHandlers): { body: HTMLElement; foot: H
   const fa = el("div", "fa")
   fa.dataset.fx = "fa-edit"
   fa.append(btn("Cancelar", { action: "cancel", id: i.key, label: "Cancelar la corrección" }, cancel), btn("Corregir", { action: "save", id: i.key, primary: true, label: `Corregir el valor de ${clip(name, 60)}` }, save))
+  foot.append(fa)
+  return { body, foot }
+}
+
+/** Cambiar un archivo: no se edita su nombre; se suelta o se elige otro. La zona es un `<label>` con el campo de archivo dentro: tocarla abre el selector sin ningún clic programado. */
+function fileEditView(i: ReviewItem, h: PanelHandlers, name: string): { body: HTMLElement; foot: HTMLElement } {
+  const body = el("div", "editview")
+  body.dataset.fx = "editview"
+  body.append(el("p", "edlabel", clip(name, 80)))
+  const zone = el("label", "drop")
+  const input = el("input")
+  input.type = "file"
+  input.accept = ".pdf,.doc,.docx"
+  input.className = "sr"
+  input.dataset.id = `file:${i.key}`
+  input.setAttribute("aria-label", `Elegir otro archivo para ${clip(name, 80)}`)
+  const ico = el("span", "dico")
+  const msg = el("span", "dmsg", "Arrastra tu archivo o toca para subir")
+  zone.append(input, ico, msg)
+  const corregir = btn("Corregir", { action: "save", id: i.key, primary: true, label: `Adjuntar el archivo elegido para ${clip(name, 60)}`, disabled: true }, () => {
+    if (!pendingFile) return
+    const f = pendingFile
+    pendingFile = null
+    editing = null
+    h.uploadFile(i.key, f)
+  })
+  const paint = (f: File | null, error?: string) => {
+    ico.replaceChildren(...[icon(f ? "▤" : "⇪")].filter((x): x is SVGElement => x !== null))
+    msg.textContent = error ?? (f ? clip(f.name, 40) : "Arrastra tu archivo o toca para subir")
+    zone.toggleAttribute("data-invalid", !!error)
+    zone.setAttribute("aria-invalid", String(!!error))
+    corregir.disabled = !f
+  }
+  const choose = (f: File | undefined) => {
+    if (!f) return
+    if (!ACCEPT_EXT.test(f.name)) return (pendingFile = null), paint(null, "Usa un PDF, DOC o DOCX")
+    if (f.size > MAX_UPLOAD) return (pendingFile = null), paint(null, "Pesa más de 10 MB")
+    pendingFile = f
+    paint(f)
+  }
+  paint(pendingFile)
+  input.addEventListener("change", () => choose(input.files?.[0]))
+  zone.addEventListener("dragover", (ev) => {
+    ev.preventDefault()
+    zone.classList.add("over")
+  })
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"))
+  zone.addEventListener("drop", (ev) => {
+    ev.preventDefault()
+    zone.classList.remove("over")
+    choose(ev.dataTransfer?.files?.[0])
+  })
+  body.append(zone)
+  const cancel = () => ((editing = null), (pendingFile = null), rerender())
+  body.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      ev.stopPropagation()
+      cancel()
+    }
+  })
+  const foot = el("div", "foot")
+  foot.dataset.fx = "foot"
+  foot.dataset.fxc = "foot"
+  const fa = el("div", "fa")
+  fa.dataset.fx = "fa-edit"
+  fa.append(btn("Cancelar", { action: "cancel", id: i.key, label: "Cancelar el cambio de archivo" }, cancel), corregir)
   foot.append(fa)
   return { body, foot }
 }
@@ -586,6 +669,7 @@ export function removePanel(): void {
   } else host?.remove()
   openState.clear()
   editing = null
+  pendingFile = null
   confirmingSend = false
   last = null
 }

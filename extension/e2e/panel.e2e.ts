@@ -112,6 +112,27 @@ describe("revisar lo llenado", () => {
     expect(await valueOf(page, "#nombre")).toBe("Ana María")
   })
 
+  test("archivo: en vez de editar el nombre, se suelta o se elige otro y «Corregir» lo adjunta", async () => {
+    await connect(L.ctx, { withCv: true })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    await pressButton(L.sw, page)
+    const row = panel(page).locator('li[data-state="lleno"], li[data-state="lleno_revisa"]').filter({ hasText: /^CV/ })
+    await panel(page).locator('[data-action="toggle-filled"]').click({ timeout: 8000 })
+    const key = await row.first().getAttribute("data-key")
+    await click(page, `[data-action="edit"][data-id="edit:${key}"]`)
+    await panel(page).locator(".drop").waitFor({ timeout: 8000 })
+    expect(await panel(page).locator('input[type="text"]').count()).toBe(0) // no hay campo de texto con el nombre
+    expect(await panel(page).locator('[data-action="save"]').isDisabled()).toBe(true) // sin archivo elegido no se puede corregir
+    const f = panel(page).locator(`input[data-id="file:${key}"]`)
+    await f.setInputFiles({ name: "malo.txt", mimeType: "text/plain", buffer: Buffer.from("x") })
+    expect(await panel(page).locator(".drop").getAttribute("aria-invalid")).toBe("true") // formato no admitido
+    await f.setInputFiles({ name: "nuevo-cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 prueba") })
+    expect(await panel(page).locator(".dmsg").textContent()).toBe("nuevo-cv.pdf")
+    await click(page, `[data-action="save"][data-id="save:${key}"]`)
+    expect(await page.evaluate(() => (document.querySelector("input[type=file]") as HTMLInputElement).files?.[0]?.name)).toBe("nuevo-cv.pdf")
+  })
+
   test("escribir en lo que falta: un campo sin dato se llena desde el panel", async () => {
     const page = await openPage("escribir", `<form onsubmit="event.preventDefault()"><label for="web">Website</label><input id="web" name="website"><label for="e">Email</label><input id="e" type="email" name="email"></form>`, { cv: { ...TEST_CV, header: { ...TEST_CV.header, links: [] } } as unknown as CV })
     expect(await state(page, "web")).toBe("sin_dato")
