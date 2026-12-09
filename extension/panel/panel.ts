@@ -33,7 +33,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .acts{display:flex;flex-wrap:wrap;gap:.25rem}
 .list{display:flex;flex-direction:column;gap:.75rem;overflow:auto;min-height:0}
 .sec{display:flex;flex-direction:column;gap:.25rem}
-.sh{margin:0;font-size:.8125rem;font-weight:600;color:var(--soft)}
+.sh{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.25;color:var(--ink)}
 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem .5rem;padding:.5rem 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
@@ -55,8 +55,8 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .pb{height:2rem;padding:0 .875rem;border-radius:999px;font-size:.875rem;white-space:nowrap;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
-.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.5rem;row-gap:.125rem}
-.sd{grid-column:1 / -1;margin:0;font-size:.8125rem;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.5rem;row-gap:0}
+.sd{grid-column:1 / -1;margin:0;font-size:.8125rem;line-height:1.25;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sact{grid-column:1 / -1;display:flex;margin-top:.375rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
 .foot{display:flex;flex-direction:column;gap:.5rem;padding:0;margin-top:.75rem}
