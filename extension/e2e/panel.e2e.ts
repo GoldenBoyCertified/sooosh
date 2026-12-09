@@ -50,7 +50,8 @@ describe("revisar lo llenado", () => {
     await pressButton(L.sw, page)
     expect(await has(page, '[data-action="confirm-safe"]')).toBe(true)
     await click(page, '[data-action="confirm-safe"]')
-    expect(await has(page, '[data-action="confirm-safe"]')).toBe(false) // ya no queda nada seguro por aceptar
+    await panel(page).locator('[data-action="confirm-safe"]').waitFor({ state: "detached", timeout: 8000 }) // tras la animación; ya no queda nada seguro por aceptar
+    expect(await has(page, '[data-action="confirm-safe-done"]')).toBe(true) // el botón queda como ✓ inactivo
     await click(page, '[data-action="toggle-filled"]')
     expect(await rowCount(page, "llenos")).toBeGreaterThan(5)
     expect(await panel(page).locator('[data-section="llenos"] li[data-confirmed="true"]').count()).toBe(await rowCount(page, "llenos"))
@@ -114,6 +115,18 @@ describe("aceptar casillas", () => {
     await click(page, '[data-action="toggle-aceptadas"]')
     await click(page, `[data-action="undo"][data-id="undo:${key}"]`)
     expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(0)
+  })
+
+  test("«Aceptar todas» acepta las 3 tras animar el botón, que queda como ✓ inactivo", async () => {
+    await connect(L.ctx, { withCv: true })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    await pressButton(L.sw, page)
+    await click(page, '[data-action="accept-all"]')
+    await panel(page).locator('[data-section="aceptar"]').waitFor({ state: "detached", timeout: 8000 })
+    expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(3)
+    expect(await rowCount(page, "aceptadas")).toBe(3)
+    expect(await panel(page).locator('[data-action="accepted-done"]').isDisabled()).toBe(true)
   })
 
   test("con la preferencia «autoAccept» las acepta todas, las lista, y lo sensible sigue sin tocarse", async () => {

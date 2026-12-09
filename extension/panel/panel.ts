@@ -15,7 +15,7 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 -1rem .25rem;padding:0 1rem .75rem;border-bottom:1px solid var(--line)}
@@ -55,9 +55,12 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .pb{height:2rem;padding:0 .875rem;border-radius:999px;font-size:.875rem;white-space:nowrap;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
-.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.5rem;row-gap:0}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:.5rem;row-gap:0}
+.chead .sh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd{grid-column:1 / -1;margin:0;font-size:.8125rem;line-height:1.25;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sact{grid-column:1 / -1;display:flex;margin-top:.375rem}
+.pb.sm{height:1.75rem;padding:0 .75rem;font-size:.8125rem;overflow:hidden}
+.pb.done{padding:0;width:1.75rem;display:inline-flex;align-items:center;justify-content:center}
+.pb.done svg{width:.875rem;height:.875rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
 .foot{display:flex;flex-direction:column;gap:.5rem;padding:0;margin-top:.75rem}
 .fa{display:flex;gap:.5rem}
@@ -243,7 +246,23 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
 }
 
 type Kind = "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas"
-type GroupAction = { text: string; id: string; label: string; onClick(): void }
+type GroupAction = { text: string; id: string; label: string; onClick(): void; /** Ya se hizo: el botón queda como un círculo con ✓, inactivo. */ done?: boolean }
+
+const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+
+/** Al pulsarlo, el botón se encoge con fluidez hasta quedar un círculo con ✓ (y ya inactivo); cuando termina, se aplica la acción. */
+function playAccept(b: HTMLButtonElement, then: () => void): void {
+  b.disabled = true
+  const w0 = b.getBoundingClientRect().width
+  const size = b.getBoundingClientRect().height
+  const check = icon("✓")
+  if (check) b.replaceChildren(check)
+  b.classList.add("done")
+  if (reducedMotion() || typeof b.animate !== "function") return then()
+  const a = b.animate([{ width: `${w0}px` }, { width: `${size}px` }], { duration: 280, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" })
+  a.onfinish = then
+  a.oncancel = then
+}
 
 /** Qué grupos arrancan abiertos: lo que pide una decisión de la persona; el resto, plegado. */
 const OPEN_BY_DEFAULT: Record<Kind, boolean> = { revisar: true, faltan: true, aceptar: false, aceptadas: false, llenos: false }
@@ -292,12 +311,15 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
   }
   chev.addEventListener("click", toggle)
   t.addEventListener("click", toggle)
-  head.append(label, chev, el("p", "sd", DESC[kind]))
+  head.append(label)
   if (action) {
-    const act = el("div", "sact")
-    act.append(btn(action.text, { action: action.id, primary: true, label: action.label }, action.onClick))
-    head.append(act)
+    const ab = btn(action.done ? "✓" : action.text, { action: action.done ? `${action.id}-done` : action.id, primary: true, icon: !!action.done, label: action.label, disabled: action.done }, () => undefined)
+    ab.classList.add("sm")
+    if (action.done) ab.classList.add("done")
+    else ab.addEventListener("click", () => playAccept(ab, action.onClick))
+    head.append(ab)
   }
+  head.append(chev, el("p", "sd", DESC[kind]))
   s.append(head, body)
   return s
 }
@@ -354,8 +376,8 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     section("Para revisar", "revisar", s.revisar, h),
     section("Te faltan", "faltan", s.faltan, h),
     section("Casillas por aceptar", "aceptar", s.porAceptar, h, { text: n === 1 ? "Aceptar" : "Aceptar todas", id: "accept-all", label: `Aceptar ${n === 1 ? "la casilla" : `las ${n} casillas`}`, onClick: () => s.porAceptar.forEach((i) => h.accept(i.key)) }),
-    section("Casillas aceptadas", "aceptadas", s.aceptadas, h),
-    section("Llenados", "llenos", s.llenos, h, safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : undefined),
+    section("Casillas aceptadas", "aceptadas", s.aceptadas, h, { text: "Aceptadas", id: "accepted", label: "Las casillas ya están aceptadas", onClick: () => undefined, done: true }),
+    section("Llenados", "llenos", s.llenos, h, safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : s.llenos.every((i) => i.confirmed) ? { text: "Aceptados", id: "confirm-safe", label: "Los valores ya están aceptados", onClick: () => undefined, done: true } : undefined),
   ]
   for (const p of parts) if (p) list.append(p)
   if (list.childNodes.length) box.append(list)
