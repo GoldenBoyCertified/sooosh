@@ -18,6 +18,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1.25rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .brand{display:flex;align-items:center;gap:.625rem;font-weight:600;font-size:.9375rem;line-height:1}
 .brand svg{display:block;flex:none}
 .lg-box{fill:var(--ink)}
@@ -296,13 +297,12 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
 
   const top = el("div", "top")
   const tools = el("div", "tools")
-  tools.append(btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   const loading = view.progress !== undefined
   if (loading) {
     const pct = Math.max(0, Math.min(100, Math.round(view.progress!)))
     const pc = el("span", "pct", `${pct} %`)
     pc.dataset.progress = String(pct)
-    tools.prepend(pc)
+    tools.append(pc)
     const bar = el("div", "bar")
     bar.setAttribute("role", "progressbar")
     bar.setAttribute("aria-valuemin", "0")
@@ -314,9 +314,12 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     box.append(bar)
   }
   // Marca arriba del titular: cuadrado oscuro con el amanecer (el logo de la app sobre fondo claro).
+  // La «×» va en la misma fila que la marca, a su misma altura (centrada con el logo).
+  const head = el("div", "brandrow")
   const brand = el("div", "brand")
   brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
-  box.append(brand)
+  head.append(brand, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  box.append(head)
   top.append(el("p", "h", view.headline), tools)
   box.append(top)
 
