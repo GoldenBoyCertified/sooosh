@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .list>.pb{align-self:flex-start}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
-.foot{display:flex;flex-direction:column;gap:.5rem;padding:0}
+.foot{display:flex;flex-direction:column;gap:.5rem;padding:0;margin-top:.75rem}
 .fa{display:flex;gap:.5rem}
 .fa .pb{flex:1;height:2.75rem;justify-content:center;font-size:.9375rem}
 .fn{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:0 .5rem;text-align:center}
