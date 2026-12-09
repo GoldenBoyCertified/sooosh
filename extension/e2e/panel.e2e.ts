@@ -221,7 +221,15 @@ describe("accesibilidad y uso del panel", () => {
     expect(await has(page, '[role="region"]')).toBe(true)
     await panel(page).locator('[data-action="confirm"][data-id="confirm:apellidos"]').focus()
     await page.keyboard.press("Escape")
-    expect(await page.locator(P).count()).toBe(0)
+    await page.locator(P).waitFor({ state: "detached", timeout: 8000 }) // sale con su animación (200 ms) y luego se quita
+  })
+
+  test("microinteracciones: lo que sale deja un fantasma inerte que se retira solo, y lo que entra se anima", async () => {
+    const page = await openPage("fx", NAME_FORM, { cv: JUAN_CARLOS })
+    // Aceptar un campo lo saca de «Para revisar»: durante la salida hay un fantasma sin atributos de datos, y después ya no queda.
+    await click(page, '[data-action="confirm"][data-id="confirm:nombre"]')
+    expect(await rowCount(page, "revisar")).toBe(1) // el fantasma no cuenta como fila
+    await page.waitForFunction(() => document.getElementById("sooosh-panel-host")!.shadowRoot!.querySelectorAll(".ghost").length === 0, undefined, { timeout: 8000 })
   })
 
   test("al pasar el cursor por un campo del panel se resalta en la página", async () => {

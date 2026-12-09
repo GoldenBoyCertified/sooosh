@@ -7,6 +7,7 @@
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
 import { Check, ChevronDown, createElement, Pencil, X, type IconNode } from "lucide"
+import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
 
@@ -169,6 +170,8 @@ function valueText(i: ReviewItem): string {
 
 function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas"): HTMLLIElement {
   const li = el("li", "row")
+  li.dataset.fx = `row:${kind}:${i.key}`
+  li.dataset.fxc = `li:${kind}:${i.key}`
   li.dataset.key = i.key
   li.dataset.state = i.state
   li.dataset.confirmed = String(i.confirmed)
@@ -210,6 +213,7 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
       if (ev.key === "Enter") save()
     })
     const ed = el("div", "edit")
+    ed.dataset.fx = `edit:${i.key}`
     ed.append(input, btn("✓", { action: "save", id: i.key, icon: true, primary: true, label: `Guardar el valor de ${clip(name, 60)}` }, save), btn("×", { action: "cancel", id: i.key, icon: true, label: "Cancelar" }, () => ((editing = null), rerender())))
     li.append(ed)
     return li
@@ -249,8 +253,6 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
 type Kind = "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas"
 type GroupAction = { text: string; id: string; label: string; onClick(): void; /** Ya se hizo: el botón queda como un círculo con ✓, inactivo. */ done?: boolean }
 
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
-
 /** Al pulsarlo, el botón se encoge con fluidez hasta quedar un círculo con ✓ (y ya inactivo); cuando termina, se aplica la acción. */
 function playAccept(b: HTMLButtonElement, then: () => void): void {
   b.disabled = true
@@ -259,7 +261,7 @@ function playAccept(b: HTMLButtonElement, then: () => void): void {
   const check = icon("✓")
   if (check) b.replaceChildren(check)
   b.classList.add("done")
-  if (reducedMotion() || typeof b.animate !== "function") return then()
+  if (reduced() || typeof b.animate !== "function") return then()
   const a = b.animate([{ width: `${w0}px` }, { width: `${size}px` }], { duration: 280, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" })
   a.onfinish = then
   a.oncancel = then
@@ -287,7 +289,9 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
   if (!items.length) return null
   const s = el("section", "sec")
   s.dataset.section = kind
+  s.dataset.fx = `sec:${kind}`
   const ul = el("ul")
+  ul.dataset.fxc = `ul:${kind}`
   for (const i of items) ul.append(row(i, h, kind))
   const body = el("div", isOpen(kind) ? "body open" : "body")
   const inner = el("div", "inner")
@@ -307,6 +311,7 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
     const next = !isOpen(kind)
     openState.set(kind, next)
     body.classList.toggle("open", next)
+    fold(inner, next)
     chev.classList.toggle("open", next)
     chev.setAttribute("aria-expanded", String(next))
   }
@@ -327,6 +332,7 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
 
 function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const box = el("div", "p")
+  box.dataset.fxc = "root"
   box.setAttribute("role", "region")
   box.setAttribute("aria-label", "Sooosh: resumen del formulario")
   box.addEventListener("keydown", (ev) => {
@@ -373,6 +379,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const safe = view.items.filter((i) => i.state === "lleno" && !i.confirmed).length
   const n = s.porAceptar.length
   const list = el("div", "list")
+  list.dataset.fxc = "list"
   const parts = [
     section("Para revisar", "revisar", s.revisar, h),
     section("Te faltan", "faltan", s.faltan, h),
@@ -397,21 +404,28 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   if (view.showSend && view.submit.found && view.submit.final && !r.ready) notes.push(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
 
   const foot = el("div", "foot")
+  foot.dataset.fx = "foot"
+  foot.dataset.fxc = "foot"
   if (view.showSend && confirmingSend) {
     foot.dataset.section = "confirmar-envio"
     const q = el("div", "fn")
+    q.dataset.fx = "q"
     q.append(el("p", "warn", r.pendingReview > 0 ? `¿Enviar ahora? Quedan ${r.pendingReview} ${r.pendingReview === 1 ? "campo" : "campos"} por revisar.` : "¿Enviar ahora?"))
     const fa = el("div", "fa")
+    fa.dataset.fx = "fa-confirm"
     fa.append(btn("Cancelar", { action: "send-cancel" }, () => ((confirmingSend = false), rerender())), btn("Sí, enviar", { action: "send-confirm", primary: true, disabled: !r.ready }, (ev) => ((confirmingSend = false), h.send(ev))))
     foot.append(q, fa)
   } else if (view.submit.found) {
     const fa = el("div", "fa")
+    fa.dataset.fx = "fa-go"
     fa.append(btn("Ir a enviar", { action: "go-submit", primary: !(view.showSend && view.submit.final), label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
     if (view.showSend && view.submit.final) fa.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
     foot.append(fa)
   }
   if (notes.length && !(view.showSend && confirmingSend)) {
     const fn = el("div", "fn")
+    fn.dataset.fxc = "fn"
+    notes.forEach((n, i) => (n.dataset.fx = `note:${i}`))
     fn.append(...notes)
     foot.append(fn)
   }
@@ -432,6 +446,8 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   const scroll = prevList?.scrollTop ?? 0
   const focusId = (shadow.activeElement as HTMLElement | null)?.dataset?.id
   const ring = shadow.querySelector(".ring")
+  const oldBox = shadow.querySelector(".p")
+  const before = snapshot(oldBox)
   shadow.replaceChildren()
   const style = document.createElement("style")
   style.textContent = CSS
@@ -440,6 +456,8 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   if (ring) shadow.append(ring)
   const list = shadow.querySelector(".list") as HTMLElement | null
   if (list) list.scrollTop = scroll
+  if (!oldBox) enter(box, 0, 10)
+  else play(before, box)
   if (editing) (shadow.querySelector(`[data-id="input:${CSS_ESC(editing)}"]`) as HTMLElement | null)?.focus()
   else if (focusId) (shadow.querySelector(`[data-id="${CSS_ESC(focusId)}"]`) as HTMLElement | null)?.focus()
 }
@@ -467,10 +485,17 @@ export function removePanel(): void {
   // Primero se deja de vigilar; si no, el observador que repone el panel (lo borra Greenhouse) lo volvería a colocar al cerrarlo.
   stopKeeping?.()
   stopKeeping = null
-  document.getElementById(HOST_ID)?.remove()
+  const host = document.getElementById(HOST_ID) as Host | null
+  const box = (host?.__shadow ?? host?.shadowRoot)?.querySelector<HTMLElement>(".p")
+  if (host && box && !reduced() && typeof box.animate === "function") {
+    // Sale con el mismo desenfoque con el que entró; el elemento se quita al terminar.
+    const gone = () => host.remove()
+    const a = box.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateY(10px)", filter: "blur(8px)" }], { duration: 200, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" })
+    a.onfinish = gone
+    a.oncancel = gone
+  } else host?.remove()
+  openState.clear()
   editing = null
   confirmingSend = false
-  openState.clear()
-  expanded.clear()
   last = null
 }
