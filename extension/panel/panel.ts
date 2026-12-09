@@ -13,47 +13,49 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(21rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .8125rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.h{margin:0;font-weight:600;font-size:.875rem}
-.pct{font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--soft)}
-.bar{position:absolute;left:0;right:0;bottom:0;height:.1875rem;background:var(--line)}
+.h{margin:0;font-weight:600;font-size:1.0625rem}
+.pct{font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--soft)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:.25rem;background:var(--line)}
 .bar>i{display:block;height:100%;background:var(--ink);transition:width .2s ease-out}
 .tools{display:flex;gap:.25rem}
-.l,.note{margin:0;font-size:.75rem;color:var(--soft)}
-.warn{margin:0;font-size:.75rem;color:var(--ink)}
+.l,.note{margin:0;font-size:.8125rem;color:var(--soft)}
+.warn{margin:0;font-size:.8125rem;color:var(--ink)}
 .sum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:.25rem}
-.list{display:flex;flex-direction:column;gap:.5rem;overflow:auto;min-height:0}
+.list{display:flex;flex-direction:column;gap:.75rem;overflow:auto;min-height:0}
 .sec{display:flex;flex-direction:column;gap:.25rem}
-.sh{margin:0;font-size:.6875rem;font-weight:600;color:var(--soft)}
+.sh{margin:0;font-size:.8125rem;font-weight:600;color:var(--soft)}
 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem .5rem;padding:.375rem 0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem .5rem;padding:.5rem 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .txt{display:flex;flex-direction:column;min-width:0}
 .lbl{all:unset;cursor:pointer;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.legal{margin:0;font-size:.75rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.legal{margin:0;font-size:.8125rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .legal.open{-webkit-line-clamp:unset;max-height:10rem;overflow:auto;display:block}
-.val{margin:0;font-size:.75rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:.6875rem;color:var(--soft)}
+.val{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
 .row>.ra,.row>.edit{grid-column:auto}
 .edit{grid-column:1 / -1;display:flex;gap:.25rem;align-items:center}
 .lbl:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink)}
-.ib{width:1.5rem;height:1.5rem;padding:0;border-radius:.375rem;display:inline-flex;align-items:center;justify-content:center;font-size:.875rem;line-height:1}
+.ib{width:2rem;height:2rem;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;flex:none}
 .ib:hover,.pb:hover{background:var(--line)}
 .ib.b{background:var(--ink);color:var(--paper)}
-.pb{height:1.5rem;padding:0 .5rem;border-radius:.375rem;font-size:.75rem;font-weight:500;border:1px solid var(--line)}
+.pb{height:2rem;padding:0 .875rem;border-radius:999px;font-size:.875rem;white-space:nowrap;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.chead .sh{font-size:.75rem;color:var(--ink);font-weight:500}
+.chead .sh{font-size:.875rem;color:var(--ink);font-weight:500}
 .consents[hidden]{display:none}
-.lnk{align-self:flex-start;padding:0;font-size:.75rem;text-decoration:underline;color:var(--ink)}
-.more{font-size:.6875rem;color:var(--soft);text-decoration:underline;padding:0;justify-self:start}
+.lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.25rem;padding-top:.5rem;border-top:1px solid var(--line)}
+.foot .warn{margin-right:auto}
+.more{font-size:.75rem;color:var(--soft);text-decoration:underline;padding:0;justify-self:start}
 button:disabled{opacity:.45;cursor:not-allowed}
-input{font:inherit;height:1.5rem;padding:0 .5rem;border-radius:.375rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
+input{font:inherit;height:2rem;padding:0 .75rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
 .ring{position:fixed;z-index:2147483646;pointer-events:none;border:2px solid var(--primary);border-radius:.5rem;box-shadow:0 0 0 2px var(--background)}
 `
 
@@ -213,24 +215,26 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   return li
 }
 
-function section(title: string, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas", items: ReviewItem[], h: PanelHandlers): HTMLElement | null {
+type Group = { title: string; action?: { text: string; id: string; label: string; onClick(): void }; open: boolean; toggleId: string; toggle(): void; chevLabel: [string, string] }
+
+/** Todos los grupos plegables tienen la misma estructura: texto a la izquierda, acción (si hay) y chevron a la derecha, siempre en las mismas columnas. */
+function section(title: string, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas", items: ReviewItem[], h: PanelHandlers, group?: Group): HTMLElement | null {
   if (!items.length) return null
   const s = el("section", "sec")
   s.dataset.section = kind
   const ul = el("ul")
   for (const i of items) ul.append(row(i, h, kind))
-  if (kind === "aceptar") {
-    // Una sola línea: «N casillas por aceptar», con un botón para aceptarlas todas y un chevron para leerlas y aceptarlas una a una.
+  if (group) {
     const head = el("div", "chead")
-    head.append(el("h3", "sh", `${items.length} ${items.length === 1 ? "casilla por aceptar" : "casillas por aceptar"}`))
+    head.append(el("h3", "sh", group.title))
     const ra = el("div", "ra")
-    ra.append(btn(items.length === 1 ? "Aceptar" : "Aceptar todas", { action: "accept-all", primary: true, label: `Aceptar ${items.length === 1 ? "la casilla" : `las ${items.length} casillas`}` }, () => items.forEach((i) => h.accept(i.key))))
-    const chev = btn(showConsents ? "▴" : "▾", { action: "toggle-consents", icon: true, label: showConsents ? "Ocultar las casillas" : "Leer las casillas" }, () => ((showConsents = !showConsents), rerender()))
-    chev.setAttribute("aria-expanded", String(showConsents))
+    if (group.action) ra.append(btn(group.action.text, { action: group.action.id, primary: true, label: group.action.label }, group.action.onClick))
+    const chev = btn(group.open ? "▴" : "▾", { action: group.toggleId, icon: true, label: group.open ? group.chevLabel[1] : group.chevLabel[0] }, group.toggle)
+    chev.setAttribute("aria-expanded", String(group.open))
     ra.append(chev)
     head.append(ra)
     s.append(head)
-    ul.hidden = !showConsents
+    ul.hidden = !group.open
     ul.className = "consents"
   } else s.append(el("h3", "sh", `${title} (${items.length})`))
   s.append(ul)
@@ -276,25 +280,34 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
 
   const s = sectionsOf(view.items)
   const r = readiness(view.items)
-  const acts = el("div", "acts")
   const safe = view.items.filter((i) => i.state === "lleno" && !i.confirmed).length
-  if (safe > 0) acts.append(btn(`Aceptar seguros (${safe})`, { action: "confirm-safe", primary: true }, () => h.confirmSafe()))
-  if (view.submit.found) acts.append(btn("Ir a enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
-  if (view.showSend && view.submit.found && view.submit.final && !confirmingSend) {
-    acts.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
-  }
-  if (acts.childNodes.length) box.append(acts)
+  const n = s.porAceptar.length
+  const list = el("div", "list")
+  const parts = [
+    section("Para revisar", "revisar", s.revisar, h),
+    section("Te faltan", "faltan", s.faltan, h),
+    section("", "aceptar", s.porAceptar, h, {
+      title: `${n} ${n === 1 ? "casilla por aceptar" : "casillas por aceptar"}`,
+      action: { text: n === 1 ? "Aceptar" : "Aceptar todas", id: "accept-all", label: `Aceptar ${n === 1 ? "la casilla" : `las ${n} casillas`}`, onClick: () => s.porAceptar.forEach((i) => h.accept(i.key)) },
+      open: showConsents,
+      toggleId: "toggle-consents",
+      toggle: () => ((showConsents = !showConsents), rerender()),
+      chevLabel: ["Leer las casillas", "Ocultar las casillas"],
+    }),
+    section("Casillas aceptadas", "aceptadas", s.aceptadas, h),
+    section("", "llenos", s.llenos, h, {
+      title: `${s.llenos.length} ${s.llenos.length === 1 ? "llenado" : "llenados"}`,
+      action: safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : undefined,
+      open: showFilled,
+      toggleId: "toggle-filled",
+      toggle: () => ((showFilled = !showFilled), rerender()),
+      chevLabel: ["Ver los llenados", "Ocultar los llenados"],
+    }),
+  ]
+  for (const p of parts) if (p) list.append(p)
+  if (list.childNodes.length) box.append(list)
 
-  if (view.showSend && view.submit.found && view.submit.final && !r.ready) box.append(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
-  if (view.showSend && confirmingSend) {
-    const c = el("div", "sec")
-    c.dataset.section = "confirmar-envio"
-    c.append(el("p", "warn", r.pendingReview > 0 ? `¿Enviar ahora? Quedan ${r.pendingReview} ${r.pendingReview === 1 ? "campo" : "campos"} por revisar.` : "¿Enviar ahora?"))
-    const ra = el("div", "ra")
-    ra.append(btn("Sí, enviar", { action: "send-confirm", primary: true, disabled: !r.ready }, (ev) => ((confirmingSend = false), h.send(ev))), btn("Cancelar", { action: "send-cancel" }, () => ((confirmingSend = false), rerender())))
-    c.append(ra)
-    box.append(c)
-  }
+  // Avisos: todos juntos, en letra pequeña.
   if (view.submit.captcha && !view.submit.captchaVisible) box.append(el("p", "note", "Esta página usa un captcha invisible: puede pedirte resolverlo al enviar."))
   else if (view.submit.captcha) {
     // Un enlace que lleva hasta el captcha; la persona lo resuelve (la extensión no lo toca).
@@ -304,25 +317,23 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   }
   if (view.submit.found && view.submit.final === false) box.append(el("p", "note", "Esta página tiene pasos: el botón que veo es «Continuar», no el envío."))
   if (view.notice) box.append(el("p", "note", view.notice))
+  if (view.showSend && view.submit.found && view.submit.final && !r.ready) box.append(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
 
-  const list = el("div", "list")
-  const parts = [
-    section("Para revisar", "revisar", s.revisar, h),
-    section("Te faltan", "faltan", s.faltan, h),
-    section("Casillas por aceptar", "aceptar", s.porAceptar, h),
-    section("Casillas aceptadas", "aceptadas", s.aceptadas, h),
-  ]
-  for (const p of parts) if (p) list.append(p)
-  if (s.llenos.length) {
-    const toggle = btn(showFilled ? `Ocultar llenados (${s.llenos.length})` : `Ver llenados (${s.llenos.length})`, { action: "toggle-filled" }, () => ((showFilled = !showFilled), rerender()))
-    toggle.setAttribute("aria-expanded", String(showFilled))
-    list.append(toggle)
-    if (showFilled) {
-      const f = section("Llenados", "llenos", s.llenos, h)
-      if (f) list.append(f)
-    }
+  // Pie: la navegación hacia el envío, siempre al final y a la derecha.
+  if (view.showSend && confirmingSend) {
+    const c = el("div", "foot")
+    c.dataset.section = "confirmar-envio"
+    c.append(el("p", "warn", r.pendingReview > 0 ? `¿Enviar ahora? Quedan ${r.pendingReview} ${r.pendingReview === 1 ? "campo" : "campos"} por revisar.` : "¿Enviar ahora?"))
+    const ra = el("div", "ra")
+    ra.append(btn("Cancelar", { action: "send-cancel" }, () => ((confirmingSend = false), rerender())), btn("Sí, enviar", { action: "send-confirm", primary: true, disabled: !r.ready }, (ev) => ((confirmingSend = false), h.send(ev))))
+    c.append(ra)
+    box.append(c)
+  } else if (view.submit.found) {
+    const foot = el("div", "foot")
+    foot.append(btn("Ir a enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
+    if (view.showSend && view.submit.final) foot.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
+    box.append(foot)
   }
-  if (list.childNodes.length) box.append(list)
   return box
 }
 
