@@ -15,7 +15,7 @@ const HOST_ID = "sooosh-panel-host"
 const CSS = `${PANEL_TOKENS_CSS}
 :host{all:initial}
 *{box-sizing:border-box}
-.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1.25rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
 .brand{display:flex;align-items:center;gap:.625rem;font-weight:600;font-size:.9375rem;line-height:1}
@@ -55,11 +55,10 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .list>.pb{align-self:flex-start}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
-.foot{display:flex;flex-direction:column;margin:0 -1rem -1rem;padding:0;border-top:1px solid var(--line)}
-.fa{display:flex}
-.fa .pb{flex:1;height:2.75rem;border:0;border-radius:0;justify-content:center;font-size:.9375rem}
-.fa .pb+.pb{border-left:1px solid var(--line)}
-.fn{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.5rem 1rem .75rem;text-align:center}
+.foot{display:flex;flex-direction:column;gap:.5rem;padding:0}
+.fa{display:flex;gap:.5rem}
+.fa .pb{flex:1;height:2.75rem;justify-content:center;font-size:.9375rem}
+.fn{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:0 .5rem;text-align:center}
 .foot .lnk{align-self:center}
 .sht{all:unset;cursor:pointer}
 .sht:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:.25rem}
@@ -366,7 +365,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     foot.append(q, fa)
   } else if (view.submit.found) {
     const fa = el("div", "fa")
-    fa.append(btn("Ir a enviar", { action: "go-submit", label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
+    fa.append(btn("Ir a enviar", { action: "go-submit", primary: !(view.showSend && view.submit.final), label: `Ir al botón de enviar: ${clip(view.submit.label ?? "", 40)}` }, () => h.goToSubmit()))
     if (view.showSend && view.submit.final) fa.append(btn("Enviar", { action: "send", primary: true, disabled: !r.ready }, () => ((confirmingSend = true), rerender())))
     foot.append(fa)
   }
