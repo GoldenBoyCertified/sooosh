@@ -89,6 +89,26 @@ describe("revisar lo llenado", () => {
     expect(await panel(again).locator('[data-section="revisar"] li[data-key="nombre"]').count()).toBe(0)
   })
 
+  test("editar: el panel se reduce a un campo grande del tipo del dato y dos botones, «Cancelar» y «Corregir»", async () => {
+    const page = await openPage("editar-vista", NAME_FORM, { cv: JUAN_CARLOS })
+    await click(page, '[data-action="edit"][data-id="edit:nombre"]')
+    await panel(page).locator(".editview").waitFor({ timeout: 8000 })
+    // Solo quedan la marca, el campo y el pie con los dos botones: ni grupos ni avisos.
+    expect(await panel(page).locator("section").count()).toBe(0)
+    expect(await panel(page).locator(".foot button").allTextContents()).toEqual(["Cancelar", "Corregir"])
+    const input = panel(page).locator('input[data-id="input:nombre"]')
+    // Un nombre es «solo letras»: lo que no es letra no entra.
+    await input.fill("Ana 123 María-José!")
+    expect(await input.inputValue()).toBe("Ana  María-José")
+    await click(page, '[data-action="cancel"][data-id="cancel:nombre"]')
+    await panel(page).locator("section").first().waitFor({ timeout: 8000 })
+    expect(await valueOf(page, "#nombre")).toBe("Juan") // cancelar no cambia nada
+    await click(page, '[data-action="edit"][data-id="edit:nombre"]')
+    await panel(page).locator('input[data-id="input:nombre"]').fill("Ana María")
+    await click(page, '[data-action="save"][data-id="save:nombre"]')
+    expect(await valueOf(page, "#nombre")).toBe("Ana María")
+  })
+
   test("escribir en lo que falta: un campo sin dato se llena desde el panel", async () => {
     const page = await openPage("escribir", `<form onsubmit="event.preventDefault()"><label for="web">Website</label><input id="web" name="website"><label for="e">Email</label><input id="e" type="email" name="email"></form>`, { cv: { ...TEST_CV, header: { ...TEST_CV.header, links: [] } } as unknown as CV })
     expect(await state(page, "web")).toBe("sin_dato")

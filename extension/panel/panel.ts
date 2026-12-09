@@ -48,6 +48,10 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .cb[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .cb svg{width:.875rem;height:.875rem}
 .val{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editview{display:flex;flex-direction:column;gap:.5rem}
+.edlabel{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.25}
+.edhint{margin:0;font-size:.8125rem;color:var(--soft)}
+input.big{height:3.25rem;padding:0 1.25rem;font-size:1.25rem;border-radius:999px}
 .why{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
@@ -199,36 +203,6 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   lbl.addEventListener("focus", () => h.hover(i.key))
   lbl.addEventListener("blur", () => h.hover(null))
 
-  if (editing === i.key) {
-    li.append(txt)
-    txt.append(lbl)
-    if (legal) lbl.textContent = short
-    const input = el("input")
-    input.type = "text"
-    input.value = i.value ?? ""
-    input.setAttribute("aria-label", `Valor para ${clip(name, 80)}`)
-    input.dataset.id = `input:${i.key}`
-    const save = () => {
-      const v = input.value.trim()
-      editing = null
-      if (v) h.edit(i.key, v)
-      else rerender()
-    }
-    input.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape") {
-        ev.stopPropagation()
-        editing = null
-        rerender()
-      }
-      if (ev.key === "Enter") save()
-    })
-    const ed = el("div", "edit")
-    ed.dataset.fx = `edit:${i.key}`
-    ed.append(input, btn("✓", { action: "save", id: i.key, icon: true, primary: true, label: `Guardar el valor de ${clip(name, 60)}` }, save), btn("×", { action: "cancel", id: i.key, icon: true, label: "Cancelar" }, () => ((editing = null), rerender())))
-    li.append(ed)
-    return li
-  }
-
   if (legal) {
     // Casilla (el Checkbox de shadcn: 16 px, radio 4 px), el texto en UNA línea y una flecha que lo abre completo: la persona debe poder leerlo antes de aceptar.
     li.classList.add("legalrow")
@@ -311,6 +285,76 @@ const TOGGLE_ID: Record<Kind, string> = { revisar: "toggle-revisar", faltan: "to
  * Todos los grupos son iguales: título gris «Nombre (n)», una acción opcional y el chevron a la derecha; todos se pliegan y despliegan con movimiento.
  * El cambio se hace sobre los elementos que ya existen (sin volver a pintar el panel) para que la transición se vea.
  */
+type InputSpec = { type: string; inputMode: string; /** Lo que NO se deja escribir. */ reject?: RegExp; hint: string }
+/** El tipo de entrada según el dato: el teclado correcto y, si hace falta, solo los caracteres que tienen sentido. */
+function inputSpec(kind: string): InputSpec {
+  switch (kind) {
+    case "phone":
+      return { type: "tel", inputMode: "tel", reject: /[^\d+\s()-]/g, hint: "Solo números, con el prefijo (+57…)" }
+    case "phone_prefix":
+      return { type: "text", inputMode: "tel", reject: /[^\d+]/g, hint: "Solo números, por ejemplo +57" }
+    case "full_name":
+    case "first_name":
+    case "last_name":
+    case "city":
+    case "country":
+      return { type: "text", inputMode: "text", reject: /[^\p{L}\p{M}\s'.-]/gu, hint: "Solo letras" }
+    case "email":
+      return { type: "email", inputMode: "email", reject: /\s/g, hint: "Un correo, por ejemplo nombre@dominio.com" }
+    case "linkedin":
+    case "github":
+    case "twitter":
+    case "website":
+      return { type: "url", inputMode: "url", reject: /\s/g, hint: "Un enlace completo (https://…)" }
+    default:
+      return { type: "text", inputMode: "text", hint: "Letras y números" }
+  }
+}
+
+/** Editar un dato: el panel se reduce a la marca, un campo grande del tipo que corresponde y los botones «Cancelar» y «Corregir». */
+function editView(i: ReviewItem, h: PanelHandlers): { body: HTMLElement; foot: HTMLElement } {
+  const name = i.label || "(sin etiqueta)"
+  const spec = inputSpec(i.kind)
+  const body = el("div", "editview")
+  body.dataset.fx = "editview"
+  body.append(el("p", "edlabel", clip(name, 80)))
+  const input = el("input", "big")
+  input.type = spec.type
+  input.inputMode = spec.inputMode as never
+  input.value = i.value ?? ""
+  input.setAttribute("aria-label", `Valor para ${clip(name, 80)}`)
+  input.dataset.id = `input:${i.key}`
+  input.autocomplete = "off"
+  input.addEventListener("input", () => {
+    if (!spec.reject) return
+    const v = input.value.replace(spec.reject, "")
+    if (v !== input.value) input.value = v
+  })
+  const cancel = () => ((editing = null), rerender())
+  const save = () => {
+    const v = input.value.trim()
+    editing = null
+    if (v) h.edit(i.key, v)
+    else rerender()
+  }
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      ev.stopPropagation()
+      cancel()
+    }
+    if (ev.key === "Enter") save()
+  })
+  body.append(input, el("p", "edhint", spec.hint))
+  const foot = el("div", "foot")
+  foot.dataset.fx = "foot"
+  foot.dataset.fxc = "foot"
+  const fa = el("div", "fa")
+  fa.dataset.fx = "fa-edit"
+  fa.append(btn("Cancelar", { action: "cancel", id: i.key, label: "Cancelar la corrección" }, cancel), btn("Corregir", { action: "save", id: i.key, primary: true, label: `Corregir el valor de ${clip(name, 60)}` }, save))
+  foot.append(fa)
+  return { body, foot }
+}
+
 function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandlers, action?: GroupAction): HTMLElement | null {
   if (!items.length) return null
   const s = el("section", "sec")
@@ -390,6 +434,15 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
   head.append(brand, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   box.append(head)
+
+  // Editando: solo se ve la marca, el campo grande y los dos botones; todo lo demás se oculta mientras tanto.
+  const target = editing ? view.items.find((i) => i.key === editing) : undefined
+  if (editing && !target) editing = null
+  if (target) {
+    const ev = editView(target, h)
+    box.append(ev.body, ev.foot)
+    return box
+  }
   top.append(el("p", "h", view.headline), tools)
   box.append(top)
 
@@ -484,8 +537,12 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   if (list) list.scrollTop = scroll
   if (!oldBox) enter(box, 0, 10)
   else play(before, box)
-  if (editing) (shadow.querySelector(`[data-id="input:${CSS_ESC(editing)}"]`) as HTMLElement | null)?.focus()
-  else if (focusId) (shadow.querySelector(`[data-id="${CSS_ESC(focusId)}"]`) as HTMLElement | null)?.focus()
+  if (editing) {
+    const inp = shadow.querySelector(`[data-id="input:${CSS_ESC(editing)}"]`) as HTMLInputElement | null
+    inp?.focus()
+    inp?.select()
+  }
+  if (!editing && focusId) (shadow.querySelector(`[data-id="${CSS_ESC(focusId)}"]`) as HTMLElement | null)?.focus()
 }
 
 const CSS_ESC = (s: string) => s.replace(/["\\]/g, "\\$&")
