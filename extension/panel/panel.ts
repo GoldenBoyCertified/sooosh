@@ -51,7 +51,7 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .editview{display:flex;flex-direction:column;gap:.5rem}
 .edlabel{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.25}
 /* Campo de edición con los mismos estados que el Input de shadcn: borde gris, foco (borde + aro interior suave), inactivo y no válido. */
-input.big{height:2.75rem;padding:.25rem .875rem;font-size:1rem;border-radius:.75rem;border:1px solid var(--inputb);background:transparent;outline:none;transition:border-color .15s,box-shadow .15s}
+input.big{display:block;width:100%;flex:none;height:2.75rem;padding:.25rem .875rem;font-size:1rem;border-radius:.75rem;border:1px solid var(--inputb);background:transparent;outline:none;transition:border-color .15s,box-shadow .15s}
 input.big::placeholder{color:var(--soft)}
 input.big:focus-visible{border-color:var(--ringc);box-shadow:inset 0 0 0 2px var(--ring50)}
 input.big:disabled{pointer-events:none;cursor:not-allowed;background:color-mix(in srgb,var(--ink) 5%,transparent);opacity:.5}
@@ -96,7 +96,7 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .ib.right.open svg{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.body,.body.open,.ib svg{transition:none}}
 button:disabled{opacity:.45;cursor:not-allowed}
-input{font:inherit;height:2rem;padding:0 .75rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
+input{font:inherit;color:var(--ink);min-width:0}
 .ring{position:fixed;z-index:2147483646;pointer-events:none;border:2px solid var(--primary);border-radius:.5rem;box-shadow:0 0 0 2px var(--background)}
 `
 
