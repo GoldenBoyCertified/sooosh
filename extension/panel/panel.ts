@@ -6,6 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
+import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
 
 const HOST_ID = "sooosh-panel-host"
@@ -16,6 +17,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9375rem}
 .pct{font-weight:600;font-size:1.0625rem;font-variant-numeric:tabular-nums;color:var(--soft)}
 .bar{position:absolute;left:0;right:0;bottom:0;height:.25rem;background:var(--line)}
 .bar>i{display:block;height:100%;background:var(--ink);transition:width .2s ease-out}
@@ -299,6 +301,10 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     bar.append(fill)
     box.append(bar)
   }
+  // Marca arriba del titular: cuadrado oscuro con el amanecer (el logo de la app sobre fondo claro).
+  const brand = el("div", "brand")
+  brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
+  box.append(brand)
   top.append(el("p", "h", view.headline), tools)
   box.append(top)
 
