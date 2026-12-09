@@ -53,7 +53,12 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .ra{display:flex;gap:.25rem;align-items:center}
 .row>.ra,.row>.edit{grid-column:auto}
 .edit{grid-column:1 / -1;display:flex;gap:.25rem;align-items:center}
-.lbl:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+/* Sin anillo de foco (decisión de Juan): al navegar con Tab el elemento solo se tiñe levemente. */
+.lbl:focus-visible,button:focus-visible,input:focus-visible{outline:none}
+button:focus-visible:not(.b):not(.cb){background:var(--line)}
+button.b:focus-visible{opacity:.85}
+.cb:focus-visible{border-color:var(--ink)}
+input:focus-visible{border-color:var(--ink)}
 button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink)}
 .ib{width:2rem;height:2rem;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;flex:none}
 .ib:hover,.pb:hover{background:var(--line)}
@@ -75,7 +80,7 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .fn{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:0 .5rem;text-align:center}
 .foot .lnk{align-self:center}
 .sht{all:unset;cursor:pointer}
-.sht:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:.25rem}
+.sht:focus-visible{outline:none}
 .body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease-out,visibility 0s .22s}
 .body.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .22s ease-out,visibility 0s}
 .inner{overflow:hidden;min-height:0}
