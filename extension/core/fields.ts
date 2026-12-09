@@ -40,6 +40,32 @@ export type RawField = {
    * Escribir ahí y dar el campo por lleno sería mentir (medido en la Fase 0), así que el plan lo deja «manual» hasta que se soporte (Fase 6).
    */
   custom: boolean
+  /**
+   * Texto del ENTORNO del campo, aparte de su etiqueta: lo que la página enlaza con `aria-describedby` (ayudas; no los errores) y los textos cortos pegados al campo en su contenedor
+   * (el «COP» que Bold pone junto a la cifra). Solo lo usa la lectura de preguntas de salario; vacío si no hay nada.
+   */
+  context: string
+}
+
+/** El texto del entorno de un campo (ver `RawField.context`). */
+export function contextOf(el: Element): string {
+  const parts: string[] = []
+  const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean)
+  const doc = el.ownerDocument
+  for (const id of ids) {
+    if (/-(error|errors)$/i.test(id)) continue
+    const t = doc?.getElementById(id)
+    if (!t || t.getAttribute("role") === "alert") continue
+    const text = squash(t.textContent || "")
+    if (text) parts.push(text.slice(0, 200))
+  }
+  for (const sib of Array.from(el.parentElement?.children ?? [])) {
+    if (sib === el || sib.getAttribute("role") === "alert") continue
+    if (sib.querySelector(CONTROL) || /^(label|script|style|button)$/i.test(sib.tagName)) continue
+    const text = squash(sib.textContent || "")
+    if (text && text.length <= 24) parts.push(text)
+  }
+  return [...new Set(parts)].join(" ")
 }
 
 /** ¿El control es un widget personalizado y no un campo nativo? */
@@ -197,6 +223,7 @@ export function collectFields(root: ParentNode): RawField[] {
       hasValue: controls.some(controlHasValue),
       value: group || type === "file" || isChoice ? "" : tag === "select" ? "" : String((el as HTMLInputElement).value ?? el.getAttribute("value") ?? ""),
       custom: controls.some(isCustomWidget),
+      context: group ? "" : contextOf(el),
     })
   }
   return out

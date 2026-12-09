@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
+import { salaryForExtension, parseAccountSalary } from "@/lib/extension/salary"
 import { connectExtension, disconnectExtension, extensionStatus, sendExtensionPrefs, type ExtensionStatus } from "@/lib/extension/bridge-client"
 import type { ExtensionPrefs } from "@/lib/extension/prefs"
 import { getResume } from "@/lib/profile/resume-store"
@@ -50,7 +51,12 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
       toast.error("Primero completa «Your resume»: de ahí salen los datos.")
       return
     }
-    const r = await connectExtension(cv, prefs)
+    // La expectativa salarial viaja SOLO si la persona la definió y activó que el widget la llene; se lee fresca de la cuenta.
+    const salary = await fetch("/api/extension/salary", { cache: "no-store" })
+      .then((x) => (x.ok ? x.json() : null))
+      .then((j) => salaryForExtension(parseAccountSalary(j?.account)))
+      .catch(() => null)
+    const r = await connectExtension(cv, prefs, salary)
     setBusy(false)
     if (!r) toast.error("No detecto la extensión. Instálala y recarga esta página.")
     else if (!r.ok) toast.error(r.error ?? "No se pudo conectar.")

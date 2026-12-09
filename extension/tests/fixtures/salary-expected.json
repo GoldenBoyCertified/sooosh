@@ -1,0 +1,15 @@
+{
+  "_nota": "Anotado a mano el 8-dic-2026 leyendo las etiquetas reales de cada fixture, ANTES de escribir o ejecutar el detector de salarios. forma: amount (una cifra), min, max, range (un rango en un solo campo), currency (el campo pide la moneda), unsupported (pide algo que no se llena solo). moneda/periodo/base: lo que la pregunta o su entorno dicen de forma explícita; null = no lo dice.",
+  "preguntas": [
+    { "fixture": "local/recruitee-bold", "etiqueta": "¿Cuál es tu expectativa salarial", "forma": "amount", "moneda": "COP", "periodo": null, "base": null, "nota": "la moneda está en un «COP» pegado al campo, no en la etiqueta" },
+    { "fixture": "forms/greenhouse-clara", "etiqueta": "Please share your monthly salary expectation", "forma": "amount", "moneda": null, "periodo": "monthly", "base": null },
+    { "fixture": "forms/greenhouse-clara", "etiqueta": "Currency", "forma": "currency", "moneda": null, "periodo": null, "base": null, "nota": "campo aparte con la moneda (desplegable personalizado)" },
+    { "fixture": "espt/ashby-nubank", "etiqueta": "What is your salary expectation?", "forma": "amount", "moneda": null, "periodo": null, "base": null },
+    { "fixture": "espt/greenhouse-cabify", "etiqueta": "rango de renta líquida mensual esperada", "forma": "range", "moneda": "CLP", "periodo": "monthly", "base": "net" },
+    { "fixture": "espt/greenhouse-quintoandar", "etiqueta": "pretensão salarial", "forma": "amount", "moneda": null, "periodo": null, "base": null },
+    { "fixture": "espt/workable-platzi", "etiqueta": "Salary expectations — base salary + OTE", "forma": "unsupported", "moneda": null, "periodo": "monthly", "base": "gross", "nota": "pide dos cifras por separado y menciona dos monedas" },
+    { "fixture": "holdout/greenhouse-twitch", "etiqueta": "expected total base pay compensation", "forma": "amount", "moneda": null, "periodo": null, "base": null, "nota": "«current or past compensation» es una advertencia, no la pregunta" },
+    { "fixture": "validation/ashby-lovable", "etiqueta": "What are your compensation expectations?", "forma": "amount", "moneda": null, "periodo": null, "base": null },
+    { "fixture": "validation/ashby-n8n", "etiqueta": "What is your expected yearly salary", "forma": "amount", "moneda": null, "periodo": "yearly", "base": null }
+  ]
+}

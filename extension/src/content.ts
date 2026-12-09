@@ -79,7 +79,7 @@ async function main(): Promise<void> {
 
   const root = pickRoot(document)
   const fields = collectFields(root)
-  const plan = applyCorrections(planFill(fields, stored.values, detectAll(fields)), fields, res?.corrections ?? {}, host)
+  const plan = applyCorrections(planFill(fields, { ...stored.values, salary: stored.salary }, detectAll(fields)), fields, res?.corrections ?? {}, host)
   const file = stored.cv ? toFile(stored.cv) : undefined
 
   // ---- etapa 1: llenar y verificar

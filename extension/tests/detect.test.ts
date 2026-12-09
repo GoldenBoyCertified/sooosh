@@ -8,7 +8,7 @@ import type { RawField } from "../core/fields"
 
 const mk = (p: Partial<RawField> & { label: string }): RawField => ({
   key: "k", tag: "input", type: "text", role: "", name: "", id: "", autocomplete: "", placeholder: "", required: false,
-  options: [], group: false, controls: [], disabled: false, readOnly: false, hasValue: false, value: "", custom: false, ...p,
+  options: [], group: false, controls: [], disabled: false, readOnly: false, hasValue: false, value: "", custom: false, context: "", ...p,
 })
 const kindOf = (label: string, extra: Partial<RawField> = {}) => detect(mk({ label, ...extra })).kind
 

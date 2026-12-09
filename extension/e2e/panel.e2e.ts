@@ -133,6 +133,35 @@ describe("revisar lo llenado", () => {
     expect(await page.evaluate(() => (document.querySelector("input[type=file]") as HTMLInputElement).files?.[0]?.name)).toBe("nuevo-cv.pdf")
   })
 
+  test("salario: con la expectativa activada se llena la cifra de Bold (moneda COP confirmada por el «COP» pegado al campo) y queda «Revisa»; sin ella no se toca", async () => {
+    // Sin expectativa: sigue siendo un dato sensible que no se llena.
+    await connect(L.ctx, { withCv: true })
+    const sin = await L.ctx.newPage()
+    await sin.goto(await serveFixture(sin, "local", "recruitee-bold"))
+    await pressButton(L.sw, sin)
+    expect(await sin.evaluate(() => (document.querySelector('input[type=number]') as HTMLInputElement).value)).toBe("")
+    await sin.close()
+
+    await connect(L.ctx, { withCv: true, salary: { amount: 8_000_000, min: 7_000_000, max: 9_000_000, currency: "COP", period: "monthly", basis: "net" } })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    await pressButton(L.sw, page)
+    expect(await page.evaluate(() => (document.querySelector('input[type=number]') as HTMLInputElement).value)).toBe("8000000")
+    const row = panel(page).locator('[data-section="revisar"] li').filter({ hasText: "expectativa salarial" })
+    expect(await row.count()).toBe(1)
+    expect(await row.textContent()).toContain("COP mensual neto") // dice qué no pudo confirmar
+  })
+
+  test("salario: si la moneda del formulario no coincide con la de la persona, no se llena y se dice por qué", async () => {
+    await connect(L.ctx, { withCv: true, salary: { amount: 2000, currency: "USD", period: "monthly", basis: "net" } })
+    const page = await L.ctx.newPage()
+    await page.goto(await serveFixture(page, "local", "recruitee-bold"))
+    await pressButton(L.sw, page)
+    expect(await page.evaluate(() => (document.querySelector('input[type=number]') as HTMLInputElement).value)).toBe("")
+    const row = panel(page).locator('[data-section="faltan"] li').filter({ hasText: "expectativa salarial" })
+    expect(await row.textContent()).toContain("COP")
+  })
+
   test("escribir en lo que falta: un campo sin dato se llena desde el panel", async () => {
     const page = await openPage("escribir", `<form onsubmit="event.preventDefault()"><label for="web">Website</label><input id="web" name="website"><label for="e">Email</label><input id="e" type="email" name="email"></form>`, { cv: { ...TEST_CV, header: { ...TEST_CV.header, links: [] } } as unknown as CV })
     expect(await state(page, "web")).toBe("sin_dato")

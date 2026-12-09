@@ -2,6 +2,21 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Fase 4b hecha: expectativa salarial (9-dic-2026)
+
+**Qué hay.**
+- **Ajustes → «Expectativa salarial»** (`components/settings/salary-settings.tsx`): valor preferido, mínimo y máximo, moneda, periodo (mensual o anual), bruto o neto, y un interruptor «Permitir que el widget la llene». Se guarda con «Guardar» en `profiles.salary_expectation` (migración `0037`, **ya aplicada** al proyecto Sooosh; `GET/PUT /api/extension/salary`, ruta de sesión). Solo viaja a la extensión si está activada, con «Conectar» o, si ya está conectada, sola al guardar. La extensión la guarda aparte del CV y «Desconectar y borrar» la elimina.
+- **Inteligencia en `extension/core/salary.ts`**: lee qué pide cada pregunta (una cifra, mínimo, máximo, rango en un solo campo, la moneda), y qué dicen de moneda, periodo y bruto/neto la etiqueta y el entorno del campo (nuevo `RawField.context`: ayudas enlazadas y textos cortos pegados al campo, como el «COP» de Bold). **Nunca convierte ni inventa**: si la moneda, el periodo o bruto/neto que nombra el formulario no coinciden, no lo llena y lo dice («Te faltan»); si el formulario no lo dice, lo llena «Revisa» con una nota («tu expectativa es COP mensual neto»); solo es «Seguro» si los tres están confirmados. Lo que pide varias cifras por separado (Platzi: «base salary + OTE») o por hora no se llena solo. Formato del número: solo dígitos, salvo que el ejemplo del campo muestre separadores de miles.
+- **Panel**: al editar una cifra salarial el campo solo deja escribir números y separadores.
+
+**Verificado.** `pnpm lint` 0 errores (16 avisos que ya existían), `tsc` limpio, `pnpm build` en verde, `pnpm test` 216 archivos / 2000 pruebas en verde, `pnpm test:extension` 40 en Chromium (4 omitidas; una corrida con la máquina saturada dio 2 tiempos agotados que pasaron solos al repetir). No probé la pantalla de Ajustes en un navegador (es tuya). Fixtures reales anotadas **a mano antes de ejecutar el detector** (`extension/tests/fixtures/salary-expected.json`: Bold, Clara, Nubank, Cabify, QuintoAndar, Platzi, Twitch, Lovable, n8n): las 10 coinciden a la primera. No hay una pregunta salarial de Lever en las fixtures. Además: pruebas del módulo (qué se escribe, no coincide, nunca inventa, saneado), del almacenamiento, de la cuenta con la migración en PGlite y 3 de Chromium con la extensión real (se llena en Bold con «Revisa» y la nota; con otra moneda no se llena y dice por qué; «salary» desde la app sin entregar la cifra en «status»).
+
+**Para revisar por Juan** (recarga la extensión, `localhost:3000/ajustes` en Chrome):
+1. «Expectativa salarial»: escribe un valor y un rango, elige COP / mensual / neto, activa el interruptor y pulsa **Guardar**. Pulsa **Conectar** otra vez (o, si ya estaba conectada, no hace falta).
+2. En Bold, pulsa el botón de la extensión: en «Para revisar» debe salir «¿Cuál es tu expectativa salarial…?» con tu cifra y la nota «No pude confirmar… periodo o si es bruto o neto: tu expectativa es COP mensual neto».
+3. Cambia la moneda a USD y repite: la cifra no se llena y aparece en «Te faltan» con el motivo.
+4. Desactiva el interruptor y guarda: el campo de salario no se toca.
+
 ## Extensión de formularios — Fase 4a hecha: conexión y preferencias (8-dic-2026)
 
 **Qué hay.** En **Ajustes → «Extensión de formularios»** (`components/settings/extension-settings.tsx`): estado («Conectada» / «Sin conectar» / «No detecto la extensión»), **«Conectar»** (entrega a la extensión solo los valores llenables que salen de «Your resume», con `buildValues`), **«Desconectar y borrar»** y los interruptores **«Aceptar solo las casillas de aceptación»** y **«Mostrar el botón Enviar en el widget»** (apagados por defecto; si ya está conectada, el cambio se reenvía solo).

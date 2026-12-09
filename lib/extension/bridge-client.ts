@@ -1,5 +1,6 @@
 import type { CV } from "@/lib/schemas/cv"
 import { buildValues } from "@/extension/core/profile"
+import type { SalaryExpectation } from "@/extension/core/salary"
 import type { ExtensionPrefs } from "@/lib/extension/prefs"
 
 /**
@@ -9,7 +10,7 @@ import type { ExtensionPrefs } from "@/lib/extension/prefs"
 export type ExtensionStatus = { connected: boolean; connectedAt?: string; cv?: boolean; campos?: number }
 type Reply = { ok?: boolean; error?: string; connected?: boolean; connectedAt?: string; cv?: boolean; campos?: number }
 
-export function askExtension(message: { type: "connect"; values: unknown; prefs: ExtensionPrefs } | { type: "disconnect" } | { type: "status" } | { type: "prefs"; prefs: ExtensionPrefs }, timeoutMs = 1500): Promise<Reply | null> {
+export function askExtension(message: { type: "connect"; values: unknown; prefs: ExtensionPrefs; salary?: SalaryExpectation | null } | { type: "salary"; salary: SalaryExpectation | null } | { type: "disconnect" } | { type: "status" } | { type: "prefs"; prefs: ExtensionPrefs }, timeoutMs = 1500): Promise<Reply | null> {
   const expect = message.type === "connect" ? "connected" : message.type === "disconnect" ? "disconnected" : message.type
   return new Promise((resolve) => {
     const done = (r: Reply | null) => {
@@ -34,10 +35,13 @@ export async function extensionStatus(): Promise<ExtensionStatus | null> {
 }
 
 /** Entrega a la extensión SOLO los valores llenables que salen del perfil de «Your resume» (nunca el CV completo). */
-export async function connectExtension(cv: CV, prefs: ExtensionPrefs): Promise<{ ok: boolean; error?: string; campos?: number } | null> {
-  const r = await askExtension({ type: "connect", values: buildValues(cv), prefs }, 4000)
+export async function connectExtension(cv: CV, prefs: ExtensionPrefs, salary: SalaryExpectation | null = null): Promise<{ ok: boolean; error?: string; campos?: number } | null> {
+  const r = await askExtension({ type: "connect", values: buildValues(cv), prefs, salary }, 4000)
   return r ? { ok: r.ok === true, error: r.error, campos: r.campos } : null
 }
 
 export const disconnectExtension = () => askExtension({ type: "disconnect" })
 export const sendExtensionPrefs = (prefs: ExtensionPrefs) => askExtension({ type: "prefs", prefs })
+
+/** Reenvía la expectativa salarial (o `null` para borrarla) a la extensión ya conectada. */
+export const sendExtensionSalary = (salary: SalaryExpectation | null) => askExtension({ type: "salary", salary })

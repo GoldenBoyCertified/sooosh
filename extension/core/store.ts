@@ -5,6 +5,7 @@
  */
 import { FILL_KINDS, type FillKind } from "./detect"
 import type { ProfileValue, ProfileValues } from "./profile"
+import { sanitizeSalary, type SalaryExpectation } from "./salary"
 
 /** Tope provisional del CV que se guarda en la extensión. El tamaño que aguantan Chrome y Safari al pasarlo se mide en la Fase 4. */
 export const MAX_CV_BYTES = 3 * 1024 * 1024
@@ -12,7 +13,8 @@ export type StoredCv = { name: string; mime: string; base64: string }
 /** Preferencias de la persona (se definen en Ajustes de la app, Fase 4; llegan con «Conectar»). Todo apagado por defecto. */
 export type Prefs = { showSend: boolean; autoAccept: boolean }
 export const DEFAULT_PREFS: Prefs = { showSend: false, autoAccept: false }
-export type Stored = { values: ProfileValues; cv?: StoredCv; prefs: Prefs; connectedAt: string }
+/** `salary` va APARTE de los datos del CV: solo llega si la persona lo activó, y «Desconectar y borrar» lo elimina con todo lo demás. */
+export type Stored = { values: ProfileValues; cv?: StoredCv; prefs: Prefs; salary?: SalaryExpectation; connectedAt: string }
 
 export function sanitizePrefs(raw: unknown): Prefs {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {}
@@ -68,9 +70,10 @@ export function sanitizeValues(raw: unknown, cv?: StoredCv): ProfileValues {
 }
 
 /** Convierte un mensaje de «Conectar» en lo que se guarda, o `null` si no trae nada utilizable. */
-export function buildStored(message: { values?: unknown; cv?: unknown; prefs?: unknown }, now = new Date()): Stored | null {
+export function buildStored(message: { values?: unknown; cv?: unknown; prefs?: unknown; salary?: unknown }, now = new Date()): Stored | null {
   const cv = sanitizeCv(message.cv)
   const values = sanitizeValues(message.values, cv)
   if (Object.keys(values).filter((k) => k !== "problems").length === 0) return null
-  return { values, cv, prefs: sanitizePrefs(message.prefs), connectedAt: now.toISOString() }
+  const salary = sanitizeSalary(message.salary)
+  return { values, cv, prefs: sanitizePrefs(message.prefs), ...(salary ? { salary } : {}), connectedAt: now.toISOString() }
 }

@@ -41,6 +41,13 @@ describe("la app y la extensión (Ajustes: estado, preferencias, desconectar)", 
     expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false } })).toMatchObject({ ok: true })
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, prefs: { showSend: true, autoAccept: false }, cv: true }) // los datos y el CV siguen ahí
 
+    // La expectativa salarial: «salary» la guarda aparte y vacía la borra; sin cifra válida no se guarda.
+    expect(await askApp(L.ctx, { type: "salary", salary: { amount: 5000000, currency: "COP", period: "monthly", basis: "net" } })).toMatchObject({ ok: true, salary: true })
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, salary: true })
+    expect(JSON.stringify(await askApp(L.ctx, { type: "status" }))).not.toContain("5000000") // el estado no entrega la cifra
+    expect(await askApp(L.ctx, { type: "salary", salary: null })).toMatchObject({ ok: true, salary: false })
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, salary: false })
+
     await askApp(L.ctx, { type: "disconnect" })
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: false, campos: 0 })
   })

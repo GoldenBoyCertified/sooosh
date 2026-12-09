@@ -87,3 +87,17 @@ describe("preferencias", () => {
     expect(buildStored({ values: { email: { value: "a@b.co" } } })?.prefs).toEqual({ showSend: false, autoAccept: false })
   })
 })
+
+describe("expectativa salarial en el almacenamiento (Fase 4b)", () => {
+  const base = { values: { email: { value: "a@b.co" } } }
+  test("va aparte del CV y solo si es válida", () => {
+    const st = buildStored({ ...base, salary: { amount: 8000000, currency: "cop", period: "monthly", basis: "net" } })
+    expect(st?.salary).toEqual({ amount: 8000000, currency: "COP", period: "monthly", basis: "net" })
+    expect(st?.values).not.toHaveProperty("salary") // no se mezcla con los valores del CV
+  })
+  test("sin cifra o con datos inválidos no se guarda nada", () => {
+    expect(buildStored({ ...base })?.salary).toBeUndefined()
+    expect(buildStored({ ...base, salary: { amount: -5, currency: "COP", period: "monthly", basis: "net" } })?.salary).toBeUndefined()
+    expect(buildStored({ ...base, salary: "mucho" })?.salary).toBeUndefined()
+  })
+})

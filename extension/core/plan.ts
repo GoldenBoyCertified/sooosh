@@ -15,6 +15,7 @@ import { detectAll, FILL_KINDS, NEVER_KINDS, SEGURO, type Detection, type Kind }
 import type { RawField } from "./fields"
 import { norm } from "./dictionary"
 import { findCountry, matchCountryOption, splitPhone, type ProfileValues } from "./profile"
+import { parseSalaryQuestion, resolveSalary, type SalaryExpectation } from "./salary"
 
 export type FieldState = "seguro" | "revisa" | "sin_dato" | "ya_tenia_valor" | "bloqueado" | "manual" | "consentimiento" | "sensible" | "otro"
 
@@ -122,6 +123,16 @@ const LINK_KINDS = new Set<Kind>(["website", "linkedin", "github", "twitter"])
 /** Un campo que solo trae un prefijo («+57») está, en la práctica, vacío. */
 const ONLY_PREFIX = /^\+?\d{1,4}\s*$/
 
+function planSalary(f: RawField, base: { key: string; label: string; kind: Kind; required: boolean; via: string }, salary: SalaryExpectation): PlannedField {
+  if (f.disabled || f.readOnly) return { ...base, state: "bloqueado", reason: "La página no deja cambiar este campo." }
+  if (f.hasValue && f.value.trim() !== "" && !ONLY_PREFIX.test(f.value)) return { ...base, state: "ya_tenia_valor", reason: "La página ya lo tenía lleno: no se pisa." }
+  const q = parseSalaryQuestion(f.label, f.context, f.placeholder)
+  if (f.custom && f.type !== "file") return { ...base, state: "manual", reason: "Es un desplegable especial de la página: llénalo tú." }
+  const r = resolveSalary(q, salary, f.placeholder)
+  if (!r.ok) return { ...base, state: "sin_dato", reason: r.reason }
+  return { ...base, state: r.confirmed ? "seguro" : "revisa", value: r.value, reason: r.note }
+}
+
 export function planFill(fields: RawField[], values: ProfileValues, detections: Detection[] = detectAll(fields)): PlannedField[] {
   const pc = prefixContext(fields, detections, values)
   const usedLinks = new Set<Kind>()
@@ -130,6 +141,8 @@ export function planFill(fields: RawField[], values: ProfileValues, detections: 
     const base = { key: f.key, label: f.label, kind: d.kind, required: f.required, via: d.via }
 
     if (d.kind === "consent") return { ...base, state: "consentimiento" as const, reason: "Requiere tu aceptación: la extensión no la marca sola." }
+    // Salario: solo se llena si la persona definió su expectativa y activó que el widget la llene; si no, sigue siendo un dato sensible que no se toca.
+    if (d.kind === "salary" && values.salary) return planSalary(f, base, values.salary)
     if (NEVER_KINDS.has(d.kind)) return { ...base, state: "sensible" as const, reason: "Dato sensible: no se llena solo." }
     if (!FILL_KINDS.has(d.kind)) return { ...base, state: "otro" as const }
 

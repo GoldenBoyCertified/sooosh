@@ -321,6 +321,8 @@ function inputSpec(kind: string): InputSpec {
     case "city":
     case "country":
       return { type: "text", inputMode: "text", reject: /[^\p{L}\p{M}\s'.-]/gu }
+    case "salary":
+      return { type: "text", inputMode: "numeric", reject: /[^\d.,\s'-]/g }
     case "email":
       return { type: "email", inputMode: "email", reject: /\s/g }
     case "linkedin":

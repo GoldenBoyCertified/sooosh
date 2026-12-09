@@ -6,6 +6,7 @@
  * y lo que se guarda pasa por `buildStored`, que descarta lo sensible y acota tamaños.
  */
 import { correctionKey, rememberCorrection, sanitizeCorrections, type Corrections } from "../core/corrections"
+import { sanitizeSalary } from "../core/salary"
 import { buildStored, DEFAULT_PREFS, sanitizePrefs, type Stored } from "../core/store"
 import { APP_ORIGINS, CORRECTIONS_KEY, STORE_KEY } from "./messages"
 
@@ -74,9 +75,21 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
     })
     return true
   }
+  if (msg.type === "salary") {
+    // Cambió la expectativa salarial (o se desactivó) mientras la persona está conectada: se reenvía solo eso. Sin cifra válida se borra.
+    void readStored().then(async (st) => {
+      if (!st) return send({ ok: false, error: "no hay un perfil conectado" })
+      const salary = sanitizeSalary(msg.salary)
+      const next: Stored = { ...st }
+      delete next.salary
+      await chrome.storage.local.set({ [STORE_KEY]: salary ? { ...next, salary } : next })
+      send({ ok: true, salary: !!salary })
+    })
+    return true
+  }
   if (msg.type === "status") {
     // Solo dice SI hay un perfil conectado y cuándo; nunca entrega datos (los pide la app en Ajustes para mostrar «Conectado»).
-    void readStored().then((st) => send({ ok: true, connected: !!st, connectedAt: st?.connectedAt, cv: !!st?.cv, campos: st ? Object.keys(st.values).filter((k) => k !== "problems").length : 0, prefs: st?.prefs }))
+    void readStored().then((st) => send({ ok: true, connected: !!st, connectedAt: st?.connectedAt, cv: !!st?.cv, salary: !!st?.salary, campos: st ? Object.keys(st.values).filter((k) => k !== "problems").length : 0, prefs: st?.prefs }))
     return true
   }
   if (msg.type === "disconnect") {
