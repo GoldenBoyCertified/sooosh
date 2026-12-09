@@ -6,6 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
+import { Check, ChevronDown, createElement, Pencil, X, type IconNode } from "lucide"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
 
@@ -105,33 +106,11 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e
 }
 
-/** Íconos de Lucide (la librería de shadcn en este proyecto: `iconLibrary: "lucide"`), con sus trazos originales: check, pencil, x y chevron-down. Se dibujan con el DOM, nunca con HTML. */
-const ICONS: Record<string, string[]> = {
-  "✓": ["M20 6 9 17l-5-5"],
-  "✎": ["M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", "m15 5 4 4"],
-  "×": ["M18 6 6 18", "m6 6 12 12"],
-  "▾": ["m6 9 6 6 6-6"],
-}
-function icon(glyph: string): SVGSVGElement | null {
-  const d = ICONS[glyph]
-  if (!d) return null
-  const ns = "http://www.w3.org/2000/svg"
-  const svg = document.createElementNS(ns, "svg")
-  svg.setAttribute("viewBox", "0 0 24 24")
-  svg.setAttribute("width", "16")
-  svg.setAttribute("height", "16")
-  svg.setAttribute("fill", "none")
-  svg.setAttribute("stroke", "currentColor")
-  svg.setAttribute("stroke-width", "2")
-  svg.setAttribute("stroke-linecap", "round")
-  svg.setAttribute("stroke-linejoin", "round")
-  svg.setAttribute("aria-hidden", "true")
-  for (const path of d) {
-    const p = document.createElementNS(ns, "path")
-    p.setAttribute("d", path)
-    svg.append(p)
-  }
-  return svg
+/** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown }
+function icon(glyph: string): SVGElement | null {
+  const node = ICONS[glyph]
+  return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
 }
 
 function btn(text: string, opts: { action: string; id?: string; primary?: boolean; icon?: boolean; label?: string; disabled?: boolean }, onClick: (ev: MouseEvent) => void): HTMLButtonElement {
