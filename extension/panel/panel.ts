@@ -42,6 +42,7 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .legal{margin:0;font-size:.8125rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .legal.open{-webkit-line-clamp:unset;max-height:10rem;overflow:auto;display:block}
 .val{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.why{margin:0;font-size:.8125rem;color:var(--soft)}
 .tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
 .row>.ra,.row>.edit{grid-column:auto}
@@ -220,6 +221,8 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
     const text = valueText(i)
     if (text) txt.append(el("p", "val", i.confirmed ? `${text} · confirmado` : text))
     else if (i.confirmed) txt.append(el("span", "tag", "Confirmado"))
+    // Por qué pide revisión: la razón que dio el plan (así la persona sabe qué mirar).
+    if (kind === "revisar" && i.reason && i.value) txt.append(el("p", "why", clip(i.reason, 120)))
     if (kind === "faltan" && i.state === "manual") txt.append(el("p", "val", "Desplegable especial: llénalo tú."))
   }
   li.append(txt)
