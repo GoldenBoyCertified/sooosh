@@ -50,8 +50,7 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .val{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editview{display:flex;flex-direction:column;gap:.5rem}
 .edlabel{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.25}
-.edhint{margin:0;font-size:.8125rem;color:var(--soft)}
-input.big{height:3.25rem;padding:0 1.25rem;font-size:1.25rem;border-radius:999px}
+input.big{height:3rem;padding:.25rem 1rem;font-size:1.125rem;border-radius:.75rem;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:transparent}
 .why{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
@@ -285,29 +284,29 @@ const TOGGLE_ID: Record<Kind, string> = { revisar: "toggle-revisar", faltan: "to
  * Todos los grupos son iguales: título gris «Nombre (n)», una acción opcional y el chevron a la derecha; todos se pliegan y despliegan con movimiento.
  * El cambio se hace sobre los elementos que ya existen (sin volver a pintar el panel) para que la transición se vea.
  */
-type InputSpec = { type: string; inputMode: string; /** Lo que NO se deja escribir. */ reject?: RegExp; hint: string }
+type InputSpec = { type: string; inputMode: string; /** Lo que NO se deja escribir. */ reject?: RegExp }
 /** El tipo de entrada según el dato: el teclado correcto y, si hace falta, solo los caracteres que tienen sentido. */
 function inputSpec(kind: string): InputSpec {
   switch (kind) {
     case "phone":
-      return { type: "tel", inputMode: "tel", reject: /[^\d+\s()-]/g, hint: "Solo números, con el prefijo (+57…)" }
+      return { type: "tel", inputMode: "tel", reject: /[^\d+\s()-]/g }
     case "phone_prefix":
-      return { type: "text", inputMode: "tel", reject: /[^\d+]/g, hint: "Solo números, por ejemplo +57" }
+      return { type: "text", inputMode: "tel", reject: /[^\d+]/g }
     case "full_name":
     case "first_name":
     case "last_name":
     case "city":
     case "country":
-      return { type: "text", inputMode: "text", reject: /[^\p{L}\p{M}\s'.-]/gu, hint: "Solo letras" }
+      return { type: "text", inputMode: "text", reject: /[^\p{L}\p{M}\s'.-]/gu }
     case "email":
-      return { type: "email", inputMode: "email", reject: /\s/g, hint: "Un correo, por ejemplo nombre@dominio.com" }
+      return { type: "email", inputMode: "email", reject: /\s/g }
     case "linkedin":
     case "github":
     case "twitter":
     case "website":
-      return { type: "url", inputMode: "url", reject: /\s/g, hint: "Un enlace completo (https://…)" }
+      return { type: "url", inputMode: "url", reject: /\s/g }
     default:
-      return { type: "text", inputMode: "text", hint: "Letras y números" }
+      return { type: "text", inputMode: "text" }
   }
 }
 
@@ -344,7 +343,7 @@ function editView(i: ReviewItem, h: PanelHandlers): { body: HTMLElement; foot: H
     }
     if (ev.key === "Enter") save()
   })
-  body.append(input, el("p", "edhint", spec.hint))
+  body.append(input)
   const foot = el("div", "foot")
   foot.dataset.fx = "foot"
   foot.dataset.fxc = "foot"
