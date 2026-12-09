@@ -53,11 +53,17 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.chead .sh{font-size:.875rem;color:var(--ink);font-weight:500}
-.consents[hidden]{display:none}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.25rem;padding-top:.5rem;border-top:1px solid var(--line)}
 .foot .warn{margin-right:auto}
+.sht{all:unset;cursor:pointer}
+.sht:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:.25rem}
+.body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease-out,visibility 0s .22s}
+.body.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .22s ease-out,visibility 0s}
+.inner{overflow:hidden;min-height:0}
+.ib svg{transition:transform .22s ease-out}
+.ib.open svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.body,.body.open,.ib svg{transition:none}}
 .more{font-size:.75rem;color:var(--soft);text-decoration:underline;padding:0;justify-self:start}
 button:disabled{opacity:.45;cursor:not-allowed}
 input{font:inherit;height:2rem;padding:0 .75rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
@@ -84,8 +90,6 @@ export type PanelHandlers = {
 type Host = HTMLElement & { __shadow?: ShadowRoot }
 let editing: string | null = null
 let confirmingSend = false
-let showFilled = false
-let showConsents = false
 const expanded = new Set<string>()
 let last: { view: PanelView; h: PanelHandlers } | null = null
 let stopKeeping: (() => void) | null = null
@@ -251,29 +255,53 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   return li
 }
 
-type Group = { title: string; action?: { text: string; id: string; label: string; onClick(): void }; open: boolean; toggleId: string; toggle(): void; chevLabel: [string, string] }
+type Kind = "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas"
+type GroupAction = { text: string; id: string; label: string; onClick(): void }
 
-/** Todos los grupos plegables tienen la misma estructura: texto a la izquierda, acción (si hay) y chevron a la derecha, siempre en las mismas columnas. */
-function section(title: string, kind: "revisar" | "llenos" | "faltan" | "aceptar" | "aceptadas", items: ReviewItem[], h: PanelHandlers, group?: Group): HTMLElement | null {
+/** Qué grupos arrancan abiertos: lo que pide una decisión de la persona; el resto, plegado. */
+const OPEN_BY_DEFAULT: Record<Kind, boolean> = { revisar: true, faltan: true, aceptar: false, aceptadas: false, llenos: false }
+const openState = new Map<Kind, boolean>()
+const isOpen = (k: Kind) => openState.get(k) ?? OPEN_BY_DEFAULT[k]
+const TOGGLE_ID: Record<Kind, string> = { revisar: "toggle-revisar", faltan: "toggle-faltan", aceptar: "toggle-consents", aceptadas: "toggle-aceptadas", llenos: "toggle-filled" }
+
+/**
+ * Todos los grupos son iguales: título gris «Nombre (n)», una acción opcional y el chevron a la derecha; todos se pliegan y despliegan con movimiento.
+ * El cambio se hace sobre los elementos que ya existen (sin volver a pintar el panel) para que la transición se vea.
+ */
+function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandlers, action?: GroupAction): HTMLElement | null {
   if (!items.length) return null
   const s = el("section", "sec")
   s.dataset.section = kind
   const ul = el("ul")
   for (const i of items) ul.append(row(i, h, kind))
-  if (group) {
-    const head = el("div", "chead")
-    head.append(el("h3", "sh", group.title))
-    const ra = el("div", "ra")
-    if (group.action) ra.append(btn(group.action.text, { action: group.action.id, primary: true, label: group.action.label }, group.action.onClick))
-    const chev = btn(group.open ? "▴" : "▾", { action: group.toggleId, icon: true, label: group.open ? group.chevLabel[1] : group.chevLabel[0] }, group.toggle)
-    chev.setAttribute("aria-expanded", String(group.open))
-    ra.append(chev)
-    head.append(ra)
-    s.append(head)
-    ul.hidden = !group.open
-    ul.className = "consents"
-  } else s.append(el("h3", "sh", `${title} (${items.length})`))
-  s.append(ul)
+  const body = el("div", isOpen(kind) ? "body open" : "body")
+  const inner = el("div", "inner")
+  inner.append(ul)
+  body.append(inner)
+
+  const head = el("div", "chead")
+  const label = el("h3", "sh")
+  const t = el("button", "sht", `${title} (${items.length})`)
+  t.type = "button"
+  label.append(t)
+  head.append(label)
+  const ra = el("div", "ra")
+  if (action) ra.append(btn(action.text, { action: action.id, primary: true, label: action.label }, action.onClick))
+  const chev = btn("▾", { action: TOGGLE_ID[kind], icon: true, label: `Mostrar u ocultar: ${title}` }, () => undefined)
+  chev.classList.toggle("open", isOpen(kind))
+  chev.setAttribute("aria-expanded", String(isOpen(kind)))
+  const toggle = () => {
+    const next = !isOpen(kind)
+    openState.set(kind, next)
+    body.classList.toggle("open", next)
+    chev.classList.toggle("open", next)
+    chev.setAttribute("aria-expanded", String(next))
+  }
+  chev.addEventListener("click", toggle)
+  t.addEventListener("click", toggle)
+  ra.append(chev)
+  head.append(ra)
+  s.append(head, body)
   return s
 }
 
@@ -326,23 +354,9 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const parts = [
     section("Para revisar", "revisar", s.revisar, h),
     section("Te faltan", "faltan", s.faltan, h),
-    section("", "aceptar", s.porAceptar, h, {
-      title: `${n} ${n === 1 ? "casilla por aceptar" : "casillas por aceptar"}`,
-      action: { text: n === 1 ? "Aceptar" : "Aceptar todas", id: "accept-all", label: `Aceptar ${n === 1 ? "la casilla" : `las ${n} casillas`}`, onClick: () => s.porAceptar.forEach((i) => h.accept(i.key)) },
-      open: showConsents,
-      toggleId: "toggle-consents",
-      toggle: () => ((showConsents = !showConsents), rerender()),
-      chevLabel: ["Leer las casillas", "Ocultar las casillas"],
-    }),
+    section("Casillas por aceptar", "aceptar", s.porAceptar, h, { text: n === 1 ? "Aceptar" : "Aceptar todas", id: "accept-all", label: `Aceptar ${n === 1 ? "la casilla" : `las ${n} casillas`}`, onClick: () => s.porAceptar.forEach((i) => h.accept(i.key)) }),
     section("Casillas aceptadas", "aceptadas", s.aceptadas, h),
-    section("", "llenos", s.llenos, h, {
-      title: `${s.llenos.length} ${s.llenos.length === 1 ? "llenado" : "llenados"}`,
-      action: safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : undefined,
-      open: showFilled,
-      toggleId: "toggle-filled",
-      toggle: () => ((showFilled = !showFilled), rerender()),
-      chevLabel: ["Ver los llenados", "Ocultar los llenados"],
-    }),
+    section("Llenados", "llenos", s.llenos, h, safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : undefined),
   ]
   for (const p of parts) if (p) list.append(p)
   if (list.childNodes.length) box.append(list)
@@ -428,8 +442,7 @@ export function removePanel(): void {
   document.getElementById(HOST_ID)?.remove()
   editing = null
   confirmingSend = false
-  showFilled = false
-  showConsents = false
+  openState.clear()
   expanded.clear()
   last = null
 }

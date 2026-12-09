@@ -109,6 +109,7 @@ describe("aceptar casillas", () => {
     expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(1)
     expect(await rowCount(page, "aceptadas")).toBe(1)
     expect(await rowCount(page, "aceptar")).toBe(2)
+    await click(page, '[data-action="toggle-aceptadas"]')
     await click(page, `[data-action="undo"][data-id="undo:${key}"]`)
     expect(await page.evaluate(() => document.querySelectorAll("input[type=checkbox]:checked").length)).toBe(0)
   })
