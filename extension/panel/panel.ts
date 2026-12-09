@@ -6,7 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, createElement, Pencil, X, type IconNode } from "lucide"
+import { Check, ChevronDown, ChevronRight, createElement, Pencil, X, type IconNode } from "lucide"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -40,10 +40,15 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .row:first-child{border-top:0}
 .txt{display:flex;flex-direction:column;min-width:0}
 .lbl{all:unset;cursor:pointer;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.legal{margin:0;font-size:.8125rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.legal.open{-webkit-line-clamp:unset;max-height:10rem;overflow:auto;display:block}
+.legalrow{grid-template-columns:auto minmax(0,1fr) auto;column-gap:.625rem}
+.legal{margin:0;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legal.open{white-space:normal;overflow:auto;max-height:10rem;overflow-wrap:anywhere}
+.cb{position:relative;width:1rem;height:1rem;padding:0;border-radius:4px;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background-color .15s,border-color .15s}
+.cb::after{content:"";position:absolute;inset:-.5rem -.75rem}
+.cb[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cb svg{width:.875rem;height:.875rem}
 .val{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.why{margin:0;font-size:.8125rem;color:var(--soft)}
+.why{margin:0;font-size:.8125rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.75rem;color:var(--soft)}
 .ra{display:flex;gap:.25rem;align-items:center}
 .row>.ra,.row>.edit{grid-column:auto}
@@ -76,8 +81,8 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .inner{overflow:hidden;min-height:0}
 .ib svg{transition:transform .22s ease-out}
 .ib.open svg{transform:rotate(180deg)}
+.ib.right.open svg{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.body,.body.open,.ib svg{transition:none}}
-.more{font-size:.75rem;color:var(--soft);text-decoration:underline;padding:0;justify-self:start}
 button:disabled{opacity:.45;cursor:not-allowed}
 input{font:inherit;height:2rem;padding:0 .75rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;flex:1}
 .ring{position:fixed;z-index:2147483646;pointer-events:none;border:2px solid var(--primary);border-radius:.5rem;box-shadow:0 0 0 2px var(--background)}
@@ -117,7 +122,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 /** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown }
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
   return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
@@ -220,12 +225,29 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   }
 
   if (legal) {
-    // El texto legal se muestra completo al abrirlo: la persona debe poder leerlo antes de aceptar.
-    const p = el("p", `legal${expanded.has(i.key) ? " open" : ""}`, name)
-    txt.append(p)
-    const more = btn(expanded.has(i.key) ? "menos" : "leer completo", { action: "more", id: i.key }, () => (expanded.has(i.key) ? expanded.delete(i.key) : expanded.add(i.key), rerender()))
-    more.className = "more"
-    txt.append(more)
+    // Casilla (el Checkbox de shadcn: 16 px, radio 4 px), el texto en UNA línea y una flecha que lo abre completo: la persona debe poder leerlo antes de aceptar.
+    li.classList.add("legalrow")
+    const on = kind === "aceptadas"
+    const cb = el("button", "cb")
+    cb.type = "button"
+    cb.setAttribute("role", "checkbox")
+    cb.setAttribute("aria-checked", String(on))
+    cb.setAttribute("aria-label", `${on ? "Deshacer" : "Aceptar"}: ${clip(name, 200)}`)
+    cb.dataset.action = on ? "undo" : "accept"
+    cb.dataset.id = `${cb.dataset.action}:${i.key}`
+    if (on) {
+      const c = icon("✓")
+      if (c) cb.append(c)
+    }
+    cb.addEventListener("click", () => (on ? h.undoAccept(i.key) : h.accept(i.key)))
+    const open = expanded.has(i.key)
+    const p = el("p", `legal${open ? " open" : ""}`, name)
+    const more = btn("›", { action: "more", id: i.key, icon: true, label: open ? "Ocultar el texto completo" : "Leer el texto completo" }, () => (expanded.has(i.key) ? expanded.delete(i.key) : expanded.add(i.key), rerender()))
+    more.classList.add("right")
+    more.classList.toggle("open", open)
+    more.setAttribute("aria-expanded", String(open))
+    li.append(cb, p, more)
+    return li
   } else {
     txt.append(lbl)
     const text = valueText(i)
@@ -244,8 +266,7 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   else if (kind === "llenos") ra.append(edit())
   else if (kind === "faltan") {
     if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
-  } else if (kind === "aceptar") ra.append(btn("✓", { action: "accept", id: i.key, icon: true, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))
-  else if (kind === "aceptadas") ra.append(btn("Deshacer", { action: "undo", id: i.key, label: `Deshacer: ${clip(name, 100)}` }, () => h.undoAccept(i.key)))
+  }
   if (ra.childNodes.length) li.append(ra)
   return li
 }
@@ -276,7 +297,7 @@ const DESC: Record<Kind, string> = {
   revisar: "Confirma que estén bien.",
   faltan: "No tenía estos datos: escríbelos tú.",
   aceptar: "Requieren tu aceptación.",
-  aceptadas: "Las marcaste tú; puedes deshacer.",
+  aceptadas: "Ya las aceptaste.",
   llenos: "Ya completados en la página.",
 }
 const TOGGLE_ID: Record<Kind, string> = { revisar: "toggle-revisar", faltan: "toggle-faltan", aceptar: "toggle-consents", aceptadas: "toggle-aceptadas", llenos: "toggle-filled" }
