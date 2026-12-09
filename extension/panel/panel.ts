@@ -18,6 +18,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(23rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1.25rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
+.card{display:flex;flex-direction:column;gap:.5rem;min-height:0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent)}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .brand{display:flex;align-items:center;gap:.625rem;font-weight:600;font-size:.9375rem;line-height:1}
 .brand svg{display:block;flex:none}
@@ -320,15 +321,18 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
   head.append(brand, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   box.append(head)
+  // Cápsula con el contenido variable (titular, resumen y grupos); la marca y el pie quedan fuera de ella.
+  const card = el("div", "card")
+  box.append(card)
   top.append(el("p", "h", view.headline), tools)
-  box.append(top)
+  card.append(top)
 
   const sum = el("div", "sum")
   const sec = sectionsOf(view.items)
   // Esas dos líneas repiten lo que ya muestran sus secciones: solo se dejan si la sección no se pinta.
   const dup = (l: string) => (l.startsWith("Casillas aceptadas:") && sec.aceptadas.length > 0) || (l.startsWith("Esperan tu aceptación:") && sec.porAceptar.length > 0)
   for (const line of view.lines.filter((l) => !dup(l))) sum.append(el("p", "l", line))
-  box.append(sum)
+  card.append(sum)
 
   const s = sectionsOf(view.items)
   const r = readiness(view.items)
@@ -343,7 +347,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     section("Llenados", "llenos", s.llenos, h, safe > 0 ? { text: `Aceptar (${safe})`, id: "confirm-safe", label: `Aceptar los ${safe} valores seguros`, onClick: () => h.confirmSafe() } : undefined),
   ]
   for (const p of parts) if (p) list.append(p)
-  if (list.childNodes.length) box.append(list)
+  if (list.childNodes.length) card.append(list)
 
   // Pie a todo el ancho y sin relleno: los botones de navegación hacia el envío y, DEBAJO y centrados, los avisos (captcha, pasos, lo que falta).
   const notes: HTMLElement[] = []
