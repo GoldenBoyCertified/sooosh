@@ -94,8 +94,40 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e
 }
 
+/** Íconos de trazo, todos de la misma familia (24×24, trazo 2, extremos redondeados): se dibujan con el DOM, nunca con HTML. */
+const ICONS: Record<string, string[]> = {
+  "✓": ["M5 12.5l4.5 4.5L19 7.5"],
+  "✎": ["M4 20h4L19 9l-4-4L4 16z", "M13.5 6.5l4 4"],
+  "×": ["M6 6l12 12", "M18 6L6 18"],
+  "▾": ["M6 9.5l6 6 6-6"],
+  "▴": ["M6 14.5l6-6 6 6"],
+}
+function icon(glyph: string): SVGSVGElement | null {
+  const d = ICONS[glyph]
+  if (!d) return null
+  const ns = "http://www.w3.org/2000/svg"
+  const svg = document.createElementNS(ns, "svg")
+  svg.setAttribute("viewBox", "0 0 24 24")
+  svg.setAttribute("width", "16")
+  svg.setAttribute("height", "16")
+  svg.setAttribute("fill", "none")
+  svg.setAttribute("stroke", "currentColor")
+  svg.setAttribute("stroke-width", "2")
+  svg.setAttribute("stroke-linecap", "round")
+  svg.setAttribute("stroke-linejoin", "round")
+  svg.setAttribute("aria-hidden", "true")
+  for (const path of d) {
+    const p = document.createElementNS(ns, "path")
+    p.setAttribute("d", path)
+    svg.append(p)
+  }
+  return svg
+}
+
 function btn(text: string, opts: { action: string; id?: string; primary?: boolean; icon?: boolean; label?: string; disabled?: boolean }, onClick: (ev: MouseEvent) => void): HTMLButtonElement {
-  const b = el("button", `${opts.icon ? "ib" : "pb"}${opts.primary ? " b" : ""}`, text)
+  const svg = opts.icon ? icon(text) : null
+  const b = el("button", `${opts.icon ? "ib" : "pb"}${opts.primary ? " b" : ""}`, svg ? undefined : text)
+  if (svg) b.append(svg)
   b.type = "button"
   b.dataset.action = opts.action
   if (opts.id) b.dataset.id = `${opts.action}:${opts.id}`
@@ -204,9 +236,8 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   const ra = el("div", "ra")
   const ask = (k: string) => () => ((editing = k), rerender())
   const edit = () => btn("✎", { action: "edit", id: i.key, icon: true, label: `Editar ${clip(name, 60)}` }, ask(i.key))
-  const clear = () => btn("×", { action: "clear", id: i.key, icon: true, label: `Vaciar ${clip(name, 60)}` }, () => h.clear(i.key))
-  if (kind === "revisar") ra.append(btn("✓", { action: "confirm", id: i.key, icon: true, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)), edit(), clear())
-  else if (kind === "llenos") ra.append(edit(), clear())
+  if (kind === "revisar") ra.append(btn("✓", { action: "confirm", id: i.key, icon: true, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)), edit())
+  else if (kind === "llenos") ra.append(edit())
   else if (kind === "faltan") {
     if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
   } else if (kind === "aceptar") ra.append(btn("✓", { action: "accept", id: i.key, icon: true, primary: true, label: `Aceptar: ${clip(name, 200)}` }, () => h.accept(i.key)))

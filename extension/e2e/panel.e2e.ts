@@ -86,22 +86,6 @@ describe("revisar lo llenado", () => {
     expect(await state(again, "nombre")).toBe("lleno_revisa") // «Revisa»: usó lo que corrigió antes
   })
 
-  test("vaciar: limpia el campo y la próxima vez en ese sitio ya no se llena", async () => {
-    const page = await openPage("vaciar", NAME_FORM)
-    expect(await valueOf(page, "#linkedin")).toBe("https://linkedin.com/in/ana-prueba")
-    await click(page, '[data-action="toggle-filled"]')
-    await click(page, '[data-action="clear"][data-id="clear:linkedin"]')
-    expect(await valueOf(page, "#linkedin")).toBe("")
-    expect(await state(page, "linkedin")).toBe("sin_dato")
-
-    await page.close()
-    const again = await L.ctx.newPage()
-    await again.goto(await servePage(again, "vaciar", NAME_FORM))
-    await pressButton(L.sw, again)
-    expect(await valueOf(again, "#linkedin")).toBe("")
-    expect(await panel(again).locator('li[data-key="linkedin"]').count()).toBe(0) // «otro»: no se llena ni se lista
-  })
-
   test("escribir en lo que falta: un campo sin dato se llena desde el panel", async () => {
     const page = await openPage("escribir", `<form onsubmit="event.preventDefault()"><label for="web">Website</label><input id="web" name="website"><label for="e">Email</label><input id="e" type="email" name="email"></form>`, { cv: { ...TEST_CV, header: { ...TEST_CV.header, links: [] } } as unknown as CV })
     expect(await state(page, "web")).toBe("sin_dato")
