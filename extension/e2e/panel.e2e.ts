@@ -83,7 +83,9 @@ describe("revisar lo llenado", () => {
     await again.goto(await servePage(again, "editar", NAME_FORM))
     await pressButton(L.sw, again)
     expect(await valueOf(again, "#nombre")).toBe("Juan Carlos")
-    expect(await state(again, "nombre")).toBe("lleno_revisa") // «Revisa»: usó lo que corrigió antes
+    expect(await state(again, "nombre")).toBe("lleno") // usó lo que corrigió antes: ya confirmado
+    expect(await panel(again).locator('li[data-key="nombre"]').getAttribute("data-confirmed")).toBe("true")
+    expect(await panel(again).locator('[data-section="revisar"] li[data-key="nombre"]').count()).toBe(0)
   })
 
   test("escribir en lo que falta: un campo sin dato se llena desde el panel", async () => {

@@ -11,7 +11,7 @@ import { buildSummary, type Outcome, type Summary } from "./summary"
 export type ReviewItem = Outcome & { value?: string; confirmed: boolean }
 
 export function toItems(plan: PlannedField[], outcomes: Outcome[]): ReviewItem[] {
-  return outcomes.map((o, i) => ({ ...o, value: plan[i]?.value, confirmed: false }))
+  return outcomes.map((o, i) => ({ ...o, value: plan[i]?.value, confirmed: plan[i]?.confirmed === true }))
 }
 
 const map = (items: ReviewItem[], key: string, f: (i: ReviewItem) => ReviewItem) => items.map((i) => (i.key === key ? f(i) : i))

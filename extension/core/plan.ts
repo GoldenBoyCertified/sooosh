@@ -31,6 +31,8 @@ export type PlannedField = {
   via: string
   /** Frase corta, en español, que explica el estado cuando no es obvio. */
   reason?: string
+  /** La persona ya dio por bueno este valor (lo escribió ella en una visita anterior): sale confirmado, sin pasar por «Para revisar». */
+  confirmed?: boolean
 }
 
 type Resolved = { value?: string; derived?: boolean; note?: string; missing?: string }

@@ -58,9 +58,9 @@ describe("aplicar al plan", () => {
     expect(plan[1].value).toBeUndefined()
     expect(plan[0].state).toBe("seguro")
   })
-  test("lo que la persona corrigió antes se usa, marcado «Revisa»", () => {
+  test("lo que la persona corrigió antes se usa y sale confirmado", () => {
     const plan = applyCorrections(base, f, { [correctionKey(host, "Email")]: { value: "otro@correo.com", at: 1 } }, host)
-    expect(plan[0]).toMatchObject({ state: "revisa", value: "otro@correo.com" })
+    expect(plan[0]).toMatchObject({ state: "seguro", value: "otro@correo.com", confirmed: true })
     expect(plan[0].reason).toMatch(/corregiste/)
   })
   test("es por sitio: en otro sitio no aplica", () => {

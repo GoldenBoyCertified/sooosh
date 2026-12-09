@@ -46,14 +46,15 @@ export function rememberCorrection(corrections: Corrections, key: string, patch:
   return next
 }
 
-/** Aplica lo recordado al plan: un campo vaciado antes pasa a «otro» y uno corregido antes lleva el valor corregido (marcado «Revisa»). Lo sensible, lo bloqueado y lo que ya traía valor no se tocan. */
+/** Aplica lo recordado al plan: un campo vaciado antes pasa a «otro» y uno corregido antes lleva el valor corregido y sale confirmado. Lo sensible, lo bloqueado y lo que ya traía valor no se tocan. */
 export function applyCorrections(plan: PlannedField[], fields: RawField[], corrections: Corrections, host: string): PlannedField[] {
   return plan.map((p, i) => {
     const c = corrections[correctionKey(host, fields[i].label)]
     if (!c || !FILL_KINDS.has(p.kind)) return p
     if (["bloqueado", "ya_tenia_valor"].includes(p.state)) return p
     if (c.skip) return { ...p, state: "otro", value: undefined, reason: "Pediste que aquí no se llene." }
-    if (c.value !== undefined) return { ...p, state: "revisa", value: c.value, reason: "Usé el valor que corregiste aquí antes." }
+    // Lo escribió la persona: no hay nada que revisar, sale ya confirmado.
+    if (c.value !== undefined) return { ...p, state: "seguro", value: c.value, confirmed: true, reason: "Usé el valor que corregiste aquí antes." }
     return p
   })
 }
