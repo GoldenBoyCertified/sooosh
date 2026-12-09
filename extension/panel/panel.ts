@@ -55,7 +55,9 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .pb{height:2rem;padding:0 .875rem;border-radius:999px;font-size:.875rem;white-space:nowrap;font-weight:500;border:1px solid var(--line)}
 .pb.b{background:var(--ink);color:var(--paper);border-color:transparent}
 .list>.pb{align-self:flex-start}
-.chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.5rem;row-gap:.125rem}
+.sd{grid-column:1 / -1;margin:0;font-size:.8125rem;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sact{grid-column:1 / -1;display:flex;margin-top:.375rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
 .foot{display:flex;flex-direction:column;gap:.5rem;padding:0;margin-top:.75rem}
 .fa{display:flex;gap:.5rem}
@@ -125,7 +127,7 @@ function btn(text: string, opts: { action: string; id?: string; primary?: boolea
   if (opts.id) b.dataset.id = `${opts.action}:${opts.id}`
   if (opts.label) {
     b.setAttribute("aria-label", opts.label)
-    b.title = opts.label
+    if (opts.icon) b.title = opts.label // el globo solo en los botones sin texto
   }
   b.disabled = !!opts.disabled
   b.addEventListener("click", onClick)
@@ -247,6 +249,14 @@ type GroupAction = { text: string; id: string; label: string; onClick(): void }
 const OPEN_BY_DEFAULT: Record<Kind, boolean> = { revisar: true, faltan: true, aceptar: false, aceptadas: false, llenos: false }
 const openState = new Map<Kind, boolean>()
 const isOpen = (k: Kind) => openState.get(k) ?? OPEN_BY_DEFAULT[k]
+/** Una línea que dice para qué es cada grupo. */
+const DESC: Record<Kind, string> = {
+  revisar: "Confirma que estén bien.",
+  faltan: "No tenía estos datos: escríbelos tú.",
+  aceptar: "Requieren tu aceptación.",
+  aceptadas: "Las marcaste tú; puedes deshacer.",
+  llenos: "Ya completados en la página.",
+}
 const TOGGLE_ID: Record<Kind, string> = { revisar: "toggle-revisar", faltan: "toggle-faltan", aceptar: "toggle-consents", aceptadas: "toggle-aceptadas", llenos: "toggle-filled" }
 
 /**
@@ -264,14 +274,12 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
   inner.append(ul)
   body.append(inner)
 
+  // Encabezado: título y chevron en la misma línea (centrados entre sí), una descripción de una línea debajo y, debajo de ella, la acción del grupo.
   const head = el("div", "chead")
   const label = el("h3", "sh")
   const t = el("button", "sht", `${title} (${items.length})`)
   t.type = "button"
   label.append(t)
-  head.append(label)
-  const ra = el("div", "ra")
-  if (action) ra.append(btn(action.text, { action: action.id, primary: true, label: action.label }, action.onClick))
   const chev = btn("▾", { action: TOGGLE_ID[kind], icon: true, label: `Mostrar u ocultar: ${title}` }, () => undefined)
   chev.classList.toggle("open", isOpen(kind))
   chev.setAttribute("aria-expanded", String(isOpen(kind)))
@@ -284,8 +292,12 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
   }
   chev.addEventListener("click", toggle)
   t.addEventListener("click", toggle)
-  ra.append(chev)
-  head.append(ra)
+  head.append(label, chev, el("p", "sd", DESC[kind]))
+  if (action) {
+    const act = el("div", "sact")
+    act.append(btn(action.text, { action: action.id, primary: true, label: action.label }, action.onClick))
+    head.append(act)
+  }
   s.append(head, body)
   return s
 }
