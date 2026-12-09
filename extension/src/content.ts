@@ -134,7 +134,7 @@ async function main(): Promise<void> {
   const view = (): PanelView => {
     const s = summaryOf(items)
     const btn = findButton()
-    return { headline: s.headline, lines: s.lines, items, showSend: prefs.showSend, submit: { found: !!btn, label: btn?.label, final: btn?.final, captcha: hasCaptcha(document) }, notice }
+    return { headline: s.headline, lines: s.lines, items, showSend: prefs.showSend, submit: { found: !!btn, label: btn?.label, final: btn?.final, captcha: hasCaptcha(document), captchaVisible: findCaptcha(document) !== null }, notice }
   }
   const remember = (f: RawField, patch: { skip?: true; value?: string }) => void chrome.runtime.sendMessage({ type: "remember", host, label: f.label, ...patch })
   const show = () => renderPanel(view(), handlers)

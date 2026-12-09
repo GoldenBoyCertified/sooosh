@@ -188,11 +188,14 @@ describe("enviar: solo si la persona lo activó y solo con su clic", () => {
   })
 
   test("avisa del captcha y de los pasos intermedios, sin tocarlos", async () => {
-    const conCaptcha = await openPage("captcha", LONG_FORM(`<div class="g-recaptcha" data-sitekey="x"></div>`), { prefs: { showSend: true } })
+    const conCaptcha = await openPage("captcha", LONG_FORM(`<div class="g-recaptcha" data-sitekey="x" style="width:300px;height:80px"></div>`), { prefs: { showSend: true } })
     expect((await panel(conCaptcha).locator(".note").allTextContents()).join(" ")).toContain("Captcha")
     // El enlace lleva hasta el captcha (lo resalta con el anillo) y no lo toca.
     await click(conCaptcha, '[data-action="go-captcha"]')
     await panel(conCaptcha).locator(".ring").waitFor({ timeout: 8000 })
+    const invisible = await openPage("captcha-invisible", LONG_FORM(`<div class="grecaptcha-badge" data-sitekey="x" style="position:fixed;right:0;bottom:0;width:256px;height:60px"></div>`), { prefs: { showSend: true } })
+    expect(await has(invisible, '[data-action="go-captcha"]')).toBe(false) // una insignia fija no lleva a ninguna parte: no se ofrece el enlace
+    expect((await panel(invisible).locator(".note").allTextContents()).join(" ")).toContain("invisible")
     const porPasos = await openPage("pasos", `<form><label for="n">Nombre completo</label><input id="n" name="name" autocomplete="name"><button type="button">Continuar</button></form>`, { prefs: { showSend: true } })
     expect(await has(porPasos, '[data-action="send"]')).toBe(false)
     expect((await panel(porPasos).locator(".note").allTextContents()).join(" ")).toContain("Continuar")

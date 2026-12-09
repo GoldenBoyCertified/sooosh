@@ -38,8 +38,20 @@ export function findSubmit(root: ParentNode): SubmitCandidate | null {
 }
 
 const CAPTCHA = 'iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="turnstile"], iframe[title*="captcha" i], .g-recaptcha, .h-captcha, [data-sitekey]'
-export const findCaptcha = (doc: Document): HTMLElement | null => doc.querySelector<HTMLElement>(CAPTCHA)
-export const hasCaptcha = (doc: Document) => findCaptcha(doc) !== null
+const all = (doc: Document) => Array.from(doc.querySelectorAll<HTMLElement>(CAPTCHA))
+export const hasCaptcha = (doc: Document) => all(doc).length > 0
+
+/** El captcha que la persona PUEDE resolver: con tamaño real y dentro de la página (no la insignia fija de un captcha invisible, que no lleva a ninguna parte). */
+export function findCaptcha(doc: Document): HTMLElement | null {
+  return (
+    all(doc).find((el) => {
+      if (typeof el.getBoundingClientRect !== "function") return false
+      const r = el.getBoundingClientRect()
+      const cs = doc.defaultView?.getComputedStyle(el)
+      return r.width >= 30 && r.height >= 30 && cs?.position !== "fixed" && cs?.visibility !== "hidden"
+    }) ?? null
+  )
+}
 
 /** Lleva a la persona hasta el botón: baja la página, lo enfoca (sin pulsarlo). No envía nada. */
 export function goTo(c: SubmitCandidate): void {

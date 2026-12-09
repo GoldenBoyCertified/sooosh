@@ -57,7 +57,7 @@ input{font:inherit;height:1.5rem;padding:0 .5rem;border-radius:.375rem;border:1p
 .ring{position:fixed;z-index:2147483646;pointer-events:none;border:2px solid var(--primary);border-radius:.5rem;box-shadow:0 0 0 2px var(--background)}
 `
 
-export type SubmitInfo = { found: boolean; label?: string; final?: boolean; captcha: boolean }
+export type SubmitInfo = { found: boolean; label?: string; final?: boolean; captcha: boolean; /** `true` si hay un captcha a la vista al que se puede llevar a la persona. */ captchaVisible?: boolean }
 export type PanelView = { headline: string; lines: string[]; items: ReviewItem[]; showSend: boolean; submit: SubmitInfo; notice?: string; /** 0–100 mientras trabaja: barra pegada al borde inferior y porcentaje. */ progress?: number }
 export type PanelHandlers = {
   confirm(key: string): void
@@ -295,7 +295,8 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
     c.append(ra)
     box.append(c)
   }
-  if (view.submit.captcha) {
+  if (view.submit.captcha && !view.submit.captchaVisible) box.append(el("p", "note", "Esta página usa un captcha invisible: puede pedirte resolverlo al enviar."))
+  else if (view.submit.captcha) {
     // Un enlace que lleva hasta el captcha; la persona lo resuelve (la extensión no lo toca).
     const c = btn("⚠ Captcha: ir a resolverlo", { action: "go-captcha", label: "Ir al captcha de la página; lo resuelves tú" }, () => h.goToCaptcha())
     c.className = "lnk note"
