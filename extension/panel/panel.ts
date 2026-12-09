@@ -54,8 +54,10 @@ button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--i
 .list>.pb{align-self:flex-start}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .lnk{align-self:flex-start;padding:0;font-size:.8125rem;text-decoration:underline;color:var(--ink)}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.25rem;padding-top:.5rem;border-top:1px solid var(--line)}
-.foot .warn{margin-right:auto}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.5rem;border-top:1px solid var(--line)}
+.foot .warn{flex:1 1 100%}
+.foot .ra{flex:1 1 100%}
+.foot .pb{flex:1;justify-content:center}
 .sht{all:unset;cursor:pointer}
 .sht:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:.25rem}
 .body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease-out,visibility 0s .22s}
