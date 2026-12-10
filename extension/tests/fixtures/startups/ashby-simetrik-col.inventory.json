@@ -1,0 +1,94 @@
+{
+  "source": "https://jobs.ashbyhq.com/simetrik/3f6503de-b3ea-4887-bc43-1635abb32a43/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "url",
+      "role": "",
+      "name": "bcbf4563-24d5-4fc6-9e7c-168168d97530",
+      "id": "bcbf4563-24d5-4fc6-9e7c-168168d97530",
+      "autocomplete": "",
+      "placeholder": "https://example.com...",
+      "required": true,
+      "label": "LinkedIn Link"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "4d9b1317-912b-4807-8d8e-f18d5cee9c96",
+      "id": "4d9b1317-912b-4807-8d8e-f18d5cee9c96",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Salary Expectation"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

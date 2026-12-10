@@ -1,0 +1,280 @@
+{
+ "_comentario": "CONJUNTO STARTUPS Y EMPRESAS DE COLOMBIA (10-dic-2026, segunda tanda). Truora (PeopleForce; 3 vacantes, la de Brasil trae más campos), Wompi (formulario de Salesforce que la página de la empresa embebe en un iframe: se capturó el marco), Coink (formulario propio), Davivienda (Magneto; mismo registro rápido que el Éxito) y Simetrik (Ashby). Anotado leyendo solo las etiquetas, antes de ejecutar el detector. «Enlaces», «Fecha de nacimiento», «Dirección», «Usuario de Telegram» y las cartas de presentación quedan como «otro»; el control interno «submit_id» de Wompi también.",
+ "peopleforce-truora-identidad": [
+  [
+   "=",
+   "Nombre completo",
+   "full_name"
+  ],
+  [
+   "=",
+   "Correo",
+   "email"
+  ],
+  [
+   "=",
+   "Números de teléfono",
+   "phone"
+  ],
+  [
+   "=",
+   "Currículum",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Compensación base deseada",
+   "salary"
+  ],
+  [
+   "^",
+   "Pulsa aquí para leer nuestra política",
+   "consent"
+  ]
+ ],
+ "peopleforce-truora-ventas-mx": [
+  [
+   "=",
+   "Nombre completo",
+   "full_name"
+  ],
+  [
+   "=",
+   "Correo",
+   "email"
+  ],
+  [
+   "=",
+   "Números de teléfono",
+   "phone"
+  ],
+  [
+   "=",
+   "Currículum",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Compensación base deseada",
+   "salary"
+  ],
+  [
+   "^",
+   "Pulsa aquí para leer nuestra política",
+   "consent"
+  ]
+ ],
+ "peopleforce-truora-datos-br": [
+  [
+   "=",
+   "Nombre completo",
+   "full_name"
+  ],
+  [
+   "=",
+   "Correo",
+   "email"
+  ],
+  [
+   "=",
+   "Números de teléfono",
+   "phone"
+  ],
+  [
+   "=",
+   "Currículum",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Compensación base deseada",
+   "salary"
+  ],
+  [
+   "^",
+   "Pulsa aquí para leer nuestra política",
+   "consent"
+  ],
+  [
+   "=",
+   "Posición actual",
+   "current_title"
+  ],
+  [
+   "=",
+   "Número de identificación",
+   "national_id"
+  ],
+  [
+   "=",
+   "Número do CPF",
+   "national_id"
+  ]
+ ],
+ "salesforce-wompi-developer": [
+  [
+   "=",
+   "Nombre completo",
+   "full_name"
+  ],
+  [
+   "=",
+   "Celular",
+   "phone"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Link de LinkedIn",
+   "linkedin"
+  ]
+ ],
+ "salesforce-wompi-assistant": [
+  [
+   "=",
+   "Nombre completo",
+   "full_name"
+  ],
+  [
+   "=",
+   "Celular",
+   "phone"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Link de LinkedIn",
+   "linkedin"
+  ]
+ ],
+ "wordpress-coink": [
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "Número de contacto",
+   "phone"
+  ],
+  [
+   "^",
+   "Aceptar política de tratamiento",
+   "consent"
+  ]
+ ],
+ "magneto-davivienda": [
+  [
+   "=",
+   "Ingresa tu correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Confirma tu correo electrónico",
+   "email"
+  ],
+  [
+   "^",
+   "He leído y autorizo",
+   "consent"
+  ],
+  [
+   "^",
+   "He leído y acepto",
+   "consent"
+  ],
+  [
+   "=",
+   "Selecciona tu país",
+   "country"
+  ],
+  [
+   "=",
+   "Tipo de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Número de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Nombres",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellidos",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "Número de teléfono",
+   "phone"
+  ]
+ ],
+ "ashby-simetrik-col": [
+  [
+   "=",
+   "Name",
+   "full_name",
+   "text"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Resume",
+   "resume_file"
+  ],
+  [
+   "=",
+   "LinkedIn Link",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Salary Expectation",
+   "salary"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ]
+ ]
+}

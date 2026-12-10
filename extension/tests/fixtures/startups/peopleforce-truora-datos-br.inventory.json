@@ -1,0 +1,260 @@
+{
+  "source": "https://truora.peopleforce.io/careers/v/174089-senior-data-analyst-brasil",
+  "platform": "peopleforce",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[full_name]",
+      "id": "career_application_form_full_name",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Nombre completo"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[email]",
+      "id": "career_application_form_email",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Correo"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "career_application_form_phone_numbers",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Números de teléfono"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "career_application_form[phone_numbers][]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "career_application_form[cover_letter]",
+      "id": "career_application_form_cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Carta de presentación"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "career_application_form[resume]",
+      "id": "career_application_form_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Currículum"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[desired_salary]",
+      "id": "career_application_form_desired_salary",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Compensación base deseada"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "  Buscar...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[position]",
+      "id": "career_application_form_position",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Posición actual"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[telegram_username]",
+      "id": "career_application_form_telegram_username",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Usuario de Telegram"
+    },
+    {
+      "tag": "input",
+      "type": "date",
+      "role": "",
+      "name": "career_application_form[date_of_birth]",
+      "id": "career_application_form_date_of_birth",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Fecha de nacimiento"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "off",
+      "placeholder": "-- Seleccionar --",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "career_application_form[skills][]",
+      "id": "career_application_form_skills",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Habilidades",
+      "options": []
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[urls][]",
+      "id": "career_application_form_urls",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Enlaces"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "career_application_form[field_store][data][143865]",
+      "id": "career_application_form_field_store_data_143865",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "date",
+      "role": "",
+      "name": "career_application_form[field_store][data][145070]",
+      "id": "career_application_form_field_store_data_145070",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "-- Ninguno --",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "  Buscar...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[field_store][data][142891]",
+      "id": "career_application_form_field_store_data_142891",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[field_store][data][148569]",
+      "id": "career_application_form_field_store_data_148569",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "career_application_form[consent]",
+      "id": "career_application_form_consent",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Pulsa aquí para leer nuestra política de tratamiento de datos y luego pulsa la casilla de verificación para confirmación que la aceptas"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

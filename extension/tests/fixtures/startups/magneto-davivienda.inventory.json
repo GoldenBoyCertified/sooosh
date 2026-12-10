@@ -1,0 +1,127 @@
+{
+  "source": "https://www.magneto365.com/co/empresas/davivienda/empleos",
+  "platform": "magneto",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "email",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Ingresa tu correo electrónico"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "emailConfirmation",
+      "id": "emailConfirmation",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Confirma tu correo electrónico"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "He leído y autorizo el tratamiento de mis datos para los fines informados. Acepto la política de tratamiento de datos personales*"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "He leído y acepto los términos y Condiciones de uso de la plataforma*"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "Selecciona tu país",
+      "id": "Selecciona tu país",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Selecciona tu país"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "Tipo de documento",
+      "id": "Tipo de documento",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Tipo de documento"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "identificationNumber",
+      "id": "identificationNumber",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Número de documento"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "firstName",
+      "id": "firstName",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Nombres"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "lastName",
+      "id": "lastName",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Apellidos"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "Código de país",
+      "id": "Código de país",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Código de país"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "role": "",
+      "name": "phone",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Número de teléfono"
+    }
+  ]
+}

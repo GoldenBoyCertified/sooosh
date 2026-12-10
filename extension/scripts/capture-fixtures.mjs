@@ -124,7 +124,24 @@ const COLOMBIA = [
   { platform: "eightfold", slug: "meli-nodos", url: "https://mercadolibre.eightfold.ai/careers/job/45873477", click: "Postularse" },
   { platform: "magneto", slug: "exito", url: "https://www.magneto365.com/co/empresas/grupo-exito/empleos", click: "^Aplicar" },
 ]
-const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA }
+/**
+ * CONJUNTO STARTUPS Y EMPRESAS DE COLOMBIA (10-dic-2026, segunda tanda pedida por Juan): Truora (PeopleForce), Wompi (formulario de
+ * Salesforce embebido en un iframe: se captura el marco por su dirección), Coink (formulario propio), Davivienda (Magneto) y Simetrik (Ashby).
+ * Littio, Trii y Lulo Bank solo enlazan a su página de LinkedIn: no tienen formulario propio que capturar. Nequi usa Buk, pero su primer paso es solo
+ * correo y casilla. Zinobe usa BambooHR, cuyo formulario no se pudo abrir con el robot.
+ * Uso: node extension/scripts/capture-fixtures.mjs startups
+ */
+const STARTUPS = [
+  { platform: "peopleforce", slug: "truora-identidad", url: "https://truora.peopleforce.io/careers/v/255445-lder-de-identidad", click: "Aplicar Ahora" },
+  { platform: "peopleforce", slug: "truora-ventas-mx", url: "https://truora.peopleforce.io/careers/v/251004-sales-account-executive-mxico", click: "Aplicar Ahora" },
+  { platform: "peopleforce", slug: "truora-datos-br", url: "https://truora.peopleforce.io/careers/v/174089-senior-data-analyst-brasil", click: "Aplicar Ahora" },
+  { platform: "salesforce", slug: "wompi-developer", url: "https://cloud.email.wompi.com/trabaja_con_nosotros?vacancy=developer" },
+  { platform: "salesforce", slug: "wompi-assistant", url: "https://cloud.email.wompi.com/trabaja_con_nosotros?vacancy=assistant" },
+  { platform: "wordpress", slug: "coink", url: "https://coink.com/personas/trabaja-con-nosotros/" },
+  { platform: "magneto", slug: "davivienda", url: "https://www.magneto365.com/co/empresas/davivienda/empleos", click: "^Aplicar" },
+  { platform: "ashby", slug: "simetrik-col", url: "https://jobs.ashbyhq.com/simetrik/3f6503de-b3ea-4887-bc43-1635abb32a43/application" },
+]
+const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA, startups: STARTUPS }
 const setName = SETS[process.argv[2]] ? process.argv[2] : "forms"
 const only = setName === "forms" ? process.argv[2] : process.argv[3]
 const OUT_DIR = setName === "forms" ? OUT : path.join(OUT, "..", setName)
@@ -196,7 +213,7 @@ for (const t of LIST) {
       const re = new RegExp(t.click, "i")
       await page.getByRole("button", { name: re }).first().click({ timeout: 10_000 }).catch(() => page.getByRole("link", { name: re }).first().click({ timeout: 10_000 }))
     }
-    await page.waitForFunction(() => document.querySelectorAll("input:not([type=hidden]), textarea, select").length >= 4, null, { timeout: 25_000 })
+    await page.waitForFunction(() => document.querySelectorAll("input:not([type=hidden]), textarea, select").length >= 3, null, { timeout: 25_000 })
     await page.waitForTimeout(t.click ? 4000 : 1500)
     const r = await page.evaluate(inPage, !!t.dialog)
     if (!r) throw new Error("sin formulario con 3 campos o más")

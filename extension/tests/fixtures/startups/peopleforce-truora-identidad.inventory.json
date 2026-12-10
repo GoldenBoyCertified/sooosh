@@ -1,0 +1,127 @@
+{
+  "source": "https://truora.peopleforce.io/careers/v/255445-lder-de-identidad",
+  "platform": "peopleforce",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[full_name]",
+      "id": "career_application_form_full_name",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Nombre completo"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[email]",
+      "id": "career_application_form_email",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Correo"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "career_application_form_phone_numbers",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Números de teléfono"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "career_application_form[phone_numbers][]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "career_application_form[cover_letter]",
+      "id": "career_application_form_cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Carta de presentación"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "career_application_form[resume]",
+      "id": "career_application_form_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Currículum"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "career_application_form[desired_salary]",
+      "id": "career_application_form_desired_salary",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Compensación base deseada"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "  Buscar...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "career_application_form[consent]",
+      "id": "career_application_form_consent",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "Pulsa aquí para leer nuestra política de tratamiento de datos y luego pulsa la casilla de verificación para confirmación que la aceptas"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

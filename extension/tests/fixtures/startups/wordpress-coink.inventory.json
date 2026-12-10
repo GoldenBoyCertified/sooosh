@@ -1,0 +1,91 @@
+{
+  "source": "https://coink.com/personas/trabaja-con-nosotros/",
+  "platform": "wordpress",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "form_fields[name]",
+      "id": "form-field-name",
+      "autocomplete": "",
+      "placeholder": "Nombre",
+      "required": true,
+      "label": "Nombre"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "form_fields[field_9534e9c]",
+      "id": "form-field-field_9534e9c",
+      "autocomplete": "",
+      "placeholder": "Apellido",
+      "required": true,
+      "label": "Apellido"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "form_fields[email]",
+      "id": "form-field-email",
+      "autocomplete": "",
+      "placeholder": "Email",
+      "required": true,
+      "label": "Correo electrónico"
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "form_fields[field_1162c27]",
+      "id": "form-field-field_1162c27",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Ciudad",
+      "options": [
+        "Seleccionar",
+        "Florencia",
+        "Leticia",
+        "Medellín",
+        "Arauca",
+        "Barranquilla"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "form_fields[field_28c4add]",
+      "id": "form-field-field_28c4add",
+      "autocomplete": "",
+      "placeholder": "Celular",
+      "required": true,
+      "label": "Número de contacto"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "form_fields[field_6c78aee]",
+      "id": "form-field-field_6c78aee",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Aceptar política de tratamiento de datos y privacidad"
+    }
+  ]
+}

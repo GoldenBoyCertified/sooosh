@@ -1,0 +1,80 @@
+{
+  "source": "https://cloud.email.wompi.com/trabaja_con_nosotros?vacancy=assistant",
+  "platform": "salesforce",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "submit_id",
+      "id": "submit_id",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "submit_id *"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "full_name",
+      "id": "full_name",
+      "autocomplete": "",
+      "placeholder": "Escribe tu nombre",
+      "required": true,
+      "label": "Nombre completo*"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "phone",
+      "autocomplete": "",
+      "placeholder": "Escribe tu número celular",
+      "required": true,
+      "label": "Celular*"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "email",
+      "autocomplete": "",
+      "placeholder": "Escribe tu correo",
+      "required": true,
+      "label": "Correo electrónico*"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "linkedIn_url",
+      "id": "linkedIn_url",
+      "autocomplete": "",
+      "placeholder": "Escribe tu link de LinkedIn",
+      "required": false,
+      "label": "Link de LinkedIn"
+    },
+    {
+      "tag": "select",
+      "type": "",
+      "role": "",
+      "name": "area",
+      "id": "area",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Área de interés",
+      "options": [
+        "Selecciona su area de interés",
+        "Desarrollador de Software",
+        "Ingeniero Cloud y Devops",
+        "Auxiliar Atención y Vinculación",
+        "Administrativo / Financiero",
+        "Arquitecto de Procesos"
+      ]
+    }
+  ]
+}
