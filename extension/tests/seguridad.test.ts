@@ -54,6 +54,9 @@ describe("la extensión solo envía un formulario con un clic de la persona", ()
     expect(callers).toEqual([path.join("src", "content.ts")])
     expect(code(path.join(ext, "src", "content.ts"))).toMatch(/submitNow\(\s*\w+\s*,\s*ev\s*\)/)
   })
+  test("la extensión no hace ninguna llamada de red (lo que promete la política de privacidad)", () => {
+    for (const f of files) expect(code(f), rel(f)).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|sendBeacon|new\s+WebSocket|EventSource/)
+  })
   test("el «Enviar» no aparece si la persona no lo activó (preferencia `showSend`)", () => {
     expect(code(path.join(ext, "src", "content.ts"))).toMatch(/prefs\.showSend/)
   })

@@ -25,7 +25,7 @@ function benchAllowed(request: NextRequest): boolean {
   return diff === 0
 }
 
-const PUBLIC = ["/login", "/auth"]
+const PUBLIC = ["/login", "/auth", "/privacidad-extension"]
 const isPublic = (path: string) => PUBLIC.some((p) => path === p || path.startsWith(`${p}/`))
 
 export async function proxy(request: NextRequest) {

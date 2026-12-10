@@ -122,7 +122,8 @@ Datos de las 48 fixtures guardadas (Greenhouse, Lever, Ashby, Workable, Recruite
 
 ### Fase 7: distribución (decisión de Juan, no se empieza sola)
 - Publicar en la tienda de Chrome y en la de Safari tiene costos de cuenta de desarrollador (verificar valores vigentes antes de decidir) y revisión de las tiendas. Rompe el «costo cero» solo si Juan decide distribuir; para uso propio no hace falta.
-- **Estado (10-dic-2026): NO empezada, a propósito.** Para el uso propio de Juan ya sirve: Chrome con «Cargar descomprimida» (`extension/dist`) y Safari con `pnpm build:safari`. Lo que dejaría de ser gratis o requiere su decisión: cuenta de Chrome Web Store (pago único), Apple Developer Program (anual; sin él Safari exige reactivar «Permitir extensiones sin firmar» cada vez que se abre), política de privacidad pública y revisión de las tiendas. Cuando Juan decida, el trabajo es empaquetar, textos de la ficha, política de privacidad y justificar cada permiso.
+- **Estado (10-dic-2026): preparada, sin publicar** (ver `docs/EXTENSION-TIENDAS.md`: paquete, privacidad, permisos, ficha y costos; falta que Juan decida y pague).
+- Antes: no empezada, a propósito. Para el uso propio de Juan ya sirve: Chrome con «Cargar descomprimida» (`extension/dist`) y Safari con `pnpm build:safari`. Lo que dejaría de ser gratis o requiere su decisión: cuenta de Chrome Web Store (pago único), Apple Developer Program (anual; sin él Safari exige reactivar «Permitir extensiones sin firmar» cada vez que se abre), política de privacidad pública y revisión de las tiendas. Cuando Juan decida, el trabajo es empaquetar, textos de la ficha, política de privacidad y justificar cada permiso.
 
 ## Métricas (metas propuestas; se confirman con la línea base de la Fase 0)
 - **Cobertura:** campos que la extensión reconoce ÷ campos que deberían llenarse.

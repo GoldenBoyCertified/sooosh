@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Fase 7 preparada, sin publicar (10-dic-2026)
+
+Juan probó Safari y pidió seguir. La Fase 7 cuesta dinero y usa su cuenta, así que dejé **todo listo y no publiqué nada**: `pnpm package:extension` (zip para Chrome en `extension/store/`), política de privacidad pública en `/privacidad-extension` (**borrador: que la revise su abogado**; ruta pública en `proxy.ts`), una prueba que fija que la extensión no hace llamadas de red (lo que promete la política) y `docs/EXTENSION-TIENDAS.md` con costos verificados (Chrome 5 USD único, a confirmar; Apple 99 USD/año), justificación de permisos, textos de la ficha y los pasos que hace él. **Verificado:** lint 0 errores, tsc, build, 2010 pruebas. **Para revisar por Juan:** `https://sooosh.vercel.app/privacidad-extension` (¿el texto dice lo que quieres?) y decidir si paga las cuentas.
+
 ## Extensión de formularios — Fases 5 y 6 hechas; la 7 queda para tu decisión (10-dic-2026)
 
 **Fase 5, Safari.** `pnpm build:safari` construye la extensión real, la convierte con el convertidor de Apple y la compila con firma ad hoc (sin cuenta de pago): deja `extension/safari/build/Build/Products/Debug/Sooosh.app`, que ya compilé y **registré en tu Safari** (`pluginkit` la lista como `com.sooosh.Sooosh.Extension`; la de prueba «SoooshSpike» sigue ahí, desinstálala). La extensión ahora trae íconos (`extension/icons`, del logo). Diferencias con Chrome documentadas en el plan; el código no cambió: solo usa `runtime`, `storage`, `scripting` y `action`, que ya funcionaron en Safari en la Fase 0. **No verificado:** que el panel y el llenado funcionen en tu Safari: no puedo activar la extensión ahí.
