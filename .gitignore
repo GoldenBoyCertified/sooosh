@@ -49,3 +49,4 @@ docs/referencias/
 
 # Extensión de formularios: salida de la compilación
 /extension/dist/
+/extension/safari/

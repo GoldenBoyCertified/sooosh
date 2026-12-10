@@ -51,3 +51,30 @@ describe("el puente de la app con la extensión", () => {
     expect(await p).toBeNull()
   })
 })
+
+describe("el CV en PDF que viaja a la extensión", () => {
+  const cv = { header: { fullName: "Ana Cruz" } } as never
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("pide el PDF a /api/export y lo entrega en base64 con el nombre del archivo", async () => {
+    const calls: unknown[] = []
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      calls.push([url, JSON.parse(init.body).format])
+      return new Response(new Uint8Array([37, 80, 68, 70]))
+    })
+    const { cvFileForExtension } = await import("@/lib/extension/bridge-client")
+    expect(await cvFileForExtension(cv)).toEqual({ name: "CV-Ana-Cruz.pdf", mime: "application/pdf", base64: "JVBERg==" })
+    expect(calls).toEqual([["/api/export", "pdf"]])
+  })
+  it("si no se pudo crear o pesa más del tope, no viaja (la persona lo adjunta a mano)", async () => {
+    const { cvFileForExtension, MAX_CV_BYTES } = await import("@/lib/extension/bridge-client")
+    vi.stubGlobal("fetch", async () => new Response("error", { status: 500 }))
+    expect(await cvFileForExtension(cv)).toBeUndefined()
+    vi.stubGlobal("fetch", async () => new Response(new Uint8Array(MAX_CV_BYTES + 1)))
+    expect(await cvFileForExtension(cv)).toBeUndefined()
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("sin red")
+    })
+    expect(await cvFileForExtension(cv)).toBeUndefined()
+  })
+})

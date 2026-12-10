@@ -2,6 +2,26 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Fases 5 y 6 hechas; la 7 queda para tu decisión (10-dic-2026)
+
+**Fase 5, Safari.** `pnpm build:safari` construye la extensión real, la convierte con el convertidor de Apple y la compila con firma ad hoc (sin cuenta de pago): deja `extension/safari/build/Build/Products/Debug/Sooosh.app`, que ya compilé y **registré en tu Safari** (`pluginkit` la lista como `com.sooosh.Sooosh.Extension`; la de prueba «SoooshSpike» sigue ahí, desinstálala). La extensión ahora trae íconos (`extension/icons`, del logo). Diferencias con Chrome documentadas en el plan; el código no cambió: solo usa `runtime`, `storage`, `scripting` y `action`, que ya funcionaron en Safari en la Fase 0. **No verificado:** que el panel y el llenado funcionen en tu Safari: no puedo activar la extensión ahí.
+
+**Fase 6, lo difícil, decidido con datos** (48 formularios guardados: 74 áreas de texto, 81 campos de archivo, 0 marcos, 0 por pasos):
+- **Subida del CV: soportada.** «Conectar» ahora entrega también el CV en PDF (el de «Descargar», hasta 3 MB; si no se pudo, el aviso lo dice y se adjunta a mano desde el panel). `docs/CONSENTIMIENTO.md` lo recoge.
+- **Formularios por pasos: soportados pulsando el botón en cada paso** (prueba en Chromium: el segundo paso se llena y el panel se reemplaza). Workday y similares exigen cuenta: sin verificar.
+- **Dentro de un `iframe`: no se llena**, pero el panel ofrece un enlace para abrirlo en su pestaña (`extension/core/frames.ts`). Con `activeTab` solo se cubre la página de arriba.
+- **Preguntas abiertas: no soportadas en la extensión** (necesitan el CV completo y Ollama, que viven en la app): siguen en «Llénalos tú»; su sitio es P2 («carta y respuestas»).
+
+**Fase 7:** no la empecé (costos de tiendas, decisión tuya). Para uso propio ya sirve; el detalle está en el plan.
+
+**Verificado:** `pnpm lint` 0 errores, `tsc` limpio, `pnpm build` en verde, `pnpm test` 218 archivos / 2009 pruebas en verde, `pnpm test:extension` 42 en Chromium (4 omitidas). Pruebas nuevas: manifiesto (íconos, sin puertos, permisos), marcos (4), CV en PDF desde la app (2), marco y pasos en Chromium (2).
+
+**Para revisar por Juan**
+1. **Safari:** Safari → Ajustes → Avanzado → «Mostrar funciones para desarrolladores web» → menú Desarrollador → «Permitir extensiones sin firmar» (se apaga al cerrar Safari). Ajustes → Extensiones → activa «Sooosh» y concede el permiso a `localhost` y al sitio del formulario. En `localhost:3000/ajustes` pulsa «Conectar» y abre un formulario real (p. ej. Bold): pulsa el ícono de Sooosh. Dime si sale el panel y se llena.
+2. **Chrome:** recarga la extensión; «Conectar» otra vez: el aviso debe decir «con tu CV en PDF». En un formulario con campo de archivo, el CV debe quedar adjunto.
+3. Un formulario por pasos: pulsa el botón en el paso 1 y otra vez en el 2.
+4. Una página con el formulario embebido (marco): debe salir «El formulario está dentro de otro marco…» con el enlace.
+
 ## Extensión de formularios — Fase 4b hecha: expectativa salarial (9-dic-2026)
 
 **Qué hay.**

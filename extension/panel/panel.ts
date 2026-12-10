@@ -112,7 +112,7 @@ input{font:inherit;color:var(--ink);min-width:0}
 `
 
 export type SubmitInfo = { found: boolean; label?: string; final?: boolean; captcha: boolean; /** `true` si hay un captcha a la vista al que se puede llevar a la persona. */ captchaVisible?: boolean }
-export type PanelView = { headline: string; lines: string[]; items: ReviewItem[]; showSend: boolean; submit: SubmitInfo; notice?: string; /** 0–100 mientras trabaja: barra pegada al borde inferior y porcentaje. */ progress?: number }
+export type PanelView = { headline: string; lines: string[]; items: ReviewItem[]; showSend: boolean; submit: SubmitInfo; notice?: string; /** Un enlace que la persona puede abrir (p. ej. el formulario que está dentro de un marco): solo http(s), en una pestaña nueva. */ link?: { href: string; label: string }; /** 0–100 mientras trabaja: barra pegada al borde inferior y porcentaje. */ progress?: number }
 export type PanelHandlers = {
   confirm(key: string): void
   confirmSafe(): void
@@ -572,6 +572,13 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   }
   if (view.submit.found && view.submit.final === false) notes.push(el("p", "note", "Esta página tiene pasos: el botón que veo es «Continuar», no el envío."))
   if (view.notice) notes.push(el("p", "note", view.notice))
+  if (view.link && /^https?:\/\//.test(view.link.href)) {
+    const a = el("a", "lnk note", clip(view.link.label, 80))
+    a.href = view.link.href
+    a.target = "_blank"
+    a.rel = "noopener noreferrer"
+    notes.push(a)
+  }
   if (view.showSend && view.submit.found && view.submit.final && !r.ready) notes.push(el("p", "warn", `Para poder enviar falta: ${clip(r.missing.join(", "), 120)}.`))
 
   const foot = el("div", "foot")

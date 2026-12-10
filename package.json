@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:extension": "vitest run --config vitest.extension.config.mts",
     "build:extension": "node extension/scripts/build.mjs",
+    "build:safari": "node extension/scripts/build-safari.mjs",
     "shots": "node scripts/shots.mjs",
     "typecheck": "tsc --noEmit",
     "sync": "node --env-file-if-exists=.env.local scripts/sync.mjs",

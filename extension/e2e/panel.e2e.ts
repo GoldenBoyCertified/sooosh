@@ -5,7 +5,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import type { Page } from "playwright"
 import type { CV } from "../../lib/schemas/cv"
-import { buildExtension, connect, disconnect, launch, pressButton, serveFixture, servePage, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
+import { buildExtension, connect, disconnect, launch, pressButton, serveFixture, servePage, panels, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
 
 let L: Launched
 beforeAll(async () => {
@@ -332,5 +332,35 @@ describe("accesibilidad y uso del panel", () => {
     const page = await openPage("sin-html", `<form onsubmit="event.preventDefault()"><label for="x">Nombre completo <img src=x onerror="window.__xss=1"><b>negrita</b></label><input id="x" name="name" autocomplete="name"></form>`, { cv: JUAN_CARLOS })
     // (El `onerror` de la etiqueta lo ejecuta la propia página, no el panel: lo que importa es que el panel no tenga esos nodos.)
     expect(await panel(page).locator("b, img").count()).toBe(0)
+  })
+  // ---- Fase 6: lo difícil, decidido con pruebas
+  test("un formulario dentro de un marco de otro sitio: no se llena ahí, pero se ofrece abrirlo en su pestaña", async () => {
+    await connect(L.ctx, { cv: JUAN_CARLOS })
+    const page = await L.ctx.newPage()
+    await page.route("https://jobs.lever.co/**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>marco</title><form><input name=email></form>" }))
+    await page.goto(await servePage(page, "con-marco", '<h1>Trabaja con nosotros</h1><iframe src="https://jobs.lever.co/acme/1/apply" title="Postulación"></iframe>'))
+    await pressButton(L.sw, page)
+    expect(await panel(page).locator(".note").first().textContent()).toContain("dentro de otro marco")
+    const link = panel(page).locator("a.lnk")
+    expect(await link.getAttribute("href")).toBe("https://jobs.lever.co/acme/1/apply")
+    expect(await link.getAttribute("target")).toBe("_blank")
+    expect(await link.getAttribute("rel")).toBe("noopener noreferrer")
+  })
+
+  test("formulario por pasos: se pulsa el botón en cada paso y cada vez se llenan solo los campos de ese paso", async () => {
+    await connect(L.ctx, { cv: JUAN_CARLOS })
+    const page = await L.ctx.newPage()
+    const step1 = `<label for="nombre">Nombre</label><input id="nombre" name="nombre"><label for="apellidos">Apellidos</label><input id="apellidos" name="apellidos"><label for="email">Email</label><input id="email" type="email" name="email"><button type="button" id="next">Siguiente</button>`
+    const step2 = `<label for="linkedin">LinkedIn Profile</label><input id="linkedin" name="linkedin"><label for="ciudad">Ciudad</label><input id="ciudad" name="city" autocomplete="address-level2"><label for="mail2">Email</label><input id="mail2" type="email" name="email2" autocomplete="email">`
+    await page.goto(await servePage(page, "pasos", `<form onsubmit="event.preventDefault()" id="f">${step1}</form><script>document.getElementById("next").onclick=()=>{document.getElementById("f").innerHTML=${JSON.stringify(step2)}}</script>`))
+    await pressButton(L.sw, page)
+    expect(await valueOf(page, "#nombre")).toBe("Juan")
+    await page.click("#next")
+    await page.waitForSelector("#linkedin")
+    expect(await valueOf(page, "#linkedin")).toBe("")
+    await pressButton(L.sw, page)
+    await page.waitForFunction(() => (document.getElementById("linkedin") as HTMLInputElement | null)?.value !== "", undefined, { timeout: 30_000 })
+    expect(await valueOf(page, "#linkedin")).not.toBe("")
+    expect(await panels(page)).toBe(1) // un solo panel: el segundo paso lo reemplaza
   })
 })

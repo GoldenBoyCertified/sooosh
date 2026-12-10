@@ -107,18 +107,22 @@ Una fase por vez. Cada una termina con `lint`, `tsc`, `build` y `test` en verde,
 - **Criterio de listo:** sin sesión o sin conexión la extensión no tiene datos; al desconectar se borra todo lo guardado.
 
 ### Fase 5: Safari
-- Convertir con `xcrun safari-web-extension-converter`, compilar con Xcode con una Apple ID gratuita y activar «Permitir extensiones sin firmar» en el Safari de Juan.
-- Documentar las diferencias con Chrome.
-- **Criterio de listo:** Juan prellena y revisa un formulario real en su Safari.
+- [x] Convertir con `xcrun safari-web-extension-converter` y compilar con firma ad hoc (sin cuenta de pago): `pnpm build:safari` (`extension/scripts/build-safari.mjs`) construye la extensión real, la convierte y deja `extension/safari/build/Build/Products/Debug/Sooosh.app` (carpeta ignorada por git). `--open` abre la app para registrar la extensión; se comprueba con `pluginkit -mAvvv -p com.apple.Safari.web-extension | grep Sooosh`.
+- [x] Íconos de la extensión (`extension/icons`, generados del logo con `node extension/scripts/icons.mjs`) declarados en el manifiesto; una prueba comprueba que existen.
+- [x] Diferencias con Chrome (medidas en la Fase 0 y repetidas en la compilación): (1) un puerto en un patrón del manifiesto impide que Safari pida el permiso (`localhost` va sin puerto; hay una prueba); (2) Safari pide el permiso **por sitio** (Ajustes → Extensiones → «Editar sitios web…» o el ícono de la barra); sin él la extensión no actúa y no hay error visible; (3) «Permitir extensiones sin firmar» se apaga cada vez que se cierra Safari; (4) el resto de las APIs que usa el código (`runtime`, `storage`, `scripting`, `action`) funcionó sin cambios en la prueba de la Fase 0. El panel usa Shadow DOM, animaciones web (`element.animate`) e íconos SVG: nada específico de Chromium.
+- [ ] **Criterio de listo (de Juan):** prellenar y revisar un formulario real en su Safari. Lo verifica él (el robot no puede activar la extensión en Safari).
 
-### Fase 6: lo difícil
-- Preguntas abiertas: quedan vacías; la persona pulsa «Redactar borrador» en cada una y el borrador se arma solo con datos del CV (Ollama local si está; si no, la plantilla de P2). Siempre marcado «Revisa», nunca cuenta como «Seguro» y nunca se llena solo.
-- Subida del CV a campos de archivo. Se evalúa si es fiable; si no, la extensión deja el CV listo para arrastrar.
-- Formularios por pasos (Workday y similares) y formularios dentro de `iframe`.
-- **Criterio de listo:** se decide con datos cuáles de estos se soportan y cuáles se documentan como no soportados.
+### Fase 6: lo difícil (decisiones con datos, 10-dic-2026)
+Datos de las 48 fixtures guardadas (Greenhouse, Lever, Ashby, Workable, Recruitee, plataformas locales): 74 áreas de texto (≈ 1,5 por formulario), 81 campos de archivo (CV y carta), **0** formularios dentro de un `iframe`, ningún formulario por pasos (los que lo son exigen cuenta).
+- **Preguntas abiertas: NO SOPORTADO en la extensión (decisión).** La extensión solo guarda los valores llenables (nombre, contacto…), nunca el texto del CV, y no llama a la IA. Redactar una respuesta exige el CV completo y Ollama, que viven en la app. Se queda en «Llénalos tú» y la respuesta sale de la app (P2 del asistente de postulación: «carta y respuestas»). Una plantilla con solo el nombre y la ciudad no aportaría nada y rozaría inventar.
+- **Subida del CV a campos de archivo: SOPORTADO.** «Conectar» ahora entrega también el CV en PDF (el mismo de «Descargar»; `cvFileForExtension` en `lib/extension/bridge-client.ts`; tope 3 MB, el de la extensión). Si no se pudo crear o pesa más, el aviso lo dice y la persona lo adjunta desde el panel (zona para soltar o tocar). La carta de presentación en archivo no se llena.
+- **Formularios por pasos: SOPORTADO pulsando el botón en cada paso.** Cada pulsación lee solo los campos que hay en ese momento y no pisa lo ya lleno; el panel de un paso reemplaza al anterior (prueba en Chromium con un formulario que cambia de paso con JavaScript). Workday y similares exigen cuenta: no se pudieron guardar ni medir, quedan como **no verificados**.
+- **Formularios dentro de un `iframe`: NO SE LLENA, SE OFRECE ABRIRLO.** `activeTab` solo cubre la página de arriba; cubrir marcos de otros sitios obligaría a pedir acceso a todos los sitios. Cuando la página no tiene formulario propio pero sí un marco de una plataforma de empleo conocida (o con pinta de postulación), el panel dice «El formulario está dentro de otro marco de la página y ahí no puedo llenarlo» y ofrece un enlace que lo abre en su propia pestaña (`extension/core/frames.ts`, probado en Chromium).
+- [x] **Criterio de listo:** cuáles se soportan y cuáles no, decidido con datos y documentado arriba.
 
 ### Fase 7: distribución (decisión de Juan, no se empieza sola)
 - Publicar en la tienda de Chrome y en la de Safari tiene costos de cuenta de desarrollador (verificar valores vigentes antes de decidir) y revisión de las tiendas. Rompe el «costo cero» solo si Juan decide distribuir; para uso propio no hace falta.
+- **Estado (10-dic-2026): NO empezada, a propósito.** Para el uso propio de Juan ya sirve: Chrome con «Cargar descomprimida» (`extension/dist`) y Safari con `pnpm build:safari`. Lo que dejaría de ser gratis o requiere su decisión: cuenta de Chrome Web Store (pago único), Apple Developer Program (anual; sin él Safari exige reactivar «Permitir extensiones sin firmar» cada vez que se abre), política de privacidad pública y revisión de las tiendas. Cuando Juan decida, el trabajo es empaquetar, textos de la ficha, política de privacidad y justificar cada permiso.
 
 ## Métricas (metas propuestas; se confirman con la línea base de la Fase 0)
 - **Cobertura:** campos que la extensión reconoce ÷ campos que deberían llenarse.

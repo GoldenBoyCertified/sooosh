@@ -10,6 +10,7 @@
  */
 import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
+import { findEmbeddedForms } from "../core/frames"
 import { collectFields, type RawField } from "../core/fields"
 import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
@@ -127,6 +128,13 @@ async function main(): Promise<void> {
   const byKey = new Map(fields.map((f) => [f.key, f]))
   const field = (key: string) => byKey.get(key)
   let notice: string | undefined
+  // Sin formulario en esta página pero con uno embebido de una plataforma de empleo: la extensión no llena dentro de marcos ajenos; ofrece abrirlo en su pestaña.
+  const embedded = fields.length < 3 ? findEmbeddedForms(document)[0] : undefined
+  let link: { href: string; label: string } | undefined
+  if (embedded) {
+    notice = "El formulario está dentro de otro marco de la página y ahí no puedo llenarlo."
+    link = { href: embedded.href, label: `Abrir el formulario de ${embedded.host}` }
+  }
 
   if (prefs.autoAccept) {
     for (const i of items.filter((x) => x.state === "consentimiento")) {
@@ -139,7 +147,7 @@ async function main(): Promise<void> {
   const view = (): PanelView => {
     const s = summaryOf(items)
     const btn = findButton()
-    return { headline: s.headline, lines: s.lines, items, showSend: prefs.showSend, submit: { found: !!btn, label: btn?.label, final: btn?.final, captcha: hasCaptcha(document), captchaVisible: findCaptcha(document) !== null }, notice }
+    return { headline: s.headline, lines: s.lines, items, showSend: prefs.showSend, submit: { found: !!btn, label: btn?.label, final: btn?.final, captcha: hasCaptcha(document), captchaVisible: findCaptcha(document) !== null }, notice, link }
   }
   const remember = (f: RawField, patch: { skip?: true; value?: string }) => void chrome.runtime.sendMessage({ type: "remember", host, label: f.label, ...patch })
   const show = () => renderPanel(view(), handlers)

@@ -2,7 +2,7 @@
 //   node extension/scripts/build.mjs          versión real
 //   node extension/scripts/build.mjs --test   versión de pruebas (host_permissions y gancho para que Playwright dispare lo del botón; NUNCA se publica)
 import { execFileSync } from "node:child_process"
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { tokensTs } from "./tokens.mjs"
@@ -32,6 +32,7 @@ const manifest = JSON.parse(readFileSync(path.join(ext, "manifest.json"), "utf8"
 if (test) manifest.host_permissions = ["http://*/*", "https://*/*"]
 writeFileSync(path.join(dist, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n")
 copyFileSync(path.join(ext, "manifest.json"), path.join(dist, "manifest.source.json"))
+cpSync(path.join(ext, "icons"), path.join(dist, "icons"), { recursive: true })
 // Solo en la versión de pruebas: una página de la extensión desde la que se puede enviar mensajes a mano, para comprobar que el servicio de fondo
 // rechaza un «conectar» que NO viene de la app (la segunda barrera; la primera es que el puente solo se inyecta en los orígenes de la app).
 if (test) {
