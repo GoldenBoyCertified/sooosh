@@ -78,3 +78,62 @@ describe("el CV en PDF que viaja a la extensión", () => {
     expect(await cvFileForExtension(cv)).toBeUndefined()
   })
 })
+
+describe("reenvío automático del perfil al guardar «Your resume»", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.resetModules()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+  const cv = { header: { fullName: "Juan Buitrago", email: "juan@example.com", phone: "+57 319 220 0959", links: [] }, experience: [], education: [], skills: [] } as never
+
+  it("con la extensión conectada le reenvía solo los valores llenables, y no repite si no cambió nada", async () => {
+    const seen: { type: string; values?: Record<string, { value: string }> }[] = []
+    fakeWindow((m, reply) => {
+      seen.push(m as never)
+      if (m.type === "status") reply({ type: "status", ok: true, connected: true })
+      if (m.type === "profile") reply({ type: "profile", ok: true, campos: 3 })
+    })
+    const { syncExtensionProfile } = await import("@/lib/extension/bridge-client")
+    const p = syncExtensionProfile(cv)
+    await vi.advanceTimersByTimeAsync(10)
+    await p
+    const sent = seen.find((m) => m.type === "profile")
+    expect(sent?.values?.email?.value).toBe("juan@example.com")
+    expect(Object.keys(sent ?? {})).not.toContain("cv") // el CV en PDF no se reenvía
+    seen.length = 0
+    const again = syncExtensionProfile(cv)
+    await vi.advanceTimersByTimeAsync(10)
+    await again
+    expect(seen.map((m) => m.type)).toEqual(["status"]) // mismo perfil: solo pregunta, no vuelve a enviar
+  })
+
+  it("sin conexión no envía nada", async () => {
+    const seen: string[] = []
+    fakeWindow((m, reply) => {
+      seen.push(m.type)
+      if (m.type === "status") reply({ type: "status", ok: true, connected: false })
+    })
+    const { syncExtensionProfile } = await import("@/lib/extension/bridge-client")
+    const p = syncExtensionProfile(cv)
+    await vi.advanceTimersByTimeAsync(10)
+    await p
+    expect(seen).toEqual(["status"])
+  })
+
+  it("sin extensión instalada no estorba y no vuelve a preguntar durante un minuto", async () => {
+    const seen: string[] = []
+    fakeWindow((m) => void seen.push(m.type)) // nadie contesta
+    const { syncExtensionProfile } = await import("@/lib/extension/bridge-client")
+    const p = syncExtensionProfile(cv)
+    await vi.advanceTimersByTimeAsync(1000)
+    await p
+    const q = syncExtensionProfile(cv)
+    await vi.advanceTimersByTimeAsync(1000)
+    await q
+    expect(seen).toEqual(["status"])
+  })
+})

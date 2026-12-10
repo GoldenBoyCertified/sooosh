@@ -7,7 +7,7 @@
  */
 import { correctionKey, rememberCorrection, sanitizeCorrections, type Corrections } from "../core/corrections"
 import { sanitizeSalary } from "../core/salary"
-import { buildStored, DEFAULT_PREFS, sanitizePrefs, type Stored } from "../core/store"
+import { buildStored, DEFAULT_PREFS, sanitizePrefs, sanitizeValues, type Stored } from "../core/store"
 import { APP_ORIGINS, CORRECTIONS_KEY, STORE_KEY } from "./messages"
 
 async function readStored(): Promise<Stored | null> {
@@ -72,6 +72,18 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
       if (!st) return send({ ok: false, error: "no hay un perfil conectado" })
       await chrome.storage.local.set({ [STORE_KEY]: { ...st, prefs: sanitizePrefs(msg.prefs) } })
       send({ ok: true })
+    })
+    return true
+  }
+  if (msg.type === "profile") {
+    // La persona cambió su «Your resume» estando conectada: la app reenvía SOLO los valores llenables. El CV, las preferencias y el salario se quedan como estaban.
+    void readStored().then(async (st) => {
+      if (!st) return send({ ok: false, error: "no hay un perfil conectado" })
+      const values = sanitizeValues(msg.values, st.cv)
+      const campos = Object.keys(values).filter((k) => k !== "problems" && k !== "resume_file").length
+      if (campos === 0) return send({ ok: false, error: "el perfil no trae datos utilizables" })
+      await chrome.storage.local.set({ [STORE_KEY]: { ...st, values } })
+      send({ ok: true, campos })
     })
     return true
   }

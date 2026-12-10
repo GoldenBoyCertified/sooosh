@@ -6,7 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, ChevronRight, createElement, FileText, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
+import { Check, ChevronDown, ChevronRight, createElement, Download, FileText, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -124,6 +124,10 @@ export type PanelHandlers = {
   goToField(key: string): void
   /** La persona eligió otro archivo para un campo de carga: se adjunta en la página. */
   uploadFile(key: string, file: File): void
+  /** ¿Este archivo es el que la extensión adjuntó (el CV de «Conectar»)? Si sí, se ofrece descargarlo para que la persona vea cuál se sube. */
+  canDownload(key: string): boolean
+  /** Descarga una copia del archivo que la extensión adjuntó. */
+  downloadFile(key: string): void
   hover(key: string | null): void
   goToSubmit(): void
   goToCaptcha(): void
@@ -150,7 +154,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 /** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw }
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw, "⤓": Download }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
   return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
@@ -265,9 +269,10 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   const ra = el("div", "ra")
   const ask = (k: string) => () => ((editing = k), rerender())
   const isFile = FILE_KINDS.has(i.kind)
+  const download = () => btn("⤓", { action: "download", id: i.key, icon: true, label: `Descargar el archivo que se adjuntó en ${clip(name, 60)}` }, () => h.downloadFile(i.key))
   const edit = () => btn(isFile ? "⇪" : "✎", { action: "edit", id: i.key, icon: true, label: `${isFile ? "Cambiar el archivo de" : "Editar"} ${clip(name, 60)}` }, ask(i.key))
   if (kind === "revisar") ra.append(btn("✓", { action: "confirm", id: i.key, icon: true, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)), edit())
-  else if (kind === "llenos") ra.append(edit())
+  else if (kind === "llenos") ra.append(...(isFile && h.canDownload(i.key) ? [download(), edit()] : [edit()]))
   else if (kind === "faltan") {
     if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
   }

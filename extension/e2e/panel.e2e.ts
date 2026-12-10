@@ -366,4 +366,14 @@ describe("accesibilidad y uso del panel", () => {
     expect(await panel(page).locator(".note", { hasText: "campos nuevos" }).count()).toBe(0) // tras releer, el aviso se va
     expect(await panels(page)).toBe(1) // un solo panel: el segundo paso lo reemplaza
   })
+  test("el CV que se adjunta se puede descargar desde el panel, para ver exactamente cuál se sube", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">Nombre</label><input id="n" name="nombre"><label for="e">Email</label><input id="e" type="email" name="email"><label for="r">Resume/CV</label><input id="r" type="file" name="resume"></form>`
+    const page = await openPage("descarga-cv", form, { withCv: true })
+    await click(page, '[data-action="toggle-filled"]')
+    expect(await has(page, '[data-action="download"]')).toBe(true)
+    const [dl] = await Promise.all([page.waitForEvent("download"), click(page, '[data-action="download"]')])
+    expect(dl.suggestedFilename()).toBe("cv-prueba.pdf")
+    const path = await dl.path()
+    expect((await import("node:fs")).readFileSync(path, "utf8").startsWith("%PDF")).toBe(true)
+  })
 })

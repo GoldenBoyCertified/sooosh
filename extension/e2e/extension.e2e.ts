@@ -31,6 +31,7 @@ describe("la app y la extensión (Ajustes: estado, preferencias, desconectar)", 
     expect(sin).toMatchObject({ type: "status", ok: true, connected: false, campos: 0 })
     // Sin conexión no hay nada que actualizar.
     expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: true } })).toMatchObject({ ok: false })
+    expect(await askApp(L.ctx, { type: "profile", values: { first_name: { value: "Juan" } } })).toMatchObject({ ok: false }) // «profile» tampoco crea una conexión: solo actualiza una existente
 
     await connect(L.ctx, { withCv: true, prefs: { showSend: false, autoAccept: false } })
     const con = await askApp(L.ctx, { type: "status" })
@@ -45,6 +46,17 @@ describe("la app y la extensión (Ajustes: estado, preferencias, desconectar)", 
     expect(await askApp(L.ctx, { type: "salary", salary: { amount: 5000000, currency: "COP", period: "monthly", basis: "net" } })).toMatchObject({ ok: true, salary: true })
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, salary: true })
     expect(JSON.stringify(await askApp(L.ctx, { type: "status" }))).not.toContain("5000000") // el estado no entrega la cifra
+    // «profile»: el reenvío automático al guardar «Your resume». Reemplaza SOLO los valores; el CV, las preferencias y el salario no cambian.
+    await askApp(L.ctx, { type: "salary", salary: { amount: 5000000, currency: "COP", period: "monthly", basis: "net" } })
+    expect(await askApp(L.ctx, { type: "profile", values: { first_name: { value: "Juan" }, email: { value: "juan@example.com" }, gender: { value: "x" } } })).toMatchObject({ ok: true, campos: 2 })
+    const st = (await L.sw.evaluate(() => (globalThis as unknown as { chrome: { storage: { local: { get(k: string): Promise<Record<string, unknown>> } } } }).chrome.storage.local.get("sooosh"))) as { sooosh: { values: Record<string, { value: string }>; cv?: unknown; prefs: { showSend: boolean }; salary?: unknown } }
+    expect(st.sooosh.values.first_name?.value).toBe("Juan")
+    expect(st.sooosh.values.email?.value).toBe("juan@example.com")
+    expect(Object.keys(st.sooosh.values)).not.toContain("gender") // lo sensible nunca se guarda
+    expect(st.sooosh.values.last_name).toBeUndefined() // reemplaza los valores anteriores, no los mezcla
+    expect(st.sooosh.prefs.showSend).toBe(true) // las preferencias siguen igual
+    expect(st.sooosh.salary).toBeTruthy() // el salario sigue igual
+    expect(await askApp(L.ctx, { type: "profile", values: { gender: { value: "x" } } })).toMatchObject({ ok: false }) // sin datos utilizables no se toca nada
     expect(await askApp(L.ctx, { type: "salary", salary: null })).toMatchObject({ ok: true, salary: false })
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, salary: false })
 

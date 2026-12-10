@@ -12,7 +12,7 @@ import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { findEmbeddedForms } from "../core/frames"
 import { collectFields, type RawField } from "../core/fields"
-import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
+import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, downloadFile, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickRoot } from "../core/scope"
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
   const res = await ask<{ stored?: Stored | null; corrections?: Corrections }>({ type: "get" })
   const stored = res?.stored
   const host = location.hostname
-  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel }
+  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, canDownload: () => false, downloadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel }
   if (!stored) {
     renderPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
     return
@@ -192,6 +192,10 @@ async function main(): Promise<void> {
       items = edited(items, key, file.name) // lo eligió la persona: queda lleno y confirmado (el archivo no se recuerda)
       show()
     },
+    canDownload: (key) => !!file && items.find((i) => i.key === key)?.kind === "resume_file" && items.find((i) => i.key === key)?.value === file.name,
+    downloadFile: (key) => {
+      if (file && handlers.canDownload(key)) downloadFile(file)
+    },
     clear: (key) => {
       const f = field(key)
       if (!f) return
@@ -309,7 +313,7 @@ function start(): void {
   main()
     .catch((e) =>
       renderPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)], items: [], showSend: false, submit: { found: false, captcha: false } }, {
-        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel,
+        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, canDownload: () => false, downloadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel,
       }),
     )
     .finally(() => {

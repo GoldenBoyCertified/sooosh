@@ -1,4 +1,5 @@
 import type { CV } from "@/lib/schemas/cv"
+import { syncExtensionProfile } from "@/lib/extension/bridge-client"
 import { parseAccountResume, type AccountResume } from "@/lib/profile/resume-shape"
 
 /**
@@ -26,6 +27,7 @@ export function saveResume(cv: CV): boolean {
   try {
     localStorage.setItem(RESUME_KEY, JSON.stringify({ cv, updatedAt: new Date().toISOString() } satisfies AccountResume))
     onChange?.()
+    void syncExtensionProfile(cv)
     return true
   } catch {
     return false
@@ -37,6 +39,7 @@ export function applyRemoteResume(r: AccountResume): void {
   try {
     localStorage.setItem(RESUME_KEY, JSON.stringify(r))
     window.dispatchEvent(new CustomEvent(RESUME_REMOTE_EVENT, { detail: r }))
+    void syncExtensionProfile(r.cv)
   } catch {
     /* sin almacenamiento */
   }

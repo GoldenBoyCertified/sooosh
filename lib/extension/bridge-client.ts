@@ -11,7 +11,7 @@ import { cvFileName } from "@/lib/pdf/filename"
 export type ExtensionStatus = { connected: boolean; connectedAt?: string; cv?: boolean; campos?: number }
 type Reply = { ok?: boolean; error?: string; connected?: boolean; connectedAt?: string; cv?: boolean; campos?: number }
 
-export function askExtension(message: { type: "connect"; values: unknown; cv?: unknown; prefs: ExtensionPrefs; salary?: SalaryExpectation | null } | { type: "salary"; salary: SalaryExpectation | null } | { type: "disconnect" } | { type: "status" } | { type: "prefs"; prefs: ExtensionPrefs }, timeoutMs = 1500): Promise<Reply | null> {
+export function askExtension(message: { type: "connect"; values: unknown; cv?: unknown; prefs: ExtensionPrefs; salary?: SalaryExpectation | null } | { type: "salary"; salary: SalaryExpectation | null } | { type: "profile"; values: unknown } | { type: "disconnect" } | { type: "status" } | { type: "prefs"; prefs: ExtensionPrefs }, timeoutMs = 1500): Promise<Reply | null> {
   const expect = message.type === "connect" ? "connected" : message.type === "disconnect" ? "disconnected" : message.type
   return new Promise((resolve) => {
     const done = (r: Reply | null) => {
@@ -65,3 +65,28 @@ export const sendExtensionPrefs = (prefs: ExtensionPrefs) => askExtension({ type
 
 /** Reenvía la expectativa salarial (o `null` para borrarla) a la extensión ya conectada. */
 export const sendExtensionSalary = (salary: SalaryExpectation | null) => askExtension({ type: "salary", salary })
+
+let absentUntil = 0
+let lastSent = ""
+/**
+ * Reenvío automático (Juan, 10-dic-2026): al guardar «Your resume», si la extensión está CONECTADA, se le reenvían en silencio los valores llenables para que no quede
+ * desactualizada. Sin extensión o sin conexión no hace nada; el CV en PDF, las preferencias y el salario no se reenvían (siguen siendo los de «Conectar»).
+ */
+export async function syncExtensionProfile(cv: CV): Promise<void> {
+  if (typeof window === "undefined" || Date.now() < absentUntil) return
+  try {
+    const st = await askExtension({ type: "status" }, 800)
+    if (!st) {
+      absentUntil = Date.now() + 60_000 // sin extensión: no se vuelve a preguntar en un minuto
+      return
+    }
+    if (!st.connected) return
+    const values = buildValues(cv)
+    const sig = JSON.stringify(values)
+    if (sig === lastSent) return
+    const r = await askExtension({ type: "profile", values }, 2000)
+    if (r?.ok) lastSent = sig
+  } catch {
+    /* es una comodidad: nunca debe estorbar el guardado */
+  }
+}

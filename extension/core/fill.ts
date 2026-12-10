@@ -190,3 +190,19 @@ export function undoConsent(field: RawField): FillResult {
   }
   return boxes.some((b) => b.checked) ? { ok: false, reason: "la página no dejó desmarcarla" } : { ok: true }
 }
+
+/**
+ * Descarga una copia del archivo que la extensión adjunta (el CV), para que la persona vea exactamente cuál se sube. Es un enlace de descarga de un archivo local,
+ * no toca ningún botón de la página (por eso vive aquí, junto a los demás clics permitidos por la prueba de seguridad).
+ */
+export function downloadFile(file: File): void {
+  const url = URL.createObjectURL(file)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = file.name
+  a.style.display = "none"
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
