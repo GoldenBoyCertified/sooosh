@@ -167,7 +167,21 @@ const DISENO = [
   { platform: "magneto", slug: "ux-ui-popayan", url: "https://www.magneto365.com/co/empleos/especialista-en-diseno-uxui-nuevos-canales-digitales-popayan-1157191", click: "^Aplicar" },
   { platform: "eightfold", slug: "meli-ux-brasil", url: "https://mercadolibre.eightfold.ai/careers/job/45781876", click: "Postularse" },
 ]
-const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA, startups: STARTUPS, diseno: DISENO }
+/**
+ * CONJUNTO DE DISEÑO, SEGUNDA TANDA (10-dic-2026): vacantes de diseño con ubicación Colombia que aparecieron en una búsqueda abierta (Clara con 5 vacantes de diseño en Bogotá y México, Jeeves y Jobgether; las demás que dio la búsqueda
+ * —Neoris, CI&T, Sonatype, Multiplica, Activate Talent, Marathon Talent, Magneto— ya estaban cerradas al abrirlas). Se mide aparte de `diseno` para que la primera medición sea limpia.
+ * Uso: node extension/scripts/capture-fixtures.mjs diseno2
+ */
+const DISENO2 = [
+  { platform: "greenhouse", slug: "clara-growth-designer-bogota", url: "https://job-boards.greenhouse.io/clara/jobs/5219624007" },
+  { platform: "greenhouse", slug: "clara-growth-designer-mexico", url: "https://job-boards.greenhouse.io/clara/jobs/5219620007" },
+  { platform: "greenhouse", slug: "clara-creative-director", url: "https://job-boards.greenhouse.io/clara/jobs/5291679007" },
+  { platform: "greenhouse", slug: "clara-head-brand-design", url: "https://job-boards.greenhouse.io/clara/jobs/5291710007" },
+  { platform: "greenhouse", slug: "clara-principal-brand-designer", url: "https://job-boards.greenhouse.io/clara/jobs/5291689007" },
+  { platform: "lever", slug: "jeeves-designer", url: "https://jobs.lever.co/tryjeeves/2ca04988-85d1-4b9d-982e-b5c3d9451849/apply" },
+  { platform: "lever", slug: "jobgether-motion-designer", url: "https://jobs.lever.co/jobgether/32526c29-dd1c-43a0-a9c1-63ded116eeb9/apply" },
+]
+const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA, startups: STARTUPS, diseno: DISENO, diseno2: DISENO2 }
 const setName = SETS[process.argv[2]] ? process.argv[2] : "forms"
 const only = setName === "forms" ? process.argv[2] : process.argv[3]
 const OUT_DIR = setName === "forms" ? OUT : path.join(OUT, "..", setName)

@@ -1,0 +1,417 @@
+{
+ "_comentario": "CONJUNTO DE DISEÑO, SEGUNDA TANDA (10-dic-2026). Clara (5 vacantes de diseño en Bogotá y México: Growth Designer, Creative Director, Head of Brand Design, Principal Brand Designer; comparten plantilla), Jeeves y Jobgether (Lever). De una búsqueda abierta salieron otras 8 vacantes de diseño en Colombia (Neoris, CI&T, Sonatype, Multiplica, Activate Talent, Marathon Talent y dos de Magneto) que ya estaban cerradas al abrirlas: no entran. Anotado leyendo solo las etiquetas, antes de ejecutar el detector.",
+ "greenhouse-clara-growth-designer-bogota": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Github profile",
+   "github"
+  ],
+  [
+   "=",
+   "Website",
+   "website"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ],
+  [
+   "^",
+   "Please share your monthly salary expectation",
+   "salary"
+  ],
+  [
+   "=",
+   "Currency",
+   "salary"
+  ]
+ ],
+ "greenhouse-clara-growth-designer-mexico": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Github profile",
+   "github"
+  ],
+  [
+   "=",
+   "Website",
+   "website"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ],
+  [
+   "^",
+   "Please share your monthly salary expectation",
+   "salary"
+  ],
+  [
+   "=",
+   "Currency",
+   "salary"
+  ]
+ ],
+ "greenhouse-clara-creative-director": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Github profile",
+   "github"
+  ],
+  [
+   "=",
+   "Website",
+   "website"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ],
+  [
+   "^",
+   "Please share your monthly salary expectation",
+   "salary"
+  ],
+  [
+   "=",
+   "Currency",
+   "salary"
+  ]
+ ],
+ "greenhouse-clara-head-brand-design": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Github profile",
+   "github"
+  ],
+  [
+   "=",
+   "Website",
+   "website"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ],
+  [
+   "^",
+   "Please share your monthly salary expectation",
+   "salary"
+  ],
+  [
+   "=",
+   "Currency",
+   "salary"
+  ]
+ ],
+ "greenhouse-clara-principal-brand-designer": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Github profile",
+   "github"
+  ],
+  [
+   "=",
+   "Website",
+   "website"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ],
+  [
+   "^",
+   "Please share your monthly salary expectation",
+   "salary"
+  ],
+  [
+   "=",
+   "Currency",
+   "salary"
+  ]
+ ],
+ "lever-jeeves-designer": [
+  [
+   "=",
+   "Resume/CV",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Full name",
+   "full_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Current location",
+   "location"
+  ],
+  [
+   "=",
+   "Current company",
+   "current_company"
+  ],
+  [
+   "=",
+   "LinkedIn URL",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Twitter URL",
+   "twitter"
+  ],
+  [
+   "=",
+   "GitHub URL",
+   "github"
+  ],
+  [
+   "=",
+   "Portfolio URL",
+   "website"
+  ],
+  [
+   "=",
+   "Other website",
+   "website"
+  ],
+  [
+   "^",
+   "What is your monthly and/or annual compensation",
+   "salary"
+  ]
+ ],
+ "lever-jobgether-motion-designer": [
+  [
+   "=",
+   "Resume/CV",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Full name",
+   "full_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Current location",
+   "location"
+  ],
+  [
+   "=",
+   "Current company",
+   "current_company"
+  ]
+ ]
+}
