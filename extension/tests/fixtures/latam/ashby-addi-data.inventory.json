@@ -1,0 +1,204 @@
+{
+  "source": "https://jobs.ashbyhq.com/addi/5121ca12-3ea0-413a-81dc-7358cc93d3ef/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "3df0d370-1791-4ff1-8f96-f0f08e376365",
+      "id": "3df0d370-1791-4ff1-8f96-f0f08e376365",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": true,
+      "label": "Phone"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "7d7832b2-edc0-4ca1-9c34-6ff3cb72a043",
+      "id": "7d7832b2-edc0-4ca1-9c34-6ff3cb72a043",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Linkedin URL"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "c8584c57-bdf6-44fb-a0ba-704d02f99a56",
+      "id": "c8584c57-bdf6-44fb-a0ba-704d02f99a56",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What excites you about the opportunity to join Addi?"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "A1 - Elementary"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "A2 - Pre Intermediate"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "B1 - Intermediate"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597-labeled-radio-3",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "B2 - Upper Intermediate"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597-labeled-radio-4",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "C1 - Advanced"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92_f8e9af48-d09c-40cf-8b03-90dd4f710597-labeled-radio-5",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "C2 - Proficiency"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92__systemfield_recording_consent",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92__systemfield_recording_consent-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Yes, I consent to be recorded"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "d834e721-804f-4da4-8ab3-346dd765db92__systemfield_recording_consent",
+      "id": "d834e721-804f-4da4-8ab3-346dd765db92__systemfield_recording_consent-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Opt out of recording"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "I agree",
+      "id": "92d1a78d-0146-4506-9e19-a184c1157ce1__systemfield_data_consent_ack-labeled-checkbox-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I agree"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

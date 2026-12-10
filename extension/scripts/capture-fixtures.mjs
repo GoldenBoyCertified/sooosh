@@ -86,18 +86,57 @@ const VALIDATION = [
   { platform: "ashby", slug: "lovable", url: "https://jobs.ashbyhq.com/lovable/cfef6fe1-e0c9-4139-8618-b51bfb1dc683/application" },
   { platform: "ashby", slug: "n8n", url: "https://jobs.ashbyhq.com/n8n/92208273-951b-4388-935b-037624fe1725/application" },
 ]
-const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION }
+/**
+ * CONJUNTO LATINOAMERICANO (10-dic-2026, pedido de Juan): startups, fintech y empresas de bancos/consumo de Latinoamérica, con los sistemas de postulación que
+ * publican sus formularios sin cuenta (Greenhouse, Lever, Ashby). Se captura y se anota ANTES de mirar el detector.
+ * Uso: node extension/scripts/capture-fixtures.mjs latam
+ */
+const LATAM = [
+  { platform: "greenhouse", slug: "abinbev-culture", url: "https://job-boards.greenhouse.io/abinbev/jobs/8922370002" },
+  { platform: "greenhouse", slug: "abinbev-data", url: "https://job-boards.greenhouse.io/abinbev/jobs/8590377002" },
+  { platform: "greenhouse", slug: "cobre-bd", url: "https://job-boards.greenhouse.io/cobre/jobs/4425456009" },
+  { platform: "greenhouse", slug: "cobre-contador", url: "https://job-boards.greenhouse.io/cobre/jobs/4528950009" },
+  { platform: "greenhouse", slug: "stone-ae", url: "https://job-boards.greenhouse.io/stone/jobs/8222789003" },
+  { platform: "greenhouse", slug: "stone-agente", url: "https://job-boards.greenhouse.io/stone/jobs/8228375003" },
+  { platform: "greenhouse", slug: "gympass-br", url: "https://job-boards.greenhouse.io/gympass/jobs/8894225002" },
+  { platform: "greenhouse", slug: "gympass-mx", url: "https://job-boards.greenhouse.io/gympass/jobs/8975980002" },
+  { platform: "ashby", slug: "addi-backend", url: "https://jobs.ashbyhq.com/addi/97f0cd1b-ccae-4b31-9878-2d90da42bae1/application" },
+  { platform: "ashby", slug: "addi-data", url: "https://jobs.ashbyhq.com/addi/5121ca12-3ea0-413a-81dc-7358cc93d3ef/application" },
+  { platform: "ashby", slug: "belvo-cv", url: "https://jobs.ashbyhq.com/belvo/5a34dbde-1947-4be7-b048-5acea47b0e86/application" },
+  { platform: "ashby", slug: "mural-ar", url: "https://jobs.ashbyhq.com/mural/ab1be58a-fa75-48bd-90c1-8bdfac4336d2/application" },
+  { platform: "lever", slug: "despegar-ar", url: "https://jobs.lever.co/despegar/4c07ba24-9a48-4899-b3a4-609f07dc78f4/apply" },
+  { platform: "lever", slug: "despegar-mx", url: "https://jobs.lever.co/despegar/c791f50d-a0aa-4c5a-acd1-6d6672887d2c/apply" },
+  { platform: "lever", slug: "fintual-ops", url: "https://jobs.lever.co/fintual/d1fc7413-9d60-4cc4-86d9-46a00c692268/apply" },
+  { platform: "lever", slug: "fintual-swe", url: "https://jobs.lever.co/fintual/9c863695-5fdd-40f3-a907-fc8db1227036/apply" },
+  { platform: "lever", slug: "xepelin-ae", url: "https://jobs.lever.co/xepelin/81772776-ecbd-4a70-a564-696e24797418/apply" },
+  { platform: "lever", slug: "xepelin-banking", url: "https://jobs.lever.co/xepelin/f4ce281a-2bb8-4e3b-a3fb-feb43ea0a59c/apply" },
+]
+/**
+ * CONJUNTO COLOMBIA (10-dic-2026): Mercado Libre (Eightfold: la vacante abre el formulario al pulsar «Postularse», sin cuenta) y Grupo Éxito (Magneto: «Aplicar» abre
+ * un formulario de registro rápido en una ventana). `click` = texto del botón que abre el formulario; `dialog` = el formulario vive en una ventana.
+ * Workday (Rappi, AB InBev, bancos) y SuccessFactors piden crear una cuenta antes del formulario: no se pueden capturar sin una cuenta (ver el plan).
+ * Uso: node extension/scripts/capture-fixtures.mjs colombia
+ */
+const COLOMBIA = [
+  { platform: "eightfold", slug: "meli-estrategia", url: "https://mercadolibre.eightfold.ai/careers/job/44810421", click: "Postularse" },
+  { platform: "eightfold", slug: "meli-datos", url: "https://mercadolibre.eightfold.ai/careers/job/45896088", click: "Postularse" },
+  { platform: "eightfold", slug: "meli-software", url: "https://mercadolibre.eightfold.ai/careers/job/45865336", click: "Postularse" },
+  { platform: "eightfold", slug: "meli-nodos", url: "https://mercadolibre.eightfold.ai/careers/job/45873477", click: "Postularse" },
+  { platform: "magneto", slug: "exito", url: "https://www.magneto365.com/co/empresas/grupo-exito/empleos", click: "^Aplicar" },
+]
+const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA }
 const setName = SETS[process.argv[2]] ? process.argv[2] : "forms"
 const only = setName === "forms" ? process.argv[2] : process.argv[3]
 const OUT_DIR = setName === "forms" ? OUT : path.join(OUT, "..", setName)
 const LIST = setName === "forms" ? TARGETS : SETS[setName]
 
 /** Corre dentro de la página: elige el formulario con más campos, lo limpia y devuelve su HTML y el inventario de campos. */
-function inPage() {
+function inPage(dialog) {
   const FIELD = "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=image]), textarea, select, [role=combobox]"
   const forms = Array.from(document.querySelectorAll("form"))
-  let scope = forms.sort((a, b) => b.querySelectorAll(FIELD).length - a.querySelectorAll(FIELD).length)[0]
-  if (!scope || scope.querySelectorAll(FIELD).length < 3) {
+  const dlg = dialog ? document.querySelector("[role=dialog], [aria-modal=true], [class*=modal i]") : null
+  let scope = dlg ?? forms.sort((a, b) => b.querySelectorAll(FIELD).length - a.querySelectorAll(FIELD).length)[0]
+  if (!dlg && (!scope || scope.querySelectorAll(FIELD).length < 3)) {
     // Sin <form> (p. ej. Ashby arma el formulario con div): el ancestro común más bajo de todos los campos.
     const all = Array.from(document.querySelectorAll(FIELD)).filter((el) => !el.closest("header, nav, footer"))
     if (all.length < 3) return null
@@ -152,11 +191,16 @@ for (const t of LIST) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   try {
     await page.goto(t.url, { waitUntil: "domcontentloaded", timeout: 30_000 })
+    if (t.click) {
+      await page.waitForTimeout(5000)
+      const re = new RegExp(t.click, "i")
+      await page.getByRole("button", { name: re }).first().click({ timeout: 10_000 }).catch(() => page.getByRole("link", { name: re }).first().click({ timeout: 10_000 }))
+    }
     await page.waitForFunction(() => document.querySelectorAll("input:not([type=hidden]), textarea, select").length >= 4, null, { timeout: 25_000 })
-    await page.waitForTimeout(1500)
-    const r = await page.evaluate(inPage)
+    await page.waitForTimeout(t.click ? 4000 : 1500)
+    const r = await page.evaluate(inPage, !!t.dialog)
     if (!r) throw new Error("sin formulario con 3 campos o más")
-    await writeFile(path.join(OUT_DIR, `${name}.html`), `<!-- fixture: ${t.url} · capturado 2026-12-05 · solo el <form>, sin datos de personas -->\n${r.html}\n`)
+    await writeFile(path.join(OUT_DIR, `${name}.html`), `<!-- fixture: ${t.url} · capturado 2026-12-10 · solo el <form>, sin datos de personas -->\n${r.html}\n`)
     await writeFile(path.join(OUT_DIR, `${name}.inventory.json`), JSON.stringify({ source: t.url, platform: t.platform, fields: r.fields }, null, 2) + "\n")
     summary.push(`${name}: ${r.fields.length} campos`)
   } catch (e) {

@@ -1,0 +1,94 @@
+{
+  "source": "https://jobs.ashbyhq.com/belvo/5a34dbde-1947-4be7-b048-5acea47b0e86/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "bb2804d6-94ee-478c-9a55-092f1710c0b2",
+      "id": "bb2804d6-94ee-478c-9a55-092f1710c0b2",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": false,
+      "label": "Phone Number"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "23c835af-f72f-44cd-af19-4b1cfa218879",
+      "id": "23c835af-f72f-44cd-af19-4b1cfa218879",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "LinkedIn URL"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "5408394d-0636-48ab-9f95-6cef6c505e27",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+ "_comentario": "CONJUNTO COLOMBIA (10-dic-2026): Mercado Libre (Eightfold; las cuatro vacantes comparten el mismo formulario) y Grupo Éxito (Magneto, registro rápido). Anotado leyendo solo las etiquetas, antes de ejecutar el detector. El campo de teléfono de Mercado Libre no trae etiqueta (se anota por su tipo y es el único de texto sin etiqueta). «Guardar mis respuestas para futuras solicitudes» se anota como consentimiento: guardar datos nunca se acepta solo. Workday (Rappi, AB InBev, bancos) y SuccessFactors piden crear una cuenta antes del formulario y no se pudieron capturar.",
+ "eightfold-meli-datos": [
+  [
+   "=",
+   "",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "",
+   "phone",
+   "text"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Estoy de acuerdo",
+   "consent"
+  ],
+  [
+   "^",
+   "¿Estás de acuerdo con la Política de privacidad",
+   "consent"
+  ],
+  [
+   "=",
+   "Guardar mis respuestas para futuras solicitudes",
+   "consent"
+  ]
+ ],
+ "eightfold-meli-estrategia": [
+  [
+   "=",
+   "",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "",
+   "phone",
+   "text"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Estoy de acuerdo",
+   "consent"
+  ],
+  [
+   "^",
+   "¿Estás de acuerdo con la Política de privacidad",
+   "consent"
+  ],
+  [
+   "=",
+   "Guardar mis respuestas para futuras solicitudes",
+   "consent"
+  ]
+ ],
+ "eightfold-meli-nodos": [
+  [
+   "=",
+   "",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "",
+   "phone",
+   "text"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Estoy de acuerdo",
+   "consent"
+  ],
+  [
+   "^",
+   "¿Estás de acuerdo con la Política de privacidad",
+   "consent"
+  ],
+  [
+   "=",
+   "Guardar mis respuestas para futuras solicitudes",
+   "consent"
+  ]
+ ],
+ "eightfold-meli-software": [
+  [
+   "=",
+   "",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "",
+   "phone",
+   "text"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Estoy de acuerdo",
+   "consent"
+  ],
+  [
+   "^",
+   "¿Estás de acuerdo con la Política de privacidad",
+   "consent"
+  ],
+  [
+   "=",
+   "Guardar mis respuestas para futuras solicitudes",
+   "consent"
+  ]
+ ],
+ "magneto-exito": [
+  [
+   "=",
+   "Ingresa tu correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Confirma tu correo electrónico",
+   "email"
+  ],
+  [
+   "^",
+   "He leído y autorizo",
+   "consent"
+  ],
+  [
+   "^",
+   "He leído y acepto",
+   "consent"
+  ],
+  [
+   "=",
+   "Selecciona tu país",
+   "country"
+  ],
+  [
+   "=",
+   "Tipo de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Número de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Nombres",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellidos",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "Número de teléfono",
+   "phone"
+  ]
+ ]
+}

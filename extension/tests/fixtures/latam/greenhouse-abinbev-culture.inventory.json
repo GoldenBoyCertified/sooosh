@@ -1,0 +1,292 @@
+{
+  "source": "https://job-boards.greenhouse.io/abinbev/jobs/8922370002",
+  "platform": "greenhouse",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "first_name",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "First Name* First Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "last_name",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Last Name* Last Name"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Email* Email"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "country",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Country* Country*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "role": "combobox",
+      "name": "",
+      "id": "iti-0__search-input",
+      "autocomplete": "off",
+      "placeholder": "Search",
+      "required": false,
+      "label": "Search"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "",
+      "id": "phone",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone* Phone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "candidate-location",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Location (City)* Location (City)*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Attach"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_39059502002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Are you a currently Group ABInBev | Ambev employee?* Are you a currently Group ABInBev | Ambev employee?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_39059503002",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "If Yes, what is your employee´s ID? If Yes, what is your employee´s ID?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_39059504002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Have you ever been a Group ABInBev | Ambev employee? * Have you ever been a Group ABInBev | Ambev employee? *"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_39059505002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "Do you have any relatives currently working at ABInBev (Ambev, Ambev Global Tech, AmbevTech, Zé Delivery, BEES, TaDa)?* Do you have any relatives currently working at ABInBev (Ambev, Ambev Global Tech, AmbevTech, Zé Delivery, BEES, TaDa)?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_39059506002",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "If yes, what is the relationship with the person? If yes, what is the relationship with the person?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "question_39059507002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": true,
+      "label": "How did you hear about us?* How did you hear about us?*"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "question_39059508002",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "If it is from an EVENT or you clicked OTHER, please specify:* If it is from an EVENT or you clicked OTHER, please specify:"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "4024663002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "DISABILITY: Would you like to apply to this job as a person with disabilities? If YES, specify the disability: DISABILITY: Would you like to apply to this job as a person with disabilities? If YES, specify the disability:"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "4024664002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "DIVERSITY: Which pronoun is right for you? (Pronouns relate to gender identity; the way in which they identify and wish to be addressed) DIVERSITY: Which pronoun is right for you? (Pronouns relate to gender identity; the way in which they identify and wish to be addressed)"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "4024665002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "What is your gender identity? What is your gender identity?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "4024666002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "What is your sexual orientation? What is your sexual orientation?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "4024667002",
+      "autocomplete": "off",
+      "placeholder": "",
+      "required": false,
+      "label": "What’s your race or skin color? What’s your race or skin color?"
+    }
+  ]
+}

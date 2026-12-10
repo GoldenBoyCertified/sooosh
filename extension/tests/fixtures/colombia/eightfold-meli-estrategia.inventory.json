@@ -1,0 +1,149 @@
+{
+  "source": "https://mercadolibre.eightfold.ai/careers/job/44810421",
+  "platform": "eightfold",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "Informaci_n_de_contacto_email",
+      "autocomplete": "email",
+      "placeholder": "",
+      "required": true,
+      "label": "Correo electrónico"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "Informaci_n_de_contacto_firstname",
+      "autocomplete": "given-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Nombre"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "Informaci_n_de_contacto_lastname",
+      "autocomplete": "family-name",
+      "placeholder": "",
+      "required": true,
+      "label": "Apellido"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "input-9",
+      "autocomplete": "",
+      "placeholder": "Selecciona el código del país",
+      "required": true,
+      "label": "Código de país"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "",
+      "id": "Informaci_n_de_contacto_phone",
+      "autocomplete": "one-time-code",
+      "placeholder": "Número de teléfono",
+      "required": true,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "input-12",
+      "autocomplete": "",
+      "placeholder": "Seleccionar",
+      "required": true,
+      "label": "País"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "Informaci_n_de_contacto_city",
+      "autocomplete": "one-time-code",
+      "placeholder": "",
+      "required": true,
+      "label": "Ciudad"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "",
+      "name": "",
+      "id": "Preguntas_sobre_la_solicitud_LinkedIn",
+      "autocomplete": "one-time-code",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "Preguntas_espec_ficas_sobre_el_puesto_q_whatsapp_authorize",
+      "id": "Preguntas_espec_ficas_sobre_el_puesto_q_whatsapp_authorize-1-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Estoy de acuerdo Estoy de acuerdo"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "input-15",
+      "autocomplete": "",
+      "placeholder": "Seleccionar",
+      "required": true,
+      "label": "¿Estás de acuerdo con la Política de privacidad de datos de Mercado Libre?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "combobox",
+      "name": "",
+      "id": "input-18",
+      "autocomplete": "",
+      "placeholder": "Seleccionar",
+      "required": true,
+      "label": "Para evitar situaciones de conflicto de interés, es importante que nos cuentes si tienes algún familiar o vínculo amoroso/personal que trabaje en Mercado Libre en la actualidad."
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "",
+      "id": "ytinopm",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Guardar mis respuestas para futuras solicitudes Guardar mis respuestas para futuras solicitudes"
+    }
+  ]
+}

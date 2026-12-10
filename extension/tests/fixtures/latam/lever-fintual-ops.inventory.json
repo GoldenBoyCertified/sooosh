@@ -1,0 +1,138 @@
+{
+  "source": "https://jobs.lever.co/fintual/d1fc7413-9d60-4cc4-86d9-46a00c692268/apply",
+  "platform": "lever",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "resume",
+      "id": "resume-upload-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume/CV ATTACH RESUME/CVCouldn't auto-read resume.Analyzing resume...Success!"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "name",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Full name✱"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Email✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone ✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "location",
+      "id": "location-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Current location ✱No location found. Try entering a different locationLoading"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "org",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current company"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[LinkedIn]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[GitHub]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "GitHub URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "cards[ac5f6af9-0bdd-46d4-be31-ef0da749862d][field0]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Type your response",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "cards[ac5f6af9-0bdd-46d4-be31-ef0da749862d][field1]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "cards[ac5f6af9-0bdd-46d4-be31-ef0da749862d][field2]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "cards[ac5f6af9-0bdd-46d4-be31-ef0da749862d][field3]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}
