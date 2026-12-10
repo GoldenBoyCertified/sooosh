@@ -1,0 +1,237 @@
+{
+  "source": "https://jobs.lever.co/despegar/1d8c3248-4038-4a8f-8b33-f91ff44e7287/apply",
+  "platform": "lever",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "resume",
+      "id": "resume-upload-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Resume/CV ✱ATTACH RESUME/CVCouldn't auto-read resume.Analyzing resume...Success!"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "name",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Full name✱"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "He/him"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "She/her"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "They/them"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Xe/xem"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Ze/hir"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Ey/em"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Hir/hir"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Fae/faer"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Hu/hu"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "pronouns",
+      "id": "useNameOnlyPronounsOption",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Use name only"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "",
+      "id": "customPronounsOption",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Custom"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "pronouns",
+      "id": "customPronounsTextField",
+      "autocomplete": "",
+      "placeholder": "Write here...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "email",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Email✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "phone",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Phone ✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "location",
+      "id": "location-input",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Current location No location found. Try entering a different locationLoading"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "org",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Current company ✱"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[LinkedIn]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "LinkedIn URL"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "urls[Other]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Other website"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "consent[marketing]",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Yes, Despegar can contact me about future job opportunities for up to 2 yearsPrivacy policy"
+    }
+  ]
+}

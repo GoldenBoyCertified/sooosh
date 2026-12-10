@@ -1,0 +1,171 @@
+{
+  "source": "https://jobs.ashbyhq.com/linear/a264869e-f058-487c-ab7f-9b77dffa427c/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "9ab1e07e-326d-4710-a452-a3cc4fdbb98d",
+      "id": "9ab1e07e-326d-4710-a452-a3cc4fdbb98d",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Cover letter"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "1d59ec71-31e4-43e6-887d-619181b5ac5a",
+      "id": "1d59ec71-31e4-43e6-887d-619181b5ac5a",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Website/Portfolio"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "1fe65d7f-e8ab-4883-bd40-b63f0845ac34",
+      "id": "1fe65d7f-e8ab-4883-bd40-b63f0845ac34",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "LinkedIn"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "df0004e9-3267-4b60-915f-c9bbe1cee0f9",
+      "id": "df0004e9-3267-4b60-915f-c9bbe1cee0f9",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "X"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "eff6bead-317b-47ad-bb1a-ff323e976b5c",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "05a3edd6-7f90-44dd-8794-db59dd52b5bc",
+      "id": "05a3edd6-7f90-44dd-8794-db59dd52b5bc",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What country are you based in?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "ad606618-4813-44f2-a4c5-084fbf09edb2",
+      "id": "ad606618-4813-44f2-a4c5-084fbf09edb2",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What skills or experience do you have that set you apart from the average designer?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "05a62558-39b2-4518-a578-d12c2b370c35",
+      "id": "05a62558-39b2-4518-a578-d12c2b370c35",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What are you extremely good at? What could you teach the team?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "fa3947f2-8fca-4a58-b60e-715759fbc489",
+      "id": "fa3947f2-8fca-4a58-b60e-715759fbc489",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What type of projects would you like to design at Linear? If you could pick your first design project, what would it be?"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "9f547b9c-18ac-401a-941b-52ed264f760c",
+      "id": "9f547b9c-18ac-401a-941b-52ed264f760c",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "Has someone at Linear referred you for this role? If so, please include their name here:"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

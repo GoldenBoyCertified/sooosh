@@ -1,0 +1,1271 @@
+{
+ "_comentario": "CONJUNTO DE ROLES DE DISEÑO (10-dic-2026, pedido de Juan): vacantes de Product Designer, UX/UI y Content Designer de Nubank (Bogotá), Mercado Libre, Despegar, Stone, Wellhub, C6 Bank, Mural, Ramp, Linear, Tyba, Figma, Mercury, Twilio, Affirm y dos UX/UI de Magneto. Anotado leyendo solo las etiquetas, antes de ejecutar el detector. Los enlaces de portafolio («Website/Portfolio», «Portfolio URL», «Portfolio site + Password») se anotan como website. Quedan como «otro» los nombres preferidos, la pronunciación del nombre, las preguntas de motivación, los referidos y las que piden dónde se trabajará.",
+ "ashby-linear-pd": [
+  [
+   "=",
+   "Name",
+   "full_name",
+   "text"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Resume",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Cover letter",
+   "cover_letter_file"
+  ],
+  [
+   "=",
+   "Website/Portfolio",
+   "website"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "X",
+   "twitter"
+  ],
+  [
+   "=",
+   "What country are you based in?",
+   "country"
+  ]
+ ],
+ "ashby-mural-pdm": [
+  [
+   "=",
+   "First and Last Name",
+   "full_name",
+   "text"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Telephone Number",
+   "phone"
+  ],
+  [
+   "=",
+   "Location",
+   "location"
+  ],
+  [
+   "=",
+   "What are your pronouns?",
+   "pronouns"
+  ],
+  [
+   "=",
+   "Resume",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Cover Letter",
+   "cover_letter_file"
+  ],
+  [
+   "=",
+   "LinkedIn Profile:",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Please provide a link to your online design portfolio",
+   "website"
+  ],
+  [
+   "^",
+   "What are your desired salary expectations",
+   "salary"
+  ],
+  [
+   "^",
+   "Are you legally authorized to work",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "If yes, is your eligibility to work dependent",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "Input gender",
+   "gender"
+  ],
+  [
+   "=",
+   "Race",
+   "race_ethnicity"
+  ],
+  [
+   "=",
+   "Veteran Status",
+   "veteran"
+  ],
+  [
+   "=",
+   "I agree",
+   "consent"
+  ]
+ ],
+ "ashby-nubank-bogota": [
+  [
+   "=",
+   "Name",
+   "full_name",
+   "text"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Linkedin URL",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Resume",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Phone Number",
+   "phone"
+  ],
+  [
+   "=",
+   "SMS",
+   "consent"
+  ],
+  [
+   "=",
+   "WhatsApp",
+   "consent"
+  ],
+  [
+   "^",
+   "What is your current location",
+   "location"
+  ],
+  [
+   "=",
+   "What is your salary expectation?",
+   "salary"
+  ],
+  [
+   "=",
+   "Portfolio URL",
+   "website"
+  ],
+  [
+   "^",
+   "Are you legally authorized to work",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Will you require sponsorship",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "I agree",
+   "consent"
+  ]
+ ],
+ "ashby-ramp-pd": [
+  [
+   "=",
+   "Legal Name",
+   "full_name",
+   "text"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "SMS",
+   "consent"
+  ],
+  [
+   "=",
+   "WhatsApp",
+   "consent"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Resume",
+   "resume_file"
+  ],
+  [
+   "^",
+   "Website or portfolio",
+   "website"
+  ],
+  [
+   "=",
+   "Cover Letter",
+   "cover_letter_file"
+  ]
+ ],
+ "ashby-tyba-pd": [
+  [
+   "=",
+   "Your Full Name",
+   "full_name",
+   "text"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Resume",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Cover Letter",
+   "cover_letter_file"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Your Location",
+   "location"
+  ],
+  [
+   "^",
+   "Will you now or in the future require sponsorship",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "Input gender",
+   "gender"
+  ],
+  [
+   "=",
+   "Race",
+   "race_ethnicity"
+  ],
+  [
+   "=",
+   "Veteran Status",
+   "veteran"
+  ]
+ ],
+ "eightfold-meli-ux-bogota": [
+  [
+   "=",
+   "",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "",
+   "phone",
+   "text"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Estoy de acuerdo",
+   "consent"
+  ],
+  [
+   "^",
+   "¿Estás de acuerdo con la Política de privacidad",
+   "consent"
+  ],
+  [
+   "=",
+   "Guardar mis respuestas para futuras solicitudes",
+   "consent"
+  ]
+ ],
+ "eightfold-meli-ux-brasil": [
+  [
+   "=",
+   "",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellido",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "",
+   "phone",
+   "text"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Ciudad",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Estoy de acuerdo",
+   "consent"
+  ],
+  [
+   "^",
+   "¿Estás de acuerdo con la Política de privacidad",
+   "consent"
+  ],
+  [
+   "=",
+   "Guardar mis respuestas para futuras solicitudes",
+   "consent"
+  ]
+ ],
+ "greenhouse-affirm-content": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Attach",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Current Company",
+   "current_company"
+  ],
+  [
+   "=",
+   "Pronouns",
+   "pronouns"
+  ],
+  [
+   "=",
+   "Which country do you currently reside in?",
+   "country"
+  ],
+  [
+   "^",
+   "Do you require visa sponsorship",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "GitHub",
+   "github"
+  ],
+  [
+   "=",
+   "Twitter",
+   "twitter"
+  ],
+  [
+   "=",
+   "Portfolio",
+   "website"
+  ]
+ ],
+ "greenhouse-c6bank-pd": [
+  [
+   "=",
+   "Nome",
+   "first_name"
+  ],
+  [
+   "=",
+   "Sobrenome",
+   "last_name"
+  ],
+  [
+   "=",
+   "E-mail",
+   "email"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Telefone",
+   "phone"
+  ],
+  [
+   "=",
+   "Anexar",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Anexar",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "=",
+   "CPF",
+   "national_id"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Você se identifica com qual raça",
+   "race_ethnicity"
+  ],
+  [
+   "^",
+   "Qual sua orientação sexual",
+   "lgbtq"
+  ],
+  [
+   "^",
+   "Qual a sua identidade de gênero",
+   "gender"
+  ],
+  [
+   "=",
+   "Você possui alguma deficiência?",
+   "disability"
+  ],
+  [
+   "^",
+   "Se você marcou sim na pergunta acima, insira aqui o número do CID",
+   "disability"
+  ],
+  [
+   "=",
+   "Qual é o tipo da sua deficiência?",
+   "disability"
+  ],
+  [
+   "^",
+   "Caso necessite de algum recurso de acessibilidade",
+   "disability"
+  ],
+  [
+   "=",
+   "De acordo",
+   "consent"
+  ],
+  [
+   "^",
+   "Qual é a sua pretensão salarial",
+   "salary"
+  ]
+ ],
+ "greenhouse-figma-pd": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Attach",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "=",
+   "Location (City)",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Portfolio site + Password",
+   "website"
+  ],
+  [
+   "=",
+   "Pronouns",
+   "pronouns"
+  ],
+  [
+   "^",
+   "Are you authorized to work in the country",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "Gender",
+   "gender"
+  ],
+  [
+   "=",
+   "Are you Hispanic/Latino?",
+   "race_ethnicity"
+  ],
+  [
+   "=",
+   "Veteran Status",
+   "veteran"
+  ]
+ ],
+ "greenhouse-gympass-pd": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Attach",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "=",
+   "Location (City)",
+   "city"
+  ],
+  [
+   "=",
+   "Please select your Country Phone Code",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "Pronome pessoal",
+   "pronouns"
+  ],
+  [
+   "=",
+   "Você possui alguma deficiência?",
+   "disability"
+  ],
+  [
+   "^",
+   "Se sim, descreva sua deficiência",
+   "disability"
+  ],
+  [
+   "=",
+   "Perfil no Linkedin",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Em qual empresa você está trabalhando atualmente",
+   "current_company"
+  ],
+  [
+   "^",
+   "Qual é o seu salário base atual",
+   "salary"
+  ],
+  [
+   "^",
+   "Você recebe algum tipo de remuneração variável",
+   "salary"
+  ],
+  [
+   "^",
+   "Qual é a sua expectativa de salário",
+   "salary"
+  ],
+  [
+   "^",
+   "Você tem cidadania ou residência permanente",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Caso não tenha, por favor descreva o tipo de autorização",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Em caso de outro, descreva abaixo o gênero",
+   "gender"
+  ],
+  [
+   "^",
+   "Com qual gênero você se auto identifica",
+   "gender"
+  ],
+  [
+   "^",
+   "Você se auto declara parte de algum grupo sub-representado",
+   "race_ethnicity"
+  ],
+  [
+   "^",
+   "Em caso de outro, descreva abaixo à qual grupo",
+   "race_ethnicity"
+  ],
+  [
+   "^",
+   "Se sim, com qual grupo sub-representado",
+   "race_ethnicity"
+  ],
+  [
+   "^",
+   "Com qual raça você se auto identifica",
+   "race_ethnicity"
+  ],
+  [
+   "^",
+   "Em caso de outro, descreva abaixo a raça",
+   "race_ethnicity"
+  ]
+ ],
+ "greenhouse-mercury-pd": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Attach",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "=",
+   "Location (City)",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Portfolio & Password",
+   "website"
+  ],
+  [
+   "^",
+   "Will you now or at any time in the future require visa sponsorship",
+   "work_authorization"
+  ]
+ ],
+ "greenhouse-stone-pd": [
+  [
+   "=",
+   "Nome",
+   "first_name"
+  ],
+  [
+   "=",
+   "Sobrenome",
+   "last_name"
+  ],
+  [
+   "=",
+   "E-mail",
+   "email"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Telefone",
+   "phone"
+  ],
+  [
+   "=",
+   "Localização (Cidade)",
+   "city"
+  ],
+  [
+   "=",
+   "Anexar",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Anexar",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "^",
+   "Qual é o seu CPF",
+   "national_id"
+  ],
+  [
+   "^",
+   "Qual é o seu perfil do Linkedin",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Qual é a sua pretensão salarial",
+   "salary"
+  ],
+  [
+   "=",
+   "Você é uma pessoa com deficiência?",
+   "disability"
+  ],
+  [
+   "^",
+   "Se sim, qual o seu tipo de deficiência",
+   "disability"
+  ],
+  [
+   "^",
+   "Consentimento - Diversidade e Inclusão",
+   "consent"
+  ]
+ ],
+ "greenhouse-twilio-pd": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "Attach",
+   "cover_letter_file",
+   "file",
+   "cover"
+  ],
+  [
+   "=",
+   "Location (City)",
+   "city"
+  ],
+  [
+   "=",
+   "LinkedIn Profile URL",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Are you legally authorized to work",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Will you now or in the future require sponsorship",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "Acknowledge",
+   "consent"
+  ],
+  [
+   "^",
+   "Voluntary Self-Identification of Gender",
+   "gender"
+  ],
+  [
+   "^",
+   "Voluntary Self-Identification of Race",
+   "race_ethnicity"
+  ],
+  [
+   "^",
+   "Protected Veteran Status",
+   "veteran"
+  ],
+  [
+   "^",
+   "Voluntary Self-Identification of Sexual Orientation",
+   "lgbtq"
+  ],
+  [
+   "^",
+   "By checking this box, I consent",
+   "consent"
+  ]
+ ],
+ "lever-despegar-pd": [
+  [
+   "=",
+   "Resume/CV",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Full name",
+   "full_name"
+  ],
+  [
+   "=",
+   "Let the employer know what pronouns you use so that they can address you correctly.",
+   "pronouns"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Current location",
+   "location"
+  ],
+  [
+   "=",
+   "Current company",
+   "current_company"
+  ],
+  [
+   "=",
+   "LinkedIn URL",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Other website",
+   "website"
+  ],
+  [
+   "^",
+   "Yes, Despegar can contact me",
+   "consent"
+  ]
+ ],
+ "magneto-ux-ui-37929": [
+  [
+   "=",
+   "Ingresa tu correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Confirma tu correo electrónico",
+   "email"
+  ],
+  [
+   "^",
+   "He leído y autorizo",
+   "consent"
+  ],
+  [
+   "^",
+   "He leído y acepto",
+   "consent"
+  ],
+  [
+   "=",
+   "Selecciona tu país",
+   "country"
+  ],
+  [
+   "=",
+   "Tipo de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Número de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Nombres",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellidos",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "Número de teléfono",
+   "phone"
+  ]
+ ],
+ "magneto-ux-ui-popayan": [
+  [
+   "=",
+   "Ingresa tu correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "Confirma tu correo electrónico",
+   "email"
+  ],
+  [
+   "^",
+   "He leído y autorizo",
+   "consent"
+  ],
+  [
+   "^",
+   "He leído y acepto",
+   "consent"
+  ],
+  [
+   "=",
+   "Selecciona tu país",
+   "country"
+  ],
+  [
+   "=",
+   "Tipo de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Número de documento",
+   "national_id"
+  ],
+  [
+   "=",
+   "Nombres",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellidos",
+   "last_name"
+  ],
+  [
+   "=",
+   "Código de país",
+   "phone_prefix"
+  ],
+  [
+   "=",
+   "Número de teléfono",
+   "phone"
+  ]
+ ],
+ "lever-despegar-uxui": [
+  [
+   "=",
+   "Resume/CV",
+   "resume_file"
+  ],
+  [
+   "=",
+   "Full name",
+   "full_name"
+  ],
+  [
+   "=",
+   "Let the employer know what pronouns you use so that they can address you correctly.",
+   "pronouns"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Current location",
+   "location"
+  ],
+  [
+   "=",
+   "Current company",
+   "current_company"
+  ],
+  [
+   "=",
+   "LinkedIn URL",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Other website",
+   "website"
+  ],
+  [
+   "^",
+   "Yes, Despegar can contact me",
+   "consent"
+  ],
+  [
+   "=",
+   "Quais são suas expectativas salariais?",
+   "salary"
+  ]
+ ]
+}

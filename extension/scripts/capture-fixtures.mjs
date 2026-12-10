@@ -141,7 +141,33 @@ const STARTUPS = [
   { platform: "magneto", slug: "davivienda", url: "https://www.magneto365.com/co/empresas/davivienda/empleos", click: "^Aplicar" },
   { platform: "ashby", slug: "simetrik-col", url: "https://jobs.ashbyhq.com/simetrik/3f6503de-b3ea-4887-bc43-1635abb32a43/application" },
 ]
-const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA, startups: STARTUPS }
+/**
+ * CONJUNTO DE ROLES DE DISEÑO (10-dic-2026, pedido de Juan): vacantes de Product Designer, UX/UI, Design Engineer y afines (donde se encontró que contratan:
+ * Nubank Bogotá, Mercado Libre, Stone, Wellhub, C6, Despegar, Samsara, Figma, Linear, Ramp, Tyba, Mural, Mercury, Twilio, Affirm, y dos vacantes de UX/UI
+ * en Magneto). Estos formularios traen preguntas propias del oficio: portafolio, Behance, Dribbble, Figma, muestras de trabajo.
+ * Uso: node extension/scripts/capture-fixtures.mjs diseno
+ */
+const DISENO = [
+  { platform: "ashby", slug: "nubank-bogota", url: "https://jobs.ashbyhq.com/nubank/1e355247-891e-4678-a471-a15af3929836/application" },
+  { platform: "ashby", slug: "ramp-pd", url: "https://jobs.ashbyhq.com/ramp/eca54d0e-232a-4c3e-bfcc-d6c6add393f5/application" },
+  { platform: "ashby", slug: "linear-pd", url: "https://jobs.ashbyhq.com/linear/a264869e-f058-487c-ab7f-9b77dffa427c/application" },
+  { platform: "ashby", slug: "tyba-pd", url: "https://jobs.ashbyhq.com/tyba/5802a1c5-50ff-4223-b4bb-4f95dd8f147c/application" },
+  { platform: "ashby", slug: "mural-pdm", url: "https://jobs.ashbyhq.com/mural/9fc16768-9177-4c2d-a182-8505301a8252/application" },
+  { platform: "greenhouse", slug: "stone-pd", url: "https://job-boards.greenhouse.io/stone/jobs/8222857003" },
+  { platform: "greenhouse", slug: "gympass-pd", url: "https://job-boards.greenhouse.io/gympass/jobs/8949825002" },
+  { platform: "greenhouse", slug: "c6bank-pd", url: "https://job-boards.greenhouse.io/c6bank/jobs/4750699005" },
+  { platform: "greenhouse", slug: "figma-pd", url: "https://job-boards.greenhouse.io/figma/jobs/5711913004" },
+  { platform: "greenhouse", slug: "mercury-pd", url: "https://job-boards.greenhouse.io/mercury/jobs/6143552004" },
+  { platform: "greenhouse", slug: "twilio-pd", url: "https://job-boards.greenhouse.io/twilio/jobs/8310632" },
+  { platform: "greenhouse", slug: "affirm-content", url: "https://job-boards.greenhouse.io/affirm/jobs/8008481003" },
+  { platform: "lever", slug: "despegar-pd", url: "https://jobs.lever.co/despegar/1d8c3248-4038-4a8f-8b33-f91ff44e7287/apply" },
+  { platform: "lever", slug: "despegar-uxui", url: "https://jobs.lever.co/despegar/ea4a9388-e5ad-4d38-a59a-abc21bcab4d1/apply" },
+  { platform: "eightfold", slug: "meli-ux-bogota", url: "https://mercadolibre.eightfold.ai/careers/job/16133563", click: "Postularse" },
+  { platform: "magneto", slug: "ux-ui-37929", url: "https://www.magneto365.com/co/empleos/desarrollador-en-automatizacion-i-37929-1145674", click: "^Aplicar" },
+  { platform: "magneto", slug: "ux-ui-popayan", url: "https://www.magneto365.com/co/empleos/especialista-en-diseno-uxui-nuevos-canales-digitales-popayan-1157191", click: "^Aplicar" },
+  { platform: "eightfold", slug: "meli-ux-brasil", url: "https://mercadolibre.eightfold.ai/careers/job/45781876", click: "Postularse" },
+]
+const SETS = { holdout: HOLDOUT, espt: ESPT, local: LOCAL, validation: VALIDATION, latam: LATAM, colombia: COLOMBIA, startups: STARTUPS, diseno: DISENO }
 const setName = SETS[process.argv[2]] ? process.argv[2] : "forms"
 const only = setName === "forms" ? process.argv[2] : process.argv[3]
 const OUT_DIR = setName === "forms" ? OUT : path.join(OUT, "..", setName)

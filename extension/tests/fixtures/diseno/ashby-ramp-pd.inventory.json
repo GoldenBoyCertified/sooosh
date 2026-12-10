@@ -1,0 +1,204 @@
+{
+  "source": "https://jobs.ashbyhq.com/ramp/eca54d0e-232a-4c3e-bfcc-d6c6add393f5/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Legal Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "tel",
+      "role": "",
+      "name": "121372a0-aedc-424d-8d19-6fd345da249e",
+      "id": "121372a0-aedc-424d-8d19-6fd345da249e",
+      "autocomplete": "",
+      "placeholder": "1-415-555-1234...",
+      "required": true,
+      "label": "Phone"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "smsConsent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Yes - I consent to receiving SMS text messages"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "smsConsent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "No - I do not consent to receiving SMS text messages"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "whatsAppConsent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Yes - I consent to receiving WhatsApp messages"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "whatsAppConsent",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "No - I do not consent to receiving WhatsApp messages"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "question_23343518002",
+      "id": "question_23343518002",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "question_23343519002",
+      "id": "question_23343519002",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Website or portfolio (please share any relevant passwords)"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "cover_letter",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Cover Letter"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "d95f0c44-d7f9-4d78-aa51-8d1dd5190997",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "687a4abb-d628-45ab-a6d3-f38b2f2cbfb8",
+      "id": "687a4abb-d628-45ab-a6d3-f38b2f2cbfb8",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What’s a project you’re most proud of?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "574cba97-bc07-4beb-bca4-7b771987f047",
+      "id": "574cba97-bc07-4beb-bca4-7b771987f047",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "What does “AI-first” mean in your day-to-day workflow?"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "9f5a972b-0064-4c91-b05d-a9f7d4595812",
+      "id": "9f5a972b-0064-4c91-b05d-a9f7d4595812",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": false,
+      "label": "We believe exceptional performance in one area is a good indication of performance in other areas. Do you have any examples of exceptional performance you want to highlight?"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "15ec61fe-bace-4d87-a7a0-87d839b0b0bb",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}

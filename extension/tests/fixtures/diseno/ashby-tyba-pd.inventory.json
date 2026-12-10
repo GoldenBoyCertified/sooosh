@@ -1,0 +1,281 @@
+{
+  "source": "https://jobs.ashbyhq.com/tyba/5802a1c5-50ff-4223-b4bb-4f95dd8f147c/application",
+  "platform": "ashby",
+  "fields": [
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "_systemfield_name",
+      "id": "_systemfield_name",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Your Full Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": "",
+      "name": "_systemfield_email",
+      "id": "_systemfield_email",
+      "autocomplete": "",
+      "placeholder": "hello@example.com...",
+      "required": true,
+      "label": "Email"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "_systemfield_resume",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": true,
+      "label": "Resume"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": "",
+      "name": "",
+      "id": "2ebbabf8-8821-4517-a679-31d3de1f617a",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Cover Letter"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": "",
+      "name": "6a843bd9-27f7-4ecf-954a-b77919936031",
+      "id": "6a843bd9-27f7-4ecf-954a-b77919936031",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "LinkedIn Profile"
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": "",
+      "name": "b8cab750-aed9-4839-b9eb-05515df2a425",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "input",
+      "type": "",
+      "role": "combobox",
+      "name": "",
+      "id": "",
+      "autocomplete": "",
+      "placeholder": "Start typing...",
+      "required": false,
+      "label": ""
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "11375eaa-a591-45b3-b390-807c8f666c7d",
+      "id": "11375eaa-a591-45b3-b390-807c8f666c7d",
+      "autocomplete": "",
+      "placeholder": "Type here...",
+      "required": true,
+      "label": "Please introduce yourself in 2-3 sentences."
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_gender",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_gender-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Male"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_gender",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_gender-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Female"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_gender",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_gender-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Decline to self-identify"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Hispanic or Latino"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "White (Not Hispanic or Latino)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Black or African American (Not Hispanic or Latino)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-3",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-4",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Asian (Not Hispanic or Latino)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-5",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "American Indian or Alaska Native (Not Hispanic or Latino)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-6",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Two or More Races (Not Hispanic or Latino)"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_race-labeled-radio-7",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "Decline to self-identify"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_veteran_status",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_veteran_status-labeled-radio-0",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I identify as one or more of the classifications of protected veteran listed above"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_veteran_status",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_veteran_status-labeled-radio-1",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I am not a protected veteran"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": "",
+      "name": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_veteran_status",
+      "id": "11d96f90-0c5c-41eb-8dbe-e6c3f4b5d8ef__systemfield_eeoc_veteran_status-labeled-radio-2",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": "I decline to self-identify for protected veteran status"
+    },
+    {
+      "tag": "textarea",
+      "type": "",
+      "role": "",
+      "name": "g-recaptcha-response",
+      "id": "g-recaptcha-response-100000",
+      "autocomplete": "",
+      "placeholder": "",
+      "required": false,
+      "label": ""
+    }
+  ]
+}
