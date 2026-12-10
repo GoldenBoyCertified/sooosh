@@ -22,7 +22,7 @@ const LEADS = [
   "please enter", "please share", "please provide", "por favor ingresa", "por favor indica", "give us", "tell us", "link to", "url of", "url de", "enlace a", "enlace de",
   "what is", "what s", "whats", "what are", "which is", "cual es", "cual", "qual e", "qual", "please", "por favor", "enter", "share", "provide", "type", "add", "input",
   "ingresa", "ingrese", "indica", "indique", "escribe", "informe", "digite", "insira", "preencha", "comparte", "comparta", "your", "you", "the", "tu", "tus", "su", "sus",
-  "seu", "sua", "link", "el", "la", "o", "a",
+  "seu", "sua", "select", "selecciona", "seleccione", "selecione", "choose", "link", "el", "la", "o", "a",
 ].sort((a, b) => b.length - a.length)
 
 /** «(opcional)» y similares, y el texto repetido («Email Email»): el extractor ya los limpia, pero el detector no debe depender de eso. */
@@ -62,6 +62,9 @@ export const LABELS: [string, RegExp][] = [
     "phone",
     /^(phone|phone number|telephone|telephone number|tel|mobile|mobile phone|mobile number|cell|cell phone|cellphone|contact number|telefono|numero de telefono|numero telefonico|celular|numero de celular|movil|numero de movil|telefone|numero de telefone|numero do celular|whatsapp number|numero de whatsapp)$/,
   ],
+  ["phone_prefix", /^(country code|phone country code|country phone code|dial(l?ing)? code|codigo de pais|codigo del pais|codigo do pais|codigo pais|prefijo( telefonico| internacional| de pais)?|codigo de area del pais|ddi)$/],
+  ["current_company", /^(if you re currently employed )?where are you currently (working|employed)( .*)?$|^(donde|en que empresa) trabajas( actualmente)?$|^onde voce trabalha( atualmente)?$/],
+  ["city", /^(en que ciudad( localidad)?|em que cidade|in which city|which city|what city)\b.*\b(vives|vivis|resides|residis|reside|mora|live|based|located)\b.*$/],
   ["city", /^(city|town|ciudad|ciudad de residencia|cidade|cidade de residencia|city of residence|location city|localizacion ciudad|localizacao cidade|ubicacion ciudad)$/],
   [
     "country",
@@ -128,8 +131,9 @@ export const AUTOCOMPLETE: Record<string, string> = {
 export const NEVER_RULES: [string, RegExp][] = [
   [
     "national_id",
-    /\b(cpf|rg|dni|cedula|curp|rfc|nit|ssn|rut|cnh|social security|seguro social|documento de identidad|documento de identificacion|numero de identificacion|numero de documento|numero do documento|national id|identity number|identification number|tax id|passport number|numero de pasaporte)\b/,
+    /\b(cpf|rg|dni|cedula|curp|rfc|nit|ssn|rut|cnh|social security|seguro social|documento de identidad|documento de identificacion|numero de identificacion|numero de documento|tipo de documento|document type|tipo de identificacion|numero do documento|national id|identity number|identification number|tax id|passport number|numero de pasaporte)\b/,
   ],
+  ["race_ethnicity", /(underrepresented|under represented|subrepresentad\w*|sub representad\w*|minorit(y|ies)|minorias?)/],
   ["pronouns", /\b(pronouns?|pronombres?|pronomes?)\b/],
   ["lgbtq", /(\blgbt|\b(sexual orientation|orientacion sexual|orientacao sexual|heterosexual|bisexual|lesbian|gay|queer)\b)/],
   ["veteran", /\b(veterans?|veteranos?|military service|servicio militar|servico militar)\b/],
@@ -156,7 +160,7 @@ export const NEVER_RULES: [string, RegExp][] = [
   ],
   [
     "consent",
-    /(consent|consiento|consentimiento|\bi agree\b|\bagree to\b|\bi accept\b|\bacepto\b|aceptar|autorizo|autorizacion|autorizacao|concordo|de acordo|privacy|privacidad|privacidade|terms and conditions|terminos y condiciones|termos e condicoes|\bgdpr\b|\blgpd\b|data processing|tratamiento de datos|tratamento de dados|proteccion de datos|protecao de dados|contact me about|can contact me|do you agree|you agree|considered for future|future opportunities|oportunidades futuras|double check|acknowledg|\bi confirm\b|confirm that i|have read and understand|\bi have read\b|he leido|mutual consent|arbitrat|agreement to|opt in|mensajes de texto|text messages|\bsms\b)/,
+    /(consent|consiento|consentimiento|\bi agree\b|\bagree to\b|\bi accept\b|\bacepto\b|aceptar|autorizo|autorizacion|autorizacao|concordo|de acordo|de acuerdo|guardar mis (respuestas|datos|informacion)|futuras solicitudes|save my (answers|responses|information|details)|privacy|privacidad|privacidade|terms and conditions|terminos y condiciones|termos e condicoes|\bgdpr\b|\blgpd\b|data processing|tratamiento de datos|tratamento de dados|proteccion de datos|protecao de dados|contact me about|can contact me|do you agree|you agree|considered for future|future opportunities|oportunidades futuras|double check|acknowledg|\bi confirm\b|confirm that i|have read and understand|\bi have read\b|he leido|mutual consent|arbitrat|agreement to|opt in|mensajes de texto|text messages|\bsms\b)/,
   ],
 ]
 

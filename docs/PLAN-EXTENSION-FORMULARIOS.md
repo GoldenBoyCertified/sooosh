@@ -120,6 +120,9 @@ Datos de las 48 fixtures guardadas (Greenhouse, Lever, Ashby, Workable, Recruite
 - **Formularios dentro de un `iframe`: NO SE LLENA, SE OFRECE ABRIRLO.** `activeTab` solo cubre la página de arriba; cubrir marcos de otros sitios obligaría a pedir acceso a todos los sitios. Cuando la página no tiene formulario propio pero sí un marco de una plataforma de empleo conocida (o con pinta de postulación), el panel dice «El formulario está dentro de otro marco de la página y ahí no puedo llenarlo» y ofrece un enlace que lo abre en su propia pestaña (`extension/core/frames.ts`, probado en Chromium).
 - [x] **Criterio de listo:** cuáles se soportan y cuáles no, decidido con datos y documentado arriba.
 
+### Pruebas ampliadas (10-dic-2026, pedido de Juan)
+Latinoamérica y Colombia: 23 formularios nuevos más los 48 anteriores (71 en total), con medición de detección y llenado real en Chromium. Resultados y límites en `docs/BENCHMARKS.md` («Latinoamérica y Colombia»). Workday y SuccessFactors (Rappi, AB InBev corporativo, bancos) exigen cuenta y no se pueden medir.
+
 ### Fase 7: distribución (decisión de Juan, no se empieza sola)
 - Publicar en la tienda de Chrome y en la de Safari tiene costos de cuenta de desarrollador (verificar valores vigentes antes de decidir) y revisión de las tiendas. Rompe el «costo cero» solo si Juan decide distribuir; para uso propio no hace falta.
 - **Estado (10-dic-2026): preparada, sin publicar** (ver `docs/EXTENSION-TIENDAS.md`: paquete, privacidad, permisos, ficha y costos; falta que Juan decida y pague).

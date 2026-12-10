@@ -172,6 +172,9 @@ function detectOne(f: RawField): One {
 /** Clasifica TODOS los campos del formulario, porque algunos solo se entienden en contexto («Nome» junto a «Sobrenome»). */
 export function detectAll(fields: RawField[]): Detection[] {
   const first = fields.map(detectOne)
+  // Un único campo de archivo sin ninguna pista (Eightfold, el de Mercado Libre) en un formulario con correo: casi siempre es el currículum, pero queda en «Revisa».
+  const bare = first.map((d, i) => (d.via === "archivo sin pista" ? i : -1)).filter((i) => i >= 0)
+  if (bare.length === 1 && !first.some((d) => d.kind === "resume_file") && first.some((d) => d.kind === "email")) first[bare[0]] = { kind: "resume_file", score: 0.7, via: "único archivo del formulario" }
   const hasLast = first.some((d) => d.kind === "last_name")
   return first.map((d) => {
     if (!d.ambiguous) return d
