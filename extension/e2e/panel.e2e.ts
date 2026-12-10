@@ -417,4 +417,13 @@ describe("accesibilidad y uso del panel", () => {
     expect(await panel(con).locator(".note", { hasText: "no tengo tu expectativa" }).count()).toBe(0)
     expect(await valueOf(con, "#s")).toBe("6.000.000,00") // el formato sale del ejemplo del campo
   })
+  test("un desplegable que la página elige sola al escribir el teléfono sale como lleno, no como «te falta»", async () => {
+    // Imita el «Country» de Greenhouse: al recibir un teléfono internacional, la página muestra el país elegido (el input del desplegable sigue vacío).
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label id="cl" for="country">Country</label><div class="select__control"><div class="select__value-container"><div id="shown"></div><div class="select__input-container"><input id="country" role="combobox" aria-haspopup="true" aria-expanded="false" type="text" aria-labelledby="cl"></div></div></div><label for="p">Phone</label><input id="p" type="tel" name="phone"></form><script>document.getElementById("p").addEventListener("input",()=>{const v=document.getElementById("p").value;document.getElementById("shown").innerHTML=v.startsWith("+57")?'<div class="select__single-value">+57</div>':""})</script>`
+    const page = await openPage("pais-solo", form, { cv: JUAN_CARLOS })
+    await page.waitForFunction(() => document.getElementById("shown")?.textContent === "+57", undefined, { timeout: 15_000 })
+    expect(await panel(page).locator('li[data-state="manual"]').count()).toBe(0) // ya no aparece en «Te faltan»
+    await click(page, '[data-action="toggle-filled"]')
+    expect(await panel(page).locator('li[data-key="country"]').getAttribute("data-state")).toMatch(/^lleno/)
+  })
 })

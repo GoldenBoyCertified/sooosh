@@ -2,9 +2,10 @@
  * Pruebas del detector con frases típicas de formularios en español, inglés y portugués ESCRITAS AQUÍ, no tomadas de las fixtures:
  * comprueban que el vocabulario generaliza y que las reglas de seguridad (sensible, contexto, conflicto, «name» sin apoyo) se cumplen.
  */
+import { parseHTML } from "linkedom"
 import { describe, expect, test } from "vitest"
 import { detect, detectAll, SEGURO } from "../core/detect"
-import type { RawField } from "../core/fields"
+import { collectFields, type RawField } from "../core/fields"
 
 const mk = (p: Partial<RawField> & { label: string }): RawField => ({
   key: "k", tag: "input", type: "text", role: "", name: "", id: "", autocomplete: "", placeholder: "", required: false,
@@ -152,5 +153,25 @@ describe("selector de prefijo telefónico", () => {
   test("un select de países sin prefijos sigue siendo un país", () => {
     const countries = ["Select...", "Afghanistan", "Albania", "Colombia", ...Array.from({ length: 30 }, (_, i) => `País ${i}`)]
     expect(kindOf("Country", { tag: "select", options: countries })).toBe("country")
+  })
+})
+
+describe("desplegables que la propia página ya eligió (react-select)", () => {
+  // El «Country» de Greenhouse: el input queda vacío, pero la opción elegida se ve como un «valor único». Antes se pedía llenarlo a mano aunque ya dijera «+57».
+  const html = (shown: string) => `<div><label id="l" for="country">Country</label><div class="select__control"><div class="select__value-container">${shown}<div class="select__input-container"><input id="country" role="combobox" aria-haspopup="true" aria-expanded="false" type="text" aria-labelledby="l"></div></div></div></div>`
+  const field = (shown: string) => {
+    const { document } = parseHTML(`<!doctype html><html><body>${html(shown)}</body></html>`)
+    return collectFields(document)[0]
+  }
+  test("con una opción mostrada, el campo ya trae valor", () => {
+    const f = field('<div class="select__single-value">+57</div>')
+    expect(f.hasValue).toBe(true)
+    expect(f.value).toBe("+57")
+    expect(f.custom).toBe(true)
+  })
+  test("sin opción mostrada, sigue vacío", () => {
+    const f = field('<div class="select__placeholder"></div>')
+    expect(f.hasValue).toBe(false)
+    expect(f.value).toBe("")
   })
 })

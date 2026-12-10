@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Desplegables que la página elige sola (10-dic-2026)
+
+En Clara (Greenhouse) el «Country» (indicativo) lo elige la propia página al escribir el teléfono internacional, pero la extensión lo veía vacío y lo ponía en «Te faltan». Ahora lee lo que un desplegable personalizado (react-select) MUESTRA como elegido y, tras llenar, vuelve a leer los que quedaron «manual»: si coincide con el teléfono o el país del perfil sale como llenado; si no, en «Para revisar». No hace falta ningún ajuste de indicativo: sale del teléfono del perfil. **Sigue a mano:** desplegables que la página no elige sola (p. ej. «Currency» de Clara). **Verificado:** tsc, lint, 338 unitarias de la extensión y `pnpm test:extension` 103 en verde (pruebas nuevas: lectura del valor mostrado y un caso en Chromium que imita a Greenhouse).
+
 ## Extensión de formularios — Transición del panel más fluida (10-dic-2026)
 
 La animación de reducir y expandir no se ejecutaba como debía: medía la caja vieja después de quitarla (altura 0) y caía en una transición simple. Ahora: la caja cambia de altura y de forma con una curva de frenado suave (420 ms, anclada abajo, ancho fijo); el contenido VIEJO queda como una capa que se desenfoca y desvanece en 170 ms (ya no desaparece de golpe); el NUEVO entra desenfocado 110 ms después. Con «reducir movimiento» cambia sin animar. Prueba: durante la transición existe la capa vieja y después se retira sin restos. **Para revisar por Juan:** ▁ y ⤢; si todavía no es suficientemente fluida dime qué momento se siente brusco (el inicio, el final o el contenido).

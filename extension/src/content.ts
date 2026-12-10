@@ -11,7 +11,7 @@
 import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { findEmbeddedForms } from "../core/frames"
-import { collectFields, type RawField } from "../core/fields"
+import { collectFields, shownValue, type RawField } from "../core/fields"
 import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, downloadFile, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
@@ -131,6 +131,22 @@ async function main(): Promise<void> {
       w.outcome.reason = "La página borró lo que escribí."
     }
   }
+
+  // Algunos desplegables los elige la propia página al llenar otro campo (el país de Greenhouse, al escribir el teléfono internacional): se vuelven a leer.
+  plan.forEach((p, i) => {
+    const o = outcomes[i]
+    const f = fields[i]
+    if (o.state !== "manual" || !f.custom) return
+    const shown = shownValue(f.controls[0])
+    if (!shown) return
+    const digits = shown.replace(/\D/g, "")
+    const phone = (stored.values.phone?.value ?? "").replace(/\D/g, "")
+    const country = stored.values.country?.value?.toLowerCase()
+    const coherent = (p.kind === "phone_prefix" || p.kind === "country") && ((digits !== "" && phone.startsWith(digits)) || (!!country && shown.toLowerCase().includes(country)))
+    p.value = shown
+    o.state = coherent ? "lleno" : "lleno_revisa"
+    o.reason = coherent ? "La página lo eligió al escribir tu teléfono." : "La página lo eligió por su cuenta: confirma que es el correcto."
+  })
 
   // ---- etapa 2: la revisión
   let items: ReviewItem[] = toItems(plan, outcomes)

@@ -74,6 +74,20 @@ export function isCustomWidget(el: Element): boolean {
   return role === "combobox" || role === "listbox" || el.hasAttribute("aria-haspopup") || el.hasAttribute("aria-autocomplete") || el.getAttribute("aria-expanded") !== null
 }
 
+/**
+ * Lo que un desplegable personalizado MUESTRA como elegido (react-select: el «valor único» junto al campo). El `input` de esos widgets está vacío aunque ya haya una opción,
+ * p. ej. el país de Greenhouse, que la propia página elige al escribir el teléfono internacional. Vacío si no se ve ninguno.
+ */
+export function shownValue(el: Element): string {
+  let n: Element | null = el
+  for (let i = 0; i < 5 && n; i++) {
+    n = n.parentElement
+    const v = n?.querySelector('[class*="single-value"], [class*="singleValue"]')
+    if (v) return squash(v.textContent || "")
+  }
+  return ""
+}
+
 /** ¿El control ya trae algo? Mira la propiedad viva si existe (página real) y, si no, el atributo (HTML guardado). */
 export function controlHasValue(el: Element): boolean {
   const tag = el.tagName.toLowerCase()
@@ -86,7 +100,8 @@ export function controlHasValue(el: Element): boolean {
     return !!chosen && !!text && !/^(select|selecciona|seleccione|elige|escolha|choose|please select|-+|\.{3})/i.test(text)
   }
   const live = "value" in el ? String((el as HTMLInputElement).value ?? "") : ""
-  return squash(live || el.getAttribute("value") || "") !== ""
+  if (squash(live || el.getAttribute("value") || "") !== "") return true
+  return isCustomWidget(el) && shownValue(el) !== ""
 }
 
 const CONTROL =
@@ -221,7 +236,7 @@ export function collectFields(root: ParentNode): RawField[] {
       disabled: controls.every((c) => c.hasAttribute("disabled") || c.getAttribute("aria-disabled") === "true"),
       readOnly: controls.every((c) => c.hasAttribute("readonly") || c.getAttribute("aria-readonly") === "true"),
       hasValue: controls.some(controlHasValue),
-      value: group || type === "file" || isChoice ? "" : tag === "select" ? "" : String((el as HTMLInputElement).value ?? el.getAttribute("value") ?? ""),
+      value: group || type === "file" || isChoice ? "" : tag === "select" ? "" : String((el as HTMLInputElement).value ?? el.getAttribute("value") ?? "") || (isCustomWidget(el) ? shownValue(el) : ""),
       custom: controls.some(isCustomWidget),
       context: group ? "" : contextOf(el),
     })
