@@ -141,7 +141,10 @@ async function main(): Promise<void> {
   const embedded = fields.length < 3 ? findEmbeddedForms(document)[0] : undefined
   let link: { href: string; label: string } | undefined
   // La persona no tiene un CV conectado y el formulario pide un archivo: se dice desde el principio para que no se quede esperando que se adjunte.
-  if (!file && plan.some((p) => p.kind === "resume_file")) notice = NO_CV
+  const notes: string[] = []
+  if (!file && plan.some((p) => p.kind === "resume_file")) notes.push(NO_CV)
+  if (!stored.salary && plan.some((p) => p.kind === "salary")) notes.push(NO_SALARY)
+  if (notes.length) notice = notes.join(" ")
   if (embedded) {
     notice = "El formulario está dentro de otro marco de la página y ahí no puedo llenarlo."
     link = { href: embedded.href, label: `Abrir el formulario de ${embedded.host}` }
@@ -302,6 +305,7 @@ async function main(): Promise<void> {
   watcher.observe(document.documentElement, { childList: true, subtree: true })
 }
 
+const NO_SALARY = "Hay una pregunta de salario y no tengo tu expectativa: actívala en Ajustes → Expectativa salarial y pulsa «Conectar»."
 const NO_CV = "No hay un CV conectado, así que no voy a adjuntar ninguno. Sube tu CV en Sooosh, pulsa «Conectar» en Ajustes y vuelve a leer."
 const NEW_FIELDS = "La página mostró campos nuevos. Pulsa «Leer de nuevo» (⟳) para llenarlos."
 function rerun(): void {

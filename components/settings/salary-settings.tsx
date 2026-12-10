@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
+import { formatMoneyInput, parseMoney } from "@/extension/core/money"
 import type { SalaryBasis, SalaryExpectation, SalaryPeriod } from "@/extension/core/salary"
-import { extensionStatus, sendExtensionSalary } from "@/lib/extension/bridge-client"
+import { EXTENSION_CHANGED, extensionStatus, sendExtensionSalary } from "@/lib/extension/bridge-client"
 import { salaryForExtension, type AccountSalary } from "@/lib/extension/salary"
 
 const CURRENCIES: SettingOption[] = [
@@ -34,8 +35,9 @@ const BASES: SettingOption[] = [
   { value: "net", label: "Neto", hint: "Después de impuestos." },
 ]
 
-const digits = (v: string) => v.replace(/\D/g, "").slice(0, 13)
-const show = (n: number | undefined) => (n === undefined ? "" : String(n))
+/** Se escribe como se quiera («6000000», «6.000.000», «6,000,000», «6.000.000,00»); al salir del campo queda con puntos de miles. */
+const typed = (v: string) => v.replace(/[^\d.,\s]/g, "").slice(0, 20)
+const show = (n: number | undefined) => formatMoneyInput(n)
 
 /**
  * Expectativa salarial para el widget de la extensión (Fase 4b). La persona escribe un valor preferido y/o un rango, con moneda, periodo y si es bruto o neto, y decide si el widget puede llenarla.
@@ -49,21 +51,36 @@ export function SalarySettings({ initial }: { initial: AccountSalary }) {
   const [currency, setCurrency] = useState(initial.salary?.currency ?? "COP")
   const [period, setPeriod] = useState<SalaryPeriod>(initial.salary?.period ?? "monthly")
   const [basis, setBasis] = useState<SalaryBasis>(initial.salary?.basis ?? "net")
-  const [saved, setSaved] = useState(JSON.stringify([initial.enabled, show(initial.salary?.amount), show(initial.salary?.min), show(initial.salary?.max), initial.salary?.currency ?? "COP", initial.salary?.period ?? "monthly", initial.salary?.basis ?? "net"]))
+  const [saved, setSaved] = useState(JSON.stringify([initial.enabled, initial.salary?.amount ?? "", initial.salary?.min ?? "", initial.salary?.max ?? "", initial.salary?.currency ?? "COP", initial.salary?.period ?? "monthly", initial.salary?.basis ?? "net"]))
   const [busy, setBusy] = useState(false)
 
-  const current = JSON.stringify([enabled, amount, min, max, currency, period, basis])
+  const current = JSON.stringify([enabled, parseMoney(amount) ?? "", parseMoney(min) ?? "", parseMoney(max) ?? "", currency, period, basis])
   const salary: SalaryExpectation | null = useMemo(() => {
     const s: SalaryExpectation = { currency, period, basis }
-    if (amount) s.amount = Number(amount)
-    if (min) s.min = Number(min)
-    if (max) s.max = Number(max)
-    return amount || min || max ? s : null
+    const a = parseMoney(amount)
+    const lo = parseMoney(min)
+    const hi = parseMoney(max)
+    if (a !== undefined) s.amount = a
+    if (lo !== undefined) s.min = lo
+    if (hi !== undefined) s.max = hi
+    return a !== undefined || lo !== undefined || hi !== undefined ? s : null
   }, [amount, min, max, currency, period, basis])
-  const rangeError = min && max && Number(min) > Number(max) ? "El mínimo no puede ser mayor que el máximo." : null
+  const rangeError = salary?.min !== undefined && salary?.max !== undefined && salary.min > salary.max ? "El mínimo no puede ser mayor que el máximo." : null
   const needsFigure = enabled && !salary ? "Escribe al menos un valor para activarla." : null
   const error = rangeError ?? needsFigure
   const dirty = current !== saved
+
+  // Auto-reparación: si ya la guardaste y activaste pero la extensión conectada no la tiene (p. ej. «Conectar» no alcanzó a leerla), se le reenvía al abrir Ajustes.
+  useEffect(() => {
+    void (async () => {
+      const want = salaryForExtension(initial)
+      const st = await extensionStatus()
+      if (st?.connected && !!want !== st.salary) {
+        await sendExtensionSalary(want)
+        window.dispatchEvent(new Event(EXTENSION_CHANGED)) // Ajustes de la extensión vuelve a leer su estado
+      }
+    })()
+  }, [initial])
 
   async function save() {
     if (error) return
@@ -79,6 +96,7 @@ export function SalarySettings({ initial }: { initial: AccountSalary }) {
     const status = await extensionStatus()
     if (status?.connected) await sendExtensionSalary(salaryForExtension({ enabled, salary }))
     setBusy(false)
+    window.dispatchEvent(new Event(EXTENSION_CHANGED))
     toast.success("Expectativa salarial guardada")
   }
 
@@ -94,15 +112,15 @@ export function SalarySettings({ initial }: { initial: AccountSalary }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Field>
           <FieldLabel htmlFor="salary-amount">Valor preferido</FieldLabel>
-          <Input id="salary-amount" inputMode="numeric" autoComplete="off" value={amount} onChange={(e) => setAmount(digits(e.target.value))} placeholder="8000000" />
+          <Input id="salary-amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(typed(e.target.value))} onBlur={() => setAmount(show(parseMoney(amount)))} placeholder="8.000.000" />
         </Field>
         <Field>
           <FieldLabel htmlFor="salary-min">Mínimo</FieldLabel>
-          <Input id="salary-min" inputMode="numeric" autoComplete="off" value={min} onChange={(e) => setMin(digits(e.target.value))} placeholder="7000000" aria-invalid={rangeError ? true : undefined} />
+          <Input id="salary-min" inputMode="decimal" autoComplete="off" value={min} onChange={(e) => setMin(typed(e.target.value))} onBlur={() => setMin(show(parseMoney(min)))} placeholder="7.000.000" aria-invalid={rangeError ? true : undefined} />
         </Field>
         <Field>
           <FieldLabel htmlFor="salary-max">Máximo</FieldLabel>
-          <Input id="salary-max" inputMode="numeric" autoComplete="off" value={max} onChange={(e) => setMax(digits(e.target.value))} placeholder="9000000" aria-invalid={rangeError ? true : undefined} />
+          <Input id="salary-max" inputMode="decimal" autoComplete="off" value={max} onChange={(e) => setMax(typed(e.target.value))} onBlur={() => setMax(show(parseMoney(max)))} placeholder="9.000.000" aria-invalid={rangeError ? true : undefined} />
         </Field>
       </div>
       <div className="flex flex-col gap-2">

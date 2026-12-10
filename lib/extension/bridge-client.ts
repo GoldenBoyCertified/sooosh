@@ -9,8 +9,10 @@ import { getSearchProfile } from "@/lib/profile/search-profile"
  * El lado de la APP del puente con la extensión de formularios (Fase 4a). La app habla con el script que la extensión inyecta SOLO en este origen,
  * por `window.postMessage`; si la extensión no está instalada nadie contesta y se devuelve `null`. La extensión nunca lee la cuenta: lo que recibe es lo que la app le manda aquí.
  */
-export type ExtensionStatus = { connected: boolean; connectedAt?: string; cv?: boolean; campos?: number }
-type Reply = { ok?: boolean; error?: string; connected?: boolean; connectedAt?: string; cv?: boolean; campos?: number }
+/** Aviso interno entre las secciones de Ajustes: cambió lo que tiene la extensión, hay que volver a leer su estado. */
+export const EXTENSION_CHANGED = "sooosh:extension-changed"
+export type ExtensionStatus = { connected: boolean; connectedAt?: string; cv?: boolean; salary?: boolean; campos?: number }
+type Reply = { ok?: boolean; error?: string; connected?: boolean; connectedAt?: string; cv?: boolean; salary?: boolean; campos?: number }
 
 export function askExtension(message: { type: "connect"; values: unknown; cv?: unknown; prefs: ExtensionPrefs; salary?: SalaryExpectation | null } | { type: "salary"; salary: SalaryExpectation | null } | { type: "profile"; values: unknown } | { type: "disconnect" } | { type: "status" } | { type: "prefs"; prefs: ExtensionPrefs }, timeoutMs = 1500): Promise<Reply | null> {
   const expect = message.type === "connect" ? "connected" : message.type === "disconnect" ? "disconnected" : message.type
@@ -33,7 +35,7 @@ export function askExtension(message: { type: "connect"; values: unknown; cv?: u
 
 export async function extensionStatus(): Promise<ExtensionStatus | null> {
   const r = await askExtension({ type: "status" })
-  return r ? { connected: r.connected === true, connectedAt: r.connectedAt, cv: r.cv, campos: r.campos } : null
+  return r ? { connected: r.connected === true, connectedAt: r.connectedAt, cv: r.cv, salary: r.salary, campos: r.campos } : null
 }
 
 /** Tope del CV que la extensión guarda (el mismo que `MAX_CV_BYTES` de `extension/core/store.ts`; si lo pasa, el CV no viaja y la persona lo adjunta a mano). */

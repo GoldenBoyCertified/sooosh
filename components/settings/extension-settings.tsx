@@ -8,7 +8,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { salaryForExtension, parseAccountSalary } from "@/lib/extension/salary"
-import { connectExtension, disconnectExtension, extensionStatus, sendExtensionPrefs, type ExtensionStatus } from "@/lib/extension/bridge-client"
+import { connectExtension, disconnectExtension, EXTENSION_CHANGED, extensionStatus, sendExtensionPrefs, type ExtensionStatus } from "@/lib/extension/bridge-client"
 import type { ExtensionPrefs } from "@/lib/extension/prefs"
 import { getResume } from "@/lib/profile/resume-store"
 import type { CV } from "@/lib/schemas/cv"
@@ -35,8 +35,11 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
   useEffect(() => {
     let alive = true
     void extensionStatus().then((st) => alive && setStatus(st))
+    const again = () => void extensionStatus().then((st) => alive && setStatus(st))
+    window.addEventListener(EXTENSION_CHANGED, again)
     return () => {
       alive = false
+      window.removeEventListener(EXTENSION_CHANGED, again)
     }
   }, [])
 
@@ -52,10 +55,17 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
       return
     }
     // La expectativa salarial viaja SOLO si la persona la definió y activó que el widget la llene; se lee fresca de la cuenta.
+    let salaryFailed = false
     const salary = await fetch("/api/extension/salary", { cache: "no-store" })
-      .then((x) => (x.ok ? x.json() : null))
+      .then((x) => {
+        if (!x.ok) throw new Error("salario")
+        return x.json()
+      })
       .then((j) => salaryForExtension(parseAccountSalary(j?.account)))
-      .catch(() => null)
+      .catch(() => {
+        salaryFailed = true // no es lo mismo «no la definió» que «no pude leerla»: si falla, se avisa en vez de conectar sin ella en silencio
+        return null
+      })
     const r = await connectExtension(cv, prefs, salary)
     setBusy(false)
     if (!r) toast.error("No detecto la extensión. Instálala y recarga esta página.")
@@ -63,6 +73,7 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
     else if (r.source === "original") toast.success("Extensión conectada, con el CV que subiste")
     else if (r.source === "perfil") toast.success("Extensión conectada. Tu CV subido ya venció: se usará el PDF de tu perfil")
     else toast.warning("Extensión conectada, pero no hay un CV para adjuntar: sube tu CV y vuelve a pulsar «Conectar»")
+    if (r?.ok && salaryFailed) toast.warning("No pude leer tu expectativa salarial: no viajó. Vuelve a pulsar «Conectar».")
     await refresh()
   }
 
@@ -93,7 +104,7 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-sm font-medium">{status === "loading" ? "Buscando la extensión…" : status === null ? "No detecto la extensión" : connected ? "Conectada" : "Sin conectar"}</p>
           <p className="text-xs text-muted-foreground">
-            {status === null ? "Instálala en Chrome o Safari y recarga." : connected ? `${info?.campos ?? 0} datos copiados a la extensión.` : "Aún no tiene tus datos."}
+            {status === null ? "Instálala en Chrome o Safari y recarga." : connected ? `${info?.campos ?? 0} datos copiados · ${info?.salary ? "con" : "sin"} expectativa salarial · ${info?.cv ? "con" : "sin"} CV.` : "Aún no tiene tus datos."}
           </p>
         </div>
         {connected ? (

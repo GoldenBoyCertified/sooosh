@@ -128,7 +128,7 @@ function planSalary(f: RawField, base: { key: string; label: string; kind: Kind;
   if (f.hasValue && f.value.trim() !== "" && !ONLY_PREFIX.test(f.value)) return { ...base, state: "ya_tenia_valor", reason: "La página ya lo tenía lleno: no se pisa." }
   const q = parseSalaryQuestion(f.label, f.context, f.placeholder)
   if (f.custom && f.type !== "file") return { ...base, state: "manual", reason: "Es un desplegable especial de la página: llénalo tú." }
-  const r = resolveSalary(q, salary, f.placeholder)
+  const r = resolveSalary(q, salary, f.placeholder, f.type === "number")
   if (!r.ok) return { ...base, state: "sin_dato", reason: r.reason }
   return { ...base, state: r.confirmed ? "seguro" : "revisa", value: r.value, reason: r.note }
 }

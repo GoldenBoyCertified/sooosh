@@ -402,4 +402,14 @@ describe("accesibilidad y uso del panel", () => {
     await click(page, '.mini [data-action="close"]')
     await page.locator(P).waitFor({ state: "detached", timeout: 8000 })
   })
+  test("una pregunta de salario sin expectativa conectada lo avisa; con ella, se llena con el formato del campo", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">Nombre</label><input id="n" name="nombre"><label for="e">Email</label><input id="e" type="email" name="email"><label for="s">¿Cuál es tu expectativa salarial mensual?</label><input id="s" name="salario" placeholder="6.000.000,00"><span>COP</span></form>`
+    const sin = await openPage("salario-sin", form, {})
+    expect(await panel(sin).locator(".note", { hasText: "no tengo tu expectativa" }).count()).toBe(1)
+    expect(await valueOf(sin, "#s")).toBe("")
+    await sin.close()
+    const con = await openPage("salario-con", form, { salary: { amount: 6000000, currency: "COP", period: "monthly", basis: "net" } })
+    expect(await panel(con).locator(".note", { hasText: "no tengo tu expectativa" }).count()).toBe(0)
+    expect(await valueOf(con, "#s")).toBe("6.000.000,00") // el formato sale del ejemplo del campo
+  })
 })

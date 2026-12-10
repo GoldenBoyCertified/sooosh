@@ -61,3 +61,18 @@ describe("expectativa salarial guardada en la cuenta", () => {
     expect(await getAccountSalary(db, ana)).toEqual({ enabled: false, salary: null })
   })
 })
+
+describe("la expectativa que entrega la ruta llega a la extensión (error de la Fase 4b: «Conectar» nunca la llevaba)", () => {
+  const salary = { amount: 6000000, currency: "COP", period: "monthly", basis: "net" }
+  it("entiende la forma de la ruta (`{ enabled, salary }`) y la guardada (`{ enabled, ...cifras }`)", async () => {
+    const { parseAccountSalary, salaryForExtension } = await import("@/lib/extension/salary")
+    expect(salaryForExtension(parseAccountSalary({ enabled: true, salary }))).toEqual(salary)
+    expect(salaryForExtension(parseAccountSalary({ enabled: true, ...salary }))).toEqual(salary)
+  })
+  it("apagada o sin cifra válida, no viaja", async () => {
+    const { parseAccountSalary, salaryForExtension } = await import("@/lib/extension/salary")
+    expect(salaryForExtension(parseAccountSalary({ enabled: false, salary }))).toBeNull()
+    expect(salaryForExtension(parseAccountSalary({ enabled: true, salary: { currency: "COP" } }))).toBeNull()
+    expect(salaryForExtension(parseAccountSalary(null))).toBeNull()
+  })
+})

@@ -5,6 +5,7 @@
  * Funciones puras, sin DOM ni red.
  */
 import { norm } from "./dictionary"
+import { formatMoney, PLAIN, styleOf } from "./money"
 
 export type SalaryPeriod = "monthly" | "yearly"
 export type SalaryBasis = "gross" | "net"
@@ -94,11 +95,9 @@ export function parseSalaryQuestion(label: string, context = "", placeholder = "
 }
 
 // ---------------------------------------------------------------- qué escribir
-/** Formato del número: sin separadores, salvo que el ejemplo del campo muestre unos («1.000.000» o «1,000,000»). */
-export function formatAmount(n: number, example = ""): string {
-  const sep = /\d{1,3}([.,' ])\d{3}\b/.exec(example)?.[1]
-  const digits = String(Math.round(n))
-  return sep ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : digits
+/** Formato del número según el ejemplo del campo: «6.000.000», «6,000,000», «6.000,00», «6 000 000»… Sin ejemplo (o en un campo numérico), solo dígitos. */
+export function formatAmount(n: number, example = "", numericField = false): string {
+  return formatMoney(n, numericField ? PLAIN : styleOf(example))
 }
 
 export type SalaryOutcome =
@@ -113,7 +112,7 @@ const summary = (s: SalaryExpectation) => `${s.currency} ${PERIOD_ES[s.period]} 
  * Decide qué escribir. Nunca convierte ni inventa: una cifra que no está en el perfil no se escribe.
  * Moneda, periodo o base que la pregunta nombra y NO coinciden → no se llena y se dice. Lo que la pregunta no dice → se llena «Revisa» para que la persona confirme.
  */
-export function resolveSalary(q: SalaryQuestion, s: SalaryExpectation, example = ""): SalaryOutcome {
+export function resolveSalary(q: SalaryQuestion, s: SalaryExpectation, example = "", numericField = false): SalaryOutcome {
   if (q.shape === "unsupported") return { ok: false, reason: "Pide varias cifras por separado: escríbelas tú." }
   if (q.shape === "currency") return { ok: true, value: s.currency, confirmed: false, note: "Es la moneda de tu expectativa: confírmala." }
 
@@ -125,16 +124,16 @@ export function resolveSalary(q: SalaryQuestion, s: SalaryExpectation, example =
   let value: string | undefined
   if (q.shape === "amount") {
     if (s.amount === undefined) return { ok: false, reason: "Pide una cifra y en Ajustes solo definiste un rango." }
-    value = formatAmount(s.amount, example)
+    value = formatAmount(s.amount, example, numericField)
   } else if (q.shape === "min") {
     if (s.min === undefined) return { ok: false, reason: "Pide un mínimo y no lo definiste en Ajustes." }
-    value = formatAmount(s.min, example)
+    value = formatAmount(s.min, example, numericField)
   } else if (q.shape === "max") {
     if (s.max === undefined) return { ok: false, reason: "Pide un máximo y no lo definiste en Ajustes." }
-    value = formatAmount(s.max, example)
+    value = formatAmount(s.max, example, numericField)
   } else {
     if (s.min === undefined || s.max === undefined) return { ok: false, reason: "Pide un rango y en Ajustes no definiste mínimo y máximo." }
-    value = `${formatAmount(s.min, example)} - ${formatAmount(s.max, example)}`
+    value = `${formatAmount(s.min, example, numericField)} - ${formatAmount(s.max, example, numericField)}`
   }
   const confirmed = q.currency !== undefined && q.period !== undefined && q.basis !== undefined
   return { ok: true, value, confirmed, note: confirmed ? undefined : `No pude confirmar moneda, periodo o si es bruto o neto: tu expectativa es ${summary(s)}.` }

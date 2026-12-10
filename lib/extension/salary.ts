@@ -7,11 +7,14 @@ import { sanitizeSalary, type SalaryExpectation } from "@/extension/core/salary"
 export type AccountSalary = { enabled: boolean; salary: SalaryExpectation | null }
 export const EMPTY_ACCOUNT_SALARY: AccountSalary = { enabled: false, salary: null }
 
-/** Lee con cuidado lo que viene de la base o del navegador. */
+/**
+ * Lee con cuidado lo que viene de la base o de la ruta. Acepta las DOS formas: la guardada en la base (`{ enabled, amount, currency… }`) y la que entrega
+ * `GET /api/extension/salary` (`{ enabled, salary: { amount, currency… } }`). Antes solo entendía la primera y «Conectar» nunca llevaba el salario a la extensión.
+ */
 export function parseAccountSalary(raw: unknown): AccountSalary {
   if (!raw || typeof raw !== "object") return EMPTY_ACCOUNT_SALARY
   const r = raw as Record<string, unknown>
-  const salary = sanitizeSalary(r)
+  const salary = sanitizeSalary(r.salary && typeof r.salary === "object" ? r.salary : r)
   return { enabled: r.enabled === true && salary !== null, salary }
 }
 
