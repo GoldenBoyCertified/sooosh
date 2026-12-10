@@ -670,6 +670,8 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   const ring = shadow.querySelector(".ring")
   const oldBox = shadow.querySelector(".p")
   const before = snapshot(oldBox)
+  // Para pasar de la versión completa a la píldora (y al revés) se mide y se copia la caja vieja ANTES de quitarla de la página.
+  const from = morph && oldBox instanceof HTMLElement ? { h: oldBox.getBoundingClientRect().height, radius: getComputedStyle(oldBox).borderTopLeftRadius, ghost: oldBox.cloneNode(true) as HTMLElement } : null
   shadow.replaceChildren()
   const style = document.createElement("style")
   style.textContent = CSS
@@ -679,7 +681,7 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   const list = shadow.querySelector(".list") as HTMLElement | null
   if (list) list.scrollTop = scroll
   if (!oldBox) enter(box, 0, 10)
-  else if (morph && oldBox instanceof HTMLElement) morphBox(oldBox, box, before)
+  else if (from) morphBox(from, box, before)
   else play(before, box)
   morph = false
   if (editing) {
@@ -690,22 +692,31 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   if (!editing && focusId) (shadow.querySelector(`[data-id="${CSS_ESC(focusId)}"]`) as HTMLElement | null)?.focus()
 }
 
-/** De la versión completa a la píldora (y al revés): la caja pasa de una altura y una forma a la otra, desenfocándose y volviendo a nitidez. El ancho no cambia. */
-function morphBox(from: HTMLElement, to: HTMLElement, before: ReturnType<typeof snapshot>): void {
-  const h0 = from.getBoundingClientRect().height
-  const r0 = getComputedStyle(from).borderTopLeftRadius
+/**
+ * De la versión completa a la píldora (y al revés), con fluidez: tres cosas ocurren a la vez y se solapan.
+ *  1. La caja pasa de una altura y una forma a la otra con una curva de frenado suave (el ancho no cambia; crece hacia arriba porque está anclada abajo).
+ *  2. El contenido VIEJO queda como una capa encima que se desenfoca y se desvanece rápido (no desaparece de golpe).
+ *  3. El contenido NUEVO entra desenfocado un instante después, cuando la caja ya casi llegó a su tamaño.
+ */
+function morphBox(from: { h: number; radius: string; ghost: HTMLElement }, to: HTMLElement, before: ReturnType<typeof snapshot>): void {
   const h1 = to.getBoundingClientRect().height
   const r1 = getComputedStyle(to).borderTopLeftRadius
-  if (reduced() || typeof to.animate !== "function" || h0 === 0 || h1 === 0) return play(before, to)
-  to.animate(
-    [
-      { height: `${h0}px`, borderRadius: r0, filter: "blur(6px)", opacity: 0.5 },
-      { height: `${h1}px`, borderRadius: r1, filter: "blur(0)", opacity: 1 },
-    ],
-    { duration: 280, easing: "cubic-bezier(.4,0,.2,1)" },
-  )
-  // El contenido nuevo entra desenfocado mientras la caja cambia de forma.
-  for (const child of Array.from(to.children)) enter(child as HTMLElement, 40, 4)
+  if (reduced() || typeof to.animate !== "function" || from.h === 0 || h1 === 0) return play(before, to)
+  const EASE = "cubic-bezier(.22,1,.36,1)"
+  to.animate([{ height: `${from.h}px`, borderRadius: from.radius }, { height: `${h1}px`, borderRadius: r1 }], { duration: 420, easing: EASE })
+  const g = from.ghost
+  for (const n of [g, ...Array.from(g.querySelectorAll<HTMLElement>("*"))]) {
+    n.removeAttribute("id")
+    for (const a of Array.from(n.attributes)) if (a.name.startsWith("data-")) n.removeAttribute(a.name)
+  }
+  g.setAttribute("aria-hidden", "true")
+  Object.assign(g.style, { position: "absolute", top: "0", left: "0", right: "auto", bottom: "auto", width: "100%", height: `${from.h}px`, maxHeight: "none", border: "0", boxShadow: "none", background: "transparent", pointerEvents: "none", margin: "0" })
+  to.append(g)
+  const out = g.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(8px)" }], { duration: 170, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" })
+  out.onfinish = () => g.remove()
+  out.oncancel = () => g.remove()
+  // Lo nuevo entra cuando lo viejo ya casi se fue.
+  for (const child of Array.from(to.children)) if (child !== g) enter(child as HTMLElement, 110, 6)
 }
 
 const CSS_ESC = (s: string) => s.replace(/["\\]/g, "\\$&")

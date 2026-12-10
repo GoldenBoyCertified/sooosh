@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Transición del panel más fluida (10-dic-2026)
+
+La animación de reducir y expandir no se ejecutaba como debía: medía la caja vieja después de quitarla (altura 0) y caía en una transición simple. Ahora: la caja cambia de altura y de forma con una curva de frenado suave (420 ms, anclada abajo, ancho fijo); el contenido VIEJO queda como una capa que se desenfoca y desvanece en 170 ms (ya no desaparece de golpe); el NUEVO entra desenfocado 110 ms después. Con «reducir movimiento» cambia sin animar. Prueba: durante la transición existe la capa vieja y después se retira sin restos. **Para revisar por Juan:** ▁ y ⤢; si todavía no es suficientemente fluida dime qué momento se siente brusco (el inicio, el final o el contenido).
+
 ## Extensión de formularios — Panel reducido con el mismo ancho y transición (10-dic-2026)
 
 La versión reducida (píldora) ahora mide **el mismo ancho que la completa** (24 rem, o el de la pantalla menos márgenes) y pasa de una a otra con una transición de **movimiento + desenfoque**: la caja cambia de altura y de forma mientras se desenfoca y vuelve a nitidez, y el contenido entra con un pequeño retraso; con «reducir movimiento» cambia sin animar. Prueba en Chromium: ancho reducido = ancho completo (redondeado), alto < 80 px. **Para revisar por Juan:** ▁ y ⤢ en un formulario: ¿el cambio se siente fluido y el ancho coincide?

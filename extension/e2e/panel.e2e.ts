@@ -389,6 +389,10 @@ describe("accesibilidad y uso del panel", () => {
     const full = await panel(page).locator(".p").boundingBox()
     await click(page, '[data-action="collapse"]')
     await panel(page).locator(".p.mini").waitFor({ timeout: 8000 })
+    expect(await panel(page).locator(".p .p").count()).toBe(1) // durante la transición, el contenido viejo queda como una capa que se desvanece...
+    await page.waitForTimeout(700)
+    expect(await panel(page).locator(".p .p").count()).toBe(0) // ...y después se retira sin dejar restos
+    expect(await panel(page).locator(".p").count()).toBe(1)
     const mini = await panel(page).locator(".p.mini").boundingBox()
     expect(Math.round(mini!.width)).toBe(Math.round(full!.width)) // la versión reducida conserva el ancho de la completa
     expect(mini!.height).toBeLessThan(80)
