@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — Panel reducido con el mismo ancho y transición (10-dic-2026)
+
+La versión reducida (píldora) ahora mide **el mismo ancho que la completa** (24 rem, o el de la pantalla menos márgenes) y pasa de una a otra con una transición de **movimiento + desenfoque**: la caja cambia de altura y de forma mientras se desenfoca y vuelve a nitidez, y el contenido entra con un pequeño retraso; con «reducir movimiento» cambia sin animar. Prueba en Chromium: ancho reducido = ancho completo (redondeado), alto < 80 px. **Para revisar por Juan:** ▁ y ⤢ en un formulario: ¿el cambio se siente fluido y el ancho coincide?
+
 ## Extensión de formularios — Corrección del salario y formato de cifras (10-dic-2026)
 
 **Error mío de la Fase 4b, corregido:** «Conectar» leía la expectativa salarial de la ruta con la forma equivocada y siempre la daba por vacía, así que el salario nunca viajaba a la extensión (las pruebas la enviaban directo y no lo veían). `parseAccountSalary` ahora entiende las dos formas (prueba nueva); Ajustes avisa si no pudo leerla, reenvía sola la expectativa si la extensión conectada no la tiene y muestra «N datos · con/sin expectativa salarial · con/sin CV». El panel avisa cuando hay una pregunta de salario y no tiene la expectativa. **Cifras:** en Ajustes se escribe como se quiera («6000000», «6.000.000», «6,000,000.00») y queda con puntos de miles; la extensión lee el ejemplo de cada campo y escribe igual («6.000.000,00», «6,000,000», «6 000 000»); sin ejemplo o en un campo numérico, solo dígitos (`extension/core/money.ts`). **Verificado:** lint, tsc, build, 2090 pruebas, `pnpm test:extension` 102 en verde. **Para revisar por Juan:** recarga la extensión y abre `/ajustes`: la línea debe decir «con expectativa salarial»; en Bold (sin ejemplo en el campo) saldrá «6000000» como «Revisa».

@@ -20,7 +20,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
 .acts{display:flex;align-items:center;gap:.25rem}
-.p.mini{width:auto;max-width:min(21rem,calc(100vw - 2rem));flex-direction:row;align-items:center;gap:.5rem;padding:.5rem .5rem .5rem .75rem;border-radius:999px}
+.p.mini{flex-direction:row;align-items:center;gap:.5rem;padding:.5rem .5rem .5rem .75rem;border-radius:999px}
 .mini .mt{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.875rem}
 .mini .cnt{flex:none;min-width:1.5rem;height:1.5rem;padding:0 .4rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.75rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 -1rem .25rem;padding:0 1rem .75rem;border-bottom:1px solid var(--line)}
@@ -143,6 +143,8 @@ export type PanelHandlers = {
 type Host = HTMLElement & { __shadow?: ShadowRoot }
 /** Versión reducida: una píldora con lo esencial, para que el panel no tape la página. Se conserva entre lecturas. */
 let collapsed = false
+/** Se activa al reducir o expandir: el siguiente dibujo se anima de una forma a la otra (altura, forma y desenfoque). */
+let morph = false
 let editing: string | null = null
 let confirmingSend = false
 const expanded = new Set<string>()
@@ -527,7 +529,7 @@ function buildMini(view: PanelView, h: PanelHandlers): HTMLElement {
     c.setAttribute("aria-label", view.notice)
     box.append(c)
   }
-  box.append(btn("⤢", { action: "expand", icon: true, label: "Expandir el resumen de Sooosh" }, () => ((collapsed = false), rerender())), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  box.append(btn("⤢", { action: "expand", icon: true, label: "Expandir el resumen de Sooosh" }, () => ((collapsed = false), (morph = true), rerender())), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   return box
 }
 
@@ -565,7 +567,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const brand = el("div", "brand")
   brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
   const acts = el("div", "acts")
-  acts.append(btn("⟳", { action: "rescan", icon: true, label: "Leer de nuevo la página" }, () => h.rescan()), btn("▁", { action: "collapse", icon: true, label: "Reducir el resumen de Sooosh" }, () => ((collapsed = true), rerender())), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  acts.append(btn("⟳", { action: "rescan", icon: true, label: "Leer de nuevo la página" }, () => h.rescan()), btn("▁", { action: "collapse", icon: true, label: "Reducir el resumen de Sooosh" }, () => ((collapsed = true), (morph = true), rerender())), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   head.append(brand, acts)
   box.append(head)
 
@@ -677,13 +679,33 @@ export function renderPanel(view: PanelView, h: PanelHandlers): void {
   const list = shadow.querySelector(".list") as HTMLElement | null
   if (list) list.scrollTop = scroll
   if (!oldBox) enter(box, 0, 10)
+  else if (morph && oldBox instanceof HTMLElement) morphBox(oldBox, box, before)
   else play(before, box)
+  morph = false
   if (editing) {
     const inp = shadow.querySelector(`[data-id="input:${CSS_ESC(editing)}"]`) as HTMLInputElement | null
     inp?.focus()
     inp?.select()
   }
   if (!editing && focusId) (shadow.querySelector(`[data-id="${CSS_ESC(focusId)}"]`) as HTMLElement | null)?.focus()
+}
+
+/** De la versión completa a la píldora (y al revés): la caja pasa de una altura y una forma a la otra, desenfocándose y volviendo a nitidez. El ancho no cambia. */
+function morphBox(from: HTMLElement, to: HTMLElement, before: ReturnType<typeof snapshot>): void {
+  const h0 = from.getBoundingClientRect().height
+  const r0 = getComputedStyle(from).borderTopLeftRadius
+  const h1 = to.getBoundingClientRect().height
+  const r1 = getComputedStyle(to).borderTopLeftRadius
+  if (reduced() || typeof to.animate !== "function" || h0 === 0 || h1 === 0) return play(before, to)
+  to.animate(
+    [
+      { height: `${h0}px`, borderRadius: r0, filter: "blur(6px)", opacity: 0.5 },
+      { height: `${h1}px`, borderRadius: r1, filter: "blur(0)", opacity: 1 },
+    ],
+    { duration: 280, easing: "cubic-bezier(.4,0,.2,1)" },
+  )
+  // El contenido nuevo entra desenfocado mientras la caja cambia de forma.
+  for (const child of Array.from(to.children)) enter(child as HTMLElement, 40, 4)
 }
 
 const CSS_ESC = (s: string) => s.replace(/["\\]/g, "\\$&")

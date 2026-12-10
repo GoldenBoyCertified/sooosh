@@ -390,6 +390,7 @@ describe("accesibilidad y uso del panel", () => {
     await click(page, '[data-action="collapse"]')
     await panel(page).locator(".p.mini").waitFor({ timeout: 8000 })
     const mini = await panel(page).locator(".p.mini").boundingBox()
+    expect(Math.round(mini!.width)).toBe(Math.round(full!.width)) // la versión reducida conserva el ancho de la completa
     expect(mini!.height).toBeLessThan(80)
     expect(mini!.height).toBeLessThan(full!.height / 4)
     expect(await panel(page).locator(".mini .mt").textContent()).toMatch(/Llené/)
