@@ -16,7 +16,7 @@ import { collectFields, type RawField } from "../core/fields"
 import { buildExtension, connect, disconnect, FIXTURES, launch, pressButton, serveFixture, submits, TEST_CV, watchSubmits, type Launched } from "./helpers"
 
 type Annotation = [op: "=" | "^", text: string, kind: string, type?: string, keyHas?: string]
-const SETS = ["latam", "colombia", "startups", "diseno", ...(process.env.TODOS ? ["forms", "holdout", "espt", "validation", "local"] : [])]
+const SETS = ["latam", "colombia", "startups", "diseno", "diseno2", ...(process.env.TODOS ? ["forms", "holdout", "espt", "validation", "local"] : [])]
 
 const matches = (f: RawField, a: Annotation) => {
   const l = f.label.toLowerCase()

@@ -81,3 +81,12 @@ describe("el panel", () => {
     expect(generated).toBe(tokensTs(readFileSync(path.join(ext, "..", "app", "globals.css"), "utf8")))
   })
 })
+
+describe("robustez del servicio de fondo", () => {
+  test("el script no espera sin límite al servicio de fondo: pide con tiempo máximo y un reintento", () => {
+    const c = code(path.join(ext, "src", "content.ts"))
+    expect(c).toMatch(/async function ask</)
+    expect(c).toMatch(/Promise\.race/)
+    expect(c).not.toMatch(/await chrome\.runtime\.sendMessage\(\{ type: "get" \}\)/)
+  })
+})

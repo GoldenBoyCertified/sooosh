@@ -37,7 +37,8 @@ function dedupe(t: string): string {
 }
 
 export function coreLabel(label: string): string {
-  let t = dedupe(norm(label).replace(TRAILING, ""))
+  // «(Always recommended)», «(recomendado)»: avisos entre paréntesis que no cambian lo que se pide.
+  let t = dedupe(norm(label.replace(/\([^)]*(recommended|recomendad|optional|opcional|required|obligator)[^)]*\)/gi, " ")).replace(TRAILING, ""))
   for (let i = 0; i < 8; i++) {
     const before = t
     for (const lead of LEADS) if (t.startsWith(lead + " ")) t = t.slice(lead.length + 1).trim()
@@ -63,7 +64,7 @@ export const LABELS: [string, RegExp][] = [
     /^(phone|phone number|telephone|telephone number|tel|mobile|mobile phone|mobile number|cell|cell phone|cellphone|contact number|telefono|numero de telefono|numero telefonico|celular|numero de celular|movil|numero de movil|telefone|numero de telefone|numero do celular|whatsapp number|numero de whatsapp)$/,
   ],
   // Portafolio de diseño: el enlace que piden los roles de diseño («Website/Portfolio», «Portfolio site + Password», «Behance», «Dribbble»…). No las preguntas de sí o no.
-  ["website", /^(?!(do|have|are|did|tienes|tiene|posee|possui|voce tem|usted tiene) )(?!.*\b(linkedin|github|twitter|resume|cv|curriculum)\b)(.* )?(portfolio|portafolio|behance|dribbble)( .*)?$/],
+  ["website", /^(?!(do|have|are|did|describe|tell|explain|why|how|cuentanos|explica|descreva|conte|tienes|tiene|posee|possui|voce tem|usted tiene) )(?!.*\b(linkedin|github|twitter|resume|cv|curriculum)\b)(.* )?(portfolio|portafolio|behance|dribbble|work samples?|samples of (your )?work|case stud(y|ies)|muestras de (tu )?trabajo|amostras de trabalho|casos de estudio)( .*)?$/],
   ["phone_prefix", /^(country code|phone country code|country phone code|dial(l?ing)? code|codigo de pais|codigo del pais|codigo do pais|codigo pais|prefijo( telefonico| internacional| de pais)?|codigo de area del pais|ddi)$/],
   ["current_company", /^(if you re currently employed )?where are you currently (working|employed)( .*)?$|^(donde|en que empresa) trabajas( actualmente)?$|^onde voce trabalha( atualmente)?$|^em qual empresa (voce )?(esta )?trabalhando( atualmente)?( .*)?$/],
   ["city", /^(en que ciudad( localidad)?|em que cidade|in which city|which city|what city)\b.*\b(vives|vivis|resides|residis|reside|mora|live|based|located)\b.*$/],

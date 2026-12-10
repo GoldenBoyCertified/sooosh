@@ -59,8 +59,17 @@ function visibleTarget(f: RawField): HTMLElement | null {
   return (el.closest("label, [class*=upload i], [class*=file i], div") as HTMLElement | null) ?? el
 }
 
+/** Pide algo al servicio de fondo con un límite de tiempo: en Manifest V3 puede estar dormido o reiniciándose, y sin límite el panel nunca aparecería. Un reintento. */
+async function ask<T>(message: Record<string, unknown>, ms = 6000): Promise<T | undefined> {
+  for (let i = 0; i < 2; i++) {
+    const r = await Promise.race([chrome.runtime.sendMessage(message).catch(() => undefined), sleep(ms).then(() => "__tiempo__" as const)])
+    if (r !== "__tiempo__") return r as T | undefined
+  }
+  throw new Error("La extensión no respondió. Vuelve a pulsar su botón.")
+}
+
 async function main(): Promise<void> {
-  const res = (await chrome.runtime.sendMessage({ type: "get" })) as { stored?: Stored | null; corrections?: Corrections } | undefined
+  const res = await ask<{ stored?: Stored | null; corrections?: Corrections }>({ type: "get" })
   const stored = res?.stored
   const host = location.hostname
   const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel }

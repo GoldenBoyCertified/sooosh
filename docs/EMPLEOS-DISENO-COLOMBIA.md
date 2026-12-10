@@ -5,6 +5,7 @@ Instantánea de las ofertas **públicas** (APIs de Greenhouse, Lever, Ashby, Wor
 ## Con vacantes de diseño hoy
 | Empresa | Sistema | Rol y lugar |
 |---|---|---|
+| **Clara** | Greenhouse | **Cinco vacantes de diseño en Bogotá y México**: Growth Designer (AI Focused) en Bogotá, Ciudad de México y São Paulo (híbrido), Creative Director AI Brand Production, Head of Brand Design y Principal Brand Designer AI Systems (Bogotá/Buenos Aires). Piden expectativa salarial mensual y moneda |
 | **Nubank** | Ashby | Staff Product Designer, **Bogotá**; otros en Miami y Palo Alto; Senior Researcher, Ciudad de México |
 | **Mercado Libre** | Eightfold | Diseñador/a UX, **Bogotá** (híbrido; figura «publicado hace 3 años», probablemente permanente); DS Project Lead – IT, Bogotá; Senior UX Designer y Senior UX (Mercado Pago), Brasil; Diseño de ingeniería (Mercado Envíos), Chile y Brasil |
 | **Despegar** | Lever | Product Designer y UX/UI Designer (Alphaville, Brasil) |
@@ -23,3 +24,6 @@ Rappi (Workday: solo *picker* y *shopper*), Bold (219 vacantes, sin Product Desi
 
 ## Qué falta o no se pudo ver
 Workday y SuccessFactors (bancos como Scotiabank Colpatria, Falabella, AB InBev corporativo) piden cuenta antes del formulario. Bavaria no publica formulario. Muchas startups colombianas anuncian solo por LinkedIn, Computrabajo o Indeed, que piden cuenta.
+
+## Segunda búsqueda (10-dic-2026): búsqueda abierta de vacantes con Colombia
+Una búsqueda abierta devolvió otras vacantes de diseño con ubicación Colombia: Multiplica (UX/UI para Bre-B, Bogotá), Cobre (Senior Product Designer), Mibanco (Product Designer, Bogotá), Credicorp Capital (Product Designer), Banco Davivienda (Diseñador de Producto Digital Senior, en Magneto), Redeban, Novatec, Stefanini, Neoris, CI&T, Sonatype, Activate Talent, Marathon Talent y Bluelight. **Al abrirlas, 8 de las 12 que tienen portal público ya estaban cerradas** (la página de la oferta ya no trae formulario): los buscadores guardan avisos viejos. Solo las de **Clara** y las de Jeeves y Jobgether (Lever) seguían abiertas. Las de Mibanco, Credicorp, Redeban, Novatec y Stefanini se publican en portales con cuenta (Elempleo, LinkedIn) y no se pudieron medir.

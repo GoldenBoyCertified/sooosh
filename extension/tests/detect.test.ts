@@ -45,10 +45,10 @@ describe("roles de diseño: el portafolio es un enlace del perfil, no una pregun
   test.each([
     ["Website/Portfolio", "website"], ["Portfolio URL", "website"], ["Portfolio site + Password", "website"], ["Portfolio & Password", "website"],
     ["Website or portfolio (please share any relevant passwords)", "website"], ["Please provide a link to your online design portfolio.", "website"],
-    ["Portafolio de diseño", "website"], ["Enlace a tu portafolio", "website"], ["Behance", "website"], ["Dribbble profile", "website"],
+    ["Portafolio de diseño", "website"], ["Enlace a tu portafolio", "website"], ["Behance", "website"], ["Dribbble profile", "website"], ["Github profile (Always recommended)", "github"], ["Portfólio", "website"], ["Link do seu portfólio", "website"], ["Behance / Dribbble link", "website"], ["Link a tu portafolio de diseño", "website"], ["Link to your work samples", "website"], ["Case studies URL", "website"], ["Enlace a tus muestras de trabajo", "website"], ["LinkedIn (recomendado)", "linkedin"],
   ])("«%s» → %s", (label, kind) => expect(kindOf(label)).toBe(kind))
   test.each([
-    ["Do you have a portfolio?"], ["¿Tienes portafolio?"], ["LinkedIn or portfolio URL"], ["Upload your resume or portfolio"],
+    ["Do you have a portfolio?"], ["¿Tienes portafolio?"], ["LinkedIn or portfolio URL"], ["Upload your resume or portfolio"], ["Do you have work samples?"], ["Describe your case studies"],
   ])("«%s» NO se llena con el sitio web", (label) => expect(kindOf(label)).not.toBe("website"))
   test("un texto largo sobre el portafolio no es un enlace", () => expect(detect(mk({ label: "Describe your portfolio", tag: "textarea", type: "textarea" })).kind).toBe("other"))
 })
