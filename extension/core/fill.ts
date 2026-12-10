@@ -8,7 +8,7 @@
  */
 import type { Kind } from "./detect"
 import { norm } from "./dictionary"
-import type { RawField } from "./fields"
+import { shownValue, type RawField } from "./fields"
 import type { PlannedField } from "./plan"
 
 type Win = { Event: typeof Event; DataTransfer?: typeof DataTransfer }
@@ -205,4 +205,74 @@ export function downloadFile(file: File): void {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+// ---------------------------------------------------------------- desplegables personalizados (react-select y similares)
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/**
+ * Las opciones que muestra un desplegable personalizado abierto: las de su `aria-controls`; en react-select, las que llevan el id del campo en el suyo; y, si no, las de cualquier lista
+ * de la página EXCEPTO la de países del teléfono (`iti`), que está siempre presente.
+ */
+function listOptions(input: Element): HTMLElement[] {
+  const doc = input.ownerDocument
+  const id = input.getAttribute("aria-controls")
+  const menu = (id && doc.getElementById(id)) || null
+  const all = Array.from((menu ?? doc).querySelectorAll<HTMLElement>('[role="option"]'))
+  if (menu) return all
+  const own = input.id ? all.filter((o) => o.id.includes(input.id)) : []
+  if (own.length) return own
+  return all.filter((o) => !o.id.startsWith("iti-") && !o.closest('[class*="iti"]'))
+}
+
+/** Abre el menú como lo haría una persona con el ratón: la secuencia completa sobre el CONTROL del desplegable (react-select ignora un `mousedown` suelto sobre el campo). */
+function openMenu(input: Element): void {
+  const control = (input.closest('[class*="control"]') as Element | null) ?? input
+  const Mouse = (view(input) as unknown as { MouseEvent: typeof MouseEvent }).MouseEvent
+  const win = view(input) as unknown as Window
+  for (const type of ["pointerdown", "mousedown", "mouseup", "click"]) control.dispatchEvent(new Mouse(type, { bubbles: true, cancelable: true, button: 0, view: win }))
+}
+
+/**
+ * Elige una opción en un desplegable personalizado escribiendo para filtrar y pulsando la opción que coincide EXACTAMENTE (una palabra completa, p. ej. «COP» en «COP - Peso»).
+ * Si no hay una sola coincidencia, o la página no registra la elección (se lee lo que el widget muestra), no se deja nada escrito y se devuelve el motivo: lo llena la persona.
+ * Solo se usa donde el valor es una moneda ya definida por la persona; no se improvisa en preguntas abiertas.
+ */
+export async function fillCombobox(el: Element, text: string): Promise<FillResult> {
+  const input = el as HTMLElement
+  const clear = () => {
+    nativeSetter(el)?.("")
+    fire(el, "input")
+    input.blur?.()
+  }
+  const set = nativeSetter(el)
+  if (!set) return { ok: false, reason: "no se pudo escribir en el desplegable" }
+  const want = norm(text)
+  const exactIn = () => listOptions(el).filter((o) => norm(o.textContent || "").split(" ").includes(want))
+  const waitFor = async (pred: () => boolean) => {
+    for (let i = 0; i < 20 && !pred(); i++) await sleep(100)
+  }
+  input.focus?.()
+  openMenu(el)
+  await waitFor(() => listOptions(el).length > 0)
+  let exact = exactIn()
+  if (exact.length === 0) {
+    // Listas largas o que solo muestran opciones al buscar: se escribe para filtrar.
+    set(text)
+    fire(el, "input")
+    await waitFor(() => exactIn().length > 0)
+    exact = exactIn()
+  }
+  if (exact.length !== 1) {
+    clear()
+    return { ok: false, reason: exact.length === 0 ? "no encontré esa opción en el desplegable" : "hay varias opciones parecidas" }
+  }
+  exact[0].click()
+  await sleep(200)
+  const shown = shownValue(el)
+  if (!norm(shown).split(" ").includes(want)) {
+    clear()
+    return { ok: false, reason: "la página no registró la opción elegida", actual: shown }
+  }
+  return { ok: true, actual: shown }
 }

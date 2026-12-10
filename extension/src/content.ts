@@ -12,7 +12,7 @@ import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { findEmbeddedForms } from "../core/frames"
 import { collectFields, shownValue, type RawField } from "../core/fields"
-import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, downloadFile, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
+import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, downloadFile, fillCombobox, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickRoot } from "../core/scope"
@@ -95,6 +95,7 @@ async function main(): Promise<void> {
   // ---- etapa 1: llenar y verificar
   const outcomes: Outcome[] = []
   const written: { field: RawField; plan: PlannedField; outcome: Outcome }[] = []
+  const combos: number[] = []
   plan.forEach((p, i) => {
     const f = fields[i]
     if (p.state !== "seguro" && p.state !== "revisa") {
@@ -106,11 +107,22 @@ async function main(): Promise<void> {
       outcomes.push({ ...entry(f, p), state: p.state, reason: p.reason })
       return
     }
+    if (p.combo) {
+      // Desplegable personalizado con un valor ya definido por la persona (la moneda): se llena después, esperando a que la página muestre sus opciones.
+      outcomes.push({ ...entry(f, p), state: "manual", reason: p.reason })
+      combos.push(i)
+      return
+    }
     const r = applyPlanned(f, p, { file })
     const outcome: Outcome = r.ok ? { ...entry(f, p), state: p.state === "revisa" ? "lleno_revisa" : "lleno", reason: p.reason } : { ...entry(f, p), state: "no_pude", reason: r.reason }
     outcomes.push(outcome)
     if (r.ok) written.push({ field: f, plan: p, outcome })
   })
+  for (const i of combos) {
+    const p = plan[i]
+    const r = await fillCombobox(fields[i].controls[0], p.value ?? "")
+    outcomes[i] = r.ok ? { ...entry(fields[i], p), state: p.state === "revisa" ? "lleno_revisa" : "lleno", reason: p.reason } : { ...entry(fields[i], p), state: "manual", reason: `${r.reason}: elígela tú.` }
+  }
   loading("Verificando…", 88)
   await sleep(1500)
   const lost = (w: (typeof written)[number]) => {

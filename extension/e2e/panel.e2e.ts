@@ -426,4 +426,23 @@ describe("accesibilidad y uso del panel", () => {
     await click(page, '[data-action="toggle-filled"]')
     expect(await panel(page).locator('li[data-key="country"]').getAttribute("data-state")).toMatch(/^lleno/)
   })
+  test("la moneda de una expectativa salarial se elige en un desplegable personalizado (como el «Currency» de Clara)", async () => {
+    // Imita un react-select: al escribir filtra las opciones; al pulsar una, la muestra como valor elegido.
+    const form = `<form onsubmit="event.preventDefault()"><label for="m">Please share your monthly salary expectation</label><input id="m" name="m"><label id="cl" for="cur">Currency</label><div class="select__control"><div class="select__value-container"><div id="shown"></div><div class="select__input-container"><input id="cur" role="combobox" aria-haspopup="true" aria-expanded="false" aria-controls="menu" type="text" aria-labelledby="cl"></div></div></div><div id="menu" role="listbox"></div></form><script>
+const OPTS=["USD - US Dollar","COP - Colombian Peso","MXN - Mexican Peso","BRL - Brazilian Real"];
+const input=document.getElementById("cur"),menu=document.getElementById("menu"),shown=document.getElementById("shown");
+input.addEventListener("input",()=>{const q=input.value.toLowerCase();menu.innerHTML="";if(!q)return;OPTS.filter(o=>o.toLowerCase().includes(q)).forEach(o=>{const d=document.createElement("div");d.setAttribute("role","option");d.textContent=o;d.addEventListener("click",()=>{shown.innerHTML='<div class="select__single-value">'+o+'</div>';input.value="";menu.innerHTML=""});menu.append(d)})});
+</script>`
+    const page = await openPage("moneda", form, { salary: { amount: 6000000, currency: "COP", period: "monthly", basis: "net" } })
+    await page.waitForFunction(() => document.getElementById("shown")?.textContent?.includes("COP"), undefined, { timeout: 20_000 })
+    expect(await page.evaluate(() => (document.getElementById("cur") as HTMLInputElement).value)).toBe("") // no queda texto suelto
+    expect(await panel(page).locator('li[data-key="cur"]').getAttribute("data-state")).toBe("lleno_revisa") // la moneda siempre pide confirmación (sale en «Para revisar»)
+  })
+
+  test("si el desplegable no registra la moneda, no se deja nada escrito y queda para la persona", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="m">Monthly salary expectation</label><input id="m" name="m"><label id="cl" for="cur">Currency</label><div class="select__control"><div class="select__value-container"><div id="shown"></div><div class="select__input-container"><input id="cur" role="combobox" aria-haspopup="true" aria-expanded="false" type="text" aria-labelledby="cl"></div></div></div></form>`
+    const page = await openPage("moneda-sin-opciones", form, { salary: { amount: 6000000, currency: "COP", period: "monthly", basis: "net" } })
+    expect(await page.evaluate(() => (document.getElementById("cur") as HTMLInputElement).value)).toBe("")
+    expect(await panel(page).locator('li[data-key="cur"]').getAttribute("data-state")).toBe("manual")
+  })
 })

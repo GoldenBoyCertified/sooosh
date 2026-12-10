@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Extensión de formularios — La moneda se elige sola en desplegables personalizados (10-dic-2026)
+
+La extensión ahora elige la **moneda** de una expectativa salarial en un desplegable personalizado (react-select, el «Currency» de Clara): abre el menú como una persona (secuencia de ratón sobre el control), elige la opción que coincide EXACTAMENTE con la moneda definida («COP» en «COP», nunca una parecida), lee lo que el widget muestra y, si no se registró, no deja nada escrito y queda para la persona. Siempre sale en «Para revisar». Solo la moneda: el resto de los desplegables personalizados siguen a mano. **Verificado:** en la página REAL de Clara (`REALES=1`, `extension/e2e/clara-real.e2e.ts`) el país lo elige la página, la moneda queda en COP y nada queda «llénalo tú»; lint, tsc, build, 2092 pruebas, `pnpm test:extension` 105 en verde (+1 real). **Para revisar por Juan:** abre una vacante de Clara y pulsa la extensión: «Currency» debe salir elegida en «Para revisar».
+
 ## Extensión de formularios — Desplegables que la página elige sola (10-dic-2026)
 
 En Clara (Greenhouse) el «Country» (indicativo) lo elige la propia página al escribir el teléfono internacional, pero la extensión lo veía vacío y lo ponía en «Te faltan». Ahora lee lo que un desplegable personalizado (react-select) MUESTRA como elegido y, tras llenar, vuelve a leer los que quedaron «manual»: si coincide con el teléfono o el país del perfil sale como llenado; si no, en «Para revisar». No hace falta ningún ajuste de indicativo: sale del teléfono del perfil. **Sigue a mano:** desplegables que la página no elige sola (p. ej. «Currency» de Clara). **Verificado:** tsc, lint, 338 unitarias de la extensión y `pnpm test:extension` 103 en verde (pruebas nuevas: lectura del valor mostrado y un caso en Chromium que imita a Greenhouse).

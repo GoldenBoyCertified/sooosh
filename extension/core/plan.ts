@@ -28,6 +28,8 @@ export type PlannedField = {
   required: boolean
   /** Lo que se escribirá o elegirá (solo en `seguro` y `revisa`). */
   value?: string
+  /** Un desplegable personalizado que se llena escribiendo y eligiendo la opción (hoy, solo la moneda de una expectativa salarial ya definida). */
+  combo?: boolean
   /** Qué señales llevaron a esta decisión (para depurar y para el panel). */
   via: string
   /** Frase corta, en español, que explica el estado cuando no es obvio. */
@@ -127,10 +129,12 @@ function planSalary(f: RawField, base: { key: string; label: string; kind: Kind;
   if (f.disabled || f.readOnly) return { ...base, state: "bloqueado", reason: "La página no deja cambiar este campo." }
   if (f.hasValue && f.value.trim() !== "" && !ONLY_PREFIX.test(f.value)) return { ...base, state: "ya_tenia_valor", reason: "La página ya lo tenía lleno: no se pisa." }
   const q = parseSalaryQuestion(f.label, f.context, f.placeholder)
-  if (f.custom && f.type !== "file") return { ...base, state: "manual", reason: "Es un desplegable especial de la página: llénalo tú." }
+  const custom = f.custom && f.type !== "file"
+  // Un desplegable especial solo se llena si pide la MONEDA (que la persona ya definió); cifras y rangos los escribe ella.
+  if (custom && q.shape !== "currency") return { ...base, state: "manual", reason: "Es un desplegable especial de la página: llénalo tú." }
   const r = resolveSalary(q, salary, f.placeholder, f.type === "number")
   if (!r.ok) return { ...base, state: "sin_dato", reason: r.reason }
-  return { ...base, state: r.confirmed ? "seguro" : "revisa", value: r.value, reason: r.note }
+  return { ...base, state: r.confirmed ? "seguro" : "revisa", value: r.value, reason: r.note, ...(custom ? { combo: true } : {}) }
 }
 
 export function planFill(fields: RawField[], values: ProfileValues, detections: Detection[] = detectAll(fields)): PlannedField[] {
