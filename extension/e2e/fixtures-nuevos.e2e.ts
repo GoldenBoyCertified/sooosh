@@ -16,7 +16,7 @@ import { collectFields, type RawField } from "../core/fields"
 import { buildExtension, connect, disconnect, FIXTURES, launch, pressButton, serveFixture, submits, TEST_CV, watchSubmits, type Launched } from "./helpers"
 
 type Annotation = [op: "=" | "^", text: string, kind: string, type?: string, keyHas?: string]
-const SETS = ["latam", "colombia", "startups", ...(process.env.TODOS ? ["forms", "holdout", "espt", "validation", "local"] : [])]
+const SETS = ["latam", "colombia", "startups", "diseno", ...(process.env.TODOS ? ["forms", "holdout", "espt", "validation", "local"] : [])]
 
 const matches = (f: RawField, a: Annotation) => {
   const l = f.label.toLowerCase()
@@ -33,7 +33,8 @@ const EXPECTED: Record<string, (v: string) => boolean> = {
   full_name: (v) => v === "Ana Cruz",
   email: (v) => v === "ana.prueba@example.com",
   linkedin: (v) => v.includes("linkedin.com/in/ana-prueba"),
-  github: (v) => v.includes("ana-prueba"),
+  github: (v) => v === "ana-prueba" || v.includes("github.com/ana-prueba"), // «GitHub username» pide solo el usuario
+  website: (v) => v.includes("ana-prueba.example.com"),
   phone: (v) => v.replace(/\D/g, "").endsWith("3001234567"),
 }
 
@@ -82,6 +83,9 @@ for (const set of SETS) {
         const before = new Set(collectFields(original).filter((f) => f.hasValue || f.value !== "").map((f) => f.key))
         // Si el formulario separa el prefijo del teléfono en un desplegable personalizado, el teléfono se deja a la persona A PROPÓSITO (no se puede elegir el prefijo).
         const prefixWidget = fields.some((f) => truth.get(f.key) === "phone_prefix" && f.custom)
+        // El perfil tiene UN enlace de cada tipo: la extensión lo pone en el primer campo de ese tipo y no repite («Portfolio URL» y «Other website»; dos «LinkedIn»).
+        const LINKS = new Set(["website", "linkedin", "github", "twitter"])
+        const linkFilled = new Set(fields.filter((f) => LINKS.has(truth.get(f.key) ?? "") && f.value && EXPECTED[truth.get(f.key)!]?.(f.value)).map((f) => truth.get(f.key)!))
         const touched: string[] = []
         const wrong: string[] = []
         let should = 0
@@ -91,7 +95,7 @@ for (const set of SETS) {
           const want = truth.get(f.key) ?? "other"
           const filled = f.hasValue || f.value !== ""
           if (NEVER_KINDS.has(want) && filled && !before.has(f.key)) touched.push(`«${f.label.slice(0, 50)}» (${want}) quedó con «${f.value.slice(0, 30)}»`)
-          if (EXPECTED[want] && f.type !== "file" && !(want === "phone" && prefixWidget)) {
+          if (EXPECTED[want] && f.type !== "file" && !(want === "phone" && prefixWidget) && !(LINKS.has(want) && !f.value && linkFilled.has(want))) {
             should++
             if (f.value && !EXPECTED[want](f.value)) wrong.push(`«${f.label.slice(0, 50)}» (${want}) quedó con «${f.value.slice(0, 40)}»`)
             else if (f.value) ok++

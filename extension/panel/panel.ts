@@ -6,7 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, ChevronRight, createElement, FileText, Pencil, Upload, X, type IconNode } from "lucide"
+import { Check, ChevronDown, ChevronRight, createElement, FileText, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -19,6 +19,7 @@ const CSS = `${PANEL_TOKENS_CSS}
 .p{--ink:var(--primary-foreground);--paper:var(--primary);--soft:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);--inputb:color-mix(in srgb,var(--ink) 15%,transparent);--ringc:color-mix(in srgb,var(--ink) 50%,transparent);--ring50:color-mix(in srgb,var(--ink) 25%,transparent);position:fixed;right:1rem;bottom:1rem;z-index:2147483647;width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:calc(var(--radius) * 2);border:1px solid var(--line);background:var(--paper);box-shadow:0 1px .5rem color-mix(in srgb,var(--background) 10%,transparent);color:var(--ink);overflow:hidden;font:400 .9375rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
+.acts{display:flex;align-items:center;gap:.25rem}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 -1rem .25rem;padding:0 1rem .75rem;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:.625rem;font-weight:600;font-size:.9375rem;line-height:1}
 .brand svg{display:block;flex:none}
@@ -127,6 +128,8 @@ export type PanelHandlers = {
   goToSubmit(): void
   goToCaptcha(): void
   send(ev: Event): void
+  /** Volver a leer la página (formularios por pasos: la página mostró campos nuevos). */
+  rescan(): void
   close(): void
 }
 
@@ -147,7 +150,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 /** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText }
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
   return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
@@ -524,7 +527,9 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const head = el("div", "brandrow")
   const brand = el("div", "brand")
   brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
-  head.append(brand, btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  const acts = el("div", "acts")
+  acts.append(btn("⟳", { action: "rescan", icon: true, label: "Leer de nuevo la página" }, () => h.rescan()), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  head.append(brand, acts)
   box.append(head)
 
   // Editando: solo se ve la marca, el campo grande y los dos botones; todo lo demás se oculta mientras tanto.

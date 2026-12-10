@@ -63,7 +63,7 @@ async function main(): Promise<void> {
   const res = (await chrome.runtime.sendMessage({ type: "get" })) as { stored?: Stored | null; corrections?: Corrections } | undefined
   const stored = res?.stored
   const host = location.hostname
-  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel }
+  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel }
   if (!stored) {
     renderPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
     return
@@ -256,21 +256,56 @@ async function main(): Promise<void> {
       notice = r.ok ? "Pulsé «Enviar» por ti. Si la página pide algo más, te lo mostrará." : r.reason
       show()
     },
-    close: removePanel,
+    rescan: () => {
+      watcher?.disconnect()
+      rerun()
+    },
+    close: () => {
+      watcher?.disconnect()
+      removePanel()
+    },
   }
   show()
+
+  // Formularios por pasos (Habi en Magneto, Workday…): si la página muestra campos que no estaban, se avisa y se ofrece leer de nuevo. No lee ni llena solo.
+  const known = new Set(fields.map((f) => f.key))
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const watcher = new MutationObserver((muts) => {
+    if (muts.every((m) => (m.target as Element).closest?.("#sooosh-panel-host"))) return
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      const fresh = collectFields(pickRoot(document)).filter((f) => !known.has(f.key) && !f.hasValue)
+      if (fresh.length === 0 || notice === NEW_FIELDS) return
+      notice = NEW_FIELDS
+      show()
+    }, 1200)
+  })
+  // Si el botón de la barra vuelve a inyectar el script, el vigilante anterior se apaga.
+  const g = window as unknown as { __sooosh_stop?: () => void }
+  g.__sooosh_stop?.()
+  g.__sooosh_stop = () => watcher.disconnect()
+  watcher.observe(document.documentElement, { childList: true, subtree: true })
+}
+
+const NEW_FIELDS = "La página mostró campos nuevos. Pulsa «Leer de nuevo» (⟳) para llenarlos."
+function rerun(): void {
+  w.__sooosh_running = false
+  start()
 }
 
 const w = window as unknown as { __sooosh_running?: boolean }
-if (!w.__sooosh_running) {
+function start(): void {
+  if (w.__sooosh_running) return
   w.__sooosh_running = true
   main()
     .catch((e) =>
       renderPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)], items: [], showSend: false, submit: { found: false, captcha: false } }, {
-        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, close: removePanel,
+        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel,
       }),
     )
     .finally(() => {
       w.__sooosh_running = false
     })
 }
+
+start()

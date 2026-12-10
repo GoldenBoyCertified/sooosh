@@ -41,6 +41,18 @@ describe("datos del perfil: inglés, español y portugués", () => {
   })
 })
 
+describe("roles de diseño: el portafolio es un enlace del perfil, no una pregunta", () => {
+  test.each([
+    ["Website/Portfolio", "website"], ["Portfolio URL", "website"], ["Portfolio site + Password", "website"], ["Portfolio & Password", "website"],
+    ["Website or portfolio (please share any relevant passwords)", "website"], ["Please provide a link to your online design portfolio.", "website"],
+    ["Portafolio de diseño", "website"], ["Enlace a tu portafolio", "website"], ["Behance", "website"], ["Dribbble profile", "website"],
+  ])("«%s» → %s", (label, kind) => expect(kindOf(label)).toBe(kind))
+  test.each([
+    ["Do you have a portfolio?"], ["¿Tienes portafolio?"], ["LinkedIn or portfolio URL"], ["Upload your resume or portfolio"],
+  ])("«%s» NO se llena con el sitio web", (label) => expect(kindOf(label)).not.toBe("website"))
+  test("un texto largo sobre el portafolio no es un enlace", () => expect(detect(mk({ label: "Describe your portfolio", tag: "textarea", type: "textarea" })).kind).toBe("other"))
+})
+
 describe("lo sensible nunca se trata como dato del perfil", () => {
   test.each([
     ["Gender", "gender"], ["Género", "gender"], ["Sexo", "gender"], ["Pronouns", "pronouns"], ["Pronombres", "pronouns"], ["Raza / etnia", "race_ethnicity"],

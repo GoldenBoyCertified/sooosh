@@ -24,6 +24,7 @@ const SETS = [
   { id: "latam", dir: path.join(__dirname, "fixtures", "latam"), medir: true },
   { id: "colombia", dir: path.join(__dirname, "fixtures", "colombia"), medir: true },
   { id: "startups-co", dir: path.join(__dirname, "fixtures", "startups"), medir: true },
+  { id: "diseño", dir: path.join(__dirname, "fixtures", "diseno"), medir: true },
   { id: "local-es", dir: path.join(__dirname, "fixtures", "local"), medir: true },
   // VALIDACIÓN (Fase 1): se anotó y congeló ANTES de mejorar el detector. Su estructura se comprueba siempre; el detector se mide SOLO con VALIDACION=1 (una vez, al cerrar la fase).
   { id: "validación", dir: path.join(__dirname, "fixtures", "validation"), medir: process.env.VALIDACION === "1" },

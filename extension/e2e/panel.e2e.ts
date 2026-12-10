@@ -358,9 +358,12 @@ describe("accesibilidad y uso del panel", () => {
     await page.click("#next")
     await page.waitForSelector("#linkedin")
     expect(await valueOf(page, "#linkedin")).toBe("")
-    await pressButton(L.sw, page)
+    // La página mostró campos nuevos: el panel lo avisa solo (sin volver al botón de la barra) y «Leer de nuevo» los llena.
+    await panel(page).locator(".note", { hasText: "campos nuevos" }).waitFor({ timeout: 10_000 })
+    await click(page, '[data-action="rescan"]')
     await page.waitForFunction(() => (document.getElementById("linkedin") as HTMLInputElement | null)?.value !== "", undefined, { timeout: 30_000 })
     expect(await valueOf(page, "#linkedin")).not.toBe("")
+    expect(await panel(page).locator(".note", { hasText: "campos nuevos" }).count()).toBe(0) // tras releer, el aviso se va
     expect(await panels(page)).toBe(1) // un solo panel: el segundo paso lo reemplaza
   })
 })

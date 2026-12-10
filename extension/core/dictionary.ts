@@ -62,19 +62,21 @@ export const LABELS: [string, RegExp][] = [
     "phone",
     /^(phone|phone number|telephone|telephone number|tel|mobile|mobile phone|mobile number|cell|cell phone|cellphone|contact number|telefono|numero de telefono|numero telefonico|celular|numero de celular|movil|numero de movil|telefone|numero de telefone|numero do celular|whatsapp number|numero de whatsapp)$/,
   ],
+  // Portafolio de diseño: el enlace que piden los roles de diseño («Website/Portfolio», «Portfolio site + Password», «Behance», «Dribbble»…). No las preguntas de sí o no.
+  ["website", /^(?!(do|have|are|did|tienes|tiene|posee|possui|voce tem|usted tiene) )(?!.*\b(linkedin|github|twitter|resume|cv|curriculum)\b)(.* )?(portfolio|portafolio|behance|dribbble)( .*)?$/],
   ["phone_prefix", /^(country code|phone country code|country phone code|dial(l?ing)? code|codigo de pais|codigo del pais|codigo do pais|codigo pais|prefijo( telefonico| internacional| de pais)?|codigo de area del pais|ddi)$/],
-  ["current_company", /^(if you re currently employed )?where are you currently (working|employed)( .*)?$|^(donde|en que empresa) trabajas( actualmente)?$|^onde voce trabalha( atualmente)?$/],
+  ["current_company", /^(if you re currently employed )?where are you currently (working|employed)( .*)?$|^(donde|en que empresa) trabajas( actualmente)?$|^onde voce trabalha( atualmente)?$|^em qual empresa (voce )?(esta )?trabalhando( atualmente)?( .*)?$/],
   ["city", /^(en que ciudad( localidad)?|em que cidade|in which city|which city|what city)\b.*\b(vives|vivis|resides|residis|reside|mora|live|based|located)\b.*$/],
   ["city", /^(city|town|ciudad|ciudad de residencia|cidade|cidade de residencia|city of residence|location city|localizacion ciudad|localizacao cidade|ubicacion ciudad)$/],
   [
     "country",
-    /^(country|country region|pais|pais de residencia|pais donde resides|country of residence|current country of residence|country you reside in|country you are based in|country you live in|what country are you based in|in which country do you (live|reside))$/,
+    /^(country|country region|pais|pais de residencia|pais donde resides|country of residence|current country of residence|country you reside in|country you are based in|country you live in|what country are you based in|in which country do you (live|reside)|(which|what) country do you (currently )?(live|reside) in)$/,
   ],
   [
     "location",
     /^((current )?location|current location( (city|state|country|region|province|and))+|current location (no location found|loading).*|ubicacion|ubicacion actual|localizacion|localizacion actual|localizacao|localizacao atual|where are you (currently )?(located|based)|where do you (currently )?(live|reside)|city and country|city state and country|city and state|current city|ciudad y pais|donde vives|donde resides|onde voce mora|onde voce mora atualmente|primary residence|place of residence)$/,
   ],
-  ["linkedin", /^(linkedin( profile)?( url| link| username| handle)?|perfil (de |do )?linkedin|url (de |do )?linkedin|enlace (a |de )?linkedin|link (do|de) linkedin)$/],
+  ["linkedin", /^(linkedin( profile)?( url| link| username| handle)?|perfil (de |do |no |en )?linkedin|url (de |do )?linkedin|enlace (a |de )?linkedin|link (do|de) linkedin)$/],
   ["github", /^(github( profile)?( url| link| username| handle)?|perfil (de )?github|usuario (de )?github|nombre de usuario (de )?github)$/],
   ["twitter", /^(twitter|x|x twitter|twitter x|twitter handle|twitter profile|twitter url|x profile|x url|twitter x profile|twitter x url)$/],
   [
@@ -139,7 +141,7 @@ export const NEVER_RULES: [string, RegExp][] = [
   ["veteran", /\b(veterans?|veteranos?|military service|servicio militar|servico militar)\b/],
   [
     "disability",
-    /(disabilit|discapacidad|deficiencia|accommodation|acomodacion|ajustes? razonables?|special needs|necesidades especiales|accessible (and inclusive )?(interview|process)|inclusive interview|neurodivers|neurodivergen|chronic condition|condicion cronica|pessoa com deficiencia|person with disability|accessibility needs|necesidades de accesibilidad|acessibilidade)/,
+    /(disabilit|\bcid\b|laudo medico|discapacidad|deficiencia|accommodation|acomodacion|ajustes? razonables?|special needs|necesidades especiales|accessible (and inclusive )?(interview|process)|inclusive interview|neurodivers|neurodivergen|chronic condition|condicion cronica|pessoa com deficiencia|person with disability|accessibility needs|necesidades de accesibilidad|acessibilidade)/,
   ],
   [
     "race_ethnicity",
@@ -152,7 +154,7 @@ export const NEVER_RULES: [string, RegExp][] = [
   ],
   [
     "salary",
-    /(salary|salaries|salario|sueldo|compensation|compensacion|remuneracion|remuneracao|pretension|pretensao|expectativa salarial|expectativas salariales|expected pay|pay expectation|\bctc\b|\bcurrency\b|\bmoneda\b|\bmoeda\b|honorarios|rango de renta)/,
+    /(salary|salaries|salario|sueldo|compensation|compensacion|remuneracion|remuneracao|pretension|pretensao|expectativas? salariais?|expectativa salarial|expectativas salariales|expected pay|pay expectation|\bctc\b|\bcurrency\b|\bmoneda\b|\bmoeda\b|honorarios|rango de renta)/,
   ],
   [
     "notice_period",

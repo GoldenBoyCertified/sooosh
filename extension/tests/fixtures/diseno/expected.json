@@ -1,5 +1,5 @@
 {
- "_comentario": "CONJUNTO DE ROLES DE DISEÑO (10-dic-2026, pedido de Juan): vacantes de Product Designer, UX/UI y Content Designer de Nubank (Bogotá), Mercado Libre, Despegar, Stone, Wellhub, C6 Bank, Mural, Ramp, Linear, Tyba, Figma, Mercury, Twilio, Affirm y dos UX/UI de Magneto. Anotado leyendo solo las etiquetas, antes de ejecutar el detector. Los enlaces de portafolio («Website/Portfolio», «Portfolio URL», «Portfolio site + Password») se anotan como website. Quedan como «otro» los nombres preferidos, la pronunciación del nombre, las preguntas de motivación, los referidos y las que piden dónde se trabajará.",
+ "_comentario": "CONJUNTO DE ROLES DE DISEÑO (10-dic-2026, pedido de Juan): vacantes de Product Designer, UX/UI y Content Designer de Nubank (Bogotá), Mercado Libre, Despegar, Stone, Wellhub, C6 Bank, Mural, Ramp, Linear, Tyba, Figma, Mercury, Twilio, Affirm y dos UX/UI de Magneto. Anotado leyendo solo las etiquetas, antes de ejecutar el detector. Los enlaces de portafolio («Website/Portfolio», «Portfolio URL», «Portfolio site + Password») se anotan como website. Quedan como «otro» los nombres preferidos, la pronunciación del nombre, las preguntas de motivación, los referidos y las que piden dónde se trabajará. Corrección de dos errores de ANOTACIÓN hallados al medir (no del detector): Figma no tiene campo de carta en archivo y la «Cover letter» de Linear es un texto, no un archivo; ambos se retiraron de la verdad de referencia. Las demás anotaciones no se tocaron tras ver el resultado.",
  "ashby-linear-pd": [
   [
    "=",
@@ -16,11 +16,6 @@
    "=",
    "Resume",
    "resume_file"
-  ],
-  [
-   "=",
-   "Cover letter",
-   "cover_letter_file"
   ],
   [
    "=",
@@ -632,13 +627,6 @@
    "resume_file",
    "file",
    "resume"
-  ],
-  [
-   "=",
-   "Attach",
-   "cover_letter_file",
-   "file",
-   "cover"
   ],
   [
    "=",
