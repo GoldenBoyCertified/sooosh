@@ -19,7 +19,7 @@ export const norm = (s: string) =>
 
 /** Arranques de pregunta que no dicen QUÉ se pide. Se quitan de la etiqueta, de largo a corto, hasta que no quede ninguno. */
 const LEADS = [
-  "please enter", "please share", "please provide", "por favor ingresa", "por favor indica", "give us", "tell us", "link to", "url of", "url de", "enlace a", "enlace de",
+  "please enter", "please share", "please provide", "por favor ingresa", "por favor indica", "give us", "tell us", "link to", "link de", "link do", "url of", "url de", "enlace a", "enlace de",
   "what is", "what s", "whats", "what are", "which is", "cual es", "cual", "qual e", "qual", "please", "por favor", "enter", "share", "provide", "type", "add", "input",
   "ingresa", "ingrese", "indica", "indique", "escribe", "informe", "digite", "insira", "preencha", "comparte", "comparta", "your", "you", "the", "tu", "tus", "su", "sus",
   "seu", "sua", "select", "selecciona", "seleccione", "selecione", "choose", "link", "el", "la", "o", "a",

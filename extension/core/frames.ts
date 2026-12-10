@@ -4,7 +4,7 @@
  * Lo que sí hace: detectar que el formulario está dentro de un marco de una plataforma de empleo conocida y ofrecer su dirección, para abrirlo en su propia pestaña (ahí sí funciona).
  */
 const ATS_HOSTS = ["greenhouse.io", "lever.co", "ashbyhq.com", "workable.com", "recruitee.com", "smartrecruiters.com", "myworkdayjobs.com", "bamboohr.com", "breezy.hr", "teamtailor.com", "jobvite.com", "icims.com", "personio.de", "personio.com", "gupy.io", "buk.co", "buk.cl"]
-const HINT = /apply|application|postul|candidat|vacante|careers?|jobs?|empleo|trabalh|vaga/i
+const HINT = /apply|application|postul|candidat|vacante|careers?|jobs?|empleo|trabaja|trabalh|talento|vaga/i
 
 export type EmbeddedForm = { href: string; host: string }
 

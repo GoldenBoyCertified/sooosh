@@ -17,6 +17,10 @@ describe("formularios dentro de un marco", () => {
     const d = doc('<iframe src="https://portal.otra.example/apply/now"></iframe><iframe src="https://www.youtube.com/embed/x"></iframe><iframe src="https://maps.example/embed"></iframe>')
     expect(findEmbeddedForms(d).map((f) => f.host)).toEqual(["portal.otra.example"])
   })
+  test("reconoce el formulario de Wompi (Salesforce) embebido en su página de empleo", () => {
+    const d = doc('<iframe src="https://cloud.email.wompi.com/trabaja_con_nosotros?vacancy=developer"></iframe>', "https://wompi.com/es/co/vacantes/detalle?vacancy=developer")
+    expect(findEmbeddedForms(d).map((f) => f.host)).toEqual(["cloud.email.wompi.com"])
+  })
   test("ignora marcos del mismo origen, vacíos, de about:blank, javascript: y repetidos", () => {
     const d = doc('<iframe src="/carreras/form"></iframe><iframe></iframe><iframe src="about:blank"></iframe><iframe src="javascript:alert(1)"></iframe><iframe src="https://jobs.lever.co/a"></iframe><iframe src="https://jobs.lever.co/a"></iframe>')
     expect(findEmbeddedForms(d)).toEqual([{ href: "https://jobs.lever.co/a", host: "jobs.lever.co" }])
