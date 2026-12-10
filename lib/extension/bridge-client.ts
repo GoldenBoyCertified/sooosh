@@ -3,6 +3,7 @@ import { buildValues } from "@/extension/core/profile"
 import type { SalaryExpectation } from "@/extension/core/salary"
 import type { ExtensionPrefs } from "@/lib/extension/prefs"
 import { cvFileName } from "@/lib/pdf/filename"
+import { getSearchProfile } from "@/lib/profile/search-profile"
 
 /**
  * El lado de la APP del puente con la extensión de formularios (Fase 4a). La app habla con el script que la extensión inyecta SOLO en este origen,
@@ -53,11 +54,43 @@ export async function cvFileForExtension(cv: CV): Promise<{ name: string; mime: 
   }
 }
 
-/** Entrega a la extensión los valores llenables que salen del perfil de «Your resume» y el CV en PDF (para campos de archivo). Nunca el CV como texto ni como datos. */
-export async function connectExtension(cv: CV, prefs: ExtensionPrefs, salary: SalaryExpectation | null = null): Promise<{ ok: boolean; error?: string; campos?: number; cv?: boolean } | null> {
-  const file = await cvFileForExtension(cv)
+type CvFile = { name: string; mime: string; base64: string }
+const MIME_BY_EXT: Record<string, string> = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
+const toBase64 = (bytes: Uint8Array) => {
+  let bin = ""
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+
+/**
+ * El archivo ORIGINAL que la persona subió (Juan, 10-dic-2026), si todavía está en el almacén de trabajo (hasta 24 h) y es PDF, DOC o DOCX de hasta 3 MB.
+ * No cuesta nada de servidor: son los mismos bytes que ya se guardaron. `undefined` si no hay CV subido o ya venció.
+ */
+export async function originalCvForExtension(): Promise<CvFile | undefined> {
+  try {
+    const p = getSearchProfile()
+    const id = p?.fileId
+    const ext = id?.split(".").pop()?.toLowerCase() ?? ""
+    if (!id || !MIME_BY_EXT[ext]) return undefined
+    const res = await fetch(`/api/upload?id=${encodeURIComponent(id)}`, { cache: "no-store" })
+    if (!res.ok) return undefined
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    if (bytes.length === 0 || bytes.length > MAX_CV_BYTES) return undefined
+    return { name: (p?.file?.name || `CV.${ext}`).slice(0, 120), mime: MIME_BY_EXT[ext], base64: toBase64(bytes) }
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Entrega a la extensión los valores llenables que salen de «Your resume» y un CV para campos de archivo: primero el ORIGINAL que subió la persona; si ya no
+ * está, el PDF que se genera desde su perfil; si no hay ninguno, ninguno (la extensión avisa). Nunca el CV como texto ni como datos.
+ */
+export async function connectExtension(cv: CV, prefs: ExtensionPrefs, salary: SalaryExpectation | null = null): Promise<{ ok: boolean; error?: string; campos?: number; cv?: boolean; source?: "original" | "perfil" } | null> {
+  const original = await originalCvForExtension()
+  const file = original ?? (await cvFileForExtension(cv))
   const r = await askExtension({ type: "connect", values: buildValues(cv), cv: file, prefs, salary }, 8000)
-  return r ? { ok: r.ok === true, error: r.error, campos: r.campos, cv: r.cv } : null
+  return r ? { ok: r.ok === true, error: r.error, campos: r.campos, cv: r.cv, source: file ? (original ? "original" : "perfil") : undefined } : null
 }
 
 export const disconnectExtension = () => askExtension({ type: "disconnect" })

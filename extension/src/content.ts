@@ -140,6 +140,8 @@ async function main(): Promise<void> {
   // Sin formulario en esta página pero con uno embebido de una plataforma de empleo: la extensión no llena dentro de marcos ajenos; ofrece abrirlo en su pestaña.
   const embedded = fields.length < 3 ? findEmbeddedForms(document)[0] : undefined
   let link: { href: string; label: string } | undefined
+  // La persona no tiene un CV conectado y el formulario pide un archivo: se dice desde el principio para que no se quede esperando que se adjunte.
+  if (!file && plan.some((p) => p.kind === "resume_file")) notice = NO_CV
   if (embedded) {
     notice = "El formulario está dentro de otro marco de la página y ahí no puedo llenarlo."
     link = { href: embedded.href, label: `Abrir el formulario de ${embedded.host}` }
@@ -300,6 +302,7 @@ async function main(): Promise<void> {
   watcher.observe(document.documentElement, { childList: true, subtree: true })
 }
 
+const NO_CV = "No hay un CV conectado, así que no voy a adjuntar ninguno. Sube tu CV en Sooosh, pulsa «Conectar» en Ajustes y vuelve a leer."
 const NEW_FIELDS = "La página mostró campos nuevos. Pulsa «Leer de nuevo» (⟳) para llenarlos."
 function rerun(): void {
   w.__sooosh_running = false

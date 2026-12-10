@@ -137,3 +137,30 @@ describe("reenvío automático del perfil al guardar «Your resume»", () => {
     expect(seen).toEqual(["status"])
   })
 })
+
+describe("el CV ORIGINAL que viaja a la extensión", () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const withProfile = (p: unknown) => vi.stubGlobal("localStorage", { getItem: () => (p ? JSON.stringify(p) : null), setItem() {}, removeItem() {} })
+  const profile = { cv: { header: { fullName: "Ana" } }, label: "Ana", fileId: "22222222-2222-4222-8222-222222222222.pdf", file: { name: "Mi-CV-Ana.pdf", type: "PDF", size: 8 }, updatedAt: "2026-12-10T00:00:00.000Z" }
+
+  it("lo pide al almacén por su id y lo entrega con su nombre original", async () => {
+    vi.resetModules()
+    withProfile(profile)
+    const urls: string[] = []
+    vi.stubGlobal("fetch", async (u: string) => (urls.push(u), new Response(new Uint8Array([37, 80, 68, 70]))))
+    const { originalCvForExtension } = await import("@/lib/extension/bridge-client")
+    expect(await originalCvForExtension()).toEqual({ name: "Mi-CV-Ana.pdf", mime: "application/pdf", base64: "JVBERg==" })
+    expect(urls[0]).toContain("/api/upload?id=22222222-2222-4222-8222-222222222222.pdf")
+  })
+  it("sin CV subido, vencido (404) o de un tipo que no se adjunta, no hay original", async () => {
+    vi.resetModules()
+    const { originalCvForExtension } = await import("@/lib/extension/bridge-client")
+    withProfile(null)
+    expect(await originalCvForExtension()).toBeUndefined()
+    withProfile(profile)
+    vi.stubGlobal("fetch", async () => new Response("no", { status: 404 }))
+    expect(await originalCvForExtension()).toBeUndefined()
+    withProfile({ ...profile, fileId: "22222222-2222-4222-8222-222222222222.txt" })
+    expect(await originalCvForExtension()).toBeUndefined()
+  })
+})

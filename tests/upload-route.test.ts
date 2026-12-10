@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 const user = vi.hoisted(() => ({ id: "user-ana" as string | null }))
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => (user.id ? { id: user.id } : null) }))
 
-import { DELETE, POST } from "@/app/api/upload/route"
+import { DELETE, GET, POST } from "@/app/api/upload/route"
 import { setUploadStoreForTests, type UploadStore } from "@/lib/upload-store"
 import { MAX_UPLOAD_BYTES, STORED_ID_RE } from "@/lib/uploads"
 
@@ -95,5 +95,35 @@ describe("POST/DELETE /api/upload · por la propia ruta (tu Mac y los scripts)",
   it("un id con ../ no se acepta", async () => {
     setUploadStoreForTests(memStore(false).store)
     expect((await DELETE(new Request("http://x/api/upload?id=../../etc/passwd", { method: "DELETE" }))).status).toBe(400)
+  })
+})
+
+describe("GET /api/upload · el archivo original, para la extensión de formularios", () => {
+  const ID = "11111111-1111-4111-8111-111111111111.pdf"
+  const get = (id: string) => GET(new Request(`http://x/api/upload?id=${id}`))
+  beforeEach(() => void (user.id = "user-ana"))
+  afterEach(() => setUploadStoreForTests(null))
+
+  it("entrega los bytes del PDF a su dueño, sin caché", async () => {
+    const m = memStore(false)
+    m.files.set(`user-ana/${ID}`, Buffer.from("%PDF-mio"))
+    setUploadStoreForTests(m.store)
+    const r = await get(ID)
+    expect(r.status).toBe(200)
+    expect(r.headers.get("content-type")).toBe("application/pdf")
+    expect(r.headers.get("cache-control")).toBe("no-store")
+    expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("%PDF-mio")
+  })
+  it("otra persona no lo ve (la carpeta es la de su sesión) y lo vencido da 404", async () => {
+    const m = memStore(false)
+    m.files.set(`user-ana/${ID}`, Buffer.from("%PDF-mio"))
+    setUploadStoreForTests(m.store)
+    user.id = "user-luis"
+    expect((await get(ID)).status).toBe(404)
+  })
+  it("rechaza ids inválidos y tipos que la extensión no puede adjuntar", async () => {
+    setUploadStoreForTests(memStore(false).store)
+    expect((await get("../../etc/passwd")).status).toBe(400)
+    expect((await get("11111111-1111-4111-8111-111111111111.txt")).status).toBe(415)
   })
 })

@@ -60,7 +60,9 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
     setBusy(false)
     if (!r) toast.error("No detecto la extensión. Instálala y recarga esta página.")
     else if (!r.ok) toast.error(r.error ?? "No se pudo conectar.")
-    else toast.success(r.cv ? "Extensión conectada, con tu CV en PDF" : "Extensión conectada. Tu CV no viajó: adjúntalo a mano en cada formulario")
+    else if (r.source === "original") toast.success("Extensión conectada, con el CV que subiste")
+    else if (r.source === "perfil") toast.success("Extensión conectada. Tu CV subido ya venció: se usará el PDF de tu perfil")
+    else toast.warning("Extensión conectada, pero no hay un CV para adjuntar: sube tu CV y vuelve a pulsar «Conectar»")
     await refresh()
   }
 

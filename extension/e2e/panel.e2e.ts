@@ -376,4 +376,30 @@ describe("accesibilidad y uso del panel", () => {
     const path = await dl.path()
     expect((await import("node:fs")).readFileSync(path, "utf8").startsWith("%PDF")).toBe(true)
   })
+  test("sin CV conectado y con un campo de archivo, el panel avisa que no se adjuntará ninguno", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">Nombre</label><input id="n" name="nombre"><label for="e">Email</label><input id="e" type="email" name="email"><label for="r">Resume/CV</label><input id="r" type="file" name="resume"></form>`
+    const sin = await openPage("sin-cv", form, {})
+    expect(await panel(sin).locator(".note", { hasText: "No hay un CV conectado" }).count()).toBe(1)
+    await sin.close()
+    const con = await openPage("con-cv", form, { withCv: true })
+    expect(await panel(con).locator(".note", { hasText: "No hay un CV conectado" }).count()).toBe(0)
+  })
+  test("se puede reducir el panel a una píldora que no tapa la página y volver a expandirlo", async () => {
+    const page = await openPage("reducir", NAME_FORM, { cv: JUAN_CARLOS })
+    const full = await panel(page).locator(".p").boundingBox()
+    await click(page, '[data-action="collapse"]')
+    await panel(page).locator(".p.mini").waitFor({ timeout: 8000 })
+    const mini = await panel(page).locator(".p.mini").boundingBox()
+    expect(mini!.height).toBeLessThan(80)
+    expect(mini!.height).toBeLessThan(full!.height / 4)
+    expect(await panel(page).locator(".mini .mt").textContent()).toMatch(/Llené/)
+    expect(await panel(page).locator(".mini .cnt").count()).toBe(1) // hay cosas por revisar: lo dice el contador
+    // Sigue funcionando: el formulario es el mismo y se puede cerrar o expandir.
+    await click(page, '[data-action="expand"]')
+    await panel(page).locator(".p:not(.mini)").waitFor({ timeout: 8000 })
+    expect(await has(page, '[data-action="collapse"]')).toBe(true)
+    await click(page, '[data-action="collapse"]')
+    await click(page, '.mini [data-action="close"]')
+    await page.locator(P).waitFor({ state: "detached", timeout: 8000 })
+  })
 })

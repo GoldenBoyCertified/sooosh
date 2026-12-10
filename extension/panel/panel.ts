@@ -6,7 +6,7 @@
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, ChevronRight, createElement, Download, FileText, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
+import { Check, ChevronDown, ChevronRight, createElement, Download, FileText, Maximize2, Minimize2, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -20,6 +20,9 @@ const CSS = `${PANEL_TOKENS_CSS}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
 .acts{display:flex;align-items:center;gap:.25rem}
+.p.mini{width:auto;max-width:min(21rem,calc(100vw - 2rem));flex-direction:row;align-items:center;gap:.5rem;padding:.5rem .5rem .5rem .75rem;border-radius:999px}
+.mini .mt{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.875rem}
+.mini .cnt{flex:none;min-width:1.5rem;height:1.5rem;padding:0 .4rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.75rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 -1rem .25rem;padding:0 1rem .75rem;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:.625rem;font-weight:600;font-size:.9375rem;line-height:1}
 .brand svg{display:block;flex:none}
@@ -138,6 +141,8 @@ export type PanelHandlers = {
 }
 
 type Host = HTMLElement & { __shadow?: ShadowRoot }
+/** Versión reducida: una píldora con lo esencial, para que el panel no tape la página. Se conserva entre lecturas. */
+let collapsed = false
 let editing: string | null = null
 let confirmingSend = false
 const expanded = new Set<string>()
@@ -154,7 +159,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 /** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw, "⤓": Download }
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw, "⤓": Download, "▁": Minimize2, "⤢": Maximize2 }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
   return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
@@ -500,7 +505,34 @@ function section(title: string, kind: Kind, items: ReviewItem[], h: PanelHandler
   return s
 }
 
+/** La versión reducida: marca, el titular en una línea, cuántas cosas esperan a la persona y los botones de expandir y cerrar. */
+function buildMini(view: PanelView, h: PanelHandlers): HTMLElement {
+  const box = el("div", "p mini")
+  box.dataset.fx = "root"
+  box.dataset.fxc = "root"
+  box.setAttribute("role", "region")
+  box.setAttribute("aria-label", "Sooosh: resumen reducido")
+  const sec = sectionsOf(view.items)
+  const pending = sec.revisar.length + sec.faltan.length + sec.porAceptar.length
+  box.append(logoSvg(22), el("span", "mt", view.headline))
+  if (pending > 0) {
+    const c = el("span", "cnt", String(pending))
+    c.setAttribute("aria-label", `${pending} ${pending === 1 ? "pendiente" : "pendientes"}`)
+    c.title = `${pending} por revisar o completar`
+    box.append(c)
+  }
+  else if (view.notice) {
+    const c = el("span", "cnt", "!")
+    c.title = view.notice
+    c.setAttribute("aria-label", view.notice)
+    box.append(c)
+  }
+  box.append(btn("⤢", { action: "expand", icon: true, label: "Expandir el resumen de Sooosh" }, () => ((collapsed = false), rerender())), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  return box
+}
+
 function build(view: PanelView, h: PanelHandlers): HTMLElement {
+  if (collapsed && view.progress === undefined && editing === null) return buildMini(view, h)
   const box = el("div", "p")
   box.dataset.fxc = "root"
   box.setAttribute("role", "region")
@@ -533,7 +565,7 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   const brand = el("div", "brand")
   brand.append(logoSvg(24), el("span", undefined, "Sooosh"))
   const acts = el("div", "acts")
-  acts.append(btn("⟳", { action: "rescan", icon: true, label: "Leer de nuevo la página" }, () => h.rescan()), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
+  acts.append(btn("⟳", { action: "rescan", icon: true, label: "Leer de nuevo la página" }, () => h.rescan()), btn("▁", { action: "collapse", icon: true, label: "Reducir el resumen de Sooosh" }, () => ((collapsed = true), rerender())), btn("×", { action: "close", icon: true, label: "Cerrar el resumen de Sooosh" }, () => h.close()))
   head.append(brand, acts)
   box.append(head)
 
@@ -687,6 +719,7 @@ export function removePanel(): void {
     a.oncancel = gone
   } else host?.remove()
   openState.clear()
+  collapsed = false
   editing = null
   pendingFile = null
   confirmingSend = false

@@ -92,3 +92,23 @@ export async function DELETE(request: Request) {
   }
   return new NextResponse(null, { status: 204 })
 }
+
+const MIME_BY_EXT: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+/**
+ * El archivo original de la persona, mientras siga en el almacén de trabajo (hasta 24 h): lo usa «Conectar» para entregárselo a la extensión de formularios.
+ * Solo lo lee su dueño (la carpeta es la de su sesión) y solo PDF, DOC o DOCX (lo que la extensión puede adjuntar). Si ya no está, 404.
+ */
+export async function GET(request: Request) {
+  const id = new URL(request.url).searchParams.get("id") ?? ""
+  if (!STORED_ID_RE.test(id)) return fail("Identificador inválido.", 400)
+  const mime = MIME_BY_EXT[getExtension(id)]
+  if (!mime) return fail("Ese tipo de archivo no se puede adjuntar.", 415)
+  const data = await getUploadStore().get(await ownerOf(), id).catch(() => null)
+  if (!data) return fail("El archivo ya no está guardado.", 404)
+  return new NextResponse(new Uint8Array(data), { headers: { "content-type": mime, "cache-control": "no-store" } })
+}
