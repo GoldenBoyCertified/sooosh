@@ -11,10 +11,11 @@
 import { applyCorrections, type Corrections } from "../core/corrections"
 import { detectAll } from "../core/detect"
 import { findEmbeddedForms } from "../core/frames"
-import { collectFields, shownValue, type RawField } from "../core/fields"
-import { acceptConsent, applyPlanned, attachFile, chooseOption, clearField, downloadFile, fillCombobox, isConsentAccepted, readBack, sameValue, setText, undoConsent } from "../core/fill"
+import { choiceOf, collectFields, shownValue, type RawField } from "../core/fields"
+import { acceptConsent, applyPlanned, attachFile, chooseOption, chooseValues, clearField, downloadFile, fillCombobox, isConsentAccepted, readComboboxOptions, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
+import { pickEnglishOption } from "../core/english"
 import { pickRoot } from "../core/scope"
 import { DEFAULT_PREFS, type Prefs, type Stored, type StoredCv } from "../core/store"
 import { findCaptcha, findSubmit, goTo, hasCaptcha, submitNow, type SubmitCandidate } from "../core/submit"
@@ -72,7 +73,7 @@ async function main(): Promise<void> {
   const res = await ask<{ stored?: Stored | null; corrections?: Corrections }>({ type: "get" })
   const stored = res?.stored
   const host = location.hostname
-  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, canDownload: () => false, downloadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel }
+  const noHandlers: PanelHandlers = { confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, loadChoices: async () => null, choose() {}, canDownload: () => false, downloadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel }
   if (!stored) {
     renderPanel({ headline: "Aún no hay un perfil conectado.", lines: ["Abre Sooosh y pulsa «Conectar» para que pueda llenar formularios."], items: [], showSend: false, submit: { found: false, captcha: false } }, noHandlers)
     return
@@ -89,7 +90,7 @@ async function main(): Promise<void> {
 
   const root = pickRoot(document)
   const fields = collectFields(root)
-  const plan = applyCorrections(planFill(fields, { ...stored.values, salary: stored.salary }, detectAll(fields)), fields, res?.corrections ?? {}, host)
+  const plan = applyCorrections(planFill(fields, { ...stored.values, salary: stored.salary, english: stored.prefs?.englishLevel }, detectAll(fields)), fields, res?.corrections ?? {}, host)
   const file = stored.cv ? toFile(stored.cv) : undefined
 
   // ---- etapa 1: llenar y verificar
@@ -120,7 +121,9 @@ async function main(): Promise<void> {
   })
   for (const i of combos) {
     const p = plan[i]
-    const r = await fillCombobox(fields[i].controls[0], p.value ?? "")
+    const level = stored.prefs?.englishLevel
+    const r = await fillCombobox(fields[i].controls[0], p.pick === "english" && level ? (opts) => pickEnglishOption(level, opts) : (p.value ?? ""))
+    if (r.ok && r.actual) p.value = r.actual // lo que quedó elegido, para mostrarlo
     outcomes[i] = r.ok ? { ...entry(fields[i], p), state: p.state === "revisa" ? "lleno_revisa" : "lleno", reason: p.reason } : { ...entry(fields[i], p), state: "manual", reason: `${r.reason}: elígela tú.` }
   }
   loading("Verificando…", 88)
@@ -161,7 +164,7 @@ async function main(): Promise<void> {
   })
 
   // ---- etapa 2: la revisión
-  let items: ReviewItem[] = toItems(plan, outcomes)
+  let items: ReviewItem[] = toItems(plan, outcomes).map((it, i) => ({ ...it, choice: choiceOf(fields[i]) }))
   const byKey = new Map(fields.map((f) => [f.key, f]))
   const field = (key: string) => byKey.get(key)
   let notice: string | undefined
@@ -224,6 +227,34 @@ async function main(): Promise<void> {
       notice = undefined
       items = edited(items, key, file.name) // lo eligió la persona: queda lleno y confirmado (el archivo no se recuerda)
       show()
+    },
+    loadChoices: async (key) => {
+      const f = field(key)
+      const choice = items.find((i) => i.key === key)?.choice
+      if (!f || !choice) return null
+      if (!choice.lazy) return { options: choice.options, multiple: choice.multiple }
+      const r = await readComboboxOptions(f.controls[0])
+      if (r.options.length === 0) {
+        // No se pudieron leer: sin campo de texto que no sirve, se lleva a la persona al campo para que lo llene ahí.
+        notice = `No pude leer las opciones de «${f.label.slice(0, 40)}»: elígela tú en la página.`
+        handlers.goToField(key)
+        show()
+        return null
+      }
+      return r
+    },
+    choose: (key, values) => {
+      const f = field(key)
+      if (!f) return
+      void chooseValues(f, values).then((r) => {
+        if (!r.ok) {
+          notice = `No pude elegir esa opción en «${f.label.slice(0, 40)}»: ${r.reason ?? "la página no la tomó"}.`
+        } else {
+          notice = undefined
+          items = edited(items, key, values.join(", "))
+        }
+        show()
+      })
     },
     canDownload: (key) => !!file && items.find((i) => i.key === key)?.kind === "resume_file" && items.find((i) => i.key === key)?.value === file.name,
     downloadFile: (key) => {
@@ -348,7 +379,7 @@ function start(): void {
   main()
     .catch((e) =>
       renderPanel({ headline: "No pude leer este formulario.", lines: [String(e instanceof Error ? e.message : e).slice(0, 160)], items: [], showSend: false, submit: { found: false, captcha: false } }, {
-        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, canDownload: () => false, downloadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel,
+        confirm() {}, confirmSafe() {}, edit() {}, clear() {}, accept() {}, undoAccept() {}, goToField() {}, uploadFile() {}, loadChoices: async () => null, choose() {}, canDownload: () => false, downloadFile() {}, hover() {}, goToSubmit() {}, goToCaptcha() {}, send() {}, rescan() {}, close: removePanel,
       }),
     )
     .finally(() => {

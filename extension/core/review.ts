@@ -5,10 +5,11 @@
  *   Editar  → la persona escribió otro valor.               Vaciar → se limpió el campo y queda para la persona.
  *   Aceptar (consentimiento) → la casilla se marcó porque la persona lo pidió; «Deshacer» la desmarca.
  */
+import type { Choice } from "./fields"
 import type { PlannedField } from "./plan"
 import { buildSummary, type Outcome, type Summary } from "./summary"
 
-export type ReviewItem = Outcome & { value?: string; confirmed: boolean }
+export type ReviewItem = Outcome & { value?: string; confirmed: boolean; /** Si es un campo de elegir entre opciones: se elige en el panel con una lista, no escribiendo. */ choice?: Choice }
 
 export function toItems(plan: PlannedField[], outcomes: Outcome[]): ReviewItem[] {
   return outcomes.map((o, i) => ({ ...o, value: plan[i]?.value, confirmed: plan[i]?.confirmed === true }))

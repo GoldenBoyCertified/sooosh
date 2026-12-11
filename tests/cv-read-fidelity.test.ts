@@ -4,7 +4,9 @@ vi.mock("@/lib/ai", async (orig) => ({ ...((await orig()) as object), getProvide
 vi.mock("@/lib/ai/parse-cv", () => ({ parseCvText: async () => { throw new Error("no debe usarse la lectura clásica") } }))
 
 import { splitExperienceBlocks } from "@/lib/cv/blocks"
+import { availabilityLines, takeAvailability } from "@/lib/cv/availability"
 import { heuristicIdentity, runCvPipeline } from "@/lib/cv/pipeline"
+import type { CVAvailability } from "@/lib/schemas/cv"
 
 const TEXT = `JUAN BUITRAGO
 Semi Senior Product Designer
@@ -66,3 +68,40 @@ describe("leer un PDF no pierde información ni cambia la estructura", () => {
     expect(blocks[0].description).toBeUndefined()
   })
 })
+
+describe("la frase de disponibilidad que escribe la app se lee como disponibilidad", () => {
+  const WITH = TEXT.replace("con tokens y documentación.", "con tokens y documentación.\nDisponibilidad inmediata y modalidad híbrida desde Bogotá, CO.")
+
+  it("al volver a subir el CV, la última frase del resumen es la disponibilidad y sale del resumen", async () => {
+    const { cv } = await runCvPipeline(WITH)
+    expect(cv.availability).toMatchObject({ start: "immediate", modality: ["hybrid"], schedule: [], contract: [] })
+    expect(cv.summary).toBe("Product Designer con 10+ años en fintech, edtech y delivery. Construí y goberné sistemas en Figma, con tokens y documentación.")
+    expect(cv.summary).not.toMatch(/Disponibilidad/)
+  })
+
+  it("lee todo lo que la app puede escribir (español e inglés) y vuelve a escribir exactamente la misma frase", () => {
+    const cases: CVAvailability[] = [
+      { start: "immediate", modality: ["hybrid"], schedule: ["full_time"], contract: ["contractor"] },
+      { start: "date", startDate: "09/2026", modality: ["remote", "hybrid"], schedule: ["full_time", "part_time"], contract: ["freelance", "contractor"], timezone: "UTC-5", relocation: true, travel: true },
+      { modality: ["onsite"], schedule: [], contract: ["employee"] },
+      { timezone: "UTC-5", modality: [], schedule: ["flexible"], contract: [] },
+      { start: "one_month", modality: ["remote"], schedule: [], contract: ["internship"], workAuth: "Autorizado para trabajar en Colombia" },
+    ]
+    for (const a of cases) for (const lang of ["es", "en"] as const) {
+      const [line] = availabilityLines(a, lang, (d) => d, "Bogotá, CO")
+      const got = takeAvailability(`Resumen de prueba con dos frases. Otra frase.\n${line}`, "Bogotá, CO")
+      expect(got.availability, `${lang} ${line}`).toBeDefined()
+      expect(availabilityLines(got.availability, lang, (d) => d, "Bogotá, CO"), `${lang} ${line}`).toEqual([line])
+      expect(got.rest).toBe("Resumen de prueba con dos frases. Otra frase.")
+    }
+  })
+
+  it("el texto que escribió la persona NO se toca, aunque hable de disponibilidad", () => {
+    for (const t of [
+      "Diseñadora con 10 años de experiencia. Disponible para nuevos retos en producto.",
+      "Disponibilidad inmediata para viajar y trabajar con equipos globales en proyectos de largo plazo.",
+      "Product Designer con experiencia. Trabajo remoto desde Bogotá.",
+    ]) expect(takeAvailability(t, "Bogotá, CO")).toEqual({ rest: t })
+  })
+})
+

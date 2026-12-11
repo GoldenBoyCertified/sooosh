@@ -5,6 +5,7 @@ import { parseAwards, parseCertifications, parsePublications, parseVolunteering 
 import { parseEduHead, splitEducation } from "@/lib/cv/heads"
 import { splitHeadline } from "@/lib/cv/headline"
 import { parseLanguages, parseSkills } from "@/lib/cv/lists"
+import { takeAvailability } from "@/lib/cv/availability"
 import { splitExperienceBlocks } from "@/lib/cv/blocks"
 import { educationAndCertificationText, heuristicIdentity } from "@/lib/cv/pipeline"
 import { splitSections } from "@/lib/cv/sections"
@@ -56,12 +57,13 @@ function fingerprint(): string {
       volunteering: parseVolunteering(combined.filter((x) => x.kind === "volunteering").map((x) => x.text).join("\n")),
     },
     publications: parsePublications("Diseño de sistemas — Medium (2024)"),
+    availability: takeAvailability("Diseñadora de producto con experiencia.\nDisponibilidad inmediata y modalidad híbrida desde Bogotá, CO.", "Bogotá, CO"),
     blocks: splitExperienceBlocks("Semi Senior Product Designer\nUeno bank (ITTI S.A.E.C.A) | Paraguay (remoto) | 09/2026 – 11/2026\nEntidad financiera paraguaya con una propuesta de banca digital. A través de su app ofrecía servicios como cuentas y\nproductos de ahorro e inversión.\n• Diseñé 12 componentes nuevos.\n• Rediseñé las secciones de cuentas."),
   }
   return createHash("sha256").update(JSON.stringify(out)).digest("hex").slice(0, 16)
 }
 
-const GOLDEN = { version: 10, hash: "aed90d7cfade2227" }
+const GOLDEN = { version: 11, hash: "9dba103c49d96969" }
 
 describe("guarda de LOGIC_VERSION", () => {
   it("la lógica de lectura y la versión del caché cambian juntas", () => {

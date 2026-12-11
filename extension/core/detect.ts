@@ -37,6 +37,7 @@ export type FillKind =
   | "website"
   | "current_company"
   | "current_title"
+  | "english_level"
   | "resume_file"
   | "cover_letter_file"
 
@@ -64,7 +65,7 @@ export type Detection = {
 }
 
 export const FILL_KINDS: ReadonlySet<string> = new Set<FillKind>([
-  "full_name", "first_name", "last_name", "email", "phone", "phone_prefix", "country", "city", "location", "linkedin", "github", "twitter", "website", "current_company", "current_title", "resume_file", "cover_letter_file",
+  "full_name", "first_name", "last_name", "email", "phone", "phone_prefix", "country", "city", "location", "linkedin", "github", "twitter", "website", "current_company", "current_title", "english_level", "resume_file", "cover_letter_file",
 ])
 export const NEVER_KINDS: ReadonlySet<string> = new Set<NeverKind>([
   "gender", "race_ethnicity", "veteran", "disability", "pronouns", "lgbtq", "work_authorization", "salary", "notice_period", "national_id", "consent",

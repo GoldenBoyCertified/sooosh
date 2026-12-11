@@ -4,6 +4,7 @@ import { parseCvText } from "@/lib/ai/parse-cv"
 import { existsInSource } from "@/lib/offer/guard"
 import { cvSchema, SUMMARY_MAX, type CV } from "@/lib/schemas/cv"
 import { diagnosisSchema, type Diagnosis } from "@/lib/schemas/diagnosis"
+import { takeAvailability } from "./availability"
 import { looksLikeRole, parseEduHead, parseJobHead, splitEducation } from "./heads"
 import { bulletItems, isBullet, paragraphProjectItems, splitBlocks, splitExperienceBlocks, type Block } from "./blocks"
 import { extractContact } from "./contact"
@@ -312,12 +313,15 @@ export async function runCvPipeline(
   const skills = parseSkills(sectionText(sections, "skills"))
   const languages = parseLanguages(sectionText(sections, "languages"))
   const projects = parseProjects(sectionText(sections, "projects"))
-  const summary = oneLine(sectionText(sections, "summary"))
+  // La frase de disponibilidad que la propia app escribe al final del resumen se lee como DISPONIBILIDAD, no como parte del resumen.
+  const { rest: summaryRest, availability } = takeAvailability(sectionText(sections, "summary"), ident.location)
+  const summary = oneLine(summaryRest)
 
   const cvRaw = {
     header: { fullName: ident.fullName ?? "Sin nombre", ...splitHeadline(ident.headline), ...(ident.taglines?.length ? { taglines: ident.taglines } : {}), email: contact.email, phone: contact.phone, location: ident.location, links: contact.links },
     summary: summary ? clip(summary, SUMMARY_MAX) : undefined,
     experience,
+    ...(availability ? { availability } : {}),
     education,
     skills,
     languages,

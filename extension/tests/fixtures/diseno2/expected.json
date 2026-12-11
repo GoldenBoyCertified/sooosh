@@ -1,5 +1,5 @@
 {
- "_comentario": "CONJUNTO DE DISEÑO, SEGUNDA TANDA (10-dic-2026). Clara (5 vacantes de diseño en Bogotá y México: Growth Designer, Creative Director, Head of Brand Design, Principal Brand Designer; comparten plantilla), Jeeves y Jobgether (Lever). De una búsqueda abierta salieron otras 8 vacantes de diseño en Colombia (Neoris, CI&T, Sonatype, Multiplica, Activate Talent, Marathon Talent y dos de Magneto) que ya estaban cerradas al abrirlas: no entran. Anotado leyendo solo las etiquetas, antes de ejecutar el detector.",
+ "_comentario": "CONJUNTO DE DISEÑO, SEGUNDA TANDA (10-dic-2026). Clara (5 vacantes de diseño en Bogotá y México: Growth Designer, Creative Director, Head of Brand Design, Principal Brand Designer; comparten plantilla), Jeeves y Jobgether (Lever). De una búsqueda abierta salieron otras 8 vacantes de diseño en Colombia (Neoris, CI&T, Sonatype, Multiplica, Activate Talent, Marathon Talent y dos de Magneto) que ya estaban cerradas al abrirlas: no entran. Anotado leyendo solo las etiquetas, antes de ejecutar el detector. Actualizado el 10-dic-2026: las preguntas de nivel de inglés se anotan como english_level (tipo nuevo para el ajuste «Nivel de inglés»); antes quedaban como «otro».",
  "greenhouse-clara-growth-designer-bogota": [
   [
    "=",
@@ -62,6 +62,11 @@
    "=",
    "Currency",
    "salary"
+  ],
+  [
+   "=",
+   "English Level",
+   "english_level"
   ]
  ],
  "greenhouse-clara-growth-designer-mexico": [
@@ -126,6 +131,11 @@
    "=",
    "Currency",
    "salary"
+  ],
+  [
+   "=",
+   "English Level",
+   "english_level"
   ]
  ],
  "greenhouse-clara-creative-director": [
@@ -190,6 +200,11 @@
    "=",
    "Currency",
    "salary"
+  ],
+  [
+   "=",
+   "English Level",
+   "english_level"
   ]
  ],
  "greenhouse-clara-head-brand-design": [
@@ -254,6 +269,11 @@
    "=",
    "Currency",
    "salary"
+  ],
+  [
+   "=",
+   "English Level",
+   "english_level"
   ]
  ],
  "greenhouse-clara-principal-brand-designer": [
@@ -318,6 +338,11 @@
    "=",
    "Currency",
    "salary"
+  ],
+  [
+   "=",
+   "English Level",
+   "english_level"
   ]
  ],
  "lever-jeeves-designer": [

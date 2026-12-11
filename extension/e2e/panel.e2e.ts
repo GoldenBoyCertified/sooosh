@@ -445,4 +445,87 @@ input.addEventListener("input",()=>{const q=input.value.toLowerCase();menu.inner
     expect(await page.evaluate(() => (document.getElementById("cur") as HTMLInputElement).value)).toBe("")
     expect(await panel(page).locator('li[data-key="cur"]').getAttribute("data-state")).toBe("manual")
   })
+  test("nivel de inglés: en un select nativo elige la opción que corresponde a tu nivel y pide confirmación", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label for="en">English Level</label><select id="en" name="en"><option value="">Select...</option><option>Basic</option><option>Intermediate</option><option>Advanced</option><option>Fluent</option></select></form>`
+    const page = await openPage("ingles-select", form, { prefs: { englishLevel: "C1" } })
+    expect(await page.evaluate(() => (document.getElementById("en") as HTMLSelectElement).value)).toBe("Advanced")
+    expect(await panel(page).locator('li[data-key="en"]').getAttribute("data-state")).toBe("lleno_revisa")
+  })
+
+  test("nivel de inglés: sin nivel definido avisa; con una lista sin escala clara, no elige", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label for="en">English Level</label><select id="en" name="en"><option value="">Select...</option><option>Yes</option><option>No</option><option>Maybe</option></select></form>`
+    const sin = await openPage("ingles-sin", form, {})
+    expect(await sin.evaluate(() => (document.getElementById("en") as HTMLSelectElement).value)).toBe("")
+    expect(await panel(sin).locator('li[data-key="en"]').getAttribute("data-state")).toBe("sin_dato")
+    await sin.close()
+    const raro = await openPage("ingles-raro", form, { prefs: { englishLevel: "B2" } })
+    expect(await raro.evaluate(() => (document.getElementById("en") as HTMLSelectElement).value)).toBe("") // no hay una escala: la elige la persona
+  })
+
+  test("nivel de inglés: en un desplegable personalizado abre el menú y elige la opción que corresponde", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label id="cl" for="eng">English Level</label><div class="select__control"><div class="select__value-container"><div id="shown"></div><div class="select__input-container"><input id="eng" role="combobox" aria-haspopup="true" aria-expanded="false" type="text" aria-labelledby="cl"></div></div></div><div id="menu" role="listbox"></div></form><script>
+const OPTS=["Basic","Intermediate","Advanced","Native or bilingual"];
+const control=document.querySelector(".select__control"),menu=document.getElementById("menu"),shown=document.getElementById("shown");
+control.addEventListener("click",()=>{menu.innerHTML="";OPTS.forEach(o=>{const d=document.createElement("div");d.setAttribute("role","option");d.id="react-select-eng-option-"+o;d.textContent=o;d.addEventListener("click",(e)=>{e.stopPropagation();shown.innerHTML='<div class="select__single-value">'+o+'</div>';menu.innerHTML=""});menu.append(d)})});
+</script>`
+    const page = await openPage("ingles-combo", form, { prefs: { englishLevel: "B2" } })
+    await page.waitForFunction(() => document.getElementById("shown")?.textContent === "Intermediate", undefined, { timeout: 20_000 })
+    expect(await panel(page).locator('li[data-key="eng"]').getAttribute("data-state")).toBe("lleno_revisa")
+  })
+  // ---- elegir entre las opciones de un campo desde el panel (en vez de un campo de texto)
+  const SEL = (extra = "") => `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label for="en">English Level</label><select id="en" name="en" ${extra}><option value="">Select...</option><option>Basic</option><option>Intermediate</option><option>Advanced</option><option>Fluent</option></select></form>`
+
+  test("un select sin valor se resuelve con una lista de opciones (radios), no con un campo de texto", async () => {
+    const page = await openPage("elegir-select", SEL(), {}) // sin nivel definido: queda en «Te faltan»
+    expect(await has(page, '[data-action="choose"]')).toBe(true)
+    expect(await has(page, '[data-action="edit"][data-id="edit:en"]')).toBe(false) // el lápiz de texto no existe en este campo
+    await click(page, '[data-action="choose"]')
+    expect(await panel(page).locator('input[type="radio"]').count()).toBe(4) // «Select…» no cuenta como opción
+    expect(await panel(page).locator('input[type="text"].big').count()).toBe(0)
+    await panel(page).locator('input[data-id="option:Advanced"]').check()
+    await click(page, '[data-action="choose-save"]')
+    await expect.poll(() => page.evaluate(() => (document.getElementById("en") as HTMLSelectElement).value)).toBe("Advanced")
+    expect(await panel(page).locator('li[data-key="en"]').count()).toBeGreaterThan(0)
+  })
+
+  test("un select múltiple se resuelve con casillas y admite varias opciones", async () => {
+    const page = await openPage("elegir-multiple", SEL("multiple"), {})
+    await click(page, '[data-action="choose"]')
+    expect(await panel(page).locator('input[type="checkbox"]').count()).toBe(4)
+    await panel(page).locator('input[data-id="option:Basic"]').check()
+    await panel(page).locator('input[data-id="option:Fluent"]').check()
+    await click(page, '[data-action="choose-save"]')
+    await expect.poll(() => page.evaluate(() => Array.from((document.getElementById("en") as HTMLSelectElement).selectedOptions).map((o) => o.text).join("|"))).toBe("Basic|Fluent")
+  })
+
+  test("un desplegable personalizado: abre el menú, lista sus opciones y elige la que la persona marca", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label id="cl" for="eng">English Level</label><div class="select__control"><div class="select__value-container"><div id="shown"></div><div class="select__input-container"><input id="eng" role="combobox" aria-haspopup="true" aria-expanded="false" type="text" aria-labelledby="cl"></div></div></div><div id="menu" role="listbox"></div></form><script>
+const OPTS=["A1 Beginner","B1 Intermediate","C1 Advanced"];
+const control=document.querySelector(".select__control"),menu=document.getElementById("menu"),shown=document.getElementById("shown");
+control.addEventListener("click",()=>{menu.innerHTML="";OPTS.forEach(o=>{const d=document.createElement("div");d.setAttribute("role","option");d.textContent=o;d.addEventListener("click",(e)=>{e.stopPropagation();shown.innerHTML='<div class="select__single-value">'+o+'</div>';menu.innerHTML=""});menu.append(d)})});
+document.getElementById("eng").addEventListener("keydown",(e)=>{if(e.key==="Escape")menu.innerHTML=""});
+</script>`
+    const page = await openPage("elegir-combo", form, {}) // sin nivel: queda para la persona
+    await click(page, '[data-action="choose"]')
+    await panel(page).locator('input[data-id="option:B1 Intermediate"]').waitFor({ timeout: 8000 })
+    expect(await panel(page).locator('input[type="radio"]').count()).toBe(3)
+    await panel(page).locator('input[data-id="option:B1 Intermediate"]').check()
+    await click(page, '[data-action="choose-save"]')
+    await page.waitForFunction(() => document.getElementById("shown")?.textContent === "B1 Intermediate", undefined, { timeout: 15_000 })
+  })
+
+  test("si las opciones de un desplegable no se pueden leer, no hay campo de texto: se avisa y se lleva al campo", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label id="cl" for="eng">English Level</label><div class="select__control"><div class="select__value-container"><div class="select__input-container"><input id="eng" role="combobox" aria-haspopup="true" aria-expanded="false" type="text" aria-labelledby="cl"></div></div></div></form>`
+    const page = await openPage("elegir-sin-opciones", form, {})
+    await click(page, '[data-action="choose"]')
+    await panel(page).locator(".note", { hasText: "No pude leer las opciones" }).waitFor({ timeout: 10_000 })
+    expect(await panel(page).locator("input.big").count()).toBe(0) // nunca un campo de texto para escribir una opción
+    expect(await panel(page).locator('input[type="radio"]').count()).toBe(0)
+  })
+
+  test("los campos de texto siguen con su lápiz y su campo de texto", async () => {
+    const page = await openPage("texto-sigue", NAME_FORM, { cv: JUAN_CARLOS })
+    expect(await has(page, '[data-action="edit"][data-id="edit:nombre"]')).toBe(true)
+    expect(await has(page, '[data-action="choose"]')).toBe(false)
+  })
 })

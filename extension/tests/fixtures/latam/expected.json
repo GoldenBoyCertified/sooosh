@@ -1,5 +1,5 @@
 {
- "_comentario": "CONJUNTO LATINOAMERICANO (10-dic-2026, pedido de Juan): AB InBev (Ambev), Cobre, Stone, Wellhub (Gympass), Addi, Belvo, Mural, Despegar, Fintual y Xepelin. Anotado leyendo SOLO las etiquetas que extrae el extractor, ANTES de ejecutar el detector sobre ellos. Criterios como los demás conjuntos: lo sensible se anota con su tipo (la orientación y la persona transgénero como lgbtq, el grupo subrepresentado como race_ethnicity, la edad queda sin anotar); las preguntas de experiencia, referidos, cómo se enteró y los datos sin tipo (dirección, fecha de nacimiento, escolaridad) quedan como «otro». Las dos vacantes de una misma empresa comparten formulario: cuentan como un solo formulario distinto.",
+ "_comentario": "CONJUNTO LATINOAMERICANO (10-dic-2026, pedido de Juan): AB InBev (Ambev), Cobre, Stone, Wellhub (Gympass), Addi, Belvo, Mural, Despegar, Fintual y Xepelin. Anotado leyendo SOLO las etiquetas que extrae el extractor, ANTES de ejecutar el detector sobre ellos. Criterios como los demás conjuntos: lo sensible se anota con su tipo (la orientación y la persona transgénero como lgbtq, el grupo subrepresentado como race_ethnicity, la edad queda sin anotar); las preguntas de experiencia, referidos, cómo se enteró y los datos sin tipo (dirección, fecha de nacimiento, escolaridad) quedan como «otro». Las dos vacantes de una misma empresa comparten formulario: cuentan como un solo formulario distinto. Actualizado el 10-dic-2026: las preguntas de nivel de inglés se anotan como english_level (tipo nuevo para el ajuste «Nivel de inglés»); antes quedaban como «otro».",
  "greenhouse-abinbev-culture": [
   [
    "=",
@@ -350,6 +350,11 @@
    "^",
    "If yes, please describe your disability",
    "disability"
+  ],
+  [
+   "=",
+   "What is your English proficiency level?",
+   "english_level"
   ]
  ],
  "greenhouse-gympass-mx": [
@@ -476,6 +481,11 @@
    "^",
    "By checking this box, I consent to Wellhub",
    "consent"
+  ],
+  [
+   "=",
+   "What is your English proficiency level?",
+   "english_level"
   ]
  ],
  "greenhouse-stone-ae": [
@@ -934,6 +944,11 @@
    "=",
    "¿En qué ciudad/localidad de México residís?",
    "city"
+  ],
+  [
+   "=",
+   "¿Cuál es tu nivel de inglés?",
+   "english_level"
   ]
  ],
  "lever-fintual-ops": [

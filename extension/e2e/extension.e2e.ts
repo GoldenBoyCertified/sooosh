@@ -40,6 +40,13 @@ describe("la app y la extensión (Ajustes: estado, preferencias, desconectar)", 
     expect(JSON.stringify(con)).not.toContain("example.com") // ni el correo ni ningún dato del perfil sale en la respuesta
 
     expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false } })).toMatchObject({ ok: true })
+    // El nivel de inglés viaja con las preferencias y «status» lo devuelve, para que Ajustes pueda comprobar que la extensión lo tiene.
+    expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false, englishLevel: "B1" } })).toMatchObject({ ok: true })
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ prefs: { showSend: true, autoAccept: false, englishLevel: "B1" } })
+    expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false, englishLevel: "D9" } })).toMatchObject({ ok: true }) // un valor fuera de la escala se descarta, no se guarda
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ prefs: { showSend: true } })
+    expect(((await askApp(L.ctx, { type: "status" })) as { prefs: Record<string, unknown> }).prefs.englishLevel).toBeUndefined()
+    expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false } })).toMatchObject({ ok: true })
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ connected: true, prefs: { showSend: true, autoAccept: false }, cv: true }) // los datos y el CV siguen ahí
 
     // La expectativa salarial: «salary» la guarda aparte y vacía la borra; sin cifra válida no se guarda.
@@ -77,8 +84,8 @@ describe("sobre las fixtures de formularios reales", () => {
     expect(await valueOf(page, "#question_13134827007")).toBe("https://ana-prueba.example.com")
     expect(await page.evaluate(() => (document.querySelector("#resume") as HTMLInputElement).files?.[0]?.name)).toBe("cv-prueba.pdf")
     expect(await valueOf(page, "input#country")).toBe("") // el desplegable de país no se toca
-    expect(summary.headline).toBe("Llené 9 de 10 campos.")
-    expect(summary.lines).toContain("Te faltan (obligatorios): Country.")
+    expect(summary.headline).toBe("Llené 9 de 11 campos.") // 11: ahora cuenta también «English Level», que el perfil cubre cuando se define el nivel en Ajustes
+    expect(summary.lines).toContain("Te faltan (obligatorios): Country, English Level.") // sin nivel de inglés definido en esta prueba
     expect(summary.lines.some((l) => l.includes("preguntas sensibles"))).toBe(true)
     expect(await checkedCount(page)).toBe(0)
     expect(await submits(page)).toBe(0)

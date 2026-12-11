@@ -9,6 +9,7 @@
 import type { CV } from "../../lib/schemas/cv"
 import type { FillKind } from "./detect"
 import { norm } from "./dictionary"
+import type { EnglishLevel } from "./english"
 import type { SalaryExpectation } from "./salary"
 
 export type ProfileValue = {
@@ -24,6 +25,8 @@ export type ProfileValues = Partial<Record<FillKind, ProfileValue>> & {
   problems?: Partial<Record<FillKind, string>>
   /** La expectativa salarial: solo existe si la persona la definió Y activó que el widget la llene (Ajustes). Se guarda aparte del CV. */
   salary?: SalaryExpectation
+  /** El nivel de inglés que la persona declaró en Ajustes (opcional). Nunca se deduce del CV. */
+  english?: EnglishLevel
 }
 
 // ---------------------------------------------------------------- países

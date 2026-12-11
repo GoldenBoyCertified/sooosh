@@ -11,6 +11,8 @@ import { salaryForExtension, parseAccountSalary } from "@/lib/extension/salary"
 import { connectExtension, disconnectExtension, EXTENSION_CHANGED, extensionStatus, sendExtensionPrefs, type ExtensionStatus } from "@/lib/extension/bridge-client"
 import type { ExtensionPrefs } from "@/lib/extension/prefs"
 import { getResume } from "@/lib/profile/resume-store"
+import type { EnglishLevel } from "@/extension/core/english"
+import { SettingSelect, type SettingOption } from "@/components/setting-select"
 import type { CV } from "@/lib/schemas/cv"
 
 /** El perfil de «Your resume» para entregarlo a la extensión: el de la cuenta; si no hay, el de este navegador. */
@@ -25,6 +27,18 @@ async function loadResume(): Promise<CV | null> {
   return getResume()?.cv ?? null
 }
 
+const NONE = "none"
+/** Escala común europea; lo que se ve junto al código es solo una ayuda para elegir. */
+const ENGLISH_OPTIONS: SettingOption[] = [
+  { value: NONE, label: "Sin definir", hint: "La extensión no llena las preguntas de nivel de inglés." },
+  { value: "A1", label: "A1", hint: "Principiante: frases muy simples." },
+  { value: "A2", label: "A2", hint: "Básico: situaciones cotidianas." },
+  { value: "B1", label: "B1", hint: "Intermedio: te defiendes en conversaciones." },
+  { value: "B2", label: "B2", hint: "Intermedio alto: trabajas en inglés con soltura." },
+  { value: "C1", label: "C1", hint: "Avanzado: casi sin esfuerzo." },
+  { value: "C2", label: "C2", hint: "Dominio: como un nativo." },
+]
+
 /** Ajustes de la extensión de formularios (Fase 4a): conectar o desconectar el perfil y los dos interruptores. Todo viaja por el puente de la app; la extensión nunca lee la cuenta. */
 export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
   const [prefs, setPrefs] = useState(initial)
@@ -34,14 +48,22 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
   const refresh = useCallback(async () => setStatus(await extensionStatus()), [])
   useEffect(() => {
     let alive = true
-    void extensionStatus().then((st) => alive && setStatus(st))
+    void extensionStatus().then(async (st) => {
+      // Auto-reparación: si lo que la cuenta tiene guardado no coincide con lo que tiene la extensión (p. ej. se cambió un ajuste antes de recargarla), se le reenvía.
+      const same = !st?.connected || (!!st.prefs?.showSend === initial.showSend && !!st.prefs?.autoAccept === initial.autoAccept && (st.prefs?.englishLevel ?? null) === (initial.englishLevel ?? null))
+      if (!same) {
+        await sendExtensionPrefs(initial)
+        st = await extensionStatus()
+      }
+      if (alive) setStatus(st)
+    })
     const again = () => void extensionStatus().then((st) => alive && setStatus(st))
     window.addEventListener(EXTENSION_CHANGED, again)
     return () => {
       alive = false
       window.removeEventListener(EXTENSION_CHANGED, again)
     }
-  }, [])
+  }, [initial])
 
   const info = typeof status === "object" && status ? status : null
   const connected = info?.connected === true
@@ -119,6 +141,7 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
           </Button>
         )}
       </div>
+      <SettingSelect label="Nivel de inglés" options={ENGLISH_OPTIONS} value={prefs.englishLevel ?? NONE} onValueChange={(v) => void change({ ...prefs, englishLevel: v === NONE ? null : (v as EnglishLevel) })} />
       <Field orientation="horizontal" className="items-start justify-between gap-4">
         <FieldContent>
           <FieldLabel htmlFor="ext-auto-accept">Aceptar solo las casillas de aceptación</FieldLabel>

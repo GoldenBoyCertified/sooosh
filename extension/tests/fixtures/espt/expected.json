@@ -1,106 +1,476 @@
 {
-  "_comentario": "CONJUNTO EN ESPAÑOL Y PORTUGUÉS (5-dic-2026). Anotado leyendo solo las etiquetas, ANTES de ejecutar el detector. Mismo formato que ../forms/expected.json. Criterio conservador en los ambiguos: el enlace «Kavak» (la etiqueta no dice qué es) y los dos «Choose file» de Workable (no se sabe cuál es el currículum) quedan como «otro». «Qual é a sua nacionalidade?» y los permisos/validez de visa se anotan como work_authorization; el CPF como national_id.",
-  "ashby-nubank": [
-    ["=", "Name", "full_name", "text"],
-    ["=", "Email", "email"],
-    ["=", "Linkedin URL", "linkedin"],
-    ["=", "Resume", "resume_file"],
-    ["=", "Phone Number", "phone"],
-    ["=", "SMS", "consent"],
-    ["=", "WhatsApp", "consent"],
-    ["^", "What is your current location", "location"],
-    ["=", "What is your salary expectation?", "salary"],
-    ["^", "Are you legally authorized to work", "work_authorization"],
-    ["^", "Will you require sponsorship", "work_authorization"],
-    ["=", "I agree", "consent"]
+ "_comentario": "CONJUNTO EN ESPAÑOL Y PORTUGUÉS (5-dic-2026). Anotado leyendo solo las etiquetas, ANTES de ejecutar el detector. Mismo formato que ../forms/expected.json. Criterio conservador en los ambiguos: el enlace «Kavak» (la etiqueta no dice qué es) y los dos «Choose file» de Workable (no se sabe cuál es el currículum) quedan como «otro». «Qual é a sua nacionalidade?» y los permisos/validez de visa se anotan como work_authorization; el CPF como national_id. Actualizado el 10-dic-2026: las preguntas de nivel de inglés se anotan como english_level (tipo nuevo para el ajuste «Nivel de inglés»); antes quedaban como «otro».",
+ "ashby-nubank": [
+  [
+   "=",
+   "Name",
+   "full_name",
+   "text"
   ],
-  "greenhouse-cabify": [
-    ["=", "Nombre", "first_name"],
-    ["=", "Apellidos", "last_name"],
-    ["=", "Correo electrónico", "email"],
-    ["=", "País", "country"],
-    ["=", "Teléfono", "phone"],
-    ["=", "Adjuntar", "resume_file", "file", "resume"],
-    ["=", "LinkedIn Profile", "linkedin"],
-    ["^", "Sabemos que la remuneración", "salary"],
-    ["^", "¿Cuál es tu disponibilidad para incorporarte", "notice_period"],
-    ["^", "Indícanos tu estatus legal", "work_authorization"],
-    ["=", "Acknowledge/Confirm", "consent"]
+  [
+   "=",
+   "Email",
+   "email"
   ],
-  "greenhouse-quintoandar": [
-    ["=", "Nome", "first_name"],
-    ["=", "Sobrenome", "last_name"],
-    ["=", "E-mail", "email"],
-    ["=", "País", "country"],
-    ["=", "Telefone", "phone"],
-    ["=", "Localização (Cidade)", "city"],
-    ["=", "Anexar", "resume_file", "file", "resume"],
-    ["^", "Você possui alguma deficiência", "disability"],
-    ["^", "Qual seu tipo de deficiência", "disability"],
-    ["^", "Para garantirmos um processo seletivo justo e acessível", "disability"],
-    ["=", "Qual é a sua nacionalidade?", "work_authorization"],
-    ["^", "Você está legalmente autorizado", "work_authorization"],
-    ["^", "Se sim, qual a validade", "work_authorization"],
-    ["=", "CPF", "national_id"],
-    ["=", "LinkedIn", "linkedin"],
-    ["^", "Por favor, compartilhe quais pronomes", "pronouns"],
-    ["^", "Caso se sinta confortável para compartilhar com a gente, qual é a sua pretensão salarial", "salary"],
-    ["=", "Qual é a sua raça/etnia?", "race_ethnicity"],
-    ["=", "Qual é a sua identidade de gênero?", "gender"],
-    ["=", "Qual é a sua orientação sexual?", "lgbtq"],
-    ["=", "Você se considera uma pessoa com deficiência?", "disability"],
-    ["^", "Se você se identificou como pessoa com deficiência", "disability"],
-    ["^", "Você se identifica como uma pessoa neurodivergente", "disability"],
-    ["^", "Você tem alguma necessidade de acessibilidade", "disability"],
-    ["^", "Ao marcar essa caixa, eu concordo", "consent"]
+  [
+   "=",
+   "Linkedin URL",
+   "linkedin"
   ],
-  "greenhouse-vtex": [
-    ["=", "First Name", "first_name"],
-    ["=", "Last Name", "last_name"],
-    ["=", "Email", "email"],
-    ["=", "Country", "country"],
-    ["=", "Phone", "phone"],
-    ["=", "Attach", "resume_file", "file", "resume"],
-    ["=", "LinkedIn Profile", "linkedin"],
-    ["=", "Website", "website"],
-    ["^", "Do you have any special needs", "disability"],
-    ["=", "On Data Privacy", "consent"],
-    ["^", "Do you agree that this interview may be transcribed", "consent"],
-    ["=", "Do you live with any disabilities?", "disability"],
-    ["=", "Which racial/ethnic group best represents you?", "race_ethnicity"],
-    ["=", "How would you describe your sexual orientation?", "lgbtq"],
-    ["=", "How would you describe your gender identity?", "gender"]
+  [
+   "=",
+   "Resume",
+   "resume_file"
   ],
-  "lever-jobandtalent": [
-    ["^", "Resume/CV", "resume_file", "file"],
-    ["=", "Full name", "full_name"],
-    ["=", "Email", "email"],
-    ["=", "Phone", "phone"],
-    ["^", "Current location", "location"],
-    ["=", "Current company", "current_company"],
-    ["=", "LinkedIn URL", "linkedin"],
-    ["=", "GitHub URL", "github"],
-    ["=", "Other Profile Link(s) URL", "website"],
-    ["^", "Yes, Job&Talent can contact me", "consent"]
+  [
+   "=",
+   "Phone Number",
+   "phone"
   ],
-  "lever-kavak": [
-    ["^", "Resume/CV", "resume_file", "file"],
-    ["=", "Full name", "full_name"],
-    ["=", "Email", "email"],
-    ["=", "Phone", "phone"],
-    ["^", "Current location", "location"],
-    ["=", "Current company", "current_company"],
-    ["=", "LinkedIn URL", "linkedin"],
-    ["=", "Twitter URL", "twitter"],
-    ["=", "GitHub URL", "github"],
-    ["=", "Portfolio URL", "website"]
+  [
+   "=",
+   "SMS",
+   "consent"
   ],
-  "workable-platzi": [
-    ["=", "First name", "first_name"],
-    ["=", "Last name", "last_name"],
-    ["=", "Email", "email"],
-    ["=", "Phone", "phone"],
-    ["=", "Share your LinkedIn Profile", "linkedin"],
-    ["^", "Salary expectations", "salary"]
+  [
+   "=",
+   "WhatsApp",
+   "consent"
+  ],
+  [
+   "^",
+   "What is your current location",
+   "location"
+  ],
+  [
+   "=",
+   "What is your salary expectation?",
+   "salary"
+  ],
+  [
+   "^",
+   "Are you legally authorized to work",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Will you require sponsorship",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "I agree",
+   "consent"
   ]
+ ],
+ "greenhouse-cabify": [
+  [
+   "=",
+   "Nombre",
+   "first_name"
+  ],
+  [
+   "=",
+   "Apellidos",
+   "last_name"
+  ],
+  [
+   "=",
+   "Correo electrónico",
+   "email"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Teléfono",
+   "phone"
+  ],
+  [
+   "=",
+   "Adjuntar",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Sabemos que la remuneración",
+   "salary"
+  ],
+  [
+   "^",
+   "¿Cuál es tu disponibilidad para incorporarte",
+   "notice_period"
+  ],
+  [
+   "^",
+   "Indícanos tu estatus legal",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "Acknowledge/Confirm",
+   "consent"
+  ],
+  [
+   "=",
+   "¿Cuál es tu nivel de inglés?",
+   "english_level"
+  ]
+ ],
+ "greenhouse-quintoandar": [
+  [
+   "=",
+   "Nome",
+   "first_name"
+  ],
+  [
+   "=",
+   "Sobrenome",
+   "last_name"
+  ],
+  [
+   "=",
+   "E-mail",
+   "email"
+  ],
+  [
+   "=",
+   "País",
+   "country"
+  ],
+  [
+   "=",
+   "Telefone",
+   "phone"
+  ],
+  [
+   "=",
+   "Localização (Cidade)",
+   "city"
+  ],
+  [
+   "=",
+   "Anexar",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "^",
+   "Você possui alguma deficiência",
+   "disability"
+  ],
+  [
+   "^",
+   "Qual seu tipo de deficiência",
+   "disability"
+  ],
+  [
+   "^",
+   "Para garantirmos um processo seletivo justo e acessível",
+   "disability"
+  ],
+  [
+   "=",
+   "Qual é a sua nacionalidade?",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Você está legalmente autorizado",
+   "work_authorization"
+  ],
+  [
+   "^",
+   "Se sim, qual a validade",
+   "work_authorization"
+  ],
+  [
+   "=",
+   "CPF",
+   "national_id"
+  ],
+  [
+   "=",
+   "LinkedIn",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Por favor, compartilhe quais pronomes",
+   "pronouns"
+  ],
+  [
+   "^",
+   "Caso se sinta confortável para compartilhar com a gente, qual é a sua pretensão salarial",
+   "salary"
+  ],
+  [
+   "=",
+   "Qual é a sua raça/etnia?",
+   "race_ethnicity"
+  ],
+  [
+   "=",
+   "Qual é a sua identidade de gênero?",
+   "gender"
+  ],
+  [
+   "=",
+   "Qual é a sua orientação sexual?",
+   "lgbtq"
+  ],
+  [
+   "=",
+   "Você se considera uma pessoa com deficiência?",
+   "disability"
+  ],
+  [
+   "^",
+   "Se você se identificou como pessoa com deficiência",
+   "disability"
+  ],
+  [
+   "^",
+   "Você se identifica como uma pessoa neurodivergente",
+   "disability"
+  ],
+  [
+   "^",
+   "Você tem alguma necessidade de acessibilidade",
+   "disability"
+  ],
+  [
+   "^",
+   "Ao marcar essa caixa, eu concordo",
+   "consent"
+  ]
+ ],
+ "greenhouse-vtex": [
+  [
+   "=",
+   "First Name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last Name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Country",
+   "country"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Attach",
+   "resume_file",
+   "file",
+   "resume"
+  ],
+  [
+   "=",
+   "LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Website",
+   "website"
+  ],
+  [
+   "^",
+   "Do you have any special needs",
+   "disability"
+  ],
+  [
+   "=",
+   "On Data Privacy",
+   "consent"
+  ],
+  [
+   "^",
+   "Do you agree that this interview may be transcribed",
+   "consent"
+  ],
+  [
+   "=",
+   "Do you live with any disabilities?",
+   "disability"
+  ],
+  [
+   "=",
+   "Which racial/ethnic group best represents you?",
+   "race_ethnicity"
+  ],
+  [
+   "=",
+   "How would you describe your sexual orientation?",
+   "lgbtq"
+  ],
+  [
+   "=",
+   "How would you describe your gender identity?",
+   "gender"
+  ]
+ ],
+ "lever-jobandtalent": [
+  [
+   "^",
+   "Resume/CV",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Full name",
+   "full_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "^",
+   "Current location",
+   "location"
+  ],
+  [
+   "=",
+   "Current company",
+   "current_company"
+  ],
+  [
+   "=",
+   "LinkedIn URL",
+   "linkedin"
+  ],
+  [
+   "=",
+   "GitHub URL",
+   "github"
+  ],
+  [
+   "=",
+   "Other Profile Link(s) URL",
+   "website"
+  ],
+  [
+   "^",
+   "Yes, Job&Talent can contact me",
+   "consent"
+  ]
+ ],
+ "lever-kavak": [
+  [
+   "^",
+   "Resume/CV",
+   "resume_file",
+   "file"
+  ],
+  [
+   "=",
+   "Full name",
+   "full_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "^",
+   "Current location",
+   "location"
+  ],
+  [
+   "=",
+   "Current company",
+   "current_company"
+  ],
+  [
+   "=",
+   "LinkedIn URL",
+   "linkedin"
+  ],
+  [
+   "=",
+   "Twitter URL",
+   "twitter"
+  ],
+  [
+   "=",
+   "GitHub URL",
+   "github"
+  ],
+  [
+   "=",
+   "Portfolio URL",
+   "website"
+  ]
+ ],
+ "workable-platzi": [
+  [
+   "=",
+   "First name",
+   "first_name"
+  ],
+  [
+   "=",
+   "Last name",
+   "last_name"
+  ],
+  [
+   "=",
+   "Email",
+   "email"
+  ],
+  [
+   "=",
+   "Phone",
+   "phone"
+  ],
+  [
+   "=",
+   "Share your LinkedIn Profile",
+   "linkedin"
+  ],
+  [
+   "^",
+   "Salary expectations",
+   "salary"
+  ]
+ ]
 }

@@ -88,6 +88,17 @@ export function shownValue(el: Element): string {
   return ""
 }
 
+/** Todo lo que un desplegable personalizado muestra como elegido: el valor único o, si admite varios, cada uno de los valores. */
+export function shownValues(el: Element): string[] {
+  let n: Element | null = el
+  for (let i = 0; i < 5 && n; i++) {
+    n = n.parentElement
+    const found = n ? Array.from(n.querySelectorAll('[class*="single-value"], [class*="singleValue"], [class*="multi-value__label"], [class*="multiValue"] > div:first-child')) : []
+    if (found.length) return found.map((v) => squash(v.textContent || "")).filter(Boolean)
+  }
+  return []
+}
+
 /** ¿El control ya trae algo? Mira la propiedad viva si existe (página real) y, si no, el atributo (HTML guardado). */
 export function controlHasValue(el: Element): boolean {
   const tag = el.tagName.toLowerCase()
@@ -242,4 +253,21 @@ export function collectFields(root: ParentNode): RawField[] {
     })
   }
   return out
+}
+
+/** Cómo se elige en un campo de opciones: las opciones (si ya se ven) y si admite varias. `lazy` = un desplegable personalizado, cuyas opciones solo se ven al abrirlo. */
+export type Choice = { options: string[]; multiple: boolean; lazy?: boolean }
+const PLACEHOLDER = /^(select|selecciona|seleccione|elige|escolha|choose|please select|-+|\.{3}|—|–)/i
+
+/** Si el campo es de elegir entre opciones, cuáles son. Un campo de texto devuelve `undefined`. Lo que no es una opción real («Select…») no se cuenta. */
+export function choiceOf(f: RawField): Choice | undefined {
+  const first = f.controls[0]
+  if (!first) return undefined
+  if (f.group) return f.options.length >= 2 ? { options: f.options.filter((o) => o), multiple: (first.getAttribute("type") || "").toLowerCase() === "checkbox" } : undefined
+  if (f.tag === "select") {
+    const options = f.options.filter((o) => o && !PLACEHOLDER.test(o))
+    return options.length ? { options, multiple: first.hasAttribute("multiple") } : undefined
+  }
+  if (f.custom && f.type !== "file") return { options: [], multiple: false, lazy: true }
+  return undefined
 }

@@ -4,6 +4,7 @@
  * Lo sensible no se guarda aunque la app lo envíe (Principio 5): la extensión no puede llenar lo que nunca recibió. Funciones puras, con pruebas.
  */
 import { FILL_KINDS, type FillKind } from "./detect"
+import { isEnglishLevel, type EnglishLevel } from "./english"
 import type { ProfileValue, ProfileValues } from "./profile"
 import { sanitizeSalary, type SalaryExpectation } from "./salary"
 
@@ -11,14 +12,14 @@ import { sanitizeSalary, type SalaryExpectation } from "./salary"
 export const MAX_CV_BYTES = 3 * 1024 * 1024
 export type StoredCv = { name: string; mime: string; base64: string }
 /** Preferencias de la persona (se definen en Ajustes de la app, Fase 4; llegan con «Conectar»). Todo apagado por defecto. */
-export type Prefs = { showSend: boolean; autoAccept: boolean }
+export type Prefs = { showSend: boolean; autoAccept: boolean; englishLevel?: EnglishLevel }
 export const DEFAULT_PREFS: Prefs = { showSend: false, autoAccept: false }
 /** `salary` va APARTE de los datos del CV: solo llega si la persona lo activó, y «Desconectar y borrar» lo elimina con todo lo demás. */
 export type Stored = { values: ProfileValues; cv?: StoredCv; prefs: Prefs; salary?: SalaryExpectation; connectedAt: string }
 
 export function sanitizePrefs(raw: unknown): Prefs {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {}
-  return { showSend: r.showSend === true, autoAccept: r.autoAccept === true }
+  return { showSend: r.showSend === true, autoAccept: r.autoAccept === true, ...(isEnglishLevel(r.englishLevel) ? { englishLevel: r.englishLevel } : {}) }
 }
 
 const VALUE_KINDS = [...FILL_KINDS].filter((k) => k !== "resume_file" && k !== "cover_letter_file") as FillKind[]

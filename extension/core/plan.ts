@@ -15,6 +15,7 @@ import { detectAll, FILL_KINDS, NEVER_KINDS, SEGURO, type Detection, type Kind }
 import type { RawField } from "./fields"
 import { norm } from "./dictionary"
 import { findCountry, matchCountryOption, splitPhone, type ProfileValues } from "./profile"
+import { pickEnglishOption, type EnglishLevel } from "./english"
 import { parseSalaryQuestion, resolveSalary, type SalaryExpectation } from "./salary"
 
 export type FieldState = "seguro" | "revisa" | "sin_dato" | "ya_tenia_valor" | "bloqueado" | "manual" | "consentimiento" | "sensible" | "otro"
@@ -30,6 +31,8 @@ export type PlannedField = {
   value?: string
   /** Un desplegable personalizado que se llena escribiendo y eligiendo la opción (hoy, solo la moneda de una expectativa salarial ya definida). */
   combo?: boolean
+  /** Cómo se elige la opción de un desplegable personalizado: por el texto de `value` (la moneda) o según el nivel de inglés del perfil. */
+  pick?: "english"
   /** Qué señales llevaron a esta decisión (para depurar y para el panel). */
   via: string
   /** Frase corta, en español, que explica el estado cuando no es obvio. */
@@ -137,6 +140,18 @@ function planSalary(f: RawField, base: { key: string; label: string; kind: Kind;
   return { ...base, state: r.confirmed ? "seguro" : "revisa", value: r.value, reason: r.note, ...(custom ? { combo: true } : {}) }
 }
 
+/** Nivel de inglés: se elige la opción que corresponde al nivel declarado en Ajustes, solo si hay UNA clara; siempre queda «Revisa». */
+function planEnglish(f: RawField, base: { key: string; label: string; kind: Kind; required: boolean; via: string }, level: EnglishLevel | undefined): PlannedField {
+  if (!level) return { ...base, state: "sin_dato", reason: "No definiste tu nivel de inglés: ponlo en Ajustes → Extensión de formularios." }
+  if (f.tag === "select") {
+    const o = pickEnglishOption(level, f.options)
+    return o ? { ...base, state: "revisa", value: o, reason: `Tu nivel es ${level}: revisa que esta opción corresponda.` } : { ...base, state: "sin_dato", reason: `Ninguna opción corresponde con claridad a tu nivel (${level}): elígela tú.` }
+  }
+  // En un desplegable personalizado las opciones solo se ven al abrirlo: se elige entonces (en la página).
+  if (f.custom && f.type !== "file") return { ...base, state: "revisa", value: `Nivel ${level}`, combo: true, pick: "english", reason: `Tu nivel es ${level}: elegiré la opción que corresponda.` }
+  return { ...base, state: "sin_dato", reason: "Es un campo de texto libre: escribe tu nivel tú." }
+}
+
 export function planFill(fields: RawField[], values: ProfileValues, detections: Detection[] = detectAll(fields)): PlannedField[] {
   const pc = prefixContext(fields, detections, values)
   const usedLinks = new Set<Kind>()
@@ -155,6 +170,7 @@ export function planFill(fields: RawField[], values: ProfileValues, detections: 
     const isPrefix = d.kind === "phone_prefix"
     const emptyEnough = !f.hasValue || (d.kind === "phone" && ONLY_PREFIX.test(f.value))
     if (!isPrefix && !emptyEnough) return { ...base, state: "ya_tenia_valor" as const, reason: "La página ya lo tenía lleno: no se pisa." }
+    if (d.kind === "english_level") return planEnglish(f, base, values.english)
     if (f.custom && f.type !== "file") return { ...base, state: "manual" as const, reason: "Es un desplegable especial de la página: llénalo tú." }
 
     const r = resolveValue(f, d, values, pc)

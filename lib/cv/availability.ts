@@ -139,3 +139,87 @@ export function readAvailability(raw: unknown): CVAvailability | undefined {
 /** Una línea legible para el resumen de lo que trae un JSON importado. */
 export const describeAvailability = (a?: Partial<CVAvailability> | null): string => availabilityLines(a, "es").join(" · ")
 
+
+// ---------- leer la frase de disponibilidad de un CV (la que la app misma escribe) ----------
+const READ = {
+  es: {
+    start: /^(disponibilidad inmediata|disponible en 2 semanas|disponible en 1 mes|disponible desde (\d{2}\/\d{4}))/i,
+    mode: /^modalidad ((?:remota|híbrida|presencial)(?:(?:, | o )(?:remota|híbrida|presencial))*)(?: (?:desde|en) (§))?(?: \(([^)]+)\))?/i,
+    tz: /^zona horaria (\S+)/i,
+    schedule: /^((?:a tiempo completo|a medio tiempo|con horario flexible)(?:(?:, | o )(?:a tiempo completo|a medio tiempo|con horario flexible))*)/i,
+    contract: /^como ((?:empleado a término fijo|empleado|freelance \/ independiente|contractor \(B2B\)|practicante)(?:(?:, | o )(?:empleado a término fijo|empleado|freelance \/ independiente|contractor \(B2B\)|practicante))*)/i,
+    relocation: /^disponible para reubicación/i,
+    travel: /^disponible para viajar/i,
+    sep: /^(?:, | y )/,
+    items: /, | o /,
+  },
+  en: {
+    start: /^(available immediately|available in 2 weeks|available in 1 month|available from (\d{2}\/\d{4}))/i,
+    mode: /^((?:remote|hybrid|on-site)(?:(?:, | or )(?:remote|hybrid|on-site))*)(?: (?:from|in) (§))?(?: \(([^)]+)\))?/i,
+    tz: /^time zone (\S+)/i,
+    schedule: /^((?:full-time|part-time|flexible hours)(?:(?:, | or )(?:full-time|part-time|flexible hours))*)/i,
+    contract: /^as ((?:fixed-term employee|employee|freelancer|independent contractor \(B2B\)|intern)(?:(?:, | or )(?:fixed-term employee|employee|freelancer|independent contractor \(B2B\)|intern))*)/i,
+    relocation: /^open to relocation/i,
+    travel: /^open to travel/i,
+    sep: /^(?:, | and )/,
+    items: /, | or /,
+  },
+} as const
+
+const reverse = (map: Choice): Record<string, string> => Object.fromEntries(Object.entries(map).map(([k, v]) => [fold(v), k]))
+
+function readSentence(sentence: string, lang: AtsLang, location?: string): CVAvailability | null {
+  const r = READ[lang]
+  const t = FIXED[lang]
+  let rest = (location?.trim() ? sentence.split(location.trim()).join("§") : sentence).replace(/\.\s*$/, "").trim()
+  const a: CVAvailability = { modality: [], schedule: [], contract: [] }
+  let found = 0
+  const eat = (re: RegExp): RegExpExecArray | null => {
+    const m = re.exec(rest)
+    if (!m) return null
+    rest = rest.slice(m[0].length).replace(r.sep, "")
+    found++
+    return m
+  }
+  const keys = (list: string, map: Choice) => list.split(r.items).map((x) => reverse(map)[fold(x)]).filter(Boolean)
+  const modeMap: Choice = lang === "es" ? { remote: "remota", hybrid: "híbrida", onsite: "presencial" } : t.modality
+  let m = eat(r.start)
+  if (m) {
+    const key = Object.entries(t.start).find(([, v]) => fold(v) === fold(m![1]))?.[0]
+    if (key) a.start = key as CVAvailability["start"]
+    else (a.start = "date", (a.startDate = m[2]))
+  }
+  if ((m = eat(r.mode))) {
+    a.modality = keys(m[1], modeMap) as CVAvailability["modality"]
+    if (m[3]) a.timezone = m[3]
+  } else if ((m = eat(r.tz))) a.timezone = m[1]
+  if ((m = eat(r.schedule))) a.schedule = keys(m[1], t.schedule) as CVAvailability["schedule"]
+  if ((m = eat(r.contract))) a.contract = keys(m[1], t.contract) as CVAvailability["contract"]
+  if (eat(r.relocation)) a.relocation = true
+  if (eat(r.travel)) a.travel = true
+  if (!found) return null
+  if (rest.trim()) a.workAuth = rest.replace(/§/g, location ?? "").trim()
+  return a
+}
+
+/**
+ * Si la ÚLTIMA frase (o el último párrafo) del resumen es la frase de disponibilidad que la propia app escribe, la devuelve como disponibilidad y quita esa frase del resumen
+ * (Juan, 5-dic-2026: al volver a subir un CV generado por la app, «Disponibilidad inmediata y modalidad híbrida desde Bogotá, CO.» se leía como parte del resumen).
+ * Seguro por construcción: solo se acepta si volver a escribirla con `availabilityLines` da EXACTAMENTE la misma frase; cualquier otro texto del resumen queda como está.
+ */
+export function takeAvailability(summary: string, location?: string): { rest: string; availability?: CVAvailability } {
+  const text = summary.replace(/[ \t]+/g, " ").trim()
+  const flat = (s: string) => fold(s.replace(/\s+/g, " ").replace(/\.\s*$/, "")).trim()
+  const candidates = [...new Set([text.split(/\n\s*\n/).filter(Boolean).pop() ?? "", text.split(/(?<=[.!?])\s+/).filter(Boolean).pop() ?? ""].map((c) => c.replace(/\s+/g, " ").trim()).filter(Boolean))]
+  for (const cand of candidates) {
+    for (const lang of ["es", "en"] as const) {
+      const a = readSentence(cand, lang, location)
+      if (a && hasAvailability(a) && availabilityLines(a, lang, (d) => d, location).some((l) => flat(l) === flat(cand))) {
+        const i = text.lastIndexOf(cand.split(" ")[0])
+        const rest = i > 0 ? text.slice(0, i).trim() : ""
+        return { rest, availability: a }
+      }
+    }
+  }
+  return { rest: summary }
+}

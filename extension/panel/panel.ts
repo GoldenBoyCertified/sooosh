@@ -5,8 +5,9 @@
  * Es solo la VISTA: no sabe escribir en la página. Cada acción de la persona sale por `PanelHandlers` y la aplica `src/content.ts`.
  * Greenhouse reconstruye el documento al terminar de cargar y elimina lo que no es suyo (medido en la Fase 0): si el panel se quita, se vuelve a colocar.
  */
+import { norm } from "../core/dictionary"
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, ChevronRight, createElement, Download, FileText, Maximize2, Minimize2, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
+import { Check, ChevronDown, ChevronRight, createElement, Download, FileText, ListChecks, Maximize2, Minimize2, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -20,6 +21,10 @@ const CSS = `${PANEL_TOKENS_CSS}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .h{margin:0;font-weight:600;font-size:1.0625rem}
 .acts{display:flex;align-items:center;gap:.25rem}
+.opts{display:flex;flex-direction:column;gap:.125rem;max-height:15rem;overflow:auto}
+.opt{display:flex;align-items:flex-start;gap:.625rem;padding:.5rem .5rem;border-radius:var(--radius);cursor:pointer;font-size:.9375rem;line-height:1.35}
+.opt:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.opt input{flex:none;width:1rem;height:1rem;margin:.15rem 0 0;accent-color:var(--ink)}
 .p.mini{flex-direction:row;align-items:center;gap:.5rem;padding:.5rem .5rem .5rem .75rem;border-radius:999px}
 .mini .mt{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.875rem}
 .mini .cnt{flex:none;min-width:1.5rem;height:1.5rem;padding:0 .4rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.75rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
@@ -127,6 +132,10 @@ export type PanelHandlers = {
   goToField(key: string): void
   /** La persona eligió otro archivo para un campo de carga: se adjunta en la página. */
   uploadFile(key: string, file: File): void
+  /** Las opciones de un campo de elegir (un desplegable personalizado se abre para leerlas). `null` si no se pudieron leer: se llena a mano en la página. */
+  loadChoices(key: string): Promise<{ options: string[]; multiple: boolean } | null>
+  /** La persona eligió una o varias opciones en el panel: se eligen en la página. */
+  choose(key: string, values: string[]): void
   /** ¿Este archivo es el que la extensión adjuntó (el CV de «Conectar»)? Si sí, se ofrece descargarlo para que la persona vea cuál se sube. */
   canDownload(key: string): boolean
   /** Descarga una copia del archivo que la extensión adjuntó. */
@@ -145,6 +154,8 @@ type Host = HTMLElement & { __shadow?: ShadowRoot }
 let collapsed = false
 /** Se activa al reducir o expandir: el siguiente dibujo se anima de una forma a la otra (altura, forma y desenfoque). */
 let morph = false
+/** La persona está eligiendo entre las opciones de un campo (radios si admite una, casillas si admite varias). */
+let choosing: { key: string; options: string[]; multiple: boolean; picked: Set<string>; loading: boolean } | null = null
 let editing: string | null = null
 let confirmingSend = false
 const expanded = new Set<string>()
@@ -161,7 +172,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 /** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw, "⤓": Download, "▁": Minimize2, "⤢": Maximize2 }
+const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw, "⤓": Download, "▁": Minimize2, "⤢": Maximize2, "≡": ListChecks }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
   return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
@@ -276,12 +287,28 @@ function row(i: ReviewItem, h: PanelHandlers, kind: "revisar" | "llenos" | "falt
   const ra = el("div", "ra")
   const ask = (k: string) => () => ((editing = k), rerender())
   const isFile = FILE_KINDS.has(i.kind)
+  const pick = () =>
+    btn("≡", { action: "choose", id: i.key, icon: true, label: `Elegir una opción de ${clip(name, 60)}` }, () => {
+      const c = i.choice!
+      const preselect = c.options.filter((o) => norm(o) === norm(i.value ?? ""))
+      choosing = { key: i.key, options: c.options, multiple: c.multiple, picked: new Set(preselect), loading: !!c.lazy }
+      rerender()
+      if (!c.lazy) return
+      void h.loadChoices(i.key).then((r) => {
+        if (!choosing || choosing.key !== i.key) return
+        if (!r) choosing = null // no se pudieron leer: el campo se llena a mano en la página (el panel ya lo avisó)
+        else Object.assign(choosing, { options: r.options, multiple: r.multiple, loading: false })
+        rerender()
+      })
+    })
   const download = () => btn("⤓", { action: "download", id: i.key, icon: true, label: `Descargar el archivo que se adjuntó en ${clip(name, 60)}` }, () => h.downloadFile(i.key))
-  const edit = () => btn(isFile ? "⇪" : "✎", { action: "edit", id: i.key, icon: true, label: `${isFile ? "Cambiar el archivo de" : "Editar"} ${clip(name, 60)}` }, ask(i.key))
+  const edit = () => (!isFile && i.choice ? pick() : btn(isFile ? "⇪" : "✎", { action: "edit", id: i.key, icon: true, label: `${isFile ? "Cambiar el archivo de" : "Editar"} ${clip(name, 60)}` }, ask(i.key)))
   if (kind === "revisar") ra.append(btn("✓", { action: "confirm", id: i.key, icon: true, primary: true, label: `Aceptar el valor de ${clip(name, 60)}` }, () => h.confirm(i.key)), edit())
   else if (kind === "llenos") ra.append(...(isFile && h.canDownload(i.key) ? [download(), edit()] : [edit()]))
   else if (kind === "faltan") {
-    if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
+    // Un campo de elegir se resuelve con la lista de opciones; uno que no se puede leer, a mano en la página (sin campo de texto).
+    if (i.choice) ra.append(pick())
+    else if (i.state !== "manual") ra.append(btn("✎", { action: "edit", id: i.key, icon: true, label: `Escribir ${clip(name, 60)}` }, ask(i.key)))
   }
   if (ra.childNodes.length) li.append(ra)
   return li
@@ -351,6 +378,57 @@ function inputSpec(kind: string): InputSpec {
 }
 
 /** Editar un dato: el panel se reduce a la marca, un campo grande del tipo que corresponde y los botones «Cancelar» y «Corregir». */
+/** Elegir entre las opciones de un campo: radios si admite una, casillas si admite varias. Reemplaza al campo de texto, que en estos campos no sirve. */
+function choiceView(i: ReviewItem, c: NonNullable<typeof choosing>, h: PanelHandlers): { body: HTMLElement; foot: HTMLElement } {
+  const name = i.label || "(sin etiqueta)"
+  const body = el("div", "editview")
+  body.dataset.fx = "editview"
+  body.append(el("p", "edlabel", clip(name, 80)))
+  const cancel = () => ((choosing = null), rerender())
+  const confirm = btn("Elegir", { action: "choose-save", id: i.key, primary: true, disabled: c.picked.size === 0, label: `Elegir la opción de ${clip(name, 60)}` }, () => {
+    const values = [...c.picked]
+    choosing = null
+    h.choose(i.key, values)
+  })
+  if (c.loading) body.append(el("p", "l", "Leyendo las opciones…"))
+  else {
+    const list = el("div", "opts")
+    list.setAttribute("role", c.multiple ? "group" : "radiogroup")
+    list.setAttribute("aria-label", clip(name, 80))
+    for (const o of c.options) {
+      const row = el("label", "opt")
+      const input = el("input")
+      input.type = c.multiple ? "checkbox" : "radio"
+      input.name = `opt:${i.key}`
+      input.checked = c.picked.has(o)
+      input.dataset.id = `option:${o}`
+      input.addEventListener("change", () => {
+        if (!c.multiple) c.picked.clear()
+        if (input.checked) c.picked.add(o)
+        else c.picked.delete(o)
+        confirm.disabled = c.picked.size === 0
+      })
+      row.append(input, el("span", undefined, o))
+      list.append(row)
+    }
+    list.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        ev.stopPropagation()
+        cancel()
+      }
+    })
+    body.append(list)
+  }
+  const foot = el("div", "foot")
+  foot.dataset.fx = "foot"
+  foot.dataset.fxc = "foot"
+  const fa = el("div", "fa")
+  fa.dataset.fx = "fa-edit"
+  fa.append(btn("Cancelar", { action: "cancel", id: i.key, label: "Cancelar la elección" }, cancel), confirm)
+  foot.append(fa)
+  return { body, foot }
+}
+
 function editView(i: ReviewItem, h: PanelHandlers): { body: HTMLElement; foot: HTMLElement } {
   const name = i.label || "(sin etiqueta)"
   if (FILE_KINDS.has(i.kind)) return fileEditView(i, h, name)
@@ -572,6 +650,13 @@ function build(view: PanelView, h: PanelHandlers): HTMLElement {
   box.append(head)
 
   // Editando: solo se ve la marca, el campo grande y los dos botones; todo lo demás se oculta mientras tanto.
+  const picking = choosing ? view.items.find((i) => i.key === choosing!.key) : undefined
+  if (choosing && !picking) choosing = null
+  if (picking && choosing) {
+    const cv = choiceView(picking, choosing, h)
+    box.append(cv.body, cv.foot)
+    return box
+  }
   const target = editing ? view.items.find((i) => i.key === editing) : undefined
   if (editing && !target) editing = null
   if (target) {
@@ -753,6 +838,7 @@ export function removePanel(): void {
   } else host?.remove()
   openState.clear()
   collapsed = false
+  choosing = null
   editing = null
   pendingFile = null
   confirmingSend = false

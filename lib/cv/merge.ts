@@ -1,3 +1,4 @@
+import { hasAvailability } from "./availability"
 import type { CV } from "@/lib/schemas/cv"
 
 /**
@@ -42,6 +43,7 @@ export function mergeCv(current: CV, incoming: CV): CV {
     volunteering: list("volunteering"),
     awards: list("awards"),
     publications: list("publications"),
+    availability: hasAvailability(current.availability) ? current.availability : incoming.availability,
   }
   // `taglines` y `summary` son la copia del grupo en uso: lo que se acaba de completar entra también en ese grupo, para que el formulario (que lee los grupos) y el CV (que lee la copia) coincidan.
   const g = out.header.taglineGroups
@@ -64,6 +66,7 @@ export function filledSections(before: CV, after: CV): string[] {
   if (before.header !== after.header && JSON.stringify(before.header) !== JSON.stringify(after.header)) out.push("datos personales")
   if (blank(before.summary) && !blank(after.summary)) out.push("resumen")
   const names = { experience: "experiencia", education: "educación", skills: "habilidades", languages: "idiomas", projects: "proyectos", certifications: "certificaciones", volunteering: "voluntariado", awards: "premios", publications: "publicaciones" } as const
+  if (!hasAvailability(before.availability) && hasAvailability(after.availability)) out.push("disponibilidad")
   for (const k of Object.keys(names) as (keyof typeof names)[]) if (!(before[k] ?? []).length && (after[k] ?? []).length) out.push(names[k])
   return out
 }

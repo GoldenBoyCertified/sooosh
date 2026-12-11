@@ -8,7 +8,7 @@
  */
 import type { Kind } from "./detect"
 import { norm } from "./dictionary"
-import { shownValue, type RawField } from "./fields"
+import { shownValue, shownValues, type RawField } from "./fields"
 import type { PlannedField } from "./plan"
 
 type Win = { Event: typeof Event; DataTransfer?: typeof DataTransfer }
@@ -238,7 +238,7 @@ function openMenu(input: Element): void {
  * Si no hay una sola coincidencia, o la página no registra la elección (se lee lo que el widget muestra), no se deja nada escrito y se devuelve el motivo: lo llena la persona.
  * Solo se usa donde el valor es una moneda ya definida por la persona; no se improvisa en preguntas abiertas.
  */
-export async function fillCombobox(el: Element, text: string): Promise<FillResult> {
+export async function fillCombobox(el: Element, choose: string | ((options: string[]) => string | undefined)): Promise<FillResult> {
   const input = el as HTMLElement
   const clear = () => {
     nativeSetter(el)?.("")
@@ -247,32 +247,103 @@ export async function fillCombobox(el: Element, text: string): Promise<FillResul
   }
   const set = nativeSetter(el)
   if (!set) return { ok: false, reason: "no se pudo escribir en el desplegable" }
-  const want = norm(text)
-  const exactIn = () => listOptions(el).filter((o) => norm(o.textContent || "").split(" ").includes(want))
+  const optionsText = () => listOptions(el).map((o) => (o.textContent || "").trim())
+  // `choose` puede ser un texto exacto (la moneda) o una función que decide mirando TODAS las opciones (el nivel de inglés).
+  const matching = (): HTMLElement[] => {
+    const all = listOptions(el)
+    if (typeof choose === "function") {
+      const picked = choose(optionsText())
+      return picked === undefined ? [] : all.filter((o) => (o.textContent || "").trim() === picked)
+    }
+    const w = norm(choose)
+    return all.filter((o) => norm(o.textContent || "").split(" ").includes(w))
+  }
   const waitFor = async (pred: () => boolean) => {
     for (let i = 0; i < 20 && !pred(); i++) await sleep(100)
   }
   input.focus?.()
   openMenu(el)
   await waitFor(() => listOptions(el).length > 0)
-  let exact = exactIn()
-  if (exact.length === 0) {
+  let exact = matching()
+  if (exact.length === 0 && typeof choose === "string") {
     // Listas largas o que solo muestran opciones al buscar: se escribe para filtrar.
-    set(text)
+    set(choose)
     fire(el, "input")
-    await waitFor(() => exactIn().length > 0)
-    exact = exactIn()
+    await waitFor(() => matching().length > 0)
+    exact = matching()
   }
   if (exact.length !== 1) {
     clear()
-    return { ok: false, reason: exact.length === 0 ? "no encontré esa opción en el desplegable" : "hay varias opciones parecidas" }
+    return { ok: false, reason: exact.length === 0 ? "no encontré una opción que corresponda" : "hay varias opciones parecidas" }
   }
+  const chosen = (exact[0].textContent || "").trim()
   exact[0].click()
   await sleep(200)
   const shown = shownValue(el)
-  if (!norm(shown).split(" ").includes(want)) {
+  const target = norm(typeof choose === "string" ? choose : chosen)
+  const anyShown = shownValues(el).some((v) => norm(v) === norm(chosen) || norm(v).split(" ").includes(target))
+  if (!anyShown && norm(shown) !== norm(chosen) && !norm(shown).split(" ").includes(target)) {
     clear()
     return { ok: false, reason: "la página no registró la opción elegida", actual: shown }
   }
   return { ok: true, actual: shown }
+}
+
+// ---------------------------------------------------------------- elegir entre opciones desde el panel
+/** ¿El desplegable personalizado admite elegir varias opciones? (react-select lo marca en su lista abierta). */
+function isMultiMenu(input: Element): boolean {
+  const doc = input.ownerDocument
+  const id = input.getAttribute("aria-controls")
+  const menu = (id && doc.getElementById(id)) || null
+  return !!(menu ?? doc).querySelector('[role="listbox"][aria-multiselectable="true"]') || input.closest('[class*="--is-multi"], [class*="multi"]') !== null
+}
+
+/** Abre un desplegable personalizado, lee los textos de sus opciones y lo vuelve a cerrar. Vacío si la página no mostró ninguna. */
+export async function readComboboxOptions(el: Element): Promise<{ options: string[]; multiple: boolean }> {
+  const input = el as HTMLElement
+  input.focus?.()
+  openMenu(el)
+  for (let i = 0; i < 20 && listOptions(el).length === 0; i++) await sleep(100)
+  const options = [...new Set(listOptions(el).map((o) => (o.textContent || "").trim()).filter(Boolean))]
+  const multiple = isMultiMenu(el)
+  // Se cierra como lo haría una persona: Escape y salir del campo.
+  const Key = (view(el) as unknown as { KeyboardEvent: typeof KeyboardEvent }).KeyboardEvent
+  el.dispatchEvent(new Key("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }))
+  input.blur?.()
+  return { options, multiple }
+}
+
+/** Elige `values` en un campo de opciones: select nativo, grupo de radios o casillas, o desplegable personalizado. Devuelve si quedó como se pidió (se lee de vuelta). */
+export async function chooseValues(field: RawField, values: string[]): Promise<FillResult> {
+  const el = field.controls[0]
+  if (!el || values.length === 0) return { ok: false, reason: "no hay opción elegida" }
+  const want = values.map((v) => norm(v))
+
+  if (field.tag === "select") {
+    const sel = el as HTMLSelectElement
+    const opts = Array.from(sel.options ?? [])
+    if (sel.multiple) for (const o of opts) o.selected = want.includes(norm(o.textContent || ""))
+    else if (!chooseOption(el, values[0])) return { ok: false, reason: "la opción no está en el desplegable" }
+    fire(el, "input")
+    fire(el, "change")
+    const chosen = opts.filter((o) => o.selected).map((o) => norm(o.textContent || ""))
+    return want.every((w) => chosen.includes(w)) ? { ok: true, actual: values.join(", ") } : { ok: false, reason: "la página no tomó la opción" }
+  }
+
+  if (field.group) {
+    const boxes = field.controls as HTMLInputElement[]
+    boxes.forEach((box, i) => {
+      const should = want.includes(norm(field.options[i] ?? ""))
+      if (box.checked !== should && (box.type === "checkbox" || should)) box.click()
+    })
+    const ok = boxes.every((box, i) => box.checked === want.includes(norm(field.options[i] ?? "")))
+    return ok ? { ok: true, actual: values.join(", ") } : { ok: false, reason: "la página no tomó la opción" }
+  }
+
+  // Desplegable personalizado: cada opción se elige abriendo el menú y pulsándola.
+  for (const v of values) {
+    const r = await fillCombobox(el, (opts) => opts.find((o) => norm(o) === norm(v)))
+    if (!r.ok) return r
+  }
+  return { ok: true, actual: values.join(", ") }
 }
