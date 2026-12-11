@@ -240,6 +240,8 @@ export const profiles = pgTable("profiles", {
   extensionPrefs: jsonb("extension_prefs"),
   /** expectativa salarial para la extensión de formularios `{ enabled, amount?, min?, max?, currency, period, basis }` (migración 0037) */
   salaryExpectation: jsonb("salary_expectation"),
+  /** el banco de historias (logros confirmados por la persona, hasta 12; migración 0039) */
+  stories: jsonb("stories"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 })

@@ -27,6 +27,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/events", access: "sesion" },
   { route: "/api/extension", access: "sesion" },
   { route: "/api/extension/salary", access: "sesion" },
+  { route: "/api/stories", access: "sesion" },
   { route: "/api/export", access: "sesion", pesada: true },
   { route: "/api/improve", access: "sesion", pesada: true },
   { route: "/api/geo/country", access: "sesion" },

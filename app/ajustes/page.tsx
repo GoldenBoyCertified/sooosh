@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { PageShell } from "@/components/common/page-shell"
+import { buttonVariants } from "@/components/ui/button"
 import { Suspense } from "react"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { and, desc, gt, isNull, eq } from "drizzle-orm"
@@ -44,6 +46,11 @@ async function Settings() {
       <CvDesignSettings country={profile.country} />
       <SettingsSection id="extension" title="Extensión de formularios" description="Prellena postulaciones en Chrome o Safari con los datos de «Your resume».">
         <ExtensionSettings initial={extensionPrefs} />
+      </SettingsSection>
+      <SettingsSection id="historias" title="Banco de historias" description="Tus logros reales, con tus palabras, para las preguntas abiertas de las postulaciones.">
+        <Link href="/historias" className={buttonVariants({ variant: "outline", className: "self-start" })}>
+          <span className="truncate">Abrir el banco de historias</span>
+        </Link>
       </SettingsSection>
       <SettingsSection id="salario" title="Expectativa salarial" description="Para las preguntas de salario de los formularios. Tú la defines.">
         <SalarySettings initial={accountSalary} />

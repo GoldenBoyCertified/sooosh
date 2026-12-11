@@ -95,3 +95,6 @@ En Colombia (Ley 1581 de 2012), Argentina (Ley 25.326) y Chile (Ley 19.628 y su 
 1. ¿Los dos niveles y el momento (tras la primera búsqueda) te parecen bien?
 2. ¿Retención de 90 días y umbral de 5 identificadores para lo agregado?
 3. ¿Guardamos el texto de la búsqueda (normalizado), o solo región, área y filtros?
+
+## Banco de historias (11-dic-2026)
+Es una función aparte que la persona usa a propósito en Ajustes → «Banco de historias» (`/historias`). Guarda en su cuenta (`profiles.stories`, migración `0039`, RLS) hasta 12 **historias**: título, contexto, lo que hizo, resultado, una cifra, habilidades y un enlace opcional, todo escrito o confirmado por ella. «Sugerir desde mi CV» propone viñetas de «Your resume» tal cual (nunca redacta ni inventa). Son datos personales: no se registran en el servidor, se incluyen en «Descargar mis datos» (`bancoDeHistorias`) y se borran con la cuenta. Todavía no viajan a la extensión; cuando lo hagan será con «Conectar», como el resto.
