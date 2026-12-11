@@ -206,3 +206,23 @@ export function buildValues(cv: CV, opts: { hasCv?: boolean } = {}): ProfileValu
 function capitalize(s: string) {
   return s.replace(/\b\p{L}/gu, (c) => c.toUpperCase())
 }
+
+/**
+ * El perfil de GitHub que la persona escribe en Ajustes: acepta el usuario («juan»), «@juan», «github.com/juan» o el enlace entero. Devuelve el enlace canónico y el usuario,
+ * o `null` si no parece un usuario de GitHub (1 a 39 letras, números o guiones, sin empezar ni terminar en guion).
+ */
+export function normalizeGithub(raw: unknown): { url: string; handle: string } | null {
+  if (typeof raw !== "string") return null
+  let t = raw.trim().replace(/^@/, "")
+  if (!t) return null
+  if (/github\.com/i.test(t)) {
+    try {
+      const u = new URL(withScheme(t))
+      if (u.hostname.replace(/^www\./, "").toLowerCase() !== "github.com") return null
+      t = u.pathname.split("/").filter(Boolean)[0] ?? ""
+    } catch {
+      return null
+    }
+  }
+  return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(t) ? { url: `https://github.com/${t}`, handle: t } : null
+}

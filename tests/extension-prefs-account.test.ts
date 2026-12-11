@@ -22,12 +22,12 @@ describe("preferencias de la extensión de formularios guardadas en la cuenta", 
   })
 
   it("sin nada guardado todo está apagado", async () => {
-    expect(await getExtensionPrefs(db, ana)).toEqual({ showSend: false, autoAccept: false, englishLevel: null })
+    expect(await getExtensionPrefs(db, ana)).toEqual({ showSend: false, autoAccept: false, englishLevel: null, github: null })
   })
   it("guarda y lee las de cada persona; no se mezclan", async () => {
     expect(await saveExtensionPrefs(db, ana, { showSend: true, autoAccept: false })).toBe(true)
-    expect(await getExtensionPrefs(db, ana)).toEqual({ showSend: true, autoAccept: false, englishLevel: null })
-    expect(await getExtensionPrefs(db, luis)).toEqual({ showSend: false, autoAccept: false, englishLevel: null })
+    expect(await getExtensionPrefs(db, ana)).toEqual({ showSend: true, autoAccept: false, englishLevel: null, github: null })
+    expect(await getExtensionPrefs(db, luis)).toEqual({ showSend: false, autoAccept: false, englishLevel: null, github: null })
   })
   it("sin perfil donde guardar devuelve false", async () => {
     expect(await saveExtensionPrefs(db, "33333333-3333-4333-8333-333333333333", { showSend: true, autoAccept: true })).toBe(false)

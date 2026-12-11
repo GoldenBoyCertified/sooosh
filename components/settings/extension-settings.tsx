@@ -13,6 +13,8 @@ import type { ExtensionPrefs } from "@/lib/extension/prefs"
 import { getResume } from "@/lib/profile/resume-store"
 import type { EnglishLevel } from "@/extension/core/english"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
+import { Input } from "@/components/ui/input"
+import { normalizeGithub } from "@/extension/core/profile"
 import type { CV } from "@/lib/schemas/cv"
 
 /** El perfil de «Your resume» para entregarlo a la extensión: el de la cuenta; si no hay, el de este navegador. */
@@ -44,13 +46,15 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
   const [prefs, setPrefs] = useState(initial)
   const [status, setStatus] = useState<ExtensionStatus | null | "loading">("loading")
   const [busy, setBusy] = useState(false)
+  const [github, setGithub] = useState(initial.github ?? "")
+  const [githubError, setGithubError] = useState<string | null>(null)
 
   const refresh = useCallback(async () => setStatus(await extensionStatus()), [])
   useEffect(() => {
     let alive = true
     void extensionStatus().then(async (st) => {
       // Auto-reparación: si lo que la cuenta tiene guardado no coincide con lo que tiene la extensión (p. ej. se cambió un ajuste antes de recargarla), se le reenvía.
-      const same = !st?.connected || (!!st.prefs?.showSend === initial.showSend && !!st.prefs?.autoAccept === initial.autoAccept && (st.prefs?.englishLevel ?? null) === (initial.englishLevel ?? null))
+      const same = !st?.connected || (!!st.prefs?.showSend === initial.showSend && !!st.prefs?.autoAccept === initial.autoAccept && (st.prefs?.englishLevel ?? null) === (initial.englishLevel ?? null) && (st.prefs?.github ?? null) === (initial.github ?? null))
       if (!same) {
         await sendExtensionPrefs(initial)
         st = await extensionStatus()
@@ -142,6 +146,30 @@ export function ExtensionSettings({ initial }: { initial: ExtensionPrefs }) {
         )}
       </div>
       <SettingSelect label="Nivel de inglés" options={ENGLISH_OPTIONS} value={prefs.englishLevel ?? NONE} onValueChange={(v) => void change({ ...prefs, englishLevel: v === NONE ? null : (v as EnglishLevel) })} />
+      <Field>
+        <FieldLabel htmlFor="ext-github">Perfil de GitHub</FieldLabel>
+        <Input
+          id="ext-github"
+          autoComplete="off"
+          value={github}
+          placeholder="tu-usuario o github.com/tu-usuario"
+          aria-invalid={githubError ? true : undefined}
+          onChange={(e) => {
+            setGithub(e.target.value)
+            setGithubError(null)
+          }}
+          onBlur={() => {
+            const raw = github.trim()
+            if (!raw) return raw === (prefs.github ?? "") ? undefined : void change({ ...prefs, github: null })
+            const g = normalizeGithub(raw)
+            if (!g) return setGithubError("Escribe tu usuario de GitHub (por ejemplo, tu-usuario) o el enlace de tu perfil.")
+            setGithub(g.url)
+            if (g.url !== prefs.github) void change({ ...prefs, github: g.url })
+          }}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        />
+        <FieldDescription className={githubError ? "text-xs text-destructive" : "text-xs"}>{githubError ?? "Para los formularios que piden tu GitHub y «Your resume» no lo trae."}</FieldDescription>
+      </Field>
       <Field orientation="horizontal" className="items-start justify-between gap-4">
         <FieldContent>
           <FieldLabel htmlFor="ext-auto-accept">Aceptar solo las casillas de aceptación</FieldLabel>

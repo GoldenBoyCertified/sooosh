@@ -528,4 +528,32 @@ document.getElementById("eng").addEventListener("keydown",(e)=>{if(e.key==="Esca
     expect(await has(page, '[data-action="edit"][data-id="edit:nombre"]')).toBe(true)
     expect(await has(page, '[data-action="choose"]')).toBe(false)
   })
+  test("un archivo que la página sube y reemplaza por su propio widget (Greenhouse) cuenta como adjunto, no como «te falta»", async () => {
+    // La página, al recibir el archivo, vacía el input y muestra el nombre en un widget propio; además reemplaza el input por otro.
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><div id="box"><label for="r">Resume/CV</label><input id="r" type="file" name="resume"></div><div id="uploaded"></div></form><script>
+window.__uploads=0;
+document.getElementById("r").addEventListener("change",(e)=>{const f=e.target.files[0];if(!f)return;window.__uploads++;document.getElementById("uploaded").textContent=f.name;document.getElementById("box").innerHTML=""})
+</script>`
+    const page = await openPage("archivo-reemplazado", form, { withCv: true })
+    expect(await page.evaluate(() => (window as unknown as { __uploads: number }).__uploads)).toBe(1) // se subió UNA vez: no se reintenta
+    expect(await panel(page).locator('li[data-key="r"]').getAttribute("data-state")).toBe("lleno")
+    expect(await has(page, '[data-section="faltan"] li[data-key="r"]')).toBe(false)
+  })
+  test("el GitHub de Ajustes llena los campos de GitHub (enlace o solo el usuario) cuando «Your resume» no trae uno", async () => {
+    const form = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label for="g">Github profile</label><input id="g" name="github"></form>`
+    const SIN_GITHUB = { ...TEST_CV, header: { ...TEST_CV.header, links: TEST_CV.header.links.filter((l) => !/github/i.test(l.url)) } } as unknown as CV // el perfil de prueba trae un GitHub; este no
+    const url = await openPage("github-ajustes", form, { cv: SIN_GITHUB, prefs: { github: "https://github.com/juan-b" } })
+    expect(await valueOf(url, "#g")).toBe("https://github.com/juan-b")
+    await url.close()
+    const user = `<form onsubmit="event.preventDefault()"><label for="n">First Name</label><input id="n" name="first_name"><label for="g">What is your GitHub username?</label><input id="g" name="github"></form>`
+    const handle = await openPage("github-usuario", user, { cv: SIN_GITHUB, prefs: { github: "https://github.com/juan-b" } })
+    expect(await valueOf(handle, "#g")).toBe("juan-b")
+    await handle.close()
+    const ninguno = await openPage("github-ninguno", form, { cv: SIN_GITHUB })
+    expect(await valueOf(ninguno, "#g")).toBe("") // sin nada en Ajustes ni en «Your resume»: se deja a la persona
+    await ninguno.close()
+    // Si «Your resume» sí trae uno, manda ese (lo de Ajustes solo completa lo que falta).
+    const resume = await openPage("github-resume", form, { prefs: { github: "https://github.com/juan-b" } })
+    expect(await valueOf(resume, "#g")).toBe("https://github.com/ana-prueba")
+  })
 })

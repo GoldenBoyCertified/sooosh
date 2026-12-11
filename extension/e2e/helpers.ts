@@ -97,7 +97,7 @@ export async function servePage(page: Page, name: string, bodyHtml: string): Pro
 }
 
 /** Entrega el perfil a la extensión como lo haría la app al pulsar «Conectar». */
-export async function connect(ctx: BrowserContext, opts: { cv?: CV; withCv?: boolean; prefs?: { showSend?: boolean; autoAccept?: boolean; englishLevel?: string }; salary?: object } = {}): Promise<Record<string, unknown>> {
+export async function connect(ctx: BrowserContext, opts: { cv?: CV; withCv?: boolean; prefs?: { showSend?: boolean; autoAccept?: boolean; englishLevel?: string; github?: string }; salary?: object } = {}): Promise<Record<string, unknown>> {
   const app = await ctx.newPage()
   await app.route(`${FAKE_APP}/**`, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>app falsa</title><body>app</body>" }))
   await app.goto(`${FAKE_APP}/`)

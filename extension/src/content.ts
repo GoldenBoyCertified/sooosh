@@ -14,6 +14,7 @@ import { findEmbeddedForms } from "../core/frames"
 import { choiceOf, collectFields, shownValue, type RawField } from "../core/fields"
 import { acceptConsent, applyPlanned, attachFile, chooseOption, chooseValues, clearField, downloadFile, fillCombobox, isConsentAccepted, readComboboxOptions, readBack, sameValue, setText, undoConsent } from "../core/fill"
 import { planFill, type PlannedField } from "../core/plan"
+import { normalizeGithub } from "../core/profile"
 import { accepted, cleared, confirmItem, confirmSafe, edited, readiness, summaryOf, toItems, unaccepted, type ReviewItem } from "../core/review"
 import { pickEnglishOption } from "../core/english"
 import { pickRoot } from "../core/scope"
@@ -47,6 +48,18 @@ function toFile(cv: StoredCv): File {
   const bytes = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
   return new File([bytes], cv.name, { type: cv.mime })
+}
+
+/** ¿La página muestra este nombre de archivo (su propio widget de «archivo adjunto»)? El panel vive en un Shadow DOM, así que su texto no cuenta. */
+function pageShowsFile(name: string): boolean {
+  return (document.body?.textContent ?? "").toLowerCase().includes(name.toLowerCase())
+}
+
+/** El GitHub que la persona escribió en Ajustes, solo si «Your resume» no trae uno. */
+function githubFromPrefs(stored: Stored): { github?: { value: string; handle: string } } {
+  if (stored.values.github || !stored.prefs?.github) return {}
+  const g = normalizeGithub(stored.prefs.github)
+  return g ? { github: { value: g.url, handle: g.handle } } : {}
 }
 
 const entry = (f: RawField, p: PlannedField) => ({ key: p.key, label: f.label, kind: p.kind, required: p.required })
@@ -90,7 +103,7 @@ async function main(): Promise<void> {
 
   const root = pickRoot(document)
   const fields = collectFields(root)
-  const plan = applyCorrections(planFill(fields, { ...stored.values, salary: stored.salary, english: stored.prefs?.englishLevel }, detectAll(fields)), fields, res?.corrections ?? {}, host)
+  const plan = applyCorrections(planFill(fields, { ...stored.values, ...githubFromPrefs(stored), salary: stored.salary, english: stored.prefs?.englishLevel }, detectAll(fields)), fields, res?.corrections ?? {}, host)
   const file = stored.cv ? toFile(stored.cv) : undefined
 
   // ---- etapa 1: llenar y verificar
@@ -129,6 +142,8 @@ async function main(): Promise<void> {
   loading("Verificando…", 88)
   await sleep(1500)
   const lost = (w: (typeof written)[number]) => {
+    // Un archivo adjuntado: muchas páginas (Greenhouse) lo suben, vacían o reemplazan el campo y muestran el nombre en su propio widget. Si la página muestra el archivo, está adjunto.
+    if (w.field.type === "file" && file && pageShowsFile(file.name)) return false
     const el = w.field.controls[0]
     if (!el || !el.isConnected) return true
     if (w.field.type === "file") return ((el as HTMLInputElement).files?.length ?? 0) === 0

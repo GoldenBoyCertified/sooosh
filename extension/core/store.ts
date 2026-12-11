@@ -5,21 +5,21 @@
  */
 import { FILL_KINDS, type FillKind } from "./detect"
 import { isEnglishLevel, type EnglishLevel } from "./english"
-import type { ProfileValue, ProfileValues } from "./profile"
+import { normalizeGithub, type ProfileValue, type ProfileValues } from "./profile"
 import { sanitizeSalary, type SalaryExpectation } from "./salary"
 
 /** Tope provisional del CV que se guarda en la extensión. El tamaño que aguantan Chrome y Safari al pasarlo se mide en la Fase 4. */
 export const MAX_CV_BYTES = 3 * 1024 * 1024
 export type StoredCv = { name: string; mime: string; base64: string }
 /** Preferencias de la persona (se definen en Ajustes de la app, Fase 4; llegan con «Conectar»). Todo apagado por defecto. */
-export type Prefs = { showSend: boolean; autoAccept: boolean; englishLevel?: EnglishLevel }
+export type Prefs = { showSend: boolean; autoAccept: boolean; englishLevel?: EnglishLevel; /** Enlace canónico del perfil de GitHub que la persona escribió en Ajustes (si «Your resume» no trae uno). */ github?: string }
 export const DEFAULT_PREFS: Prefs = { showSend: false, autoAccept: false }
 /** `salary` va APARTE de los datos del CV: solo llega si la persona lo activó, y «Desconectar y borrar» lo elimina con todo lo demás. */
 export type Stored = { values: ProfileValues; cv?: StoredCv; prefs: Prefs; salary?: SalaryExpectation; connectedAt: string }
 
 export function sanitizePrefs(raw: unknown): Prefs {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {}
-  return { showSend: r.showSend === true, autoAccept: r.autoAccept === true, ...(isEnglishLevel(r.englishLevel) ? { englishLevel: r.englishLevel } : {}) }
+  return { showSend: r.showSend === true, autoAccept: r.autoAccept === true, ...(isEnglishLevel(r.englishLevel) ? { englishLevel: r.englishLevel } : {}), ...(normalizeGithub(r.github) ? { github: normalizeGithub(r.github)!.url } : {}) }
 }
 
 const VALUE_KINDS = [...FILL_KINDS].filter((k) => k !== "resume_file" && k !== "cover_letter_file") as FillKind[]

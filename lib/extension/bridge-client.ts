@@ -11,8 +11,8 @@ import { getSearchProfile } from "@/lib/profile/search-profile"
  */
 /** Aviso interno entre las secciones de Ajustes: cambió lo que tiene la extensión, hay que volver a leer su estado. */
 export const EXTENSION_CHANGED = "sooosh:extension-changed"
-export type ExtensionStatus = { connected: boolean; connectedAt?: string; cv?: boolean; salary?: boolean; campos?: number; prefs?: { showSend?: boolean; autoAccept?: boolean; englishLevel?: string } }
-type Reply = { ok?: boolean; error?: string; connected?: boolean; connectedAt?: string; cv?: boolean; salary?: boolean; campos?: number; prefs?: { showSend?: boolean; autoAccept?: boolean; englishLevel?: string } }
+export type ExtensionStatus = { connected: boolean; connectedAt?: string; cv?: boolean; salary?: boolean; campos?: number; prefs?: { showSend?: boolean; autoAccept?: boolean; englishLevel?: string; github?: string } }
+type Reply = { ok?: boolean; error?: string; connected?: boolean; connectedAt?: string; cv?: boolean; salary?: boolean; campos?: number; prefs?: { showSend?: boolean; autoAccept?: boolean; englishLevel?: string; github?: string } }
 
 export function askExtension(message: { type: "connect"; values: unknown; cv?: unknown; prefs: ExtensionPrefs; salary?: SalaryExpectation | null } | { type: "salary"; salary: SalaryExpectation | null } | { type: "profile"; values: unknown } | { type: "disconnect" } | { type: "status" } | { type: "prefs"; prefs: ExtensionPrefs }, timeoutMs = 1500): Promise<Reply | null> {
   const expect = message.type === "connect" ? "connected" : message.type === "disconnect" ? "disconnected" : message.type
