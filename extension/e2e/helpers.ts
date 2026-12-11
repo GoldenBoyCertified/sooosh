@@ -12,7 +12,7 @@ import type { CV } from "../../lib/schemas/cv"
 import { buildValues } from "../core/profile"
 
 const ext = path.join(import.meta.dirname, "..")
-export const DIST = path.join(ext, "dist")
+export const DIST = path.join(ext, "dist-test") // la versión de pruebas; nunca se usa ni se toca `extension/dist` (la que carga Chrome)
 export const FIXTURES = path.join(ext, "tests", "fixtures")
 export const FAKE_APP = "http://localhost:3000"
 

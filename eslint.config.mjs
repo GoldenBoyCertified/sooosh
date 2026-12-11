@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Salida compilada de la extensión de formularios (se genera con `pnpm build:extension`).
     "extension/dist/**",
+    "extension/dist-test/**",
+    "extension/safari/**",
   ]),
 ]);
 

@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import type { CV } from "../../lib/schemas/cv"
-import { askApp, buildExtension, checkedCount, DIST, connect, disconnect, launch, panels, panelText, pressButton, servePage, serveFixture, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
+import { askApp, buildExtension, checkedCount, connect, disconnect, launch, panels, panelText, pressButton, servePage, serveFixture, submits, TEST_CV, valueOf, watchSubmits, type Launched } from "./helpers"
 
 let L: Launched
 beforeAll(async () => {
@@ -43,6 +43,9 @@ describe("la app y la extensión (Ajustes: estado, preferencias, desconectar)", 
     // El nivel de inglés viaja con las preferencias y «status» lo devuelve, para que Ajustes pueda comprobar que la extensión lo tiene.
     expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false, englishLevel: "B1" } })).toMatchObject({ ok: true })
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ prefs: { showSend: true, autoAccept: false, englishLevel: "B1" } })
+    // El perfil de GitHub de Ajustes también viaja con las preferencias y se devuelve normalizado en «status».
+    expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false, englishLevel: "B1", github: "https://github.com/GoldenBoyCertified" } })).toMatchObject({ ok: true })
+    expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ prefs: { englishLevel: "B1", github: "https://github.com/GoldenBoyCertified" } })
     expect(await askApp(L.ctx, { type: "prefs", prefs: { showSend: true, autoAccept: false, englishLevel: "D9" } })).toMatchObject({ ok: true }) // un valor fuera de la escala se descarta, no se guarda
     expect(await askApp(L.ctx, { type: "status" })).toMatchObject({ prefs: { showSend: true } })
     expect(((await askApp(L.ctx, { type: "status" })) as { prefs: Record<string, unknown> }).prefs.englishLevel).toBeUndefined()
@@ -280,20 +283,21 @@ describe.skipIf(!process.env.REALES)("formularios REALES (REALES=1)", () => {
 
 test("panelText existe (guarda contra un cambio de nombre silencioso)", () => expect(typeof panelText).toBe("function"))
 
-// Va al final: reconstruye la extensión SIN el modo de pruebas (la `dist` que queda es la real; la siguiente ejecución vuelve a construir la de pruebas).
+// Reconstruye la extensión SIN el modo de pruebas en `extension/dist` (la que carga Chrome; la de pruebas vive aparte, en `dist-test`) y comprueba que no lleva nada de la de pruebas.
 describe("la versión real no lleva nada de la de pruebas", () => {
   test("sin gancho de Playwright, sin sonda, sin permisos de sitios y con el Shadow DOM cerrado", async () => {
     const { execFileSync } = await import("node:child_process")
     const { existsSync, readFileSync } = await import("node:fs")
     const path = await import("node:path")
     execFileSync("node", [path.join(import.meta.dirname, "..", "scripts", "build.mjs")], { cwd: path.join(import.meta.dirname, "..", ".."), stdio: ["ignore", "ignore", "inherit"] })
-    const manifest = JSON.parse(readFileSync(path.join(DIST, "manifest.json"), "utf8"))
+    const REAL = path.join(import.meta.dirname, "..", "dist")
+    const manifest = JSON.parse(readFileSync(path.join(REAL, "manifest.json"), "utf8"))
     expect(manifest.host_permissions).toBeUndefined()
     expect(manifest.permissions.sort()).toEqual(["activeTab", "scripting", "storage"])
     expect(manifest.content_scripts[0].matches).toEqual(["http://localhost/*", "https://sooosh.vercel.app/*"])
-    expect(existsSync(path.join(DIST, "probe.html"))).toBe(false)
-    expect(existsSync(path.join(DIST, "probe.js"))).toBe(false)
-    expect(readFileSync(path.join(DIST, "background.js"), "utf8")).not.toContain("__sooosh_run")
-    expect(readFileSync(path.join(DIST, "content.js"), "utf8")).toContain('attachShadow({ mode: "closed" })')
+    expect(existsSync(path.join(REAL, "probe.html"))).toBe(false)
+    expect(existsSync(path.join(REAL, "probe.js"))).toBe(false)
+    expect(readFileSync(path.join(REAL, "background.js"), "utf8")).not.toContain("__sooosh_run")
+    expect(readFileSync(path.join(REAL, "content.js"), "utf8")).toContain('attachShadow({ mode: "closed" })')
   })
 })

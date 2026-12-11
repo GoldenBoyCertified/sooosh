@@ -11,7 +11,7 @@ const config = {
   // `__TEST__`: la versión de pruebas deja a Playwright disparar lo del botón y abre el Shadow DOM para leerlo. La versión real no.
   define: { __TEST__: JSON.stringify(process.env.EXT_TEST === "1") },
   build: {
-    outDir: path.join(here, "dist"),
+    outDir: path.join(here, process.env.EXT_OUT ?? "dist"),
     emptyOutDir: false,
     minify: false,
     sourcemap: false,

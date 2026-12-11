@@ -13,7 +13,7 @@ const ext = path.join(__dirname, "..")
 const sources = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) => {
     const p = path.join(dir, n)
-    if (statSync(p).isDirectory()) return n === "dist" || n === "node_modules" || n === "tests" || n === "e2e" || n.startsWith("spike") || n === "fixtures" ? [] : sources(p)
+    if (statSync(p).isDirectory()) return n === "dist" || n === "dist-test" || n === "node_modules" || n === "tests" || n === "e2e" || n.startsWith("spike") || n === "fixtures" ? [] : sources(p)
     return /\.(ts|mts|js|mjs)$/.test(n) && !n.endsWith(".d.ts") ? [p] : []
   })
 const code = (file: string) =>

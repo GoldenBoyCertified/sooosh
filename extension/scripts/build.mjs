@@ -1,4 +1,5 @@
-// Construye la extensión en extension/dist (cargable en Chrome como «extensión sin empaquetar»).
+// Construye la extensión en extension/dist (cargable en Chrome como «extensión sin empaquetar»). La versión de PRUEBAS va a extension/dist-test, para que las pruebas
+// nunca pisen la carpeta que se carga en Chrome (antes la sobrescribían con una versión con permisos de más y ganchos de prueba).
 //   node extension/scripts/build.mjs          versión real
 //   node extension/scripts/build.mjs --test   versión de pruebas (host_permissions y gancho para que Playwright dispare lo del botón; NUNCA se publica)
 import { execFileSync } from "node:child_process"
@@ -10,8 +11,8 @@ import { tokensTs } from "./tokens.mjs"
 const here = path.dirname(fileURLToPath(import.meta.url))
 const ext = path.join(here, "..")
 const root = path.join(ext, "..")
-const dist = path.join(ext, "dist")
 const test = process.argv.includes("--test")
+const dist = path.join(ext, test ? "dist-test" : "dist")
 
 // 1) Los colores del panel salen de los tokens de la app.
 writeFileSync(path.join(ext, "panel", "tokens.generated.ts"), tokensTs(readFileSync(path.join(root, "app", "globals.css"), "utf8")))
@@ -22,7 +23,7 @@ mkdirSync(dist, { recursive: true })
 for (const entry of ["background", "bridge", "content"]) {
   execFileSync("pnpm", ["exec", "vite", "build", "--config", path.join(ext, "vite.config.mts")], {
     cwd: root,
-    env: { ...process.env, EXT_ENTRY: entry, EXT_TEST: test ? "1" : "0" },
+    env: { ...process.env, EXT_ENTRY: entry, EXT_TEST: test ? "1" : "0", EXT_OUT: test ? "dist-test" : "dist" },
     stdio: ["ignore", "ignore", "inherit"],
   })
 }
