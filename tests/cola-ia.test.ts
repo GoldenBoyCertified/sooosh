@@ -101,7 +101,7 @@ describe("cola de IA contra una base real (PGlite)", () => {
     await c.query(`update public.jobs set status = 'oculta' where id = $1`, [oculta])
     const r = await expireStale(db)
     expect(r).toMatchObject({ fuentes: 1, portales: 1, borradas: 1 })
-    const existe = async (id: string) => (await c.query(`select 1 from public.jobs where id=$1`, [id])).rowCount === 1
+    const existe = async (id: string) => (await c.query(`select 1 from public.jobs where id=$1`, [id])).rows.length === 1
     expect(await existe(cerradaVieja)).toBe(false) // cerrada hace más de 30 días: se borra
     expect(await existe(cerradaReciente)).toBe(true)
     expect(await existe(oculta)).toBe(true) // lo que la persona ocultó no se toca
