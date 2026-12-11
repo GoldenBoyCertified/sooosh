@@ -33,6 +33,7 @@ describe("cola de IA contra una base real (PGlite)", () => {
     // `jobs` real usa pgvector (no disponible en PGlite): versión mínima con las columnas que leen estas funciones (el vector, como texto).
     await c.exec(`create table public.jobs (id uuid primary key default gen_random_uuid(), title text not null, source_url text not null unique, country text, is_tech boolean not null default false, status text not null default 'activa', offer jsonb not null, source_key text, last_seen_at timestamptz, posted_at timestamptz, valid_through timestamptz, created_at timestamptz not null default now(), embedding text, skills text[] not null default '{}')`)
     await c.exec(readFileSync(path.join(process.cwd(), "db/migrations/0009_job_enrichment.sql"), "utf8"))
+    await c.exec("create table if not exists public.alert_matches (id uuid primary key default gen_random_uuid(), alert_id uuid not null, job_id uuid not null)")
   })
 
   it("solo toma ofertas ACTIVAS y prioriza tecnología, luego CO, MX y ES, luego lo más reciente", async () => {
@@ -93,8 +94,17 @@ describe("cola de IA contra una base real (PGlite)", () => {
     const portalReciente = await job({ source: "portal:x", seen: hace(40), posted: hace(5) })
     const portalAntiguo = await job({ source: "portal:x", seen: hace(1), posted: hace(70) })
     await c.query(`update public.jobs set source_key = null where id = $1`, [manual])
+    const cerradaVieja = await job({ source: "greenhouse:acme", seen: hace(31) })
+    const cerradaReciente = await job({ source: "greenhouse:acme", seen: hace(12) })
+    await c.query(`update public.jobs set status = 'cerrada' where id = any($1)`, [[cerradaVieja, cerradaReciente]])
+    const oculta = await job({ source: "greenhouse:acme", seen: hace(90) })
+    await c.query(`update public.jobs set status = 'oculta' where id = $1`, [oculta])
     const r = await expireStale(db)
-    expect(r).toMatchObject({ fuentes: 1, portales: 1 })
+    expect(r).toMatchObject({ fuentes: 1, portales: 1, borradas: 1 })
+    const existe = async (id: string) => (await c.query(`select 1 from public.jobs where id=$1`, [id])).rowCount === 1
+    expect(await existe(cerradaVieja)).toBe(false) // cerrada hace más de 30 días: se borra
+    expect(await existe(cerradaReciente)).toBe(true)
+    expect(await existe(oculta)).toBe(true) // lo que la persona ocultó no se toca
     const st = async (id: string) => (await c.query<{ status: string }>(`select status from public.jobs where id=$1`, [id])).rows[0].status
     expect(await st(viejaDeFuente)).toBe("cerrada")
     expect(await st(frescaDeFuente)).toBe("activa")
