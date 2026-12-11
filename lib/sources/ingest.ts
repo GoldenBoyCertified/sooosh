@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, lt, ne, or, isNull, sql } from "drizzle-orm"
+import { and, eq, inArray, lt, ne, or, isNull, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import { classifyRole, isTechFamily } from "@/lib/jobs/classify"
@@ -10,6 +10,7 @@ export type IngestResult = { created: number; updated: number; duplicates: numbe
 
 const ex = (col: string) => sql.raw(`excluded."${col}"`)
 const CHUNK = 100
+const LOOKUP = 500
 
 /**
  * Guarda las ofertas de UNA fuente en bloques (una sola consulta por 100 ofertas: la base está lejos y una por oferta tardaría minutos).
@@ -20,10 +21,22 @@ const CHUNK = 100
  */
 export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opts: { closeMissing: boolean; startedAt: Date }): Promise<IngestResult> {
   const startedAt = opts.startedAt.toISOString()
-  const mine = new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, sourceKey))).map((r) => r.u))
-  const others = new Set(
-    (await db.select({ k: jobs.dedupeKey }).from(jobs).where(and(eq(jobs.status, "activa"), isNotNull(jobs.dedupeKey), or(isNull(jobs.sourceKey), ne(jobs.sourceKey, sourceKey))))).map((r) => r.k as string),
-  )
+  // Solo se consulta lo que esta fuente trae (por bloques): leer TODAS las claves de las demás fuentes en cada corrida movía ~10.000 filas por llamada y agotó el tráfico gratis de Supabase (11-dic-2026).
+  const mine = new Set<string>()
+  const others = new Set<string>()
+  const urls = [...new Set(items.map((it) => it.draft.sourceUrl))]
+  const keys = [...new Set(items.map((it) => it.dedupe))]
+  for (let i = 0; i < urls.length; i += LOOKUP) {
+    const rows = await db.select({ u: jobs.sourceUrl }).from(jobs).where(and(eq(jobs.sourceKey, sourceKey), inArray(jobs.sourceUrl, urls.slice(i, i + LOOKUP))))
+    for (const r of rows) mine.add(r.u)
+  }
+  for (let i = 0; i < keys.length; i += LOOKUP) {
+    const rows = await db
+      .select({ k: jobs.dedupeKey })
+      .from(jobs)
+      .where(and(eq(jobs.status, "activa"), inArray(jobs.dedupeKey, keys.slice(i, i + LOOKUP)), or(isNull(jobs.sourceKey), ne(jobs.sourceKey, sourceKey))))
+    for (const r of rows) others.add(r.k as string)
+  }
   const seenUrls = new Set<string>()
   const fresh: IngestItem[] = []
   let duplicates = 0
