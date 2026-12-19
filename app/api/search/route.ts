@@ -19,7 +19,7 @@ const bodySchema = z.object({
   fast: z.boolean().default(false),
   mode: z.enum(WORK_MODES).optional(),
   /** `tecnologia` = solo cargos de tecnología; `todas` = sin filtro */
-  area: z.enum(["tecnologia", "todas"]).default("todas"),
+  area: z.enum(["tecnologia", "todas"]).default("tecnologia").transform(() => "tecnologia" as const), // la app es solo del sector (19-dic-2026)
   sort: z.enum(["relevancia", "recientes", "encaje"]).default("relevancia"),
   /** solo las que hacen match (encaje ≥ MATCH_MIN); necesita el CV */
   onlyMatches: z.boolean().default(false),

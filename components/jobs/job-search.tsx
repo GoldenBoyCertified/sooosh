@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
-import { AREA_LABEL, MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
+import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
 import { SourcesStatus } from "@/components/jobs/sources-status"
@@ -36,7 +36,6 @@ import { atsBadgeLabel } from "@/lib/ats/badge"
 // Frases del cargador de resultados: cuentan, sin tecnicismos, lo que hace la plataforma mientras llegan las ofertas.
 
 const REGION_KEY = "sooosh:region"
-const AREA_KEY = "sooosh:area"
 type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
 
@@ -71,7 +70,7 @@ export function JobSearch() {
   const overlayOpen = useAnyOverlayOpen()
   const [settled, setSettled] = useState("") // clave de la última petición terminada: mientras no coincida con la actual, se está buscando
   const [mode, setMode] = useState("")
-  const [area, setArea] = useState<Area>("tecnologia") // el buscador abre en Tecnología
+  const area: Area = "tecnologia" // la app es solo del sector: no hay «Todas las áreas» (19-dic-2026)
   const [onlyMatches, setOnlyMatches] = useState(false)
   const [onlySaved, setOnlySaved] = useState(false)
   const [onlyCurated, setOnlyCurated] = useState(false)
@@ -95,17 +94,10 @@ export function JobSearch() {
     Promise.resolve().then(() => {
       if (!alive) return
       setRegion(initialRegion())
-      try {
-        const a = localStorage.getItem(AREA_KEY)
-        if (a === "todas" || a === "tecnologia") setArea(a)
-      } catch {
-        /* sin almacenamiento */
-      }
       // «Aplicar mis filtros al abrir»: lo guardado manda sobre la región y el área recordadas por separado.
       const mine = getFilters()
       if (mine?.auto) {
         setRegion(mine.region)
-        setArea(mine.area)
         setMode(mine.mode)
         setSort(mine.sort)
         setOnlyMatches(mine.onlyMatches)
@@ -198,15 +190,6 @@ export function JobSearch() {
     }
   }, [region])
 
-  const changeArea = (v: Area) => {
-    setArea(v)
-    try {
-      localStorage.setItem(AREA_KEY, v)
-    } catch {
-      /* sin almacenamiento */
-    }
-  }
-
   const changeRegion = (v: string) => {
     setRegion(v)
     try {
@@ -218,7 +201,6 @@ export function JobSearch() {
 
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
-    changeArea(f.area)
     setMode(f.mode)
     setSort(f.sort)
     setOnlyMatches(f.onlyMatches)
@@ -230,8 +212,8 @@ export function JobSearch() {
 
   const regionName = useMemo(() => (region === ALL_REGIONS ? "Todas las regiones" : (REGION_OPTIONS.find((r) => r.code === region)?.name ?? "")), [region])
   // Resumen de lo que está activo (la pantalla no muestra los filtros, solo esta línea) y cuántos difieren del arranque.
-  const summary = [AREA_LABEL[area], regionName, mode ? MODE_LABEL[mode] : null, onlySaved ? "Guardadas" : null, onlyCurated ? "Seleccionadas por Sooosh" : null, cv && onlyMatches ? "Solo match" : null].filter(Boolean).join(" · ")
-  const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (area !== "tecnologia" ? 1 : 0) + (sort !== "relevancia" ? 1 : 0)
+  const summary = [regionName, mode ? MODE_LABEL[mode] : null, onlySaved ? "Guardadas" : null, onlyCurated ? "Seleccionadas por Sooosh" : null, cv && onlyMatches ? "Solo match" : null].filter(Boolean).join(" · ")
+  const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0)
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col">
@@ -369,7 +351,6 @@ export function JobSearch() {
           onChange={(patch) => {
             setFiltersTouched(true)
             if (patch.region !== undefined) changeRegion(patch.region)
-            if (patch.area !== undefined) changeArea(patch.area)
             if (patch.mode !== undefined) setMode(patch.mode)
             if (patch.sort !== undefined) setSort(patch.sort)
             if (patch.onlyMatches !== undefined) setOnlyMatches(patch.onlyMatches)

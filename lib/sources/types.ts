@@ -51,7 +51,7 @@ export type SyncReport = {
   source: string
   fetched: number
   /** descartadas por no ser de Latinoamérica ni remotas para la región */
-  outOfRegion: number
+  outOfRegion: number; /** descartadas por no ser del sector */ outOfScope?: number
   /** descartadas por ser la misma oferta que ya llegó de otra fuente */
   duplicates: number
   created: number

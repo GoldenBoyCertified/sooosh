@@ -2,6 +2,12 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Enfoque en tecnología, diseño, datos, desarrollo e IA (19-dic-2026)
+
+**Pedido de Juan:** la app es solo de ese sector. **Hecho:** (1) una sola puerta en `lib/sources/sync.ts` por la que pasan todas las fuentes y, por tanto, el cron: lo que no es del sector no se guarda; (2) el clasificador descarta falsos amigos (trabajos de «entrenar IA», docencia, ventas de telecomunicaciones, QA de planta, diseño industrial o de modas) y ahora cuenta como diseño el gráfico, de marca y de movimiento; (3) los portales solo descargan avisos del sector, así que el cupo de cada corrida se gasta todo en ellos; (4) el buscador ya no ofrece «Todas las áreas» y las alertas solo ofrecen familias del sector; (5) limpieza única con `scripts/focus.mjs` (cierra, no borra; 14 días de margen; lista en `data/`). Lo cargado a mano y «Mis ofertas» no se tocan.
+
+**Para revisar por Juan:** buscador y `/alertas`; si echas de menos o te sobra un tipo de cargo, dime el título.
+
 ## Historias y preguntas abiertas — EN PAUSA, cómo retomarlo (19-dic-2026)
 
 **Estado:** `/historias` funciona y «Sugerir desde mi CV» está corregido y publicado (`7008dfc`), sin probar en el navegador. El banco está **vacío** (0 historias guardadas). La extensión todavía **no** usa el banco. Juan pidió pausarlo.

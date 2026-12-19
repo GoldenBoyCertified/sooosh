@@ -11,7 +11,6 @@ import { ALL_REGIONS } from "@/lib/jobs/region"
 import type { SavedFilters } from "@/lib/profile/saved-filters"
 
 export const MODE_LABEL: Record<string, string> = { remoto: "Remoto", hibrido: "Híbrido", presencial: "Presencial" }
-export const AREA_LABEL: Record<SavedFilters["area"], string> = { tecnologia: "Tecnología", todas: "Todas las áreas" }
 
 export type FilterValues = Omit<SavedFilters, "auto"> & { onlySaved: boolean; onlyCurated: boolean }
 
@@ -42,16 +41,6 @@ export function SearchFiltersSheet({
           </Header>
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="f-area">Área</FieldLabel>
-                <NativeSelect id="f-area" className="w-full" value={values.area} onChange={(e) => onChange({ area: e.target.value as FilterValues["area"] })}>
-                  {Object.entries(AREA_LABEL).map(([k, v]) => (
-                    <NativeSelectOption key={k} value={k}>
-                      {v}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
               <Field>
                 <FieldLabel htmlFor="f-region">Región</FieldLabel>
                 <NativeSelect id="f-region" className="w-full" value={values.region} onChange={(e) => onChange({ region: e.target.value })}>

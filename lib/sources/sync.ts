@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
+import { isTechFamily } from "@/lib/jobs/classify"
 import { queueEnrichment } from "@/lib/enrich/queue"
 import { embedMissing } from "@/lib/jobs/embed"
 import { fetchAshby } from "./adapters/ashby"
@@ -23,7 +24,21 @@ import { ingest, type IngestItem } from "./ingest"
 import { externalToDraft } from "./normalize"
 import { isRateLimited, sleep, type FetchResult, type SyncReport } from "./types"
 
-/** Lee una fuente, la normaliza, descarta lo que no es de Latinoamérica y guarda el resto. Nunca lanza: el error va en el informe. */
+/**
+ * Buk y los sitios de empresas solo dicen de qué es la oferta al abrirla. Para no volver a pedirle al sitio, en cada corrida, las que no son del sector, se deja una marca mínima
+ * ya cerrada (no sale en ninguna búsqueda y se borra sola a los 14 días, así que se vuelve a mirar como mucho cada dos semanas).
+ */
+const REMEMBER_SKIPPED = new Set(["portal:buk", "portal:empresas"])
+async function rememberSkipped(db: Db, sourceKey: string, items: IngestItem[]) {
+  if (!items.length) return
+  const now = new Date().toISOString()
+  await db
+    .insert(jobs)
+    .values(items.map(({ draft: d, externalId }) => ({ sourceUrl: d.sourceUrl, sourceName: d.sourceName, title: d.title, offer: {}, skills: [], regions: d.regions, roleFamily: d.roleFamily as string, isTech: false, sourceKey, externalId, origin: "feed", status: "cerrada", lastSeenAt: now })))
+    .onConflictDoNothing()
+}
+
+/** Lee una fuente, la normaliza, descarta lo que no es de Latinoamérica o no es del sector (tecnología, diseño, datos, desarrollo, IA) y guarda el resto. Nunca lanza: el error va en el informe. */
 async function run(db: Db, source: string, sourceKey: string, fetcher: () => Promise<FetchResult>): Promise<SyncReport> {
   const t0 = Date.now()
   const startedAt = new Date()
@@ -32,11 +47,15 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     const { jobs, complete } = await fetcher()
     report.fetched = jobs.length
     const items: IngestItem[] = []
+    const skipped: IngestItem[] = []
     const texts: { draft: JobDraft; text: string }[] = []
     for (const j of jobs) {
       const n = externalToDraft(j)
       if (!n) report.outOfRegion++
-      else {
+      else if (!isTechFamily(n.draft.roleFamily)) {
+        report.outOfScope = (report.outOfScope ?? 0) + 1
+        skipped.push({ draft: n.draft, dedupe: n.dedupe, externalId: j.externalId })
+      } else {
         items.push({ draft: n.draft, dedupe: n.dedupe, externalId: j.externalId })
         texts.push({ draft: n.draft, text: n.text })
       }
@@ -44,6 +63,7 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     // Una lectura vacía no cierra nada (podría ser un fallo de la fuente, no que no haya ofertas).
     const r = await ingest(db, sourceKey, items, { closeMissing: complete && jobs.length > 0, startedAt })
     Object.assign(report, r)
+    if (REMEMBER_SKIPPED.has(sourceKey)) await rememberSkipped(db, sourceKey, skipped)
     // Las ofertas pobres (sin requisitos ni tareas) se encolan para que la IA las estructure; si la cola falla, la sincronización sigue.
     report.queued = (await queueEnrichment(db, texts).catch(() => ({ queued: 0 }))).queued
   } catch (e) {

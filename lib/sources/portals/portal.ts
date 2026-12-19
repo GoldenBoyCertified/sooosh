@@ -26,7 +26,7 @@ export type PortalConfig = {
   origin: string
   /** país del portal (ISO; omitido si el portal es de varios países): lugar por defecto cuando la oferta no declara uno, para que el detector no lo adivine del texto («empresa mexicana» en una oferta de España) */
   country?: string
-  /** `all` = todos los cargos (los de tecnología se leen primero); `tech` (por defecto) = solo tecnología. Decisión del 29-nov-2026: el buscador ya abre en «Tecnología» y ofrece «Todas las áreas». */
+  /** `all` = todos los cargos (los de tecnología se leen primero); `tech` (por defecto) = solo tecnología. Desde el 19-dic-2026 la app es solo del sector y todos los portales van en `tech`. */
   scope?: "tech" | "all"
   /** sitemaps de las ofertas (si el robots.txt lista otros, se ignoran: aquí se elige cuáles) */
   sitemaps: string[]
@@ -68,7 +68,6 @@ export const MAGNETO: PortalConfig = {
   key: "magneto",
   name: "Magneto365",
   origin: "https://www.magneto365.com",
-  scope: "all",
   country: "CO",
   sitemaps: ["https://sitemaps.magneto365.com/sitemap-jobs.xml"],
   jobUrl: /\/co\/empleos\/[^/?]+-\d+$/,
@@ -80,7 +79,6 @@ export const GALLITO: PortalConfig = {
   key: "gallito",
   name: "Gallito Trabajo",
   origin: "https://trabajo.gallito.com.uy",
-  scope: "all",
   country: "UY",
   sitemaps: ["https://trabajo.gallito.com.uy/sitemap.xml"],
   jobUrl: /\/anuncio\/[^/?]+$/,
@@ -96,7 +94,6 @@ export const INFOEMPLEO: PortalConfig = {
   key: "infoempleo",
   name: "Infoempleo",
   origin: "https://www.infoempleo.com",
-  scope: "all",
   country: "ES",
   sitemaps: ["https://www.infoempleo.com/sitemap-index.xml"],
   childFilter: /sitemap-ofertas-activas/i,
@@ -113,7 +110,6 @@ export const LUK: PortalConfig = {
   key: "luk",
   name: "Luk (Buk)",
   origin: "https://www.takealuk.com",
-  scope: "all",
   sitemaps: ["https://www.takealuk.com/sitemap.xml"],
   jobUrl: /\/job_offers\/[^/?]+$/,
   titleFromUrl: (u) => decodeURIComponent(u.split("/").pop() ?? "").replace(/-/g, " "),

@@ -90,8 +90,10 @@ describe("portales: orden de lectura, país por defecto y avisos de otro país",
     expect(pages).toEqual(["ingeniero-de-datos-99", "desarrollador-python-101", "mesero-102"]) // tecnología primero (la más reciente antes), luego lo demás; tope de 3
   })
   it("las configuraciones de Colombia y España declaran país y alcance", () => {
-    expect(MAGNETO).toMatchObject({ country: "CO", scope: "all" })
-    expect(INFOEMPLEO).toMatchObject({ country: "ES", scope: "all" })
+    // Sin `scope`: solo se descargan los avisos del sector (tecnología, diseño, datos, desarrollo, IA).
+    expect(MAGNETO).toMatchObject({ country: "CO" })
+    expect(MAGNETO.scope).toBeUndefined()
+    expect(INFOEMPLEO.scope).toBeUndefined()
   })
 })
 

@@ -11,7 +11,6 @@ const site = (name: string, origin: string, jobUrl: RegExp, titleFromUrl: Portal
   name,
   origin,
   country: "CO",
-  scope: "all",
   sitemaps: [`${origin}/sitemap.xml`],
   jobUrl,
   titleFromUrl,

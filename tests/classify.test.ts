@@ -40,8 +40,6 @@ describe("familia de cargo por el título (sin IA)", () => {
     ["SDR Outbound", "ventas"],
     ["Sales Engineer", "ventas"],
     ["Local SEO Specialist", "marketing"],
-    ["Head of Brand Design", "marketing"],
-    ["Diseñador Gráfico", "marketing"],
     ["Analista de Recaudación y Cobranza", "finanzas"],
     ["Contador Senior", "finanzas"],
     ["Customer Experience Analyst", "atencion"],
@@ -54,6 +52,27 @@ describe("familia de cargo por el título (sin IA)", () => {
     expect(c.family).toBe(family)
     expect(c.tech).toBe(false)
   })
+  it.each([
+    ["Head of Brand Design", "diseno-digital"],
+    ["Diseñador Gráfico", "diseno-digital"],
+    ["Asistente de Análisis de Datos", "datos"],
+    ["AI Director", "datos"],
+    ["#140315 - Database Administrator", "infraestructura"],
+    ["Product Engineer - Growth", "desarrollo"],
+  ])("%s → %s (es del sector)", (title, family) => expect(classifyRole({ title })).toMatchObject({ family, tech: true }))
+  it.each([
+    "Desarrollador/a TAT con moto y licencia",
+    "QA Plant - Planta Química",
+    "Ingeniero QA Electricista",
+    "Asesor comercial Full time Telecomunicaciones en Concepción",
+    "Ejecutivo Comercial /Telecomunicaciones RM",
+    "AI Training Specialist - Organic Chemistry Expert",
+    "AI Trainers Network - Kyrgyz",
+    "International Audio/Video Remote Georgian Interpreter",
+    "AutoCAD Mechanical Designer - Expert - AI Trainer",
+    "Docente Programación",
+    "Diseñador de Modas",
+  ])("falso amigo fuera del sector: %s", (title) => expect(classifyRole({ title }).tech).toBe(false))
   it("un título sin pista no se adivina", () => {
     expect(classifyRole({ title: "Agente de viajes" })).toEqual({ family: "otros", tech: false, basis: "ninguna" })
   })

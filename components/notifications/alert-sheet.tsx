@@ -14,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { ALERT_SENIORITY, EMPLOYMENT_TYPES, FREQUENCIES, MAX_KEYWORDS, SENIORITY_LABEL, WORK_MODE_LABEL, isEmptyFilters, type AlertFilters, type Frequency } from "@/lib/alerts/filters"
 import type { Alert } from "@/lib/alerts/engine"
-import { FAMILIES } from "@/lib/jobs/classify"
+import { FAMILIES, isTechFamily, type Family } from "@/lib/jobs/classify"
 import { REGION_OPTIONS } from "@/lib/jobs/geo"
 import { WORK_MODES } from "@/lib/jobs/draft"
 
@@ -108,7 +108,7 @@ export function AlertSheet({ open, onOpenChange, initial }: { open: boolean; onO
               </Field>
               <Field>
                 <FieldLabel htmlFor="alert-families">Tipo de posición</FieldLabel>
-                <PickMany id="alert-families" label="Tipo de posición" placeholder="Añadir un tipo de posición" options={Object.entries(FAMILIES).map(([value, label]) => ({ value, label }))} value={filters.families} onChange={(v) => set("families")(v as AlertFilters["families"])} />
+                <PickMany id="alert-families" label="Tipo de posición" placeholder="Añadir un tipo de posición" options={Object.entries(FAMILIES).filter(([k]) => isTechFamily(k as Family)).map(([value, label]) => ({ value, label }))} value={filters.families} onChange={(v) => set("families")(v as AlertFilters["families"])} />
               </Field>
             </FieldGroup>
             <SettingSelect label="Cada cuánto avisarte" options={FREQUENCIES} value={frequency} onValueChange={(v) => setFrequency(v as Frequency)} />

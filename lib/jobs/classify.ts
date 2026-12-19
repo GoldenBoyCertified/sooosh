@@ -33,21 +33,35 @@ export const isTechFamily = (f: Family | null | undefined): boolean => !!f && TE
 
 const r = (s: string) => new RegExp(s)
 
+/**
+ * Falsos amigos (Juan, 19-dic-2026: la app es solo de tecnología, diseño, datos, desarrollo e IA): títulos con una palabra del sector («desarrollador», «QA», «telecomunicaciones»,
+ * «designer», «AI») que no son de él. Se miran ANTES que las reglas por familia.
+ */
+const OUT_OF_SCOPE: [Family, RegExp][] = [
+  // trabajos por tarea para «entrenar IA»: idiomas, medicina, química…; no son puestos de tecnología
+  ["otros", r("\\bai (training|trainer|content specialist|feedback|evaluation)|\\bai trainers?\\b|\\b(audio|content) evaluator\\b|\\binterpreter\\b|\\btranslat(or|ion)\\b|\\blanguage specialist\\b")],
+  ["otros", r("\\b(docente|profesor(es|a)?|pregrado|posgrado)\\b")],
+  ["ventas", r("^(asesor(es)?|ejecutiv[oa]|vendedor(a)?|agente|teleoperador(a)?)\\b.*\\b(comercial(es)?|ventas|telecomunicaciones|negocios)\\b|\\bvendedor(a)?\\b")],
+  ["operaciones", r("\\b(qa|qc)\\b.*\\b(electric\\w*|mecanic\\w*|planta|plant|quimic\\w*|civil|obra|alimentos)\\b|\\b(electric\\w*|mecanic\\w*)\\b.*\\b(qa|qc)\\b")],
+  ["otros", r("\\b(mechanical|autocad|travel|instructional|industrial)\\b.*\\bdesign|\\bdesign\\w*\\b.*\\b(mechanical|autocad)\\b|\\bdisen\\w* (de interiores|de modas?|industrial|mecanic\\w*|arquitectonic\\w*)|\\bdisenador(a)? (de modas?|industrial|de interiores)")],
+  ["otros", r("\\bdesarrollador(a)? (tat|comercial|de (negocios|mercado|zona))\\b|\\bdesarrollo (organizacional|de industria)\\b")],
+]
+
 /** Reglas en orden: gana la primera que coincide. Se aplican al título sin tildes ni mayúsculas. */
 const TITLE_RULES: [Family, RegExp][] = [
   // «sales engineer» y similares son ventas, no desarrollo
   ["ventas", r("\\b(sales|pre-?sales|ventas|vendas) ?(engineer|ingenier)|\\b(solutions?|sales) engineer\\b(?!.*(software|data))")],
-  // diseño gráfico, de marca y de moda no es tecnología
-  ["marketing", r("\\b(brand|graphic|grafico|grafica|visual communication|motion|packaging|moda|interiores)\\b.*\\b(design|disen)|\\bdisenador(a)? (grafic|de marca|de moda|industrial|de interiores)|\\bdiseno grafico|\\bbrand design")],
+  // diseño gráfico, de marca y de movimiento también es diseño (19-dic-2026); moda, interiores e industrial se descartan arriba
+  ["diseno-digital", r("\\b(brand|graphic|grafico|grafica|visual|motion)\\b.*\\b(design|disen)|\\bdisenador(a)? (grafic|de marca|visual|multimedia)|\\bdiseno (grafico|visual)|\\bbrand design")],
   ["seguridad", r("\\b(cyber|ciberseguridad|seguridad (de la |informatica|de la informacion)|infosec|appsec|pentest|ethical hack|security (engineer|analyst|architect|specialist)|soc (analyst|l\\d)|siem|secops|sec ops|grc)\\b")],
   ["calidad", r("\\b(qa|quality assurance|tester|testing|sdet|atqc|test automation|automation (engineer|tester|framework)|analista de pruebas|ingeniero de pruebas|control de calidad de software)\\b")],
-  ["datos", r("\\b(data|datos)\\b.*\\b(analyst|scientist|engineer|engineering|architect|steward|governance|analytics|ops|analista|cientifico|ingenier[oa]|arquitect[oa]|especialista|operational)|\\b(analista|ingenier[oa]|especialista|cientifico|arquitect[oa]|scientist|engineer|analyst) (de |en |of |in )?(data|datos|big data|bi\\b|business intelligence|machine learning|ia\\b|ai\\b)|\\bmachine learning\\b|\\bml (engineer|ops)\\b|\\b(ai|ia|llm)[- ](native )?(engineer|ingenier|developer)|\\bcientista de (dados|datos)\\b|\\bdata consultant\\b|\\bcientifico de datos\\b|\\binteligencia artificial\\b|\\bciencia de datos\\b|\\bbig data\\b|\\bbusiness intelligence\\b|\\banalytics engineer\\b|\\bbi (developer|analyst|analista)\\b|\\betl\\b")],
+  ["datos", r("\\b(data|datos)\\b.*\\b(analyst|scientist|engineer|engineering|architect|steward|governance|analytics|ops|analista|cientifico|ingenier[oa]|arquitect[oa]|especialista|operational)|\\b(analista|ingenier[oa]|especialista|cientifico|arquitect[oa]|scientist|engineer|analyst) (de |en |of |in )?(data|datos|big data|bi\\b|business intelligence|machine learning|ia\\b|ai\\b)|\\bmachine learning\\b|\\bml (engineer|ops)\\b|\\b(ai|ia|llm)[- ](native )?(engineer|ingenier|developer)|\\bcientista de (dados|datos)\\b|\\bdata consultant\\b|\\bcientifico de datos\\b|\\binteligencia artificial\\b|\\bciencia de datos\\b|\\bbig data\\b|\\bbusiness intelligence\\b|\\b(analisis|analitica) de datos\\b|\\b(business|data|people|product) analytics\\b|\\bai (director|lead|architect|strategist)\\b|\\bconversational ai\\b|\\banalytics engineer\\b|\\bbi (developer|analyst|analista)\\b|\\betl\\b")],
   ["diseno-digital", r("\\b(ux|ui)\\b|\\bproduct design|\\bdesign systems?\\b|\\bdiseno (ux|ui|de producto|de interfaz|de interfaces|digital|web)|\\bdisenador(a)? (ux|ui|de producto|web|digital|de interfaz|de experiencia)|\\bux (research|writer|designer)|\\binteraction design|\\buser research|\\bresearcher\\b|\\bdesigner\\b")],
-  ["infraestructura", r("\\b(devops|devsecops|sre|site reliability|cloud|infraestructura|infrastructure|platform engineer|sysadmin|administrador(a)? de (sistemas|redes|bases de datos|plataforma)|dba|network|redes|wireless|telecom|telecomunicaciones|kubernetes|systems? (engineer|administrator)|ingenier[oa] de (sistemas|redes|plataforma))\\b")],
+  ["infraestructura", r("\\b(devops|devsecops|sre|site reliability|cloud|infraestructura|infrastructure|platform engineer|sysadmin|administrador(a)? de (sistemas|redes|bases de datos|plataforma)|dba|database administrator|network|redes|wireless|telecom|telecomunicaciones|kubernetes|systems? (engineer|administrator)|ingenier[oa] de (sistemas|redes|plataforma))\\b")],
   ["soporte-ti", r("\\b(it support|soporte (tecnico|ti|informatico|n[123]|de aplicaciones|y adopcion)|help ?desk|mesa de ayuda|service desk|it analyst|analista (de )?(ti|it)|servicio ti|soporte (y )?hardware|analista de soporte (y )?hardware|tecnico (en )?(soporte|informatic|computacion|sistemas)|ingeniero de soporte|support engineer|technical support)\\b")],
   ["producto", r("\\b(product (manager|owner|lead|analyst|operations|ops|builder|business analyst|execution|specialist)|gerente de producto|jefe de producto|head of product|chief product|po\\b|product management)\\b")],
   ["consultoria-ti", r("\\bsap\\b|\\b(mulesoft|outsystems|middleware|boomi|tibco)\\b|\\b(erp|oracle|salesforce|dynamics|servicenow|workday|netsuite)\\b.*\\b(consult|especialista|analista|developer|abap|functional|funcional|jefe|lider|architect)|\\b(consultor|consultant|especialista|analista|jefe|lider) (de )?(sap|erp|oracle|salesforce|dynamics|servicenow|workday|netsuite)\\b|\\b(jefe|gerente|lider|coordinador|director)\\b.*\\b(sap|erp|oracle|salesforce|dynamics|servicenow|workday|netsuite)\\b|\\bsoluciones (ti|tecnologicas|de tecnologia)\\b|\\bconsultor(a)? (ti|de sistemas|tecnologico)")],
-  ["desarrollo", r("\\b(developers?|desarrolladores|desarrolladora|desarrollador|sw|programador(a)?|software|front[- ]?end|back[- ]?end|full[- ]?stack|fullstack|mobile (developer|engineer)|android|ios|web developer|arquitect[oa] de (software|soluciones|sistemas|ti|datos)|iot|embedded|firmware|ingenier[oa] (de )?(software|desarrollo)|analista (programador|desarrollador|de sistemas|funcional ti)|devs?|ingeniero full|lider tecnico|tech lead|technical lead|node\\.?js|react|java|python|\\.net|php|golang|laravel|django|angular|vue)\\b")],
+  ["desarrollo", r("\\b(product engineer|solutions architect|developers?|desarrolladores|desarrolladora|desarrollador|sw|programador(a)?|software|front[- ]?end|back[- ]?end|full[- ]?stack|fullstack|mobile (developer|engineer)|android|ios|web developer|arquitect[oa] de (software|soluciones|sistemas|ti|datos)|iot|embedded|firmware|ingenier[oa] (de )?(software|desarrollo)|analista (programador|desarrollador|de sistemas|funcional ti)|devs?|ingeniero full|lider tecnico|tech lead|technical lead|node\\.?js|react|java|python|\\.net|php|golang|laravel|django|angular|vue)\\b")],
   ["gestion-ti", r("\\b(scrum master|agile coach|engineering manager|engineering (director|lead)|director(a)? (of|de) (engineering|ingenieria)|vp (of )?engineering|head of engineering|cto|chief technology|director(a)? de tecnologia|gerente de (tecnologia|ti|sistemas|desarrollo|ingenieria)|jefe de (tecnologia|ti|sistemas|desarrollo)|delivery manager|it manager|it director|technology manager)\\b")],
   ["legal", r("\\b(legal|abogad|juridic|lawyer|attorney|counsel|compliance|cumplimiento normativo|privacy)\\b")],
   ["ventas", r("\\b(sales|ventas|vendas|vendedor|vendedora|comercial|account (executive|manager)|kam|key account|sdr|bdr|business development|desarrollo de negocios|ejecutiv[oa] de (cuentas|negocios|ventas|onboarding)|gtm|partnerships?|growth sales|asesor(a)? (comercial|de ventas)|consultor(a)? de vendas|corretor)\\b")],
@@ -88,7 +102,7 @@ export type Classification = { family: Family; tech: boolean; basis: "titulo" | 
 export function classifyRole(input: { title: string; department?: string | null; skills?: string[] }): Classification {
   // «Arquitecto/a», «Jefe(a)»: se quitan las marcas de género para que las reglas vean la palabra completa.
   const title = fold(input.title).replace(/\(a\)|\(o\)|\/a\b|\/o\b/g, "")
-  for (const [family, re] of TITLE_RULES) if (re.test(title)) return { family, tech: isTechFamily(family), basis: "titulo" }
+  for (const [family, re] of [...OUT_OF_SCOPE, ...TITLE_RULES]) if (re.test(title)) return { family, tech: isTechFamily(family), basis: "titulo" }
   // «Ingeniero/Engineer» genérico: tecnología solo si hay otra señal (área o varias habilidades técnicas) y no es otra ingeniería.
   const dept = input.department ? fold(input.department) : ""
   const generic = /\b(engineer|ingenier[oa]|arquitect[oa]|analista|specialist|especialista|consultor\w*|lead|lider)\b/.test(title) && !OTHER_ENGINEERING.test(title)
