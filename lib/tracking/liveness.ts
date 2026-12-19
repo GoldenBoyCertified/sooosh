@@ -88,7 +88,7 @@ export async function probeOfferLink(rawUrl: string, opts: { fetchImpl?: typeof 
     let res: Response | undefined
     for (let hop = 0; hop < 5; hop++) {
       await assertPublic(url, lookup)
-      res = await doFetch(url, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "User-Agent": "Mozilla/5.0 (compatible; CVTailor/0.1)", Accept: "text/html,text/plain;q=0.9" } })
+      res = await doFetch(url, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "User-Agent": "Mozilla/5.0 (compatible; Sooosh/0.1)", Accept: "text/html,text/plain;q=0.9" } })
       const loc = res.headers.get("location")
       if (res.status >= 300 && res.status < 400 && loc) {
         url = parseOfferUrl(new URL(loc, url).toString())

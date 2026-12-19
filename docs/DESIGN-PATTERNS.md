@@ -1,4 +1,4 @@
-# Patrones de diseño de CV Tailor
+# Patrones de diseño de Sooosh
 
 Fuente de verdad visual. Toda pantalla nueva debe cumplirlo. **Desde la UI v2 manda la sección «v2» (al final) sobre las secciones 1–7 cuando se contradicen** (p. ej. las secciones 1–7 piden una tarjeta única y títulos serif; v2 los prohíbe). La revisión visual la hace Juan; no se reabren las imágenes.
 
@@ -70,7 +70,7 @@ Se analizaron las 4 imágenes de `docs/referencias/` (leídas una por una). **No
 
 ---
 
-## 3. Principios de diseño de CV Tailor
+## 3. Principios de diseño de Sooosh
 
 1. **Una stage, una tarjeta, una decisión.** El shell es una tarjeta centrada; cada pantalla pide una sola cosa.
 2. **Una acción primaria por pantalla.** Todo lo demás es secundario (outline/ghost), colapsado o está fuera de la vista.
@@ -177,7 +177,7 @@ Leída una sola vez y sintetizada aquí. Es una pantalla de «resultado de anál
 - **(f) Pasos como línea de tiempo** dentro del panel: puntos pequeños unidos por un conector fino; el paso activo con más contraste, los terminados más tenues.
 - **(g) Ícono de carga** pequeño y suelto, a la izquierda del texto de estado, sin círculo ni caja a su alrededor más allá de un halo tenue.
 
-**Cómo se traduce en CV Tailor**
+**Cómo se traduce en Sooosh**
 - Fondo de la app: color sólido del tema (`--background`: claro `#fdfdfd`, oscuro `#121212`, ambos neutros); `AmbientBackground` se eliminó el 19-nov-2026.
 - `GlassPanel` es (c) y su lista de usos es cerrada: línea de tiempo del análisis, tarjeta de cambio en la revisión, menús y diálogos.
 - Tipografía: Geist en todo; `text-xs`/`text-sm` cuerpo, `text-base`/`text-lg font-medium` títulos; nada sobre `text-xl`; 400 y 500.

@@ -62,7 +62,7 @@ Objetivo: el usuario sube su CV, pega una oferta y un pipeline de IA local anali
 - [x] A1. `docs/DESIGN-PATTERNS.md` escrito tras leer las 4 referencias: patrones recurrentes, principios, traducción a shadcn y "no hacer".
 - [x] A2. Sin `Sidebar` ni paneles secundarios (`components/ui/sidebar.tsx` y `components/wizard/app-sidebar.tsx` fuera del uso). Shell = stage centrada con una tarjeta compacta; indicador de progreso mínimo en segmentos (`aria-current="step"`); en móvil la tarjeta ocupa el ancho con márgenes; sin scroll horizontal a 375/768/1280.
 - [x] A2. Una sola acción primaria visible por pantalla (comprobable: un único `Button` variante default por pantalla en las capturas).
-- [x] A2. Tema con acento aplicado por el mecanismo oficial (`registry:theme` en `docs/theme-cv-tailor.json`, añadido con `shadcn add`); `primary`, `accent` y `chart-*` en violeta; sin colores sueltos (grep limpio).
+- [x] A2. Tema con acento aplicado por el mecanismo oficial (`registry:theme` en `docs/theme-sooosh.json`, añadido con `shadcn add`); `primary`, `accent` y `chart-*` en violeta; sin colores sueltos (grep limpio).
 - [x] A2. `Spinner`/`Skeleton`/`Progress` solo mientras la IA trabaja: no queda ningún `Progress` decorativo (cabecera, cobertura, "revisados").
 - [x] A3. Paquete `motion` instalado. Componentes `AiAura` (luz ambiental lenta; **reemplaza al haz `AiBeam`, que Juan descartó por llamativo**), `ThinkingTicker` (mensaje palabra por palabra controlado por el paso real del pipeline), `AiStage` (activa aura + ticker + `Spinner` + atenuado/blur sutil con un estado "trabajando") y `StepTransition`, documentados en `components/ai/README.md`.
 - [x] A3. Reglas de motion cumplidas: solo opacity/blur/translate (tests: sin `scale`, sin giros ni bordes animados), `prefers-reduced-motion` respetado (test + comprobación real con Playwright), constantes de duración/easing únicas en `lib/motion.ts`.
@@ -74,7 +74,7 @@ Objetivo: el usuario sube su CV, pega una oferta y un pipeline de IA local anali
 - [x] Pipeline en capas: (1) extracción determinista (JSON-LD `JobPosting`, selectores por sitio para LinkedIn e Indeed —y Greenhouse, Lever, Workable, Computrabajo—, Readability como respaldo); (2) limpieza con LLM local y salida estructurada que devuelve solo el contenido propio de la oferta (sin comentarios, reacciones, navegación ni publicidad); (3) guardia anti-invención: toda frase de la salida existe en el texto fuente; lo que no, se descarta y se informa.
 - [x] Esquema Zod de oferta: título, empresa, idioma, seniority, años de experiencia, requisitos obligatorios, deseables, herramientas, soft skills, responsabilidades, idiomas exigidos.
 - [x] 6 fixtures (LinkedIn publicación con hilo de comentarios —HTML y texto pegado—, LinkedIn empleo, Indeed, artículo genérico, JSON-LD, texto) y test de que los comentarios **no pasan** (extracción, limpieza y prueba real con Ollama).
-- [ ] Las 3 ofertas reales de `~/Projects/cv-tailor-material`: la carpeta estaba **vacía** el 16-nov-2026. `tests/offer-material.test.ts` las detecta solas (.txt, .md, .html) cuando existan.
+- [ ] Las 3 ofertas reales de `~/Projects/sooosh-material`: la carpeta estaba **vacía** el 16-nov-2026. `tests/offer-material.test.ts` las detecta solas (.txt, .md, .html) cuando existan.
 - [x] Si la URL exige sesión: mensaje claro pidiendo pegar el texto (401/403/999, rutas de login, texto de login).
 
 ## Fase C — Perfil: de formulario a diagnóstico automático

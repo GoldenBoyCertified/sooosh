@@ -6,13 +6,13 @@ import { extractOffer } from "@/lib/offer/extract"
 import { prefilterLines } from "@/lib/offer/clean"
 
 /**
- * Ofertas reales de Juan: cualquier .txt, .md o .html que deje en ~/Projects/cv-tailor-material.
+ * Ofertas reales de Juan: cualquier .txt, .md o .html que deje en ~/Projects/sooosh-material.
  * Si la carpeta está vacía, estas pruebas se omiten. (.html se pasa por la extracción por capas; .txt/.md por el prefiltro.)
  */
-const DIR = path.join(os.homedir(), "Projects", "cv-tailor-material")
+const DIR = path.join(os.homedir(), "Projects", "sooosh-material")
 const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.(txt|md|html?)$/i.test(f)) : []
 
-describe.skipIf(files.length === 0)(`ofertas de ~/Projects/cv-tailor-material (${files.length})`, () => {
+describe.skipIf(files.length === 0)(`ofertas de ~/Projects/sooosh-material (${files.length})`, () => {
   for (const f of files) {
     it(`${f}: se extrae contenido y no quedan líneas de ruido`, () => {
       const raw = readFileSync(path.join(DIR, f), "utf8")

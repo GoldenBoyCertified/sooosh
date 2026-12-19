@@ -107,7 +107,7 @@ export async function fetchOffer(
       res = await doFetch(url, {
         redirect: "manual",
         signal: opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout,
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; CVTailor/0.1)", Accept: "text/html,text/plain;q=0.9" },
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; Sooosh/0.1)", Accept: "text/html,text/plain;q=0.9" },
       })
     } catch {
       throw new OfferError("unreachable", `No se pudo abrir el enlace. ${PASTE_HINT}`)

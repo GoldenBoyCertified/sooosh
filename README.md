@@ -1,4 +1,4 @@
-# CV Tailor
+# Sooosh
 
 Adapta tu CV a cada oferta de trabajo, **sin inventar nada y sin gastar un centavo**: todo corre en tu equipo con un modelo local ([Ollama](https://ollama.com)). Tus datos no salen de tu computadora.
 

@@ -40,7 +40,7 @@ export async function resolveShortLink(raw: string, opts: { fetchImpl?: typeof f
     let url = parseOfferUrl(raw)
     for (let hop = 0; hop < MAX_HOPS; hop++) {
       await assertPublic(url, lookup)
-      const res = await doFetch(url, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "User-Agent": "Mozilla/5.0 (compatible; CVTailor/0.1)", Accept: "text/html" } })
+      const res = await doFetch(url, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "User-Agent": "Mozilla/5.0 (compatible; Sooosh/0.1)", Accept: "text/html" } })
       const loc = res.headers.get("location")
       if (res.status >= 300 && res.status < 400 && loc) {
         const next = parseOfferUrl(new URL(loc, url).toString())

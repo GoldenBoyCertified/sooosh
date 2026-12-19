@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# CV Tailor — reglas permanentes
+# Sooosh — reglas permanentes
 
 Estas reglas aplican a toda fase y toda tarea. No se negocian.
 

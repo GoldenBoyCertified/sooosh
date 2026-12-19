@@ -4,7 +4,7 @@
 # ocupar espacio extra) y solo se vuelve a clonar si cambia `pnpm-lock.yaml`. No toca nada de este proyecto.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-DST="${CHECK_BUILD_DIR:-/private/tmp/cv-tailor-check}"
+DST="${CHECK_BUILD_DIR:-/private/tmp/sooosh-check}"
 mkdir -p "$DST"
 rsync -a --delete --exclude node_modules --exclude .next --exclude .git --exclude data --exclude tsconfig.tsbuildinfo "$SRC/" "$DST/"
 if [ ! -d "$DST/node_modules" ] || ! cmp -s "$SRC/pnpm-lock.yaml" "$DST/.lock-copy"; then
