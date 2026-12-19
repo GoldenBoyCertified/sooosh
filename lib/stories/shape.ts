@@ -62,7 +62,25 @@ export function missingParts(s: Story): string[] {
 }
 
 // ---------------------------------------------------------------- sugerencias a partir del CV
-const METRIC = /[+\-−]?\d[\d.,]*\s?(?:%|x|X|k|K|M|mil\b|millones|usuarios|clientes|horas|días|semanas|meses)?/
+const NUM = String.raw`\d+(?:[.,]\d+)*`
+const UNIT = String.raw`(?:\s?%|\s(?:pts?|puntos|pasos|segundos|minutos|horas?|días?|semanas?|meses|mes|años?)(?!\p{L}))?`
+/** De lo que mejor muestra un resultado a lo que menos: un cambio «de X a Y», una variación con signo, un porcentaje y, al final, una cantidad. */
+const METRICS = [
+  new RegExp(String.raw`(?<!\p{L})(?:de|from)\s${NUM}${UNIT}\s(?:a|to)\s${NUM}${UNIT}`, "iu"),
+  new RegExp(String.raw`(?<![\p{L}\d])[+\-−]\s?${NUM}(?:\s?%|\s(?:pts?|puntos|pasos)(?!\p{L})(?:\sde\s\p{Lu}{2,})?)`, "u"),
+  new RegExp(String.raw`(?<![\p{L}\d.,])${NUM}\s?%`, "u"),
+  // Una cantidad con lo que cuenta («60 componentes»). No sirven el tamaño de una muestra («n = 40»), un año ni el número dentro de «B2B».
+  new RegExp(String.raw`(?<![\p{L}\d.,]|=\s?)(?!(?:19|20)\d\d(?!\d))\+?${NUM}(?:[kKM](?!\p{L}))?(?:\s(?:mil|millones))?\s\p{L}{3,}`, "u"),
+]
+
+/** La cifra de una viñeta, copiada tal cual, y su peso (menor = mejor; `METRICS.length` = no tiene). */
+export function bulletMetric(bullet: string): { metric: string; rank: number } {
+  for (const [rank, re] of METRICS.entries()) {
+    const m = re.exec(bullet)?.[0]
+    if (m) return { metric: m.slice(0, LIMITS.metric), rank }
+  }
+  return { metric: "", rank: METRICS.length }
+}
 
 /** Un identificador estable a partir del texto (la misma viñeta siempre da el mismo id, así no se sugiere dos veces). */
 function hash(s: string): string {
@@ -72,21 +90,20 @@ function hash(s: string): string {
 }
 
 /**
- * Candidatas sacadas de las viñetas de la experiencia de «Your resume»: con cifra primero. NO inventan: la acción es la viñeta TAL CUAL y la cifra es el trozo de la propia viñeta;
- * el contexto y el resultado los completa la persona. No repite lo que ya está en el banco.
+ * Candidatas sacadas de las viñetas de la experiencia de «Your resume»: TODOS los empleos, en el orden del CV, y dentro de cada uno las de mejor cifra primero. NO inventan:
+ * la acción es la viñeta TAL CUAL y la cifra es un trozo de la propia viñeta; el contexto y el resultado los completa la persona. No repite lo que ya está en el banco.
  */
-export function suggestFromCv(cv: CV, existing: Story[], limit = 8): Story[] {
+export function suggestFromCv(cv: CV, existing: Story[]): Story[] {
   const used = new Set(existing.map((s) => s.id))
-  const cands: { s: Story; hasMetric: boolean }[] = []
-  for (const e of cv.experience ?? []) {
+  return (cv.experience ?? []).flatMap((e) => {
+    const cands: { s: Story; rank: number }[] = []
     for (const b of e.bullets ?? []) {
       const bullet = b.trim().slice(0, LIMITS.action)
       const id = hash(`${e.company}|${e.role}|${bullet}`)
       if (!bullet || used.has(id) || existing.some((s) => s.action === bullet)) continue
-      const m = METRIC.exec(bullet)?.[0]?.trim()
-      const metric = m && /\d/.test(m) ? m.slice(0, LIMITS.metric) : ""
-      cands.push({ hasMetric: metric !== "", s: { id, title: `${e.role} · ${e.company}`.slice(0, LIMITS.title), context: "", action: bullet, result: "", metric, skills: [], link: "", source: "cv", updatedAt: "" } })
+      const { metric, rank } = bulletMetric(bullet)
+      cands.push({ rank, s: { id, title: `${e.role} · ${e.company}`.slice(0, LIMITS.title), context: "", action: bullet, result: "", metric, skills: [], link: "", source: "cv", updatedAt: "" } })
     }
-  }
-  return cands.sort((a, b) => Number(b.hasMetric) - Number(a.hasMetric)).slice(0, limit).map((c) => c.s)
+    return cands.sort((a, b) => a.rank - b.rank).map((c) => c.s)
+  })
 }

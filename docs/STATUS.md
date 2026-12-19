@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Banco de historias — sugerencias corregidas (19-dic-2026)
+
+«Sugerir desde mi CV» tenía dos fallos: la cifra era el primer número de la viñeta (p. ej. «12» componentes en vez de «de 4,2% a 6,1%») y solo mostraba 8, así que los empleos antiguos no aparecían. Ahora la cifra prioriza «de X a Y», variaciones con signo, porcentajes y por último cantidades (siempre copiada tal cual de la viñeta), y salen todas las viñetas, por empleo en el orden del CV. **Verificado:** lint, tsc, build y pruebas. No probado en el navegador. **Para revisar por Juan:** `/historias` → «Sugerir desde mi CV»: deben salir los 6 empleos; mira si la cifra de cada historia que uses es la correcta.
+
 ## Consumo de Supabase y Vercel — de excedido a holgado (11 y 19-dic-2026)
 
 **Problema:** Supabase marcaba «Exceeding usage limits»: egress 5,66 GB de 5 GB (400–500 MB al día desde el 29-nov) y base de datos creciendo (371 MB). **Causa del egress:** `ingest` (`lib/sources/ingest.ts`) descargaba, por cada una de las ~161 fuentes y en cada sincronización, TODAS las claves de duplicado de las demás (~10.000 filas por llamada; 7.624 llamadas = 79,6 M filas, medido con `pg_stat_statements`). **Hecho (todo verificado con medición real):**

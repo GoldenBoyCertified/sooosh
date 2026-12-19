@@ -5,7 +5,7 @@ import type { Db } from "@/lib/db"
 import { createTestDb } from "@/lib/db/testing"
 import { API_POLICY } from "@/lib/auth/api-policy"
 import { getAccountStories, saveAccountStories } from "@/lib/stories/account"
-import { MAX_STORIES, missingParts, parseStories, parseStoriesRequest, suggestFromCv, type Story } from "@/lib/stories/shape"
+import { MAX_STORIES, missingParts, parseStories, parseStoriesRequest, bulletMetric, suggestFromCv, type Story } from "@/lib/stories/shape"
 import { cvSchema } from "@/lib/schemas/cv"
 
 const story = (over: Partial<Story> = {}): Story => ({ id: "hist-0001", title: "Rediseño del checkout", context: "Se abandonaba el pago.", action: "Rediseñé el flujo en tres pasos.", result: "Subió la conversión.", metric: "−30 % de abandono", skills: ["Figma"], link: "", source: "manual", updatedAt: "2026-12-11T00:00:00.000Z", ...over })
@@ -60,15 +60,27 @@ describe("sugerencias a partir de «Your resume»: nada inventado", () => {
     expect(first.source).toBe("cv")
     expect(first.title).toMatch(/·/)
   })
-  it("las que traen cifra van primero", () => {
+  it("salen todos los empleos en el orden del CV y, dentro de cada uno, las de mejor cifra primero", () => {
     const out = suggestFromCv(cv, [])
-    expect(out.slice(0, 3).every((s) => s.metric !== "")).toBe(true)
-    expect(out.at(-1)?.metric).toBe("") // «Documenté el sistema de diseño.»
+    expect(out.map((s) => s.metric)).toEqual(["30 %", "4 diseñadores", "", "de 5 a 2 días"])
+    const many = cvSchema.parse({ header: { fullName: "Ana" }, experience: ["A", "B", "C"].map((company) => ({ company, role: "PD", startDate: "2020", bullets: [1, 2, 3, 4, 5].map((n) => `Entregué ${n}0 pantallas.`) })) })
+    expect(suggestFromCv(many, [])).toHaveLength(15)
   })
-  it("no repite lo que ya está en el banco y respeta el límite", () => {
+  it("la cifra es la del resultado, no el primer número de la viñeta", () => {
+    const cases: [string, string][] = [
+      ["Diseñé 12 componentes (n = 8.400): la conversión subió de 4,2% a 6,1% y el tiempo bajó 22%.", "de 4,2% a 6,1%"],
+      ["La síntesis de 15 entrevistas pasó de 2 semanas a 3 días.", "de 2 semanas a 3 días"],
+      ["Con 95% de pantallas conformes, −30% de bugs; seguimiento a 90 días.", "−30%"],
+      ["Reducción del 35% en consultas y +9 pts de CSAT.", "+9 pts de CSAT"],
+      ["Audité la superapp (+300K usuarios) y redujo 25% los tickets.", "25%"],
+      ["Diseñé para B2B en 2024 un sistema con 60 componentes.", "60 componentes"],
+      ["Documenté el sistema de diseño.", ""],
+    ]
+    for (const [bullet, metric] of cases) expect(bulletMetric(bullet).metric).toBe(metric)
+  })
+  it("no repite lo que ya está en el banco", () => {
     const first = suggestFromCv(cv, [])[0]
     expect(suggestFromCv(cv, [first]).some((s) => s.id === first.id)).toBe(false)
-    expect(suggestFromCv(cv, [], 2)).toHaveLength(2)
     expect(suggestFromCv(cvSchema.parse({ header: { fullName: "Ana" } }), [])).toEqual([])
   })
   it("el id es estable: la misma viñeta siempre da el mismo", () => expect(suggestFromCv(cv, []).map((s) => s.id)).toEqual(suggestFromCv(cv, []).map((s) => s.id)))
