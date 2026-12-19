@@ -2,6 +2,16 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Historias y preguntas abiertas — EN PAUSA, cómo retomarlo (19-dic-2026)
+
+**Estado:** `/historias` funciona y «Sugerir desde mi CV» está corregido y publicado (`7008dfc`), sin probar en el navegador. El banco está **vacío** (0 historias guardadas). La extensión todavía **no** usa el banco. Juan pidió pausarlo.
+
+**Medido en los 103 formularios guardados** (`extension/tests/fixtures`): 29 tienen una pregunta abierta obligatoria de estos tipos (corrige el «≈40 %» anterior). Formularios por tipo (pueden repetirse): por qué esta empresa 18, logro o proyecto 12, cómo trabajas 11, uso de IA 5, fortaleza o presentación 3. «Por qué esta empresa» no sale de una historia: necesita motivos que elija la persona.
+
+**Historias propuestas para empezar** (todas salen de viñetas de «Your resume»): design system desde cero (Alumnus), A/B test de rentabilidad (Ueno), síntesis de investigación con IA (Ueno), auditoría de la superapp (Gopass), flujos de pago (Gopass). Falta el contexto de cada una (lo pone Juan) y una historia de aprendizaje reciente.
+
+**Para continuar, en orden:** (1) Juan carga y revisa las historias; (2) la extensión reconoce el tipo de pregunta y propone la historia que mejor encaja, con revisión antes de escribir y respetando límites de longitud; (3) adaptación con Ollama local, sin inventar.
+
 ## Banco de historias — sugerencias corregidas (19-dic-2026)
 
 «Sugerir desde mi CV» tenía dos fallos: la cifra era el primer número de la viñeta (p. ej. «12» componentes en vez de «de 4,2% a 6,1%») y solo mostraba 8, así que los empleos antiguos no aparecían. Ahora la cifra prioriza «de X a Y», variaciones con signo, porcentajes y por último cantidades (siempre copiada tal cual de la viñeta), y salen todas las viñetas, por empleo en el orden del CV. **Verificado:** lint, tsc, build y pruebas. No probado en el navegador. **Para revisar por Juan:** `/historias` → «Sugerir desde mi CV»: deben salir los 6 empleos; mira si la cifra de cada historia que uses es la correcta.
@@ -23,7 +33,7 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 ## Pendientes para la próxima sesión (19-dic-2026)
 
 **Extensión + banco de historias (lo siguiente del producto)**
-1. **Juan revisa `/historias`** (banco de historias, entregado el 11-dic, `64ee3da`) y da su opinión del formulario: agregar una a mano, «Sugerir desde mi CV», editar, borrar. Hasta tener su visto bueno NO se empieza lo siguiente.
+1. (En pausa, ver «Historias y preguntas abiertas» arriba.) **Juan revisa `/historias`** (banco de historias, entregado el 11-dic, `64ee3da`) y da su opinión del formulario: agregar una a mano, «Sugerir desde mi CV», editar, borrar. Hasta tener su visto bueno NO se empieza lo siguiente.
 2. **La extensión usa el banco** (siguiente paso planeado): reconocer el tipo de pregunta abierta (≈40 % de los formularios guardados tienen una obligatoria), proponer la historia que mejor encaja, respetar límites («en una frase», «máx. 150 palabras», enlaces), enviar las historias con «Conectar»; después adaptación con Ollama local (llamada directa, con procedencia), «¿por qué esta empresa?» con motivos elegidos por la persona y memoria de respuestas. Nunca inventar datos.
 3. **Titular del panel** puede decir «Llené 13 de 11 campos» (los totales excluyen algunos tipos): corregir.
 4. **Desplegables personalizados** (react-select): hoy solo se llenan moneda del salario y nivel de inglés; ampliar con la misma técnica.
