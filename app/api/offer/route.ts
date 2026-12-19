@@ -6,6 +6,8 @@ import { getCacheDb } from "@/lib/db/cache"
 import { cleanOfferText } from "@/lib/offer/clean"
 import { fetchOffer, OfferError } from "@/lib/offer/fetch-url"
 import { offerCardFor } from "@/lib/jobs/offer-card"
+import { getDb } from "@/lib/db"
+import { learnFromLinks } from "@/lib/sources/learn"
 import { OFFER_MAX_CHARS, OFFER_MIN_CHARS, type Offer } from "@/lib/schemas/offer"
 
 /** Tiempo máximo de la función en Vercel (s): la IA local tarda minutos en leer un CV; con el tope por defecto se cortaría a mitad. */
@@ -120,6 +122,12 @@ export async function POST(request: Request) {
       const c = await cleanOfferText(page.text, { signal: request.signal })
       if (c.text.length < 60) {
         throw new OfferError("empty", "No encontramos el contenido de la oferta en esa página. Copia el texto de la oferta y pégalo en la pestaña «Pegar texto».")
+      }
+      // Si el enlace es de una empresa con tablero público, sus demás vacantes entran a las próximas lecturas. Nunca frena la respuesta si la base falla.
+      try {
+        await withTimeout(learnFromLinks(getDb(), [body.url]), 1500)
+      } catch {
+        /* sin base de datos o lenta: no importa */
       }
       return NextResponse.json({ text: c.text, method: page.method, site: page.site, removed: c.removed, llm: c.llm, warning: c.warning, postedAt: page.ld?.datePosted, validThrough: page.ld?.validThrough })
     }

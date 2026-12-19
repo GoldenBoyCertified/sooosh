@@ -33,6 +33,7 @@ export const BUK_TENANTS: { slug: string; name: string; country: string }[] = [
   { slug: "cobre", name: "Cobre", country: "CO" },
   { slug: "coltefinanciera", name: "Coltefinanciera", country: "CO" },
   { slug: "tuya", name: "Inter Rapidísimo", country: "CO" },
+  { slug: "finaktiva", name: "Finaktiva", country: "CO" }, // hallada el 19-dic-2026
 ]
 
 const get = async (url: string, f: typeof fetch) => {

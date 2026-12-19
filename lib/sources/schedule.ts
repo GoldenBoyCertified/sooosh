@@ -7,6 +7,7 @@ import { embedMissing } from "@/lib/jobs/embed"
 import { dropClosedFromQueue } from "@/lib/enrich/queue"
 import { drainByRules } from "@/lib/enrich/rules"
 import { expireStale } from "./expire"
+import { learnCompanies } from "./learn"
 import { effective, listCatalog, type CatalogRow } from "./catalog"
 import { acquireLock, releaseLock } from "./lock"
 import { purgeMatches, runAlerts, type AlertRunSummary } from "@/lib/alerts/engine"
@@ -111,6 +112,9 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
   }
   try {
     if (phases.includes("fetch")) {
+      // Antes de leer, se suman las empresas nuevas vistas en enlaces de postulación: así se leen en esta misma corrida. Si falla, la sincronización sigue.
+      const learned = await learnCompanies(db).catch(() => [] as string[])
+      if (learned.length) log(`+ Empresas aprendidas de enlaces: ${learned.join(", ")}`)
       const catalog = new Map((await listCatalog(db)).map((r) => [r.key, r]))
       for (const t of TARGETS.filter((x) => (!opts.only?.length || opts.only.includes(x.id)) && !(opts.runner === "cloud" && x.runner === "home"))) {
         const eff = effective(catalog.get(t.id), t.everyHours)

@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Más ofertas del sector: empresas nuevas y aprendidas (19-dic-2026)
+
+**Hecho:** (1) `lib/sources/learn.ts`: antes de cada lectura, el cron suma al directorio las empresas con tablero público que aparezcan en los botones «Postular» y en «Mis ofertas» (tope 320); al analizar un enlace también. Hoy no había ninguna nueva en lo guardado. (2) `scripts/discover-companies.mjs` halló 11 tableros (gympass, aleph ×2, webflow, elevenlabs, n8n, temporal, grafanalabs, sumup, openai, cohere) y Buk sumó Finaktiva: 46 ofertas nuevas del sector. **No hecho:** subir el cupo de Magneto y Luk; leer alertas del correo.
+
 ## Enfoque en tecnología, diseño, datos, desarrollo e IA (19-dic-2026)
 
 **Pedido de Juan:** la app es solo de ese sector. **Hecho:** (1) una sola puerta en `lib/sources/sync.ts` por la que pasan todas las fuentes y, por tanto, el cron: lo que no es del sector no se guarda; (2) el clasificador descarta falsos amigos (trabajos de «entrenar IA», docencia, ventas de telecomunicaciones, QA de planta, diseño industrial o de modas) y ahora cuenta como diseño el gráfico, de marca y de movimiento; (3) los portales solo descargan avisos del sector, así que el cupo de cada corrida se gasta todo en ellos; (4) el buscador ya no ofrece «Todas las áreas» y las alertas solo ofrecen familias del sector; (5) limpieza única con `scripts/focus.mjs` (cierra, no borra; 14 días de margen; lista en `data/`). Lo cargado a mano y «Mis ofertas» no se tocan.
