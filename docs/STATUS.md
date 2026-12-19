@@ -2,6 +2,36 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Consumo de Supabase y Vercel — de excedido a holgado (11 y 19-dic-2026)
+
+**Problema:** Supabase marcaba «Exceeding usage limits»: egress 5,66 GB de 5 GB (400–500 MB al día desde el 29-nov) y base de datos creciendo (371 MB). **Causa del egress:** `ingest` (`lib/sources/ingest.ts`) descargaba, por cada una de las ~161 fuentes y en cada sincronización, TODAS las claves de duplicado de las demás (~10.000 filas por llamada; 7.624 llamadas = 79,6 M filas, medido con `pg_stat_statements`). **Hecho (todo verificado con medición real):**
+- Ingesta consulta solo las claves/URLs de lo que guarda, por bloques de 500 (`c2d25bd`). Egress medido el 19-dic: ~15 MB/día (antes 400–500 MB); ciclo nuevo en 0,015 GB de 5.
+- Cron `sooosh-sync-dispatch` cada 6 h (antes 3 h) y se elimina el índice HNSW `jobs_embedding_idx` (149 MB, 1 solo uso): migración `0040` **aplicada**. Búsqueda semántica verificada (recorre la tabla, resultados exactos).
+- Borrado de ofertas cerradas: ahora a los **14 días** (`expireStale`, `CLOSED_KEEP_DAYS`; también borra sus `alert_matches`; las ocultas por la persona no se tocan; `tracked_offers` vive aparte). Antes se conservaban para siempre.
+- Ofertas cerradas pierden su vector; no se guardan ofertas publicadas hace más de 45 días (`MAX_POSTED_DAYS`, y las existentes se cierran); el upsert ya no reescribe `offer` si no cambió (evita basura en TOAST). Migración `0041` **aplicada** + `VACUUM FULL jobs` (lo corrió Juan).
+- Vectores a media precisión: columna `jobs.embedding` ahora `halfvec(1024)` (migración `0042` **aplicada**); las consultas convierten con `::extensions.halfvec` (`lib/jobs/search.ts`), válido antes y después del cambio.
+- **Resultado:** base de datos 371 → **137 MB** (27 % de 500 MB), `jobs` 250 → 117 MB; Vercel Hobby: Fast Data Transfer 3,03 de 100 GB, 121 K solicitudes CDN. 133 despliegues `[publicar]` desde el 19-nov (picos de 33/día el 1-dic; desde el 8-dic, 1–8/día). GitHub Actions: repo público, minutos ilimitados.
+- Plan y mediciones: `docs/PLAN-CONSUMO.md`. Nota: el conector de Vercel (MCP) NO tiene permiso sobre el proyecto `sooosh` (403/404): el uso de Vercel se lee en su panel (Settings → Usage).
+- Verificado: lint 0 errores, tsc, build, 2122 pruebas (nuevas: borrado de cerradas, antigüedad, vector de las cerradas). Publicado (`[publicar]`, Vercel success, `/login` 200).
+
+**Para revisar por Juan (cada lunes):** Supabase → Usage (egress < 1 GB en el ciclo, base < 200 MB) y Vercel → Settings → Usage. Si el egress diario pasa de 150 MB, investigar con `pg_stat_statements`.
+
+## Pendientes para la próxima sesión (19-dic-2026)
+
+**Extensión + banco de historias (lo siguiente del producto)**
+1. **Juan revisa `/historias`** (banco de historias, entregado el 11-dic, `64ee3da`) y da su opinión del formulario: agregar una a mano, «Sugerir desde mi CV», editar, borrar. Hasta tener su visto bueno NO se empieza lo siguiente.
+2. **La extensión usa el banco** (siguiente paso planeado): reconocer el tipo de pregunta abierta (≈40 % de los formularios guardados tienen una obligatoria), proponer la historia que mejor encaja, respetar límites («en una frase», «máx. 150 palabras», enlaces), enviar las historias con «Conectar»; después adaptación con Ollama local (llamada directa, con procedencia), «¿por qué esta empresa?» con motivos elegidos por la persona y memoria de respuestas. Nunca inventar datos.
+3. **Titular del panel** puede decir «Llené 13 de 11 campos» (los totales excluyen algunos tipos): corregir.
+4. **Desplegables personalizados** (react-select): hoy solo se llenan moneda del salario y nivel de inglés; ampliar con la misma técnica.
+5. **Workday / SuccessFactors**: sin medir (piden cuenta); definir cómo probarlos.
+6. **Juan:** revisar en LinkedIn si las ofertas de Littio, Trii y Lulo son «Solicitud sencilla» o llevan a un formulario externo (no se pudo automatizar); actualizar el enlace de GitHub en Ajustes/CV/postulaciones (usuario nuevo `GoldenBoyCertified`); recargar la extensión en `chrome://extensions` (versión real en `extension/dist`) y reabrir `/ajustes`.
+7. **Tiendas (Fase 7):** preparada, NO publicada (decisión: app y extensión a costo cero).
+
+**Plataforma / datos**
+8. **Sincronización:** el workflow se marca como fallido cuando ≥5 de 161 fuentes agotan el tiempo (Workday de Rappi y Maersk); hubo 1 corrida fallida (16-dic) y 3 canceladas (14, 15 y 18-dic, probablemente por duración/solapamiento). Revisar tiempos límite, concurrencia y el criterio de «fallo».
+9. Opcional de consumo: revisar los `maxDuration = 300` de las rutas de IA (en producción no hay IA local) y poner caché a rutas de lectura; bajar más el plazo de borrado solo si hace falta.
+10. Cosmético: `git config user.name` aún con el usuario anterior de GitHub.
+
 ## Banco de historias — primera entrega, en la app (11-dic-2026)
 
 **Qué hay:** nueva pantalla `/historias` (Ajustes → «Banco de historias») donde la persona crea, edita y borra hasta 12 historias (título, contexto, lo que hizo, resultado, cifra, habilidades, enlace) guardadas en su cuenta (`profiles.stories`, migración `0039` **aplicada**, `GET/PUT /api/stories` de sesión, incluida en «Descargar mis datos»). «Sugerir desde mi CV» propone viñetas de la experiencia de «Your resume» TAL CUAL (la acción es la viñeta, la cifra es un trozo de ella, contexto y resultado vacíos para que los complete la persona; las que traen cifra van primero). Cada historia indica qué le falta. **Siguiente (no hecho):** que la extensión use el banco: reconocer el tipo de pregunta abierta y proponer la historia que mejor encaja; después, adaptación con la IA local y «¿por qué esta empresa?» (ver el análisis del 11-dic-2026: 40 % de los formularios guardados tienen una pregunta abierta obligatoria). **Verificado:** lint, tsc, build, 2121 pruebas (12 nuevas: validación, sugerencias sin inventar, base de datos con la migración, ruta de sesión). **Para revisar por Juan:** `localhost:3000/historias`: agrega una historia a mano, prueba «Sugerir desde mi CV», edítala y bórrala; mira que el formulario se entienda.
@@ -2415,3 +2445,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Cambio de criterio (antes: la frase bajo la cabecera era «el primer logro», 25-nov-2026): ahora es la descripción; dos pruebas se actualizaron. Efecto: el conteo de «logros» de un mismo CV en Word (sin viñetas) y en PDF (con viñetas) puede diferir en esa frase.
 - No resuelto: «Disponibilidad inmediata…» (la línea que la app añade al final del resumen) se lee como parte del resumen al volver a subir ese PDF.
 - Verificado: tsc, lint 0 errores, check:build, 1719 pruebas. NO medido con el modelo real. `LOGIC_VERSION` pasó de 9 a 10 (y la guarda de `tests/logic-version.test.ts` ahora cubre el nombre en mayúsculas, los titulares y la descripción del puesto): la caché de lectura ya no devuelve la lectura vieja de un archivo ya subido.
+
+## 5-dic-2026 — La frase de disponibilidad se lee como disponibilidad
+- Juan: «sí, que se lea como disponibilidad». Al volver a subir un CV generado por la app, la última frase del resumen («Disponibilidad inmediata y modalidad híbrida desde Bogotá, CO.») ahora se lee como `availability` y sale del resumen (`takeAvailability` en `lib/cv/availability.ts`, usado por `runCvPipeline`). Seguro por construcción: solo se acepta si volver a escribirla con `availabilityLines` da EXACTAMENTE la misma frase (todas las combinaciones, en español e inglés); un texto escrito por la persona que hable de disponibilidad no se toca (probado). «Llenar con tu CV» también completa la disponibilidad si el perfil no la tiene (`mergeCv`). `LOGIC_VERSION` 10 → 11 (guarda actualizada).
+- Con su PDF real: disponibilidad = inmediata + híbrida y el resumen termina en «…para decidir con evidencia.».
+- Verificado: tsc, lint, check:build y pruebas (ver cierre). NO medido con el modelo real.

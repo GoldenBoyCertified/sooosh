@@ -20,3 +20,10 @@ Vercel: despliegues `[publicar]` desde el 19-nov: 133 (picos de 33/día el 1-dic
 5. **Tope de ofertas por fuente / antigüedad** (p. ej. no guardar ofertas con más de 45 días de publicadas).
 6. **Vercel:** mantener `[publicar]` solo una vez por entrega (ya); revisar `maxDuration = 300` en rutas de IA (en producción no hay IA local); caché en rutas de lectura.
 7. **Vigilancia:** revisar Supabase Usage y Vercel Usage cada lunes; alarma si el egress pasa de 150 MB/día.
+
+## Resultado (19-dic-2026) — ejecutado
+- Egress diario: 400–500 MB → ~15 MB. Ciclo nuevo: 0,015 GB de 5.
+- Base de datos: 371 MB → 137 MB (migraciones 0040, 0041, 0042 aplicadas + VACUUM FULL).
+- Reglas permanentes en la sincronización: ingesta por bloques, cron cada 6 h, sin índice HNSW, vectores `halfvec`, cerradas borradas a los 14 días, sin ofertas de más de 45 días, `offer` no se reescribe si no cambió.
+- Vercel (Hobby): 3,03 GB de 100 GB de transferencia; sin riesgo.
+- Vigilancia: cada lunes, Supabase Usage y Vercel Usage; alerta si el egress diario pasa de 150 MB o la base de 300 MB.
