@@ -6,8 +6,10 @@ import { offerSchema } from "@/lib/schemas/offer"
  * Historial de adaptaciones. Vive SOLO en este navegador (localStorage): sin servidor, sin cuentas.
  * Cada entrada guarda lo necesario para volver a descargar el PDF y para reabrir la revisión.
  */
-export const HISTORY_KEY = "cv-tailor:history:v1"
-export const HISTORY_EVENT = "cv-tailor:history-changed"
+export const HISTORY_KEY = "sooosh:history:v1"
+/** Clave del nombre anterior del proyecto: solo se lee para pasar el historial a la nueva. */
+export const LEGACY_HISTORY_KEY = "cv-tailor:history:v1"
+export const HISTORY_EVENT = "sooosh:history-changed"
 export const MAX_ENTRIES = 50
 
 const decisionSchema = z.object({ status: z.enum(["pending", "accepted", "rejected"]), edited: z.string().optional() })
@@ -74,7 +76,14 @@ export function parseHistory(raw: string | null): HistoryEntry[] {
 
 export function readRaw(store: Store | null = browserStore()): string | null {
   try {
-    return store?.getItem(HISTORY_KEY) ?? null
+    if (!store) return null
+    const current = store.getItem(HISTORY_KEY)
+    const old = store.getItem(LEGACY_HISTORY_KEY)
+    if (old === null) return current
+    // Primero se escribe y después se borra: si la escritura falla, el historial viejo sigue ahí.
+    if (current === null) store.setItem(HISTORY_KEY, old)
+    store.removeItem(LEGACY_HISTORY_KEY)
+    return current ?? old
   } catch {
     return null
   }

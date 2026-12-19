@@ -1,9 +1,9 @@
-import "/Users/banks./Projects/cv-tailor/scripts/ts-alias.mjs"
+import "/Users/banks./Projects/Sooosh/scripts/ts-alias.mjs"
 import { writeFileSync } from "node:fs"
-const { loadRobots, isAllowed } = await import("/Users/banks./Projects/cv-tailor/lib/sources/portals/robots.ts")
-const { parseSitemap } = await import("/Users/banks./Projects/cv-tailor/lib/sources/portals/sitemap.ts")
-const { jobPostingFromJsonLd } = await import("/Users/banks./Projects/cv-tailor/lib/offer/html.ts")
-const { SOURCE_HEADERS, sleep } = await import("/Users/banks./Projects/cv-tailor/lib/sources/types.ts")
+const { loadRobots, isAllowed } = await import("/Users/banks./Projects/Sooosh/lib/sources/portals/robots.ts")
+const { parseSitemap } = await import("/Users/banks./Projects/Sooosh/lib/sources/portals/sitemap.ts")
+const { jobPostingFromJsonLd } = await import("/Users/banks./Projects/Sooosh/lib/offer/html.ts")
+const { SOURCE_HEADERS, sleep } = await import("/Users/banks./Projects/Sooosh/lib/sources/types.ts")
 
 const SITES = JSON.parse((await import("node:fs")).readFileSync(new URL("./sites.json", import.meta.url), "utf8"))
 const JOBISH = /(empleo|trabajo|oferta|vacante|vaga|emprego|job|career|anuncio|aviso|puesto|offer)/i

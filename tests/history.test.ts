@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { addEntry, clearHistory, HISTORY_KEY, MAX_ENTRIES, parseHistory, readRaw, removeEntry, type NewHistoryEntry } from "@/lib/history"
+import { addEntry, clearHistory, HISTORY_KEY, LEGACY_HISTORY_KEY, MAX_ENTRIES, parseHistory, readRaw, removeEntry, type NewHistoryEntry } from "@/lib/history"
 import { cvSchema } from "@/lib/schemas/cv"
 import type { Offer } from "@/lib/schemas/offer"
 
@@ -31,6 +31,13 @@ beforeEach(() => {
 })
 
 describe("historial local", () => {
+  it("pasa el historial guardado con la clave anterior a la nueva, sin perderlo", () => {
+    const mem = new Map([[LEGACY_HISTORY_KEY, "[]"]])
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }
+    expect(readRaw(store)).toBe("[]")
+    expect([...mem.keys()]).toEqual([HISTORY_KEY])
+  })
+
   it("empieza vacío", () => {
     expect(parseHistory(readRaw(store))).toEqual([])
   })

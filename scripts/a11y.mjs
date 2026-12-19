@@ -175,7 +175,7 @@ await Promise.all(combos.map(async ({ theme, w }) => {
     await page.keyboard.press("Escape") // el diálogo de confirmación se cierra con Escape
     await page.getByText("¿Eliminar esta adaptación?").waitFor({ state: "detached" })
     await closeDialog(page)
-    await page.evaluate(() => localStorage.removeItem("cv-tailor:history:v1"))
+    await page.evaluate(() => localStorage.removeItem("sooosh:history:v1"))
 
     // 6) Página 404.
     await page.goto(`${base}/ruta-que-no-existe`, { waitUntil: "networkidle" })
