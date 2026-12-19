@@ -11,6 +11,8 @@ export type IngestResult = { created: number; updated: number; duplicates: numbe
 const ex = (col: string) => sql.raw(`excluded."${col}"`)
 const CHUNK = 100
 const LOOKUP = 500
+/** Ofertas publicadas hace más de este plazo no se guardan (y las que ya están se cierran): ahorra espacio en la base gratuita. */
+export const MAX_POSTED_DAYS = 45
 
 /**
  * Guarda las ofertas de UNA fuente en bloques (una sola consulta por 100 ofertas: la base está lejos y una por oferta tardaría minutos).
@@ -37,12 +39,14 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       .where(and(eq(jobs.status, "activa"), inArray(jobs.dedupeKey, keys.slice(i, i + LOOKUP)), or(isNull(jobs.sourceKey), ne(jobs.sourceKey, sourceKey))))
     for (const r of rows) others.add(r.k as string)
   }
+  const oldest = Date.now() - MAX_POSTED_DAYS * 86_400_000
   const seenUrls = new Set<string>()
   const fresh: IngestItem[] = []
   let duplicates = 0
   for (const it of items) {
     if (seenUrls.has(it.draft.sourceUrl)) continue
     seenUrls.add(it.draft.sourceUrl)
+    if (it.draft.postedAt && new Date(it.draft.postedAt).getTime() < oldest) continue // demasiado antigua: no se guarda
     if (!mine.has(it.draft.sourceUrl) && others.has(it.dedupe)) {
       duplicates++
       continue
@@ -97,7 +101,8 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
           employmentType: ex("employment_type"),
           seniority: ex("seniority"),
           language: ex("language"),
-          offer: ex("offer"),
+          // si no cambió se conserva el mismo valor (y su almacenamiento TOAST): reescribirlo en cada corrida llenaba la base de basura (19-dic-2026)
+          offer: sql`case when ${jobs.offer} is distinct from excluded."offer" then excluded."offer" else ${jobs.offer} end`,
           skills: ex("skills"),
           apply: ex("apply"),
           salary: ex("salary"),
@@ -126,7 +131,7 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   if (opts.closeMissing && seenUrls.size > 0) {
     const gone = await db
       .update(jobs)
-      .set({ status: "cerrada" })
+      .set({ status: "cerrada", embedding: null })
       .where(and(eq(jobs.sourceKey, sourceKey), eq(jobs.status, "activa"), or(isNull(jobs.lastSeenAt), lt(jobs.lastSeenAt, startedAt))))
       .returning({ id: jobs.id })
     closed = gone.length

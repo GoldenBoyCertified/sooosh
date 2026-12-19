@@ -99,7 +99,7 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
   const log = opts.log ?? (() => {})
   const now = opts.now ?? (() => new Date())
   const phases = opts.phases?.length ? opts.phases : ALL_PHASES
-  const summary: DailySummary = { targets: [], expired: { vencidas: 0, remotas: 0, portales: 0, fuentes: 0, borradas: 0 }, enriched: 0, embedded: 0, purgedEvents: 0, ms: 0 }
+  const summary: DailySummary = { targets: [], expired: { vencidas: 0, remotas: 0, portales: 0, fuentes: 0, borradas: 0, antiguas: 0 }, enriched: 0, embedded: 0, purgedEvents: 0, ms: 0 }
 
   // Una sola corrida de lectura a la vez (GitHub Actions y el Mac comparten la base): si otra está en curso, esta se retira sin error.
   // La IA que estructura ofertas tiene su PROPIO candado: una tanda larga en el Mac no frena la lectura de fuentes en la nube.

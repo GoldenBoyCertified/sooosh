@@ -69,4 +69,20 @@ describe("ingesta entre fuentes (base de pruebas): una oferta distinta no se omi
     expect(r.created).toBe(0)
     expect(await db.select({ t: jobs.title }).from(jobs)).toHaveLength(1)
   })
+
+  it("no guarda ofertas publicadas hace más de 45 días y, al cerrar una, le quita el vector", async () => {
+    const hace = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString()
+    const vieja = item("Puesto viejo", 10)
+    vieja.draft.postedAt = hace(60)
+    const reciente = item("Puesto reciente", 11)
+    reciente.draft.postedAt = hace(5)
+    const r = await ingest(db, "fuente-a", [vieja, reciente], opts())
+    expect(r.created).toBe(1)
+    expect((await db.select({ t: jobs.title }).from(jobs)).map((x) => x.t)).toEqual(["Puesto reciente"])
+    await (db as unknown as { $client: { exec: (q: string) => Promise<unknown> } }).$client.exec("update public.jobs set embedding = '[1,2]'")
+    // la fuente se lee completa y la oferta ya no aparece: se cierra y pierde el vector
+    await ingest(db, "fuente-a", [item("Otro puesto", 12)], { closeMissing: true, startedAt: new Date(Date.now() + 1000) })
+    const rows = await db.select({ t: jobs.title, s: jobs.status, e: jobs.embedding }).from(jobs)
+    expect(rows.find((x) => x.t === "Puesto reciente")).toMatchObject({ s: "cerrada", e: null })
+  })
 })
