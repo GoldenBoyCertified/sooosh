@@ -144,7 +144,7 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       await dropClosedFromQueue(db).then((n) => n > 0 && log(`Cola de IA: ${n} ofertas cerradas sacadas de la cola`)).catch(() => {})
       // Las que se pueden estructurar por reglas (títulos y viñetas) se resuelven aquí, sin modelo: así la IA del Mac atiende solo lo difícil.
       await drainByRules(db).then((r) => r.resolved > 0 && log(`Cola de IA: ${r.resolved} de ${r.checked} resueltas por reglas, sin modelo`)).catch(() => {})
-      log(`Vencimiento: ${summary.expired.vencidas} por vigencia, ${summary.expired.remotas} remotas sin verse, ${summary.expired.portales} de portales muy antiguas, ${summary.expired.fuentes} de fuentes sin leerse en ${10} días, ${summary.expired.borradas} cerradas borradas por más de 30 días`)
+      log(`Vencimiento: ${summary.expired.vencidas} por vigencia, ${summary.expired.remotas} remotas sin verse, ${summary.expired.portales} de portales muy antiguas, ${summary.expired.fuentes} de fuentes sin leerse en ${10} días, ${summary.expired.borradas} cerradas borradas por más de 14 días`)
       summary.purgedEvents = await purgeOld(db, true).catch(() => 0)
       // Foto diaria por fuente (idempotente: la última lectura del día queda como la foto); se conserva 400 días.
       const snap = await snapshotSourceStats(db).catch(() => 0)

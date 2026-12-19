@@ -94,15 +94,15 @@ describe("cola de IA contra una base real (PGlite)", () => {
     const portalReciente = await job({ source: "portal:x", seen: hace(40), posted: hace(5) })
     const portalAntiguo = await job({ source: "portal:x", seen: hace(1), posted: hace(70) })
     await c.query(`update public.jobs set source_key = null where id = $1`, [manual])
-    const cerradaVieja = await job({ source: "greenhouse:acme", seen: hace(31) })
-    const cerradaReciente = await job({ source: "greenhouse:acme", seen: hace(12) })
+    const cerradaVieja = await job({ source: "greenhouse:acme", seen: hace(15) })
+    const cerradaReciente = await job({ source: "greenhouse:acme", seen: hace(10) })
     await c.query(`update public.jobs set status = 'cerrada' where id = any($1)`, [[cerradaVieja, cerradaReciente]])
     const oculta = await job({ source: "greenhouse:acme", seen: hace(90) })
     await c.query(`update public.jobs set status = 'oculta' where id = $1`, [oculta])
     const r = await expireStale(db)
     expect(r).toMatchObject({ fuentes: 1, portales: 1, borradas: 1 })
     const existe = async (id: string) => (await c.query(`select 1 from public.jobs where id=$1`, [id])).rows.length === 1
-    expect(await existe(cerradaVieja)).toBe(false) // cerrada hace más de 30 días: se borra
+    expect(await existe(cerradaVieja)).toBe(false) // cerrada hace más de 14 días: se borra
     expect(await existe(cerradaReciente)).toBe(true)
     expect(await existe(oculta)).toBe(true) // lo que la persona ocultó no se toca
     const st = async (id: string) => (await c.query<{ status: string }>(`select status from public.jobs where id=$1`, [id])).rows[0].status

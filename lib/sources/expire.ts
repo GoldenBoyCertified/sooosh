@@ -14,7 +14,7 @@ import { MAX_POSTED_DAYS } from "./ingest"
 export const REMOTE_STALE_DAYS = 21
 export const PORTAL_MAX_AGE_DAYS = 60
 export const SOURCE_STALE_DAYS = 10
-export const CLOSED_KEEP_DAYS = 30
+export const CLOSED_KEEP_DAYS = 14
 
 export async function expireStale(db: Db): Promise<{ vencidas: number; remotas: number; portales: number; fuentes: number; borradas: number; antiguas: number }> {
   const count = (r: unknown) => (Array.isArray(r) ? r.length : ((r as { rowCount?: number }).rowCount ?? 0))
@@ -24,7 +24,7 @@ export async function expireStale(db: Db): Promise<{ vencidas: number; remotas: 
   // Fuentes completas que se leen en cada ciclo (se cierran por «dejar de aparecer» cuando funcionan): si llevan más de N días sin verse, la fuente está caída.
   const fuentes = count(await db.execute(sql`update public.jobs set status = 'cerrada', embedding = null where status = 'activa' and source_key is not null and source_key not like 'portal:%' and source_key not like 'remote:%' and coalesce(last_seen_at, created_at) < now() - make_interval(days => ${SOURCE_STALE_DAYS}) returning id`))
   const antiguas = count(await db.execute(sql`update public.jobs set status = 'cerrada', embedding = null where status = 'activa' and posted_at is not null and posted_at < now() - make_interval(days => ${MAX_POSTED_DAYS}) returning id`))
-  // Borrado de lo cerrado hace más de 30 días (la fecha de cierre ≈ la última vez que se vio). Primero sus coincidencias de alertas; la tabla de estructurado se borra en cascada.
+  // Borrado de lo cerrado hace más de 14 días (la fecha de cierre ≈ la última vez que se vio). Primero sus coincidencias de alertas; la tabla de estructurado se borra en cascada.
   const old = sql`select id from public.jobs where status = 'cerrada' and coalesce(last_seen_at, created_at) < now() - make_interval(days => ${CLOSED_KEEP_DAYS})`
   await db.execute(sql`delete from public.alert_matches where job_id in (${old})`)
   const borradas = count(await db.execute(sql`delete from public.jobs where id in (${old}) returning id`))

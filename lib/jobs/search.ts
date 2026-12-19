@@ -144,7 +144,7 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
   const limit = Math.min(Math.max(p.limit ?? 30, 1), 200)
   const q = p.q?.trim().slice(0, 120)
   if (!q) {
-    const byProfile = p.profileEmbedding?.length ? sql`${jobs.embedding} <=> ${sql`${JSON.stringify(p.profileEmbedding)}::extensions.vector`} asc nulls last` : null
+    const byProfile = p.profileEmbedding?.length ? sql`${jobs.embedding}::extensions.halfvec <=> ${sql`${JSON.stringify(p.profileEmbedding)}::extensions.halfvec`} asc nulls last` : null
     const [rows, total] = await Promise.all([
       db.select(jobCols).from(jobs).where(base(p)).orderBy(byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
       countWhere(db, base(p)),
@@ -166,12 +166,12 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
   ])
   let semantic: typeof lexical = []
   if (p.embedding?.length) {
-    const vec = sql`${JSON.stringify(p.embedding)}::extensions.vector`
+    const vec = sql`${JSON.stringify(p.embedding)}::extensions.halfvec`
     semantic = await db
       .select(jobCols)
       .from(jobs)
-      .where(and(base(p), sql`${jobs.embedding} IS NOT NULL`, sql`(${jobs.embedding} <=> ${vec}) < ${MAX_SEMANTIC_DISTANCE}`))
-      .orderBy(sql`${jobs.embedding} <=> ${vec}`)
+      .where(and(base(p), sql`${jobs.embedding} IS NOT NULL`, sql`(${jobs.embedding}::extensions.halfvec <=> ${vec}) < ${MAX_SEMANTIC_DISTANCE}`))
+      .orderBy(sql`${jobs.embedding}::extensions.halfvec <=> ${vec}`)
       .limit(limit)
   }
   const merged = collapseSimilar(fuse([lexical, semantic])).slice(0, limit)
