@@ -135,17 +135,17 @@ export const COMPANIES_MINUTES = 15
  */
 export async function syncAllCompanies(db: Db, pauseMs = process.env.VITEST ? 0 : 1200, minutes = COMPANIES_MINUTES): Promise<SyncReport[]> {
   const out: SyncReport[] = []
-  let workdayLimited = 0 // tableros de Workday seguidos que respondieron 429
+  const limited: Partial<Record<string, number>> = {} // lecturas seguidas que pidieron esperar (429), por plataforma
   const deadline = Date.now() + minutes * 60_000
   const oldestFirst = (await listCompanies(db)).filter((x) => x.active).sort((a, b) => (a.lastSyncedAt ? Date.parse(a.lastSyncedAt) : 0) - (b.lastSyncedAt ? Date.parse(b.lastSyncedAt) : 0))
   for (const c of oldestFirst) {
     if (Date.now() >= deadline) break
-    // Workday limita por dirección (varias empresas a la vez): tras 3 tableros seguidos limitados se deja el resto para la próxima lectura, en vez de esperar minutos por cada uno.
-    if (c.ats === "workday" && workdayLimited >= 3) continue
+    // Workday y Workable limitan por dirección (varias empresas a la vez): tras 3 seguidas limitadas se deja el resto para la próxima lectura, en vez de esperar por cada una.
+    if ((limited[c.ats] ?? 0) >= 3) continue
     const r = await syncCompany(db, { id: c.id, ats: c.ats as Ats, token: c.token, name: c.name })
     out.push(r)
-    if (c.ats === "workday") workdayLimited = isRateLimited(r.error) ? workdayLimited + 1 : 0
-    await sleep(c.ats === "workday" && !process.env.VITEST ? 6_000 : pauseMs) // más pausa con Workday: su límite es estricto
+    if (c.ats === "workday" || c.ats === "workable") limited[c.ats] = isRateLimited(r.error) ? (limited[c.ats] ?? 0) + 1 : 0
+    await sleep(process.env.VITEST ? pauseMs : c.ats === "workday" ? 6_000 : c.ats === "workable" ? 4_000 : pauseMs) // más pausa donde el límite es estricto
   }
   return out
 }

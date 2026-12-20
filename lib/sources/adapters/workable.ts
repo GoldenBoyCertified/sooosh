@@ -1,6 +1,6 @@
 import type { WorkMode } from "@/lib/jobs/draft"
 import { htmlToLines } from "../text"
-import { SOURCE_HEADERS, type ExternalJob, type FetchResult, withRetry, fetchWithCurlFallback } from "../types"
+import { SOURCE_HEADERS, type ExternalJob, type FetchResult, withRetry, fetchWithCurlFallback, RATE_LIMITED } from "../types"
 
 /** Workable: `apply.workable.com/api/v1/widget/accounts/{cuenta}?details=true` (público, sin clave). */
 type WkJob = {
@@ -58,6 +58,8 @@ export function mapWorkableJob(j: WkJob, account: string, company?: string): Ext
 export async function fetchWorkable(account: string, company?: string, opts: { fetchImpl?: typeof fetch; signal?: AbortSignal } = {}): Promise<FetchResult> {
   const res = await withRetry(opts.fetchImpl ?? fetchWithCurlFallback())(`https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(account)}?details=true`, { headers: SOURCE_HEADERS, signal: opts.signal ?? AbortSignal.timeout(30_000) })
   if (res.status === 404) throw new Error(`No existe la cuenta «${account}» en Workable`)
+  // «Espera» no es un fallo de la empresa: con esta marca se anota como «Limitada» y no dispara la alerta.
+  if (res.status === 429) throw new Error(`Workable ${RATE_LIMITED}`)
   if (!res.ok) throw new Error(`Workable respondió ${res.status}`)
   const d = (await res.json()) as { name?: string; jobs?: WkJob[] }
   return { jobs: (d.jobs ?? []).map((j) => mapWorkableJob(j, account, company ?? d.name)).filter((x): x is ExternalJob => !!x), complete: true }

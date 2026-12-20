@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Lectura automática en rojo: arreglada (20-dic-2026)
+
+**Causa:** la revisión de salud falla con 5 empresas o más en error; había 14: 12 de Workable que pidieron esperar (429) y se anotaban como error, `baubap` (su tablero ya no existe) y un fallo pasajero de Medtronic. **Hecho:** el 429 de Workable se anota como «Limitada»; tras 3 seguidas se deja el resto para la siguiente corrida, con 4 s entre empresas; `baubap` desactivada; las 12 releídas sin error.
+
 ## Una sola tarjeta en las tres vistas (20-dic-2026)
 
 **Pedido de Juan:** consistencia, menos carga y fuera lo irrelevante. **Hecho:** `components/tile.tsx` es la única tarjeta (quién · título · dónde · un dato y una marca, misma altura); de la oferta salen habilidades, forma de postular y fecha (siguen en el detalle); «Fuentes» es una sola cuadrícula; fuera subpestañas, el segundo buscador y el filtro de país: el buscador de arriba filtra la vista activa; seguir y dejar de seguir se hace desde la ficha de la empresa.
