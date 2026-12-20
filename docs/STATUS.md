@@ -2,6 +2,18 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## `/ofertas`: menos carga cognitiva (20-dic-2026)
+
+**Pedido de Juan:** demasiado en la misma pantalla. **Criterio:** menos opciones a la vez (Hick), una sola acción principal, agrupar, detalle bajo demanda. **Hecho:** cabecera única (marca y total · tres vistas · «Agregar», avisos, cuenta); fuera la portada con título y subtítulo, el botón de CV por oferta y el distintivo ATS; una barra con búsqueda, filtros y CV; «Pega cualquier enlace» pasa al diálogo de «Agregar»; «Guardados» y «Fuentes» muestran una lista a la vez; las tarjetas de fuentes y empresas dicen lo esencial y el resto se ve al abrirlas. La cuadrícula no cambia.
+
+**Sin probar en navegador.** Para revisar por Juan: `/ofertas` en 375, 768 y 1280 px, las tres vistas y «Agregar».
+
+## «Pega cualquier enlace» y cuadrícula de borde a borde (20-dic-2026)
+
+**Hecho:** un solo campo en `/ofertas` (y en «Guardados»): una oferta se guarda en «Mis ofertas», armada con reglas y sin IA, y se sugiere seguir a su empresa si se halla su tablero por el nombre (`lib/sources/radar.ts`, es una sugerencia: puede ser otra empresa homónima); la página de empleo de una empresa se puede seguir (`/api/link`). La cuadrícula ocupa todo el ancho con 8 px laterales y hasta 5 columnas.
+
+**Sin probar con enlaces reales ni en navegador.** Para revisar por Juan: pegar una oferta de LinkedIn, una página de empleo de empresa y un enlace que no sea ninguna.
+
 ## Buscador en cuadrícula con pestañas «Ofertas», «Guardados» y «Fuentes» (20-dic-2026)
 
 **Hecho:** (1) `/ofertas` en cuadrícula de 1/2/3/4 columnas (8 px entre tarjetas, hasta 1280 px) y tarjeta compacta; (2) el total pasa a la cabecera y se quita el distintivo flotante; (3) pestaña «Guardados»: empresas que sigues (nuevo: por cuenta, migración `0045`, Multiplica como ejemplo) y ofertas marcadas; (4) «Fuentes» es pestaña (`/fuentes` redirige) y se quita el botón de la antena; (5) botón «Pegar enlace de oferta» que abre `/oferta` en «Desde URL».

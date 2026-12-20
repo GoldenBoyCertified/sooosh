@@ -1,0 +1,141 @@
+"use client"
+
+import { useState, type FormEvent } from "react"
+import Link from "next/link"
+import { LinkIcon, PlusIcon } from "lucide-react"
+import { toast } from "sonner"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Spinner } from "@/components/ui/spinner"
+
+type Board = { name: string; total: number; sector: number; samples: string[]; url: string }
+type Answer =
+  | { kind: "offer"; created: boolean; title: string; company: string | null; suggestion: Board | null }
+  | { kind: "company"; found: Board; followed: boolean }
+
+/** Ofrece seguir una empresa: cuántas vacantes del sector tiene, ejemplos y el botón. */
+function Follow({ board, followed, busy, onFollow }: { board: Board; followed: boolean; busy: boolean; onFollow: () => void }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium break-words">{board.name}</p>
+      <p className="text-xs text-muted-foreground">
+        {board.sector ? `${board.sector} de sus ${board.total} vacantes son de tu sector.` : "Hoy no tiene vacantes de tu sector."}
+        {followed && " Ya la sigues."}
+      </p>
+      {board.samples.length > 0 && <p className="text-xs break-words text-muted-foreground">{board.samples.join(" · ")}</p>}
+      {!followed && board.sector > 0 && (
+        <Button size="sm" className="w-fit self-center pointer-coarse:h-11" disabled={busy} onClick={onFollow}>
+          {busy && <Spinner />}
+          Seguir empresa
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** «Pega cualquier enlace»: una oferta se guarda; la página de una empresa se puede seguir. */
+export function LinkBox({ onChange }: { onChange?: () => void }) {
+  const [url, setUrl] = useState("")
+  const [answer, setAnswer] = useState<Answer | null>(null)
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState<"read" | "follow" | null>(null)
+
+  const post = async <T,>(path: string, body: object): Promise<T> => {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    const data = (await res.json().catch(() => ({}))) as T & { error?: string }
+    if (!res.ok) throw new Error(data.error ?? "No pudimos revisar ese enlace.")
+    return data
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!url.trim() || busy) return
+    setBusy("read")
+    setError("")
+    setAnswer(null)
+    try {
+      const a = await post<Answer>("/api/link", { url: url.trim() })
+      setAnswer(a)
+      setUrl("")
+      if (a.kind === "offer") onChange?.()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function follow(board: Board) {
+    setBusy("follow")
+    try {
+      const d = await post<{ created?: number }>("/api/companies", { url: board.url, follow: true })
+      toast.success(`Sigues a ${board.name}${d.created ? ` · ${d.created} ofertas nuevas` : ""}`)
+      setAnswer(null)
+      onChange?.()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <form onSubmit={submit} className="flex w-full gap-2">
+        <InputGroup className="h-11 min-w-0 flex-1">
+          <InputGroupAddon>
+            <LinkIcon aria-hidden />
+          </InputGroupAddon>
+          <InputGroupInput aria-label="Pega el enlace de una oferta o de una empresa" placeholder="Pega cualquier enlace" inputMode="url" autoComplete="off" value={url} onChange={(e) => { setUrl(e.target.value); setError("") }} />
+        </InputGroup>
+        <Button type="submit" variant="outline" className="h-11 shrink-0" disabled={!url.trim() || !!busy}>
+          {busy === "read" && <Spinner />}
+          Agregar
+        </Button>
+      </form>
+      <div className="flex flex-col gap-2" aria-live="polite">
+        {error && (
+          <>
+            <p role="alert" className="text-sm text-destructive">{error}</p>
+            <Link href="/oferta" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center pointer-coarse:h-11" })}>
+              <span className="truncate">Pegar el texto</span>
+            </Link>
+          </>
+        )}
+        {answer?.kind === "offer" && (
+          <>
+            <p className="text-sm break-words">
+              {answer.created ? "Guardada" : "Ya la tenías"}: <span className="font-medium">{answer.title}</span>
+              {answer.company ? ` · ${answer.company}` : ""}
+            </p>
+            <Link href="/mis-ofertas" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center pointer-coarse:h-11" })}>
+              <span className="truncate">Ver mis ofertas</span>
+            </Link>
+            {answer.suggestion && <Follow board={answer.suggestion} followed={false} busy={busy === "follow"} onFollow={() => void follow(answer.suggestion!)} />}
+          </>
+        )}
+        {answer?.kind === "company" && <Follow board={answer.found} followed={answer.followed} busy={busy === "follow"} onFollow={() => void follow(answer.found)} />}
+      </div>
+    </div>
+  )
+}
+
+/** La acción principal de la cabecera: abre el campo «Pega cualquier enlace». */
+export function AddLink({ onChange }: { onChange?: () => void }) {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>
+        <PlusIcon data-icon="inline-start" aria-hidden />
+        <span className="hidden truncate sm:inline">Agregar</span>
+      </DialogTrigger>
+      <DialogContent className="flex flex-col gap-6">
+        <DialogHeader>
+          <DialogTitle>Agregar enlace</DialogTitle>
+          <DialogDescription>De una oferta o de la página de empleo de una empresa.</DialogDescription>
+        </DialogHeader>
+        <LinkBox onChange={onChange} />
+      </DialogContent>
+    </Dialog>
+  )
+}

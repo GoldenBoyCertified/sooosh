@@ -5,14 +5,14 @@ import Link from "next/link"
 import { ExternalLinkIcon } from "lucide-react"
 import { toast } from "sonner"
 import { JobCard } from "@/components/jobs/job-card"
-import { FollowCompany } from "@/components/jobs/follow-company"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Item } from "@/components/ui/item"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useMarks } from "@/lib/profile/job-marks"
 import type { RankedJob } from "@/lib/jobs/rank"
 import type { CompanyCard } from "@/lib/sources/directory"
 
-const GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+const GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 
 /** Pestaña «Guardados»: las empresas que sigues y las ofertas que marcaste en el buscador. */
 export function SavedTab() {
@@ -20,7 +20,6 @@ export function SavedTab() {
   const [companies, setCompanies] = useState<CompanyCard[] | null>(null)
   const [fetched, setFetched] = useState<{ key: string; jobs: RankedJob[] } | null>(null)
   const [error, setError] = useState("")
-  const [version, setVersion] = useState(0)
   const savedKey = marks.saved.slice(-100).join(",")
 
   useEffect(() => {
@@ -35,7 +34,7 @@ export function SavedTab() {
     return () => {
       alive = false
     }
-  }, [version])
+  }, [])
 
   useEffect(() => {
     if (!savedKey) return
@@ -60,14 +59,14 @@ export function SavedTab() {
 
   const jobs = !savedKey ? [] : fetched?.key === savedKey ? fetched.jobs : null
   return (
-    <div className="flex flex-col gap-6">
+    <Tabs defaultValue="ofertas" className="gap-2">
+      <TabsList variant="line">
+        <TabsTrigger value="ofertas">Ofertas{jobs ? ` · ${jobs.length}` : ""}</TabsTrigger>
+        <TabsTrigger value="empresas">Empresas{companies ? ` · ${companies.length}` : ""}</TabsTrigger>
+      </TabsList>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <section className="flex flex-col gap-2" aria-label="Empresas que sigues">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-medium">Empresas que sigues{companies ? ` (${companies.length})` : ""}</h2>
-          <FollowCompany onFollowed={() => setVersion((v) => v + 1)} />
-        </div>
-        {companies?.length === 0 && <p className="text-sm text-muted-foreground">Aún no sigues ninguna empresa.</p>}
+      <TabsContent value="empresas" className="flex flex-col gap-2">
+        {companies?.length === 0 && <p className="text-sm text-muted-foreground">Aún no sigues ninguna. Usa «Agregar».</p>}
         {!!companies?.length && (
           <ul className={GRID}>
             {companies.map((c) => (
@@ -100,15 +99,12 @@ export function SavedTab() {
             ))}
           </ul>
         )}
-      </section>
-      <section className="flex flex-col gap-2" aria-label="Ofertas guardadas">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-medium">Ofertas guardadas{jobs ? ` (${jobs.length})` : ""}</h2>
-          <Link href="/mis-ofertas" className={buttonVariants({ variant: "ghost", size: "sm", className: "pointer-coarse:h-11" })}>
-            <span className="truncate">Las guardadas por enlace</span>
-          </Link>
-        </div>
+      </TabsContent>
+      <TabsContent value="ofertas" className="flex flex-col gap-2">
         {jobs?.length === 0 && <p className="text-sm text-muted-foreground">Guarda una oferta y aparecerá aquí.</p>}
+        <Link href="/mis-ofertas" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit pointer-coarse:h-11" })}>
+          <span className="truncate">Las guardadas por enlace</span>
+        </Link>
         {!!jobs?.length && (
           <ul className={GRID}>
             {jobs.map((j) => (
@@ -116,7 +112,7 @@ export function SavedTab() {
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </TabsContent>
+    </Tabs>
   )
 }

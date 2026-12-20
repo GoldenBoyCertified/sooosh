@@ -2,25 +2,23 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowUpIcon, CheckIcon, LinkIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ArrowUpIcon, CheckIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
 import { BlurReveal } from "@/components/motion/blur-reveal"
 import { Rise } from "@/components/motion/rise"
-import { token } from "@/lib/design-tokens"
-import { CvRepository } from "@/components/history/cv-repository"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { AddLink } from "@/components/jobs/link-box"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SavedTab } from "@/components/jobs/saved-tab"
 import { SourcesTab } from "@/components/sources/sources-tab"
-import { Input } from "@/components/ui/input"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
-import { FollowCompany } from "@/components/jobs/follow-company"
 import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
@@ -64,6 +62,7 @@ export function JobSearch() {
   const [typed, setTyped] = useState("")
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [tab, setTab] = useState<Tab>("ofertas")
+  const [savedVersion, setSavedVersion] = useState(0)
   // Total de ofertas que cumplen los filtros y el texto (el número del distintivo inferior).
   const [total, setTotal] = useState<number | null>(null)
   // Antes de que la persona busque o cambie un filtro, el distintivo muestra el total de TODA la plataforma.
@@ -226,103 +225,66 @@ export function JobSearch() {
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col">
-      {/* Cabecera igual a la de inicio, pegada arriba y por encima del contenido (el título queda centrado en la pantalla). */}
-      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-sm font-medium">
-          <Logo className="size-5" />
-          <span className="sr-only sm:not-sr-only">Sooosh</span>
-        </Link>
-        {shown !== null && (
-          <p role="status" className="mr-auto ml-2 text-xs whitespace-nowrap text-muted-foreground">
-            {shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}
-          </p>
-        )}
-        <div className="flex items-center">
-          {/* A la izquierda del botón: con CV cargado, el estado de su versión ATS (¿está optimizado o no?); sin CV, la invitación a subirlo. */}
-          {profile ? (
-            <AtsBadge status={profile.ats} />
-          ) : (
-            <Badge variant="outline" className="mr-1">
-              Sube tu CV
-            </Badge>
+      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0">
+      {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
+      <header className="sticky top-0 z-10 grid grid-cols-2 items-center gap-2 bg-background p-2 sm:grid-cols-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium">
+            <Logo className="size-5" />
+            <span className="sr-only md:not-sr-only">Sooosh</span>
+          </Link>
+          {shown !== null && (
+            <p role="status" className="truncate text-xs text-muted-foreground">
+              {shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}
+            </p>
           )}
-          <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
-            {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
-          </Button>
-          <CvRepository />
+        </div>
+        <TabsList className="order-last col-span-2 w-full group-data-horizontal/tabs:pointer-coarse:h-11 sm:order-none sm:col-span-1 sm:w-fit sm:justify-self-center">
+          <TabsTrigger value="ofertas" className="px-4">Ofertas</TabsTrigger>
+          <TabsTrigger value="guardados" className="px-4">Guardados</TabsTrigger>
+          <TabsTrigger value="fuentes" className="px-4">Fuentes</TabsTrigger>
+        </TabsList>
+        <div className="flex items-center justify-end gap-1">
+          <AddLink onChange={() => { setSettled(""); setAttempt((n) => n + 1); setSavedVersion((n) => n + 1) }} />
           <NotificationsBell />
           <AccountMenu />
         </div>
       </header>
 
-      <main id="contenido" className="flex flex-1 flex-col pt-16">
-        <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="gap-6">
-          <TabsList className="self-center group-data-horizontal/tabs:pointer-coarse:h-11">
-            <TabsTrigger value="ofertas" className="px-4">Ofertas</TabsTrigger>
-            <TabsTrigger value="guardados" className="px-4">Guardados</TabsTrigger>
-            <TabsTrigger value="fuentes" className="px-4">Fuentes</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="guardados" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
-            <SavedTab />
+      <main id="contenido" className="flex flex-1 flex-col">
+          <TabsContent value="guardados" className="w-full px-2 pb-16">
+            <SavedTab key={savedVersion} />
           </TabsContent>
-          <TabsContent value="fuentes" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+          <TabsContent value="fuentes" className="w-full px-2 pb-16">
             <SourcesTab />
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col">
-        {/* Portada: título, subtítulo y buscador, bajados hacia el centro de la pantalla; las ofertas empiezan justo debajo y se ven desde el inicio. */}
-        <section className="flex flex-col items-center gap-8 px-4 pt-6 pb-6 text-center sm:px-6 sm:pt-16">
-          <Rise className={token("hero-stack")}>
-            <h1 className={token("display-title")}>Tu próximo trabajo, más cerca</h1>
-            <p className={`max-w-xl ${token("hero-subtitle")}`}>Juntamos ofertas de muchas empresas y portales en un solo lugar, las actualizamos varias veces al día y te mostramos cómo postular a cada una.</p>
-          </Rise>
+        <h1 className="sr-only">Buscar ofertas</h1>
+        {/* Una sola barra: buscar, filtrar y el CV. Las ofertas empiezan justo debajo. */}
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-2">
+          <InputGroup className="h-11 min-w-0 flex-1 basis-48 sm:max-w-xl">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput id="buscar" type="search" aria-label="Buscar ofertas" placeholder="Cargo, empresa o habilidad" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === "Enter" && commit()} enterKeyHint="search" />
+          </InputGroup>
+          <Button variant="outline" className="h-11 shrink-0" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} onClick={() => setFiltersOpen(true)}>
+            <SlidersHorizontalIcon data-icon="inline-start" aria-hidden />
+            <span className="hidden truncate sm:inline">{region === null ? "Filtros" : summary}</span>
+            {activeFilters > 0 && <Badge aria-hidden>{activeFilters}</Badge>}
+          </Button>
+          <Button variant="ghost" className="h-11 shrink-0" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
+            {cv ? <CheckIcon data-icon="inline-start" aria-hidden /> : <ArrowUpIcon data-icon="inline-start" aria-hidden />}
+            <span className="hidden truncate sm:inline">{cv ? "Mi CV" : "Subir CV"}</span>
+          </Button>
+          {trending.map((t) => (
+            <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
+              {t.q}
+            </Button>
+          ))}
+        </div>
 
-          <Rise step={1} className="flex w-full max-w-2xl flex-col items-center gap-2">
-            <div className="relative w-full">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                id="buscar"
-                type="search"
-                aria-label="Buscar ofertas"
-                className="h-13 pr-16 pl-12 text-base"
-                placeholder="Cargo, empresa o habilidad"
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && commit()}
-                enterKeyHint="search"
-              />
-              <Button variant="ghost" size="icon" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className="absolute top-1/2 right-2.5 -translate-y-1/2" onClick={() => setFiltersOpen(true)}>
-                <SlidersHorizontalIcon aria-hidden />
-                {activeFilters > 0 && (
-                  <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
-                    {activeFilters}
-                  </Badge>
-                )}
-              </Button>
-            </div>
-            <button type="button" onClick={() => setFiltersOpen(true)} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
-              {region === null ? "…" : summary}
-            </button>
-            {trending.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
-                {trending.map((t) => (
-                  <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
-                    {t.q}
-                  </Button>
-                ))}
-              </div>
-            )}
-            <div className="flex flex-wrap justify-center gap-2">
-              <Link href="/oferta?modo=enlace" className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}>
-                <LinkIcon data-icon="inline-start" aria-hidden />
-                <span className="truncate">Pegar enlace de oferta</span>
-              </Link>
-              <FollowCompany onFollowed={() => { setSettled(""); setAttempt((n) => n + 1) }} />
-            </div>
-          </Rise>
-        </section>
-
-        <div className={`mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-16 sm:px-6 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+        <div className={`flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
             <p>{error}</p>
@@ -339,7 +301,7 @@ export function JobSearch() {
             <p className="py-8 text-center text-sm text-muted-foreground">Sin resultados. Prueba otras palabras o ajusta los filtros.</p>
           ) : (
             <Rise step={1}>
-              <ul ref={listRef} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <ul ref={listRef} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {jobs
                   ?.filter((j) => onlySaved || !marks.dismissed.includes(j.id))
                   .map((j, i) => (
@@ -362,8 +324,8 @@ export function JobSearch() {
         </BlurReveal>
         </div>
           </TabsContent>
-        </Tabs>
       </main>
+      </Tabs>
 
       {region !== null && (
         <SearchFiltersSheet
@@ -395,12 +357,3 @@ export function JobSearch() {
 }
 
 export { atsBadgeLabel }
-
-function AtsBadge({ status }: { status: { at: string; validated?: boolean } | undefined }) {
-  const { text, optimized } = atsBadgeLabel(status)
-  return (
-    <Badge variant={optimized ? "default" : "outline"} className="mr-1">
-      {text}
-    </Badge>
-  )
-}

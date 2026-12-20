@@ -25,7 +25,7 @@ describe("tokens de diseño", () => {
     expect(token("hero-stack")).toContain("gap-1.5")
   })
   it("todo título grande de la app usa `display-title`: ningún título usa tamaños propios sobre text-xl", () => {
-    const files = ["components/jobs/job-search.tsx", "components/ats/ats-context.tsx"]
+    const files = ["components/ats/ats-context.tsx"]
     for (const f of files) expect(readFileSync(f, "utf8"), f).toContain('token("display-title")')
     expect(readFileSync("components/jobs/job-search.tsx", "utf8")).not.toContain("hero-title")
   })

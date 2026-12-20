@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { CompanyDirectory } from "@/components/sources/company-directory"
 import { PortalGrid } from "@/components/jobs/sources-status"
 import { LoadingState } from "@/components/ai/loading-state"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { CompanyCard } from "@/lib/sources/directory"
 import type { SourceStatus } from "@/lib/sources/status"
 
@@ -32,9 +33,17 @@ export function SourcesTab() {
   if (failed) return <p role="alert" className="text-sm text-destructive">No se pudieron cargar las fuentes. Inténtalo de nuevo.</p>
   if (!data) return <div className="flex justify-center py-16"><LoadingState messages={MESSAGES} /></div>
   return (
-    <div className="flex flex-col gap-6">
-      <PortalGrid sources={data.sources} at={data.at} />
-      <CompanyDirectory companies={data.companies} />
-    </div>
+    <Tabs defaultValue="portales" className="gap-2">
+      <TabsList variant="line">
+        <TabsTrigger value="portales">Portales · {data.sources.length}</TabsTrigger>
+        <TabsTrigger value="empresas">Empresas · {data.companies.length}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="portales">
+        <PortalGrid sources={data.sources} at={data.at} />
+      </TabsContent>
+      <TabsContent value="empresas">
+        <CompanyDirectory companies={data.companies} />
+      </TabsContent>
+    </Tabs>
   )
 }

@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon, FlameIcon } from "lucide-react"
+import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ResponsiveSheet, type SheetShell } from "@/components/jobs/responsive-sheet"
-import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+import { Item, ItemContent, ItemTitle } from "@/components/ui/item"
 import { Area, AreaChart } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import type { SourceState, SourceStatus } from "@/lib/sources/status"
@@ -189,33 +189,21 @@ export function PortalGrid({ sources, at }: { sources: SourceStatus[]; at: numbe
   const current = sources.find((s) => s.id === selected) ?? null
   return (
     <section className="flex flex-col gap-2" aria-label="Portales y plataformas">
-      <h2 className="text-base font-medium">Portales y plataformas ({sources.length})</h2>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <h2 className="sr-only">Portales y plataformas</h2>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {sources.map((s) => (
           <li key={s.id} className="min-w-0">
             <Item variant="outline" render={<button type="button" onClick={() => setSelected(s.id)} />} className="h-full flex-col items-stretch gap-2 text-left hover:bg-muted/40">
-              <div className="flex items-start justify-between gap-2">
-                <ItemDescription className="line-clamp-1">
-                  {s.kind} · cada {s.everyHours} h
-                </ItemDescription>
-                <StateBadge state={s.state} />
-              </div>
               <ItemContent>
-                <ItemTitle className="line-clamp-2 text-sm">{s.name}</ItemTitle>
+                <ItemTitle className="line-clamp-1 text-sm">{s.name}</ItemTitle>
               </ItemContent>
-              <div className="flex items-end justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-lg font-medium">
                   {s.activeOffers}
                   <span className="pl-1 text-xs font-normal text-muted-foreground">{s.activeOffers === 1 ? "oferta" : "ofertas"}</span>
                 </span>
-                {s.stats.new48 > 0 && (
-                  <Badge variant="outline" className="text-primary">
-                    <FlameIcon data-icon="inline-start" aria-hidden />
-                    {s.stats.new48}
-                  </Badge>
-                )}
+                {s.state !== "ok" && <StateBadge state={s.state} />}
               </div>
-              <p className="truncate text-xs text-muted-foreground">{s.stats.countries.map((c) => `${c.name} ${c.n}`).join(" · ") || "Sin ofertas activas"}</p>
             </Item>
           </li>
         ))}
