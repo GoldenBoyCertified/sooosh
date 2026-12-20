@@ -134,26 +134,17 @@ describe("datos que sí tenemos", () => {
 })
 
 describe("tarjeta de oferta", () => {
-  it("con pocos datos: título, empresa y cómo se postula; sin etiquetas vacías", () => {
+  it("con pocos datos: empresa, título y lugar; sin etiquetas vacías ni datos del detalle", () => {
     const html = renderToStaticMarkup(<JobCard job={job({ apply: { method: "plataforma", platform: "LinkedIn" } })} />)
-    expect(html).toContain("Product Designer")
-    expect(html).toContain("Acme · Bogotá, Colombia")
-    expect(html).toContain("Se aplica en LinkedIn")
-    expect(html).toContain('href="/ofertas/11111111-1111-4111-8111-111111111111"')
-    for (const t of ["Salario", "Experiencia", "Modalidad", "No indica", "encaje"]) expect(html).not.toContain(t)
+    for (const t of ["Product Designer", "Acme", "Bogotá, Colombia", 'href="/ofertas/11111111-1111-4111-8111-111111111111"']) expect(html).toContain(t)
+    for (const t of ["Se aplica en LinkedIn", "No indica", "encaje"]) expect(html).not.toContain(t)
   })
-  it("con más datos: hasta 3 datos clave y el encaje si hay CV", () => {
+  it("con más datos: UN dato (el salario antes que la experiencia), la modalidad y UNA marca", () => {
     const html = renderToStaticMarkup(
-      <JobCard job={{ ...job({ workMode: "remoto", employmentType: "Tiempo completo", skills: ["Figma", "Jira"], apply: { method: "formulario" }, salary: { min: 3000, currency: "USD", period: "mes" }, offer: offer({ yearsExperience: { min: 4 } }) }), fit: { score: 78, match: true, covered: 3, missing: [] } }} />,
+      <JobCard job={{ ...job({ workMode: "remoto", skills: ["Figma"], isNew: true, salary: { min: 3000, currency: "USD", period: "mes" }, offer: offer({ yearsExperience: { min: 4 } }) }), fit: { score: 78, match: true, covered: 3, missing: [] } }} />,
     )
-    expect(html).toContain("Experiencia")
-    expect(html).toContain("4+ años")
-    expect(html).toContain("USD 3.000 al mes")
-    expect(html).toContain("Remoto")
-    expect(html).not.toContain("Tiempo completo") // el 4.º dato queda para el detalle
-    expect(html).toContain("Match 78 %")
-    expect(html).toContain("Formulario de la empresa")
-    expect(html).toContain("Figma")
+    for (const t of ["USD 3.000 al mes", "Remoto", "Match 78 %"]) expect(html).toContain(t)
+    for (const t of ["4+ años", "Figma", "Nueva"]) expect(html).not.toContain(t)
   })
 })
 

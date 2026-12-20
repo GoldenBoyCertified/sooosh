@@ -2,24 +2,21 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ExternalLinkIcon } from "lucide-react"
-import { toast } from "sonner"
 import { JobCard } from "@/components/jobs/job-card"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Item } from "@/components/ui/item"
-import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
-import { Tabs, TabsContent } from "@/components/ui/tabs"
+import { CompanyDialog, CompanyTile } from "@/components/sources/company-tile"
+import { TILE_GRID } from "@/components/tile"
+import { buttonVariants } from "@/components/ui/button"
+import { fold } from "@/lib/keywords/normalize"
 import { useMarks } from "@/lib/profile/job-marks"
 import type { RankedJob } from "@/lib/jobs/rank"
 import type { CompanyCard } from "@/lib/sources/directory"
 
-const GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-
-/** Pestaña «Guardados»: las empresas que sigues y las ofertas que marcaste en el buscador. */
-export function SavedTab() {
+/** Pestaña «Guardados»: las ofertas que marcaste y las empresas que sigues, con las mismas tarjetas que el resto. */
+export function SavedTab({ query }: { query: string }) {
   const marks = useMarks()
   const [companies, setCompanies] = useState<CompanyCard[] | null>(null)
   const [fetched, setFetched] = useState<{ key: string; jobs: RankedJob[] } | null>(null)
+  const [open, setOpen] = useState<CompanyCard | null>(null)
   const [error, setError] = useState("")
   const savedKey = marks.saved.slice(-100).join(",")
 
@@ -27,8 +24,8 @@ export function SavedTab() {
     let alive = true
     fetch("/api/companies")
       .then(async (r) => {
-        const d = (await r.json()) as { companies?: CompanyCard[]; error?: string }
-        if (!r.ok || !d.companies) throw new Error(d.error)
+        const d = (await r.json()) as { companies?: CompanyCard[] }
+        if (!r.ok || !d.companies) throw new Error()
         if (alive) setCompanies(d.companies)
       })
       .catch(() => alive && setError("No se pudieron leer tus empresas."))
@@ -52,68 +49,47 @@ export function SavedTab() {
     }
   }, [savedKey])
 
-  async function unfollow(c: CompanyCard) {
-    const res = await fetch(`/api/companies?id=${c.id}`, { method: "DELETE" }).catch(() => null)
-    if (!res?.ok) return void toast.error("No pudimos quitarla. Inténtalo de nuevo.")
-    setCompanies((list) => list?.filter((x) => x.id !== c.id) ?? null)
-  }
+  const needle = fold(query.trim())
+  const all = !savedKey ? [] : fetched?.key === savedKey ? fetched.jobs : null
+  const jobs = all?.filter((j) => fold(`${j.title} ${j.company ?? ""} ${j.locationText ?? ""}`).includes(needle)) ?? null
+  const followed = companies?.filter((c) => fold(`${c.name} ${c.countries.map((x) => x.name).join(" ")}`).includes(needle)) ?? null
+  const empty = jobs?.length === 0 && followed?.length === 0
 
-  const jobs = !savedKey ? [] : fetched?.key === savedKey ? fetched.jobs : null
   return (
-    <Tabs defaultValue="ofertas" className="gap-2">
-      <PillTabsList>
-        <PillTabsTrigger value="ofertas">Ofertas{jobs ? ` · ${jobs.length}` : ""}</PillTabsTrigger>
-        <PillTabsTrigger value="empresas">Empresas{companies ? ` · ${companies.length}` : ""}</PillTabsTrigger>
-      </PillTabsList>
+    <div className="flex flex-col gap-6">
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <TabsContent value="empresas" className="flex flex-col gap-2">
-        {companies?.length === 0 && <p className="text-sm text-muted-foreground">Aún no sigues ninguna. Usa «Agregar».</p>}
-        {!!companies?.length && (
-          <ul className={GRID}>
-            {companies.map((c) => (
-              <li key={c.id} className="min-w-0">
-                <Item variant="outline" className="h-full flex-col items-stretch gap-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 flex-col leading-snug">
-                      <h3 className="truncate text-sm font-medium">{c.name}</h3>
-                      <p className="truncate text-xs text-muted-foreground">{c.platform}</p>
-                    </div>
-                    <span className="shrink-0 text-lg font-medium">
-                      {c.offers}
-                      <span className="pl-1 text-xs font-normal text-muted-foreground">{c.offers === 1 ? "oferta" : "ofertas"}</span>
-                    </span>
-                  </div>
-                  <p className="truncate text-xs text-muted-foreground">{c.countries.map((x) => `${x.name} ${x.n}`).join(" · ") || "Sin ofertas activas"}</p>
-                  <div className="mt-auto flex flex-wrap gap-2">
-                    {c.url && (
-                      <a href={c.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm", className: "pointer-coarse:h-11" })}>
-                        <ExternalLinkIcon data-icon="inline-start" aria-hidden />
-                        <span className="truncate">Abrir</span>
-                      </a>
-                    )}
-                    <Button variant="ghost" size="sm" className="pointer-coarse:h-11" onClick={() => void unfollow(c)}>
-                      Dejar de seguir
-                    </Button>
-                  </div>
-                </Item>
-              </li>
-            ))}
-          </ul>
-        )}
-      </TabsContent>
-      <TabsContent value="ofertas" className="flex flex-col gap-2">
-        {jobs?.length === 0 && <p className="text-sm text-muted-foreground">Guarda una oferta y aparecerá aquí.</p>}
-        <Link href="/mis-ofertas" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit pointer-coarse:h-11" })}>
-          <span className="truncate">Las guardadas por enlace</span>
-        </Link>
-        {!!jobs?.length && (
-          <ul className={GRID}>
+      {empty && <p className="py-8 text-center text-sm text-muted-foreground">{needle ? "Nada coincide." : "Guarda una oferta o usa «Agregar» para seguir una empresa."}</p>}
+      {!!jobs?.length && (
+        <section className="flex flex-col gap-2" aria-label="Ofertas guardadas">
+          <h2 className="text-sm font-medium">Ofertas</h2>
+          <ul className={TILE_GRID}>
             {jobs.map((j) => (
               <JobCard key={j.id} job={j} saved />
             ))}
           </ul>
-        )}
-      </TabsContent>
-    </Tabs>
+        </section>
+      )}
+      {!!followed?.length && (
+        <section className="flex flex-col gap-2" aria-label="Empresas que sigues">
+          <h2 className="text-sm font-medium">Empresas que sigues</h2>
+          <ul className={TILE_GRID}>
+            {followed.map((c) => (
+              <li key={c.id} className="min-w-0">
+                <CompanyTile c={c} onOpen={() => setOpen(c)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <Link href="/mis-ofertas" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center pointer-coarse:h-11" })}>
+        <span className="truncate">Ofertas guardadas por enlace</span>
+      </Link>
+      <CompanyDialog
+        company={open}
+        followed={!!open && !!companies?.some((c) => c.id === open.id)}
+        onClose={() => setOpen(null)}
+        onFollow={(c, follow) => setCompanies((list) => (follow ? [...(list ?? []), c] : (list?.filter((x) => x.id !== c.id) ?? null)))}
+      />
+    </div>
   )
 }

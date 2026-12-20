@@ -5,7 +5,7 @@ import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleChe
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ResponsiveSheet, type SheetShell } from "@/components/jobs/responsive-sheet"
-import { Item, ItemContent, ItemTitle } from "@/components/ui/item"
+import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Area, AreaChart } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import type { SourceState, SourceStatus } from "@/lib/sources/status"
@@ -180,37 +180,25 @@ function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack:
   )
 }
 
-/**
- * Portales y plataformas: una tarjeta por fuente con su estado, ofertas activas y cuántas son nuevas; al tocar una, su ficha (qué trae, países,
- * cargos, historial de 30 días y enlace). Los errores técnicos nunca se muestran.
- */
-export function PortalGrid({ sources, at }: { sources: SourceStatus[]; at: number }) {
-  const [selected, setSelected] = useState<string | null>(null)
-  const current = sources.find((s) => s.id === selected) ?? null
+export function PortalTile({ s, onOpen }: { s: SourceStatus; onOpen: () => void }) {
   return (
-    <section className="flex flex-col gap-2" aria-label="Portales y plataformas">
-      <h2 className="sr-only">Portales y plataformas</h2>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-        {sources.map((s) => (
-          <li key={s.id} className="min-w-0">
-            <Item variant="outline" render={<button type="button" onClick={() => setSelected(s.id)} />} className="h-full flex-col items-stretch gap-2 text-left hover:bg-muted/40">
-              <ItemContent>
-                <ItemTitle className="line-clamp-1 text-sm">{s.name}</ItemTitle>
-              </ItemContent>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-lg font-medium">
-                  {s.activeOffers}
-                  <span className="pl-1 text-xs font-normal text-muted-foreground">{s.activeOffers === 1 ? "oferta" : "ofertas"}</span>
-                </span>
-                {s.state !== "ok" && <StateBadge state={s.state} />}
-              </div>
-            </Item>
-          </li>
-        ))}
-      </ul>
-      <ResponsiveSheet open={!!current} onOpenChange={(o) => !o && setSelected(null)}>
-        {(shell: Shell) => (current ? <Detail key={current.id} s={current} at={at} onBack={() => setSelected(null)} shell={shell} /> : null)}
-      </ResponsiveSheet>
-    </section>
+    <button type="button" onClick={onOpen} className={TILE_TRIGGER}>
+      <Tile
+        eyebrow={s.kind}
+        title={s.name}
+        detail={s.stats.countries.map((c) => c.name).join(" · ") || "Sin ofertas activas"}
+        datum={`${s.activeOffers.toLocaleString("es-CO")} ${s.activeOffers === 1 ? "oferta" : "ofertas"}`}
+        mark={s.state === "ok" ? null : <StateBadge state={s.state} />}
+      />
+    </button>
+  )
+}
+
+/** La ficha de un portal: qué es, qué trae, historial de 30 días y enlace. Los errores técnicos nunca se muestran. */
+export function PortalSheet({ source, at, onClose }: { source: SourceStatus | null; at: number; onClose: () => void }) {
+  return (
+    <ResponsiveSheet open={!!source} onOpenChange={(o) => !o && onClose()}>
+      {(shell: Shell) => (source ? <Detail key={source.id} s={source} at={at} onBack={onClose} shell={shell} /> : null)}
+    </ResponsiveSheet>
   )
 }

@@ -31,6 +31,21 @@ export async function GET() {
   }
 }
 
+/** Seguir una empresa que ya está en el directorio (desde su ficha). */
+export async function PUT(request: Request) {
+  const user = await getCurrentUser()
+  if (!user) return SIGN_IN()
+  const id = z.string().uuid().safeParse(new URL(request.url).searchParams.get("id"))
+  if (!id.success) return fail("Solicitud inválida.", 400)
+  try {
+    await followCompany(getDb(), user.id, id.data)
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    console.error("[companies] seguir", e)
+    return fail("No pudimos guardar el cambio.", 502)
+  }
+}
+
 export async function DELETE(request: Request) {
   const user = await getCurrentUser()
   if (!user) return SIGN_IN()

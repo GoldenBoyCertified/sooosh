@@ -20,6 +20,7 @@ import { SourcesTab } from "@/components/sources/sources-tab"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
+import { TILE_GRID } from "@/components/tile"
 import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
@@ -64,6 +65,8 @@ export function JobSearch() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [tab, setTab] = useState<Tab>("ofertas")
   const [savedVersion, setSavedVersion] = useState(0)
+  // En «Guardados» y «Fuentes» el mismo buscador filtra lo que hay en esa vista.
+  const [find, setFind] = useState("")
   // Total de ofertas que cumplen los filtros y el texto (el número del distintivo inferior).
   const [total, setTotal] = useState<number | null>(null)
   // Antes de que la persona busque o cambie un filtro, el distintivo muestra el total de TODA la plataforma.
@@ -205,6 +208,7 @@ export function JobSearch() {
 
   const changeTab = (v: Tab) => {
     setTab(v)
+    setFind("")
     window.history.replaceState(null, "", v === "ofertas" ? "/ofertas" : `/ofertas?tab=${v}`)
   }
 
@@ -259,33 +263,36 @@ export function JobSearch() {
             <Input
               id="buscar"
               type="search"
-              aria-label="Buscar ofertas"
+              aria-label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
               className="h-13 pr-16 pl-12 text-base"
-              placeholder="Cargo, empresa o habilidad"
-              value={typed}
+              placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
+              value={tab === "ofertas" ? typed : find}
               onChange={(e) => {
-                setTyped(e.target.value)
-                if (tab !== "ofertas") changeTab("ofertas")
+                if (tab === "ofertas") setTyped(e.target.value)
+                else setFind(e.target.value)
               }}
               onKeyDown={(e) => e.key === "Enter" && commit()}
               enterKeyHint="search"
             />
-            <Button variant="ghost" size="icon" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className="absolute top-1/2 right-2.5 -translate-y-1/2" onClick={() => setFiltersOpen(true)}>
-              <SlidersHorizontalIcon aria-hidden />
-              {activeFilters > 0 && (
-                <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
-                  {activeFilters}
-                </Badge>
-              )}
-            </Button>
+            {tab === "ofertas" && (
+              <Button variant="ghost" size="icon" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className="absolute top-1/2 right-2.5 -translate-y-1/2" onClick={() => setFiltersOpen(true)}>
+                <SlidersHorizontalIcon aria-hidden />
+                {activeFilters > 0 && (
+                  <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
+                    {activeFilters}
+                  </Badge>
+                )}
+              </Button>
+            )}
           </div>
-          <button type="button" onClick={() => setFiltersOpen(true)} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+          {/* La línea ocupa su sitio en las tres vistas para que las pestañas no salten. */}
+          <button type="button" onClick={() => setFiltersOpen(true)} disabled={tab !== "ofertas"} className="text-xs text-muted-foreground transition-colors hover:text-foreground disabled:invisible">
             {region === null ? "…" : summary}
           </button>
-          {trending.length > 0 && (
+          {tab === "ofertas" && trending.length > 0 && (
             <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
               {trending.map((t) => (
-                <Button key={t.q} variant="secondary" size="sm" onClick={() => { setTyped(t.q); changeTab("ofertas") }}>
+                <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
                   {t.q}
                 </Button>
               ))}
@@ -298,10 +305,10 @@ export function JobSearch() {
           </PillTabsList>
         </div>
           <TabsContent value="guardados" className="w-full px-2 pb-16">
-            <SavedTab key={savedVersion} />
+            <SavedTab key={savedVersion} query={find} />
           </TabsContent>
           <TabsContent value="fuentes" className="w-full px-2 pb-16">
-            <SourcesTab />
+            <SourcesTab key={savedVersion} query={find} />
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col">
         <div className={`flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
@@ -321,7 +328,7 @@ export function JobSearch() {
             <p className="py-8 text-center text-sm text-muted-foreground">Sin resultados. Prueba otras palabras o ajusta los filtros.</p>
           ) : (
             <Rise step={1}>
-              <ul ref={listRef} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <ul ref={listRef} className={TILE_GRID}>
                 {jobs
                   ?.filter((j) => onlySaved || !marks.dismissed.includes(j.id))
                   .map((j, i) => (
@@ -333,7 +340,6 @@ export function JobSearch() {
                     />
                   ))}
               </ul>
-              {cv && <p className="pt-3 text-xs text-muted-foreground">Encaje estimado con reglas, sin IA.</p>}
             </Rise>
           )}
         </section>
