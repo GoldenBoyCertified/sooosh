@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/session"
 import { getDb } from "@/lib/db"
 import { fetchOffer, OfferError, type FetchedOffer } from "@/lib/offer/fetch-url"
 import { offerFromPage } from "@/lib/offer/from-link"
+import { isLinkedInPost } from "@/lib/offer/post"
 import { parseAtsUrl, listCompanies } from "@/lib/sources/companies"
 import { detectBoard } from "@/lib/sources/detect"
 import { followedIds } from "@/lib/sources/follows"
@@ -47,10 +48,12 @@ export async function POST(request: Request) {
       }
     }
     // Una oferta es una página con datos de oferta, o la dirección de una oferta suelta en un sitio conocido.
-    const looksLikeOffer = !!page && (page.method === "json-ld" || !!parseAtsUrl(url) || /linkedin\.com\/jobs\/view|[?&](jk|vjk)=|\/(jobs?|empleos?|vacantes?|ofertas?|careers?)\/[^/?]*\d/i.test(url))
+    const looksLikeOffer = !!page && (page.method === "json-ld" || isLinkedInPost(page.finalUrl) || !!parseAtsUrl(url) || /linkedin\.com\/jobs\/view|[?&](jk|vjk)=|\/(jobs?|empleos?|vacantes?|ofertas?|careers?)\/[^/?]*\d/i.test(url))
     const read = looksLikeOffer && page ? offerFromPage(page) : null
     if (read) {
-      const saved = await saveTrackedOffer(db, user.id, { url, ...read, postedAt: page?.ld?.datePosted, validThrough: page?.ld?.validThrough })
+      // De una publicación se guarda su dirección larga sin parámetros (LinkedIn añade un identificador de quien comparte).
+      const link = isLinkedInPost(page?.finalUrl) ? page!.finalUrl!.split("?")[0] : url
+      const saved = await saveTrackedOffer(db, user.id, { url: link, ...read, postedAt: page?.ld?.datePosted, validThrough: page?.ld?.validThrough })
       if ("error" in saved) return fail(saved.error === "limit" ? "Llegaste al máximo de ofertas guardadas." : "Ese enlace no es válido.", 422)
       if (saved.created) after(() => checkOne(db, saved.id, (u) => probeOfferLink(u)).catch(() => {}))
       await learnFromLinks(db, [url]).catch(() => [])

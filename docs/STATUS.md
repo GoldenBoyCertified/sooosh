@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## «Agregar» lee publicaciones de LinkedIn (20-dic-2026)
+
+**Probado con 3 enlaces de Juan:** eran publicaciones (no ofertas formales) y ninguno se habría guardado. **Hecho:** `lib/offer/post.ts` saca cargo y empresa de las frases de la publicación (sin inventar); se guarda la dirección sin el identificador de quien compartió; tope de lectura de LinkedIn a 8 MB (uno llegó a 4,9). Los tres se leen desde el equipo local. **Sin comprobar desde Vercel**, donde LinkedIn puede responder distinto. **Límite:** una publicación rara vez da ubicación o salario, y no siempre empresa.
+
 ## Lectura automática en rojo: arreglada (20-dic-2026)
 
 **Causa:** la revisión de salud falla con 5 empresas o más en error; había 14: 12 de Workable que pidieron esperar (429) y se anotaban como error, `baubap` (su tablero ya no existe) y un fallo pasajero de Medtronic. **Hecho:** el 429 de Workable se anota como «Limitada»; tras 3 seguidas se deja el resto para la siguiente corrida, con 4 s entre empresas; `baubap` desactivada; las 12 releídas sin error.

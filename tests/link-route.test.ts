@@ -43,6 +43,11 @@ describe("/api/link", () => {
     expect(await post("https://www.linkedin.com/jobs/view/123")).toMatchObject({ kind: "offer", title: "Product Designer", company: "Acme", suggestion: null })
     expect(save).toHaveBeenCalledOnce()
   })
+  it("una publicación de LinkedIn que busca personal se guarda sin el identificador de quien la compartió", async () => {
+    state.page = { method: "readability", title: "todo el texto", finalUrl: "https://www.linkedin.com/posts/ana-share-1?rcm=abc", text: "¡Buscamos Diseñador/a UX/UI para Acme!\nEn Acme estamos creciendo. " + "Manejo de Figma y diseño responsive. ".repeat(6) }
+    expect(await post("https://lnkd.in/p/x")).toMatchObject({ kind: "offer", title: "Diseñador/a UX/UI", company: "Acme" })
+    expect(save).toHaveBeenCalledWith(expect.anything(), "u1", expect.objectContaining({ url: "https://www.linkedin.com/posts/ana-share-1" }))
+  })
   it("la página de una empresa no guarda nada: se ofrece seguirla", async () => {
     state.page = { text: "Trabaja con nosotros" }
     state.board = { ats: "workable", token: "1", name: "Acme", total: 2, sector: 1, samples: [] }

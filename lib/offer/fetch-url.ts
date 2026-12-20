@@ -18,6 +18,8 @@ export class OfferError extends Error {
 }
 
 const MAX_BYTES = 2 * 1024 * 1024
+/** LinkedIn entrega a veces la misma publicación con casi 5 MB (medido el 20-dic-2026); el resto de sitios sigue en 2 MB. */
+const LINKEDIN_MAX_BYTES = 8 * 1024 * 1024
 const TIMEOUT_MS = 15_000
 const PASTE_HINT = "Copia el texto de la oferta y pégalo en la pestaña «Pegar texto»."
 
@@ -67,7 +69,7 @@ export function looksLikeLoginWall(finalUrl: string, text: string): boolean {
   return LOGIN_PATH.test(new URL(finalUrl).pathname) || (text.length < 600 && LOGIN_TEXT.test(text))
 }
 
-export async function readCapped(res: Response): Promise<string> {
+export async function readCapped(res: Response, max = MAX_BYTES): Promise<string> {
   const type = res.headers.get("content-type")
   const reader = res.body?.getReader()
   if (!reader) return decodePage(new Uint8Array(await res.arrayBuffer()), type)
@@ -77,7 +79,7 @@ export async function readCapped(res: Response): Promise<string> {
     const { done, value } = await reader.read()
     if (done) break
     total += value.length
-    if (total > MAX_BYTES) {
+    if (total > max) {
       await reader.cancel()
       throw new OfferError("too_large", "La página es demasiado grande para leerla.")
     }
@@ -135,7 +137,7 @@ export async function fetchOffer(
     throw new OfferError("not_html", `El enlace no es una página web de texto. ${PASTE_HINT}`)
   }
 
-  const body = await readCapped(res)
+  const body = await readCapped(res, /(^|\.)linkedin\.com$/.test(url.hostname) ? LINKEDIN_MAX_BYTES : undefined)
   const isHtml = /html/i.test(type) || /<html|<body/i.test(body)
   const extracted = isHtml ? extractOffer(body, url.toString()) : { text: body.trim(), method: "texto" as const }
   const text = extracted?.text ?? ""
