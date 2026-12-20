@@ -2,10 +2,10 @@ import { and, desc, eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { sourceCompanies } from "@/lib/db/schema"
 
-export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "recruitee" | "smartrecruiters" | "personio" | "bamboohr" | "workday"
+export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "recruitee" | "smartrecruiters" | "personio" | "bamboohr" | "workday" | "teamtailor" | "breezy"
 /** Sistemas de selección con API pública de tableros. */
-export const ATS_LIST: Ats[] = ["greenhouse", "lever", "ashby", "workable", "recruitee", "smartrecruiters", "personio", "bamboohr", "workday"]
-export const ATS_NAME: Record<Ats, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", personio: "Personio", bamboohr: "BambooHR", workday: "Workday" }
+export const ATS_LIST: Ats[] = ["greenhouse", "lever", "ashby", "workable", "recruitee", "smartrecruiters", "personio", "bamboohr", "workday", "teamtailor", "breezy"]
+export const ATS_NAME: Record<Ats, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", personio: "Personio", bamboohr: "BambooHR", workday: "Workday", teamtailor: "Teamtailor", breezy: "Breezy" }
 
 export const TOKEN_RE = /^[a-z0-9][a-z0-9_.-]{1,59}$/i
 
@@ -39,6 +39,8 @@ export function parseAtsUrl(raw: string): { ats: Ats; token: string } | null {
     if (t) hit = { ats: "smartrecruiters", token: t }
   } else if (/\.jobs\.personio\.(de|com)$/.test(host)) hit = { ats: "personio", token: host.split(".")[0] }
   else if (/\.bamboohr\.com$/.test(host) && host.split(".").length === 3 && host.split(".")[0] !== "www") hit = { ats: "bamboohr", token: host.split(".")[0] }
+  else if (/^(?!www\.|app\.|career\.|api\.)[^.]+\.teamtailor\.com$/.test(host)) hit = { ats: "teamtailor", token: host.split(".")[0] }
+  else if (/^(?!www\.|app\.|api\.)[^.]+\.breezy\.hr$/.test(host)) hit = { ats: "breezy", token: host.split(".")[0] }
   return hit && TOKEN_RE.test(hit.token) ? hit : null
 }
 

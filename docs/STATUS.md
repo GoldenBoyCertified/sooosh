@@ -2,6 +2,12 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Búsqueda masiva de empresas y dos plataformas nuevas (19-dic-2026)
+
+**Hecho:** (1) se reunieron nombres de tableros públicos en el índice web abierto (Common Crawl) y se probaron 6.081 con `scripts/discover-companies.mjs`: 328 tienen hoy vacantes del sector en Latinoamérica, 61 en Colombia; (2) lectores de Teamtailor y Breezy HR (migración `0044`, aplicada); (3) tope del directorio de 320 a 600: una vuelta completa de empresas tarda cerca de dos días con 15 minutos por corrida; (4) no se suman tableros que repiten avisos en masa (`SKIP` en el guion) ni los que solo tienen 1 o 2 vacantes fuera de Colombia.
+
+**Pendiente:** terminar Workable (pidió esperar a las 395 de 690); HiringRoom (página dinámica, sin lector); LinkedIn no permite lectura automática (se pueden pegar enlaces).
+
 ## Hireline (México) como fuente (19-dic-2026)
 
 **Condiciones revisadas:** no publica condiciones de uso (solo aviso de privacidad sobre datos de usuarios); `robots.txt` permite las páginas de oferta; sitemap solo de ofertas y JSON-LD `JobPosting` en cada una. No hay autorización expresa: si la empresa lo pide, se pausa en el catálogo de fuentes. **Hecho:** portal `hireline` (México, solo sector, cada 12 h), migración `0043`; descripciones de fuentes corregidas («solo cargos de tecnología, diseño y datos»).

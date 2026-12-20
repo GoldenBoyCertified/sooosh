@@ -2,12 +2,12 @@ import { sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { addCompany, listCompanies, parseAtsUrl, type Ats } from "./companies"
 
-/** Tope del directorio: cada empresa es una lectura más en cada corrida (con pausa), y la tarea tiene 45 minutos. */
-export const MAX_COMPANIES = 320
+/** Tope del directorio: cada empresa es una lectura más, y con el tiempo máximo por corrida una vuelta completa tarda cerca de dos días (las ofertas se dan por cerradas a los diez sin verse). */
+export const MAX_COMPANIES = 600
 /** Partes de una dirección que no son el nombre de ninguna empresa. */
 const NOT_A_COMPANY = new Set(["embed", "api", "jobs", "j", "o", "v0", "v1"])
 /** Direcciones de sistemas de selección con API pública, para pedirle a la base solo esas filas y no todas (el tráfico gratis es limitado). */
-const ATS_HOSTS = "(greenhouse\\.io|jobs\\.lever\\.co|jobs\\.ashbyhq\\.com|apply\\.workable\\.com|jobs\\.smartrecruiters\\.com|\\.recruitee\\.com|\\.jobs\\.personio\\.|\\.bamboohr\\.com)"
+const ATS_HOSTS = "(greenhouse\\.io|jobs\\.lever\\.co|jobs\\.ashbyhq\\.com|apply\\.workable\\.com|jobs\\.smartrecruiters\\.com|\\.recruitee\\.com|\\.jobs\\.personio\\.|\\.bamboohr\\.com|\\.teamtailor\\.com|\\.breezy\\.hr)"
 
 export function companyFromLink(url: string): { ats: Ats; token: string } | null {
   const hit = parseAtsUrl(url)

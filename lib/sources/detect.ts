@@ -1,5 +1,7 @@
 import { assertPublic, defaultLookup, OfferError, parseOfferUrl, readCapped, type Lookup } from "@/lib/offer/fetch-url"
 import { isTechFamily } from "@/lib/jobs/classify"
+import { fetchBreezy } from "./adapters/breezy"
+import { fetchTeamtailor } from "./adapters/teamtailor"
 import { fetchAshby } from "./adapters/ashby"
 import { fetchBambooHR } from "./adapters/bamboohr"
 import { fetchGreenhouse } from "./adapters/greenhouse"
@@ -28,6 +30,8 @@ const FETCHERS: Partial<Record<Ats, (token: string, company: string | undefined,
   smartrecruiters: fetchSmartRecruiters,
   personio: fetchPersonio,
   bamboohr: fetchBambooHR,
+  teamtailor: fetchTeamtailor,
+  breezy: fetchBreezy,
 }
 
 /** Los tableros que menciona el código de una página: enlaces, iframes y widgets incrustados. */
