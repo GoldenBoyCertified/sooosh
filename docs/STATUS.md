@@ -2,6 +2,12 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## «Seguir una empresa»: detector de plataforma de empleo (19-dic-2026)
+
+**Hecho:** en el buscador, bajo las búsquedas populares, «Seguir una empresa» pide la página de empleo, detecta la plataforma (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio, BambooHR), dice cuántas vacantes del sector hay y, al confirmar, la suma y trae sus ofertas (`lib/sources/detect.ts`, `/api/companies`). Respeta `robots.txt`, no abre direcciones de la red local y no guarda quién la pidió. El directorio es común a todas las cuentas (tope 320). Probado con páginas reales: Multiplica, Wizeline, Simetrik, Platzi, n8n; Globant no permite robots.
+
+**Para revisar por Juan:** `/jobs` → «Seguir una empresa», en escritorio y a 375 px: probar `multiplica.com/talento` (debe decir que ya la sigues) y una página sin plataforma.
+
 ## Multiplica y tiempo máximo de la tarea automática (19-dic-2026)
 
 **Hecho:** (1) Multiplica entra como tablero de Workable (su número de cuenta es 237337; con el nombre salen 0 vacantes); (2) el filtro reconoce AI Builder, DesignOps, arquitectos de automatización, microservicios e integración, GA4 y estrategia de datos; (3) leer empresas y calcular vectores tienen cada uno un máximo de 15 minutos (antes: 37 y 41, y si coincidían la tarea se cortaba a los 45). Las empresas se leen empezando por las más atrasadas; con la tarea cada 6 h, cada una se lee cada 12 a 18 h.

@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
+import { FollowCompany } from "@/components/jobs/follow-company"
 import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
@@ -285,6 +286,7 @@ export function JobSearch() {
                 ))}
               </div>
             )}
+            <FollowCompany onFollowed={() => { setSettled(""); setAttempt((n) => n + 1) }} />
           </Rise>
         </section>
 

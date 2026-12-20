@@ -67,7 +67,7 @@ export function looksLikeLoginWall(finalUrl: string, text: string): boolean {
   return LOGIN_PATH.test(new URL(finalUrl).pathname) || (text.length < 600 && LOGIN_TEXT.test(text))
 }
 
-async function readCapped(res: Response): Promise<string> {
+export async function readCapped(res: Response): Promise<string> {
   const type = res.headers.get("content-type")
   const reader = res.body?.getReader()
   if (!reader) return decodePage(new Uint8Array(await res.arrayBuffer()), type)
