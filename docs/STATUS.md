@@ -2,6 +2,12 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Página «Fuentes»: una tarjeta por empresa y por portal (20-dic-2026)
+
+**Hecho:** `/fuentes` (se llega desde la antena del buscador, «Ver cada empresa»): portales y plataformas con cadencia, ofertas activas, países, última lectura y enlace; empresas con plataforma, ofertas, países con ofertas, nuevas, con salario, fecha de alta y cómo se hallaron, problema de la última lectura y tablero; búsqueda y filtro por país (`lib/sources/directory.ts`). **Fallo corregido:** las ofertas de BambooHR, Workday, Teamtailor y Breezy no se contaban en «Fuentes» ni en la foto diaria.
+
+**Para revisar por Juan:** `/fuentes` en escritorio y a 375 px: buscar una empresa, filtrar por Colombia, «Ver más», «Abrir tablero».
+
 ## Búsqueda masiva de empresas y dos plataformas nuevas (19-dic-2026)
 
 **Hecho:** (1) se reunieron nombres de tableros públicos en el índice web abierto (Common Crawl) y se probaron 6.081 con `scripts/discover-companies.mjs`: 328 tienen hoy vacantes del sector en Latinoamérica, 61 en Colombia; (2) lectores de Teamtailor y Breezy HR (migración `0044`, aplicada); (3) tope del directorio de 320 a 600: una vuelta completa de empresas tarda cerca de dos días con 15 minutos por corrida; (4) no se suman tableros que repiten avisos en masa (`SKIP` en el guion) ni los que solo tienen 1 o 2 vacantes fuera de Colombia.

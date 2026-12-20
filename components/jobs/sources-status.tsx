@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon, FlameIcon, RadioTowerIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -209,6 +210,9 @@ function Grid({ data, failed, problems, onSelect, shell }: { data: { sources: So
             No se pudo cargar el estado. Inténtalo de nuevo.
           </p>
         )}
+        <Link href="/fuentes" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit shrink-0" })}>
+          <span className="truncate">Ver cada empresa</span>
+        </Link>
         {data && (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {data.sources.map((s) => (

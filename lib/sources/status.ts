@@ -4,6 +4,7 @@ import { jobs, syncRuns } from "@/lib/db/schema"
 import { FAMILIES } from "@/lib/jobs/classify"
 import { COUNTRIES } from "@/lib/jobs/geo"
 import { listCatalog } from "./catalog"
+import { ATS_LIST } from "./companies"
 import { activeTrend } from "./snapshots"
 import { syncHealth, TARGETS, type Health } from "./schedule"
 
@@ -107,7 +108,7 @@ const kindOf = (id: string): SourceStatus["kind"] => (id === "getonboard" ? "Pla
 const groupOf = (key: string | null): string | null => {
   if (!key) return null
   if (key === "getonboard" || key.startsWith("portal:") || key.startsWith("remote:")) return key
-  return /^(greenhouse|lever|ashby|workable|recruitee|smartrecruiters|personio):/.test(key) ? "companies" : null
+  return (ATS_LIST as string[]).includes(key.split(":")[0]) ? "companies" : null
 }
 
 export async function sourceStatuses(db: Db, now = new Date()): Promise<SourceStatus[]> {

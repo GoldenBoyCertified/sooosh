@@ -4,7 +4,7 @@ import type { Db } from "@/lib/db"
 /** Fuente (clave del catálogo) a la que pertenece una oferta según su `source_key`; las empresas con tablero se agrupan en «companies». */
 export const GROUP_SQL = sql`case
   when source_key = 'getonboard' or source_key like 'portal:%' or source_key like 'remote:%' then source_key
-  when source_key ~ '^(greenhouse|lever|ashby|workable|recruitee|smartrecruiters|personio):' then 'companies'
+  when source_key ~ '^(greenhouse|lever|ashby|workable|recruitee|smartrecruiters|personio|bamboohr|workday|teamtailor|breezy):' then 'companies'
 end`
 
 /**
