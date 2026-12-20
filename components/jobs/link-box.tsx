@@ -35,7 +35,7 @@ function Follow({ board, followed, busy, onFollow }: { board: Board; followed: b
 }
 
 /** «Pega cualquier enlace»: una oferta se guarda; la página de una empresa se puede seguir. */
-export function LinkBox({ onChange }: { onChange?: () => void }) {
+export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") => void }) {
   const [url, setUrl] = useState("")
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [error, setError] = useState("")
@@ -58,7 +58,7 @@ export function LinkBox({ onChange }: { onChange?: () => void }) {
       const a = await post<Answer>("/api/link", { url: url.trim() })
       setAnswer(a)
       setUrl("")
-      if (a.kind === "offer") onChange?.()
+      if (a.kind === "offer") onChange?.("offer")
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -72,7 +72,7 @@ export function LinkBox({ onChange }: { onChange?: () => void }) {
       const d = await post<{ created?: number }>("/api/companies", { url: board.url, follow: true })
       toast.success(`Sigues a ${board.name}${d.created ? ` · ${d.created} ofertas nuevas` : ""}`)
       setAnswer(null)
-      onChange?.()
+      onChange?.("company")
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -109,9 +109,7 @@ export function LinkBox({ onChange }: { onChange?: () => void }) {
               {answer.created ? "Guardada" : "Ya la tenías"}: <span className="font-medium">{answer.title}</span>
               {answer.company ? ` · ${answer.company}` : ""}
             </p>
-            <Link href="/mis-ofertas" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center pointer-coarse:h-11" })}>
-              <span className="truncate">Ver mis ofertas</span>
-            </Link>
+            <p className="text-xs text-muted-foreground">Está en «Guardados», de primera.</p>
             {answer.suggestion && <Follow board={answer.suggestion} followed={false} busy={busy === "follow"} onFollow={() => void follow(answer.suggestion!)} />}
           </>
         )}
@@ -122,7 +120,7 @@ export function LinkBox({ onChange }: { onChange?: () => void }) {
 }
 
 /** La acción principal de la cabecera: abre el campo «Pega cualquier enlace». */
-export function AddLink({ onChange }: { onChange?: () => void }) {
+export function AddLink({ onChange }: { onChange?: (kind: "offer" | "company") => void }) {
   return (
     <Dialog>
       <DialogTrigger render={<Button aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>

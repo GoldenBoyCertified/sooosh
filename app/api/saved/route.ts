@@ -1,0 +1,20 @@
+import { NextResponse } from "next/server"
+import { getCurrentUser } from "@/lib/auth/session"
+import { getDb } from "@/lib/db"
+import { listTrackedOffers } from "@/lib/tracking/store"
+
+/** Las ofertas que la persona guardó desde un enlace o un texto (pestaña «Guardados»), la más nueva primero. Las marcadas en el buscador salen de `/api/search`. */
+export async function GET() {
+  const user = await getCurrentUser()
+  if (!user) return NextResponse.json({ error: "Necesitas iniciar sesión." }, { status: 401 })
+  try {
+    const all = await listTrackedOffers(getDb(), user.id)
+    const offers = all
+      .filter((o) => o.origin !== "buscador")
+      .map((o) => ({ id: o.id, title: o.title, company: o.company, url: o.sourceUrl, status: o.status, savedAt: o.savedAt, text: o.text.slice(0, 4000) }))
+    return NextResponse.json({ offers }, { headers: { "Cache-Control": "no-store" } })
+  } catch (e) {
+    console.error("[saved]", e)
+    return NextResponse.json({ error: "No se pudieron leer tus ofertas." }, { status: 502 })
+  }
+}

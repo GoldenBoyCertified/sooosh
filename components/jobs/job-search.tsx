@@ -245,7 +245,7 @@ export function JobSearch() {
           )}
         </div>
         <div className="flex items-center justify-end gap-1">
-          <AddLink onChange={() => { setSettled(""); setAttempt((n) => n + 1); setSavedVersion((n) => n + 1) }} />
+          <AddLink onChange={(kind) => { setSettled(""); setAttempt((n) => n + 1); setSavedVersion((n) => n + 1); if (kind === "offer") changeTab("guardados") }} />
           <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
             {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
           </Button>
