@@ -123,3 +123,9 @@ describe("match = encaje de 75 % o más", () => {
     expect(b).toBe(a) // misma referencia = salió de la caché
   })
 })
+
+describe("cargos de datos e IA que se escapaban en los portales (19-dic-2026)", () => {
+  it.each(["Líder de gobierno de datos", "Líder IA y analítica", "Analista de analítica business insight", "Especialista de soporte Power Platform Azure e IA generativa", "Analista de información y analítica"])("%s entra en datos", (title) => {
+    expect(classifyRole({ title }).family).toBe("datos")
+  })
+})

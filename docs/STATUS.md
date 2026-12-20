@@ -4,7 +4,7 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 ## Más ofertas del sector: empresas nuevas y aprendidas (19-dic-2026)
 
-**Hecho:** (1) `lib/sources/learn.ts`: antes de cada lectura, el cron suma al directorio las empresas con tablero público que aparezcan en los botones «Postular» y en «Mis ofertas» (tope 320); al analizar un enlace también. Hoy no había ninguna nueva en lo guardado. (2) `scripts/discover-companies.mjs` halló 11 tableros (gympass, aleph ×2, webflow, elevenlabs, n8n, temporal, grafanalabs, sumup, openai, cohere) y Buk sumó Finaktiva: 46 ofertas nuevas del sector. **No hecho:** subir el cupo de Magneto y Luk; leer alertas del correo.
+**Hecho:** (1) `lib/sources/learn.ts`: antes de cada lectura, el cron suma al directorio las empresas con tablero público que aparezcan en los botones «Postular» y en «Mis ofertas» (tope 320); al analizar un enlace también. Hoy no había ninguna nueva en lo guardado. (2) `scripts/discover-companies.mjs` halló 11 tableros (gympass, aleph ×2, webflow, elevenlabs, n8n, temporal, grafanalabs, sumup, openai, cohere) y Buk sumó Finaktiva: 46 ofertas nuevas del sector. **Cupo de Magneto y Luk: no se subió** (se leen cada 12 h: caben 200 al día por portal y aparecen unos 3 nuevos del sector). En su lugar, el clasificador reconoce cargos de datos e IA que descartaba («gobierno de datos», «líder IA y analítica»…). **No hecho:** leer alertas del correo.
 
 ## Enfoque en tecnología, diseño, datos, desarrollo e IA (19-dic-2026)
 
