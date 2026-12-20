@@ -8,7 +8,9 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 **Ajuste (mismo día):** el buscador vuelve al centro y las pestañas quedan entre él y la cuadrícula, como botones sin borde (`components/pill-tabs.tsx`).
 
-**Sin probar en navegador.** Para revisar por Juan: `/ofertas` en 375, 768 y 1280 px, las tres vistas y «Agregar».
+**Botones sin borde en toda la app:** `outline` (botón y toggle) pasa a relleno suave.
+
+**Sin probar en navegador.** Para revisar por Juan: `/ofertas` en 375, 768 y 1280 px, las tres vistas y «Agregar»; y los botones de inicio, ajustes, «Mis ofertas» y los diálogos.
 
 ## «Pega cualquier enlace» y cuadrícula de borde a borde (20-dic-2026)
 
