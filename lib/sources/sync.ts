@@ -122,11 +122,20 @@ export async function syncCompany(db: Db, c: { id: string; ats: Ats; token: stri
   return r
 }
 
-/** Todas las empresas activas del directorio, una tras otra con una pausa corta (cortesía con cada servicio). */
-export async function syncAllCompanies(db: Db, pauseMs = process.env.VITEST ? 0 : 1200): Promise<SyncReport[]> {
+/** Minutos para leer empresas en una corrida: con los vectores (otro tanto) la tarea cabe en sus 45 minutos. */
+export const COMPANIES_MINUTES = 15
+
+/**
+ * Las empresas activas del directorio, una tras otra con una pausa corta (cortesía con cada servicio), empezando por las que llevan más sin leerse.
+ * Al agotar el tiempo se detiene: las que faltan quedan de primeras en la siguiente corrida.
+ */
+export async function syncAllCompanies(db: Db, pauseMs = process.env.VITEST ? 0 : 1200, minutes = COMPANIES_MINUTES): Promise<SyncReport[]> {
   const out: SyncReport[] = []
   let workdayLimited = 0 // tableros de Workday seguidos que respondieron 429
-  for (const c of (await listCompanies(db)).filter((x) => x.active)) {
+  const deadline = Date.now() + minutes * 60_000
+  const oldestFirst = (await listCompanies(db)).filter((x) => x.active).sort((a, b) => (a.lastSyncedAt ? Date.parse(a.lastSyncedAt) : 0) - (b.lastSyncedAt ? Date.parse(b.lastSyncedAt) : 0))
+  for (const c of oldestFirst) {
+    if (Date.now() >= deadline) break
     // Workday limita por dirección (varias empresas a la vez): tras 3 tableros seguidos limitados se deja el resto para la próxima lectura, en vez de esperar minutos por cada uno.
     if (c.ats === "workday" && workdayLimited >= 3) continue
     const r = await syncCompany(db, { id: c.id, ats: c.ats as Ats, token: c.token, name: c.name })

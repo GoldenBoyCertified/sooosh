@@ -27,6 +27,8 @@ export type Phase = "fetch" | "vectors" | "enrich" | "track" | "alerts"
 export const ALL_PHASES: Phase[] = ["fetch", "track", "alerts", "vectors", "enrich"]
 /** Un cron nunca cae exacto: una fuente «toca» si pasaron su cadencia menos esta tolerancia. */
 export const SLACK_MINUTES = 20
+/** Minutos para calcular vectores en la fase propia: lo que falte se calcula en la siguiente corrida (la tarea de GitHub se corta a los 45). */
+export const VECTORS_MINUTES = 15
 /** Tras 3 fallos seguidos una fuente se considera degradada y solo se reintenta cada 12 h (no se insiste a una fuente caída). */
 export const FAILURES_BEFORE_BACKOFF = 3
 export const BACKOFF_HOURS = 12
@@ -159,8 +161,9 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
     }
 
     if (phases.includes("vectors")) {
-      for (let i = 0; i < 20; i++) {
-        const r = await embedMissing(db, 120).catch(() => ({ done: 0, pending: 0 }))
+      const deadline = Date.now() + VECTORS_MINUTES * 60_000
+      for (let i = 0; i < 60 && Date.now() < deadline; i++) {
+        const r = await embedMissing(db, 40).catch(() => ({ done: 0, pending: 0 }))
         summary.embedded += r.done
         if (r.done === 0) break
       }

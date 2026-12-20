@@ -129,3 +129,9 @@ describe("cargos de datos e IA que se escapaban en los portales (19-dic-2026)", 
     expect(classifyRole({ title }).family).toBe("datos")
   })
 })
+
+describe("cargos de tecnología y diseño de Multiplica que se descartaban (19-dic-2026)", () => {
+  it.each(["AI Builder", "DesignOps", "Arquitecto de Automatización (RPA y flujos)", "Arquitecto Microservicios", "Especialista en GA4 y Google Tag Manager", "Digital Analytics Consultant Sr.", "Gerente Sr. de Estrategia de Datos", "Líder de Desarrollo e Integraciones", "Technical Analytics"])("%s es del sector", (title) => {
+    expect(classifyRole({ title }).tech).toBe(true)
+  })
+})
