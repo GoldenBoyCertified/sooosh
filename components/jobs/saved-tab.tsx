@@ -97,7 +97,7 @@ export function SavedTab({ query }: { query: string }) {
           <ul className={TILE_GRID}>
             {followed.map((c) => (
               <li key={c.id} className="min-w-0">
-                <CompanyTile c={c} onOpen={() => setOpen(c)} />
+                <CompanyTile c={c} mine onOpen={() => setOpen(c)} />
               </li>
             ))}
           </ul>

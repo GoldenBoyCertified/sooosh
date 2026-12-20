@@ -2,6 +2,7 @@
 
 import { ExternalLinkIcon } from "lucide-react"
 import { toast } from "sonner"
+import { MineBadge } from "@/components/jobs/mine-badge"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -11,7 +12,7 @@ import type { CompanyCard } from "@/lib/sources/directory"
 export const offersLabel = (n: number) => `${n.toLocaleString("es-CO")} ${n === 1 ? "oferta" : "ofertas"}`
 const day = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" })
 
-export function CompanyTile({ c, onOpen }: { c: CompanyCard; onOpen: () => void }) {
+export function CompanyTile({ c, mine, onOpen }: { c: CompanyCard; /** la sigue la persona */ mine?: boolean; onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} className={TILE_TRIGGER}>
       <Tile
@@ -19,7 +20,12 @@ export function CompanyTile({ c, onOpen }: { c: CompanyCard; onOpen: () => void 
         title={c.name}
         detail={c.countries.map((x) => x.name).join(" · ") || "Sin ofertas activas"}
         datum={offersLabel(c.offers)}
-        mark={c.problem ? <Badge variant="destructive">Con fallos</Badge> : null}
+        mark={
+          <span className="flex items-center gap-1">
+            {c.problem && <Badge variant="destructive">Con fallos</Badge>}
+            {mine && <MineBadge />}
+          </span>
+        }
       />
     </button>
   )

@@ -58,7 +58,7 @@ export function SourcesTab({ query }: { query: string }) {
         ))}
         {companies.slice(0, Math.max(0, shown - portals.length)).map((c) => (
           <li key={c.id} className="min-w-0">
-            <CompanyTile c={c} onOpen={() => setCompany(c)} />
+            <CompanyTile c={c} mine={data.followed.includes(c.id)} onOpen={() => setCompany(c)} />
           </li>
         ))}
       </ul>

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ExternalLinkIcon } from "lucide-react"
 import { toast } from "sonner"
 import { removeOffer } from "@/app/mis-ofertas/actions"
+import { MineBadge } from "@/components/jobs/mine-badge"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -28,7 +29,12 @@ export function SavedOfferTile({ o, onOpen }: { o: SavedOffer; onOpen: () => voi
         title={o.title}
         detail={`Enlace de ${site(o.url)}`}
         datum={`Guardada el ${day(o.savedAt)}`}
-        mark={o.status === "finalizada" ? <Badge variant="destructive">Cerrada</Badge> : null}
+        mark={
+          <span className="flex items-center gap-1">
+            {o.status === "finalizada" && <Badge variant="destructive">Cerrada</Badge>}
+            <MineBadge />
+          </span>
+        }
       />
     </button>
   )
