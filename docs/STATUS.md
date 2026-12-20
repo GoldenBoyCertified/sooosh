@@ -2,6 +2,10 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Hireline (México) como fuente (19-dic-2026)
+
+**Condiciones revisadas:** no publica condiciones de uso (solo aviso de privacidad sobre datos de usuarios); `robots.txt` permite las páginas de oferta; sitemap solo de ofertas y JSON-LD `JobPosting` en cada una. No hay autorización expresa: si la empresa lo pide, se pausa en el catálogo de fuentes. **Hecho:** portal `hireline` (México, solo sector, cada 12 h), migración `0043`; descripciones de fuentes corregidas («solo cargos de tecnología, diseño y datos»).
+
 ## «Seguir una empresa»: detector de plataforma de empleo (19-dic-2026)
 
 **Hecho:** en el buscador, bajo las búsquedas populares, «Seguir una empresa» pide la página de empleo, detecta la plataforma (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio, BambooHR), dice cuántas vacantes del sector hay y, al confirmar, la suma y trae sus ofertas (`lib/sources/detect.ts`, `/api/companies`). Respeta `robots.txt`, no abre direcciones de la red local y no guarda quién la pidió. El directorio es común a todas las cuentas (tope 320). Probado con páginas reales: Multiplica, Wizeline, Simetrik, Platzi, n8n; Globant no permite robots.

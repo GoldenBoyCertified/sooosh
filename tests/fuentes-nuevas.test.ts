@@ -135,3 +135,13 @@ describe("Buk: identidad acordada y lectura de tableros", () => {
     expect(asked).toEqual(["https://cerrada.buk.co/robots.txt"])
   })
 })
+
+describe("Hireline (México)", () => {
+  it("toma las ofertas de México y saca el cargo de la dirección", async () => {
+    const { HIRELINE } = await import("@/lib/sources/portals/portal")
+    const url = "https://hireline.io/mx/empleos/disenador-ux-ui/106322"
+    expect(HIRELINE.jobUrl.test(url)).toBe(true)
+    expect(HIRELINE.jobUrl.test("https://hireline.io/co/empleos/x/1")).toBe(false)
+    expect(HIRELINE.titleFromUrl(url)).toBe("disenador ux ui")
+  })
+})

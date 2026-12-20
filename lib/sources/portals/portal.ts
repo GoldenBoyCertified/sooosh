@@ -115,7 +115,22 @@ export const LUK: PortalConfig = {
   titleFromUrl: (u) => decodeURIComponent(u.split("/").pop() ?? "").replace(/-/g, " "),
 }
 
-export const PORTALS: PortalConfig[] = [CHILETRABAJOS, TRABAJANDO, MAGNETO, GALLITO, INFOEMPLEO, LUK]
+/**
+ * Hireline (México), portal de empleo de tecnología. Revisado el 19-dic-2026: no publica condiciones de uso (solo un aviso de privacidad sobre los datos de sus usuarios);
+ * su robots.txt permite las páginas de oferta (prohíbe `/api/v1/*`, que no se usa), tiene un sitemap solo de ofertas (~300 en México) y cada una trae JSON-LD `JobPosting`.
+ * Si piden que se deje de leer, se pausa en el catálogo de fuentes.
+ */
+export const HIRELINE: PortalConfig = {
+  key: "hireline",
+  name: "Hireline",
+  origin: "https://hireline.io",
+  country: "MX",
+  sitemaps: ["https://hireline.io/mx/sitemap_ofertas.xml"],
+  jobUrl: /\/mx\/empleos\/[^/?]+\/\d+$/,
+  titleFromUrl: (u) => decodeURIComponent(u.split("/").at(-2) ?? "").replace(/-/g, " "),
+}
+
+export const PORTALS: PortalConfig[] = [CHILETRABAJOS, TRABAJANDO, MAGNETO, GALLITO, INFOEMPLEO, LUK, HIRELINE]
 
 const BLOCK = new Set([401, 403, 429, 500, 502, 503, 504])
 const WORK: Record<string, WorkMode> = { TELECOMMUTE: "remoto" }
