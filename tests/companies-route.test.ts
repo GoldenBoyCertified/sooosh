@@ -4,7 +4,11 @@ const found = { ats: "workable", token: "237337", name: "Acme", total: 2, sector
 const state = { found: found as typeof found | null }
 const addCompany = vi.fn(async () => ({ id: "1", created: true }))
 const syncCompany = vi.fn(async () => ({ created: 1 }))
+const followCompany = vi.fn(async () => {})
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }))
+vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => ({ id: "u1" }) }))
+vi.mock("@/lib/sources/directory", () => ({ companyDirectory: async () => [] }))
+vi.mock("@/lib/sources/follows", () => ({ followCompany, followedIds: async () => new Set<string>(), unfollowCompany: vi.fn() }))
 vi.mock("@/lib/sources/detect", () => ({ detectBoard: async () => state.found }))
 vi.mock("@/lib/sources/sync", () => ({ syncCompany }))
 vi.mock("@/lib/sources/companies", async (real) => ({ ...(await real<object>()), addCompany, listCompanies: async () => [] }))
@@ -25,6 +29,7 @@ describe("/api/companies", () => {
   it("al confirmar la suma y trae sus ofertas", async () => {
     expect(await (await post({ url: "acme.com/empleo", follow: true })).json()).toMatchObject({ followed: true, created: 1 })
     expect(syncCompany).toHaveBeenCalledOnce()
+    expect(followCompany).toHaveBeenCalledWith({}, "u1", "1")
   })
   it("no suma una empresa sin vacantes del sector ni una página sin plataforma", async () => {
     state.found = { ...found, sector: 0 }

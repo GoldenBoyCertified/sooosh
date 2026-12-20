@@ -2,6 +2,14 @@
 
 Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: avanzar A–E en orden sin detenerse entre fases, documentar cada una aquí, y **hacer él la revisión visual y de accesibilidad directamente en la app** (yo verifico con lint, tsc, build y tests).
 
+## Buscador en cuadrícula con pestañas «Ofertas», «Guardados» y «Fuentes» (20-dic-2026)
+
+**Hecho:** (1) `/ofertas` en cuadrícula de 1/2/3/4 columnas (8 px entre tarjetas, hasta 1280 px) y tarjeta compacta; (2) el total pasa a la cabecera y se quita el distintivo flotante; (3) pestaña «Guardados»: empresas que sigues (nuevo: por cuenta, migración `0045`, Multiplica como ejemplo) y ofertas marcadas; (4) «Fuentes» es pestaña (`/fuentes` redirige) y se quita el botón de la antena; (5) botón «Pegar enlace de oferta» que abre `/oferta` en «Desde URL».
+
+**Sin probar en navegador:** la vista la revisa Juan.
+
+**Para revisar por Juan:** `/ofertas` en 375, 768 y 1280 px: cuadrícula, cabecera con el total, las tres pestañas, seguir y dejar de seguir, y «Pegar enlace de oferta».
+
 ## Página «Fuentes»: una tarjeta por empresa y por portal (20-dic-2026)
 
 **Hecho:** `/fuentes` (se llega desde la antena del buscador, «Ver cada empresa»): portales y plataformas con cadencia, ofertas activas, países, última lectura y enlace; empresas con plataforma, ofertas, países con ofertas, nuevas, con salario, fecha de alta y cómo se hallaron, problema de la última lectura y tablero; búsqueda y filtro por país (`lib/sources/directory.ts`). **Fallo corregido:** las ofertas de BambooHR, Workday, Teamtailor y Breezy no se contaban en «Fuentes» ni en la foto diaria.

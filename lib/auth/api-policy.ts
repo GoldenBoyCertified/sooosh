@@ -45,6 +45,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/rewrite", access: "sesion", pesada: true },
   { route: "/api/search", access: "sesion" },
   { route: "/api/sources/status", access: "sesion" },
+  { route: "/api/sources/directory", access: "sesion" },
   { route: "/api/trending", access: "sesion" },
   { route: "/api/upload", access: "sesion", pesada: true },
   { route: "/api/warmup", access: "sesion" },

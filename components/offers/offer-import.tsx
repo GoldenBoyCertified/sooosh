@@ -132,7 +132,8 @@ function Working({ stage, from }: { stage: number; from?: string }) {
 
 /** Estado vacío: sin oferta traída del navegador. Pegar el texto o el enlace, y cómo instalar el favorito. */
 function Manual({ error, onRun }: { error: string; onRun: (text: string, url: string | undefined, cleaned: boolean) => void }) {
-  const [tab, setTab] = useState<"text" | "url">("text")
+  // «Pegar enlace de oferta» del buscador abre directamente la pestaña del enlace.
+  const [tab, setTab] = useState<"text" | "url">(() => (new URLSearchParams(window.location.search).get("modo") === "enlace" ? "url" : "text"))
   const [text, setText] = useState("")
   const [url, setUrl] = useState("")
   const [fetching, setFetching] = useState(false)

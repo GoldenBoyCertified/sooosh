@@ -84,7 +84,7 @@ export function CompanyDirectory({ companies }: { companies: CompanyCard[] }) {
       {found.length === 0 ? (
         <p className="text-sm text-muted-foreground">Ninguna empresa coincide.</p>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {found.slice(0, shown).map((c) => (
             <li key={c.id} className="min-w-0">
               <Company c={c} />

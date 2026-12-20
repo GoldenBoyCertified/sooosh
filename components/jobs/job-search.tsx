@@ -2,20 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowUpIcon, CheckIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ArrowUpIcon, CheckIcon, LinkIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
-import { BeamBadge } from "@/components/magic/beam-badge"
-import { useAnyOverlayOpen } from "@/lib/use-overlay-open"
-import { DrumNumber } from "@/components/magic/digit-drum"
 import { BlurReveal } from "@/components/motion/blur-reveal"
 import { Rise } from "@/components/motion/rise"
 import { token } from "@/lib/design-tokens"
 import { CvRepository } from "@/components/history/cv-repository"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SavedTab } from "@/components/jobs/saved-tab"
+import { SourcesTab } from "@/components/sources/sources-tab"
 import { Input } from "@/components/ui/input"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
@@ -24,7 +24,6 @@ import { FollowCompany } from "@/components/jobs/follow-company"
 import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
-import { SourcesStatus } from "@/components/jobs/sources-status"
 import { markFirstSearch, shouldAsk, track, useConsent } from "@/lib/events/consent"
 import { useMarks } from "@/lib/profile/job-marks"
 import { getFilters, type SavedFilters } from "@/lib/profile/saved-filters"
@@ -39,6 +38,8 @@ import { atsBadgeLabel } from "@/lib/ats/badge"
 const REGION_KEY = "sooosh:region"
 type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
+const TABS = ["ofertas", "guardados", "fuentes"] as const
+type Tab = (typeof TABS)[number]
 
 /** Región inicial: la que la persona eligió antes o, si no, la deducida de su zona horaria e idioma (sin pedir permiso de ubicación). */
 function initialRegion(): string {
@@ -62,13 +63,13 @@ export function JobSearch() {
   const { q, fast } = search
   const [typed, setTyped] = useState("")
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [tab, setTab] = useState<Tab>("ofertas")
   // Total de ofertas que cumplen los filtros y el texto (el número del distintivo inferior).
   const [total, setTotal] = useState<number | null>(null)
   // Antes de que la persona busque o cambie un filtro, el distintivo muestra el total de TODA la plataforma.
   const [platformTotal, setPlatformTotal] = useState<number | null | "error">(null)
   const [filtersTouched, setFiltersTouched] = useState(false)
   const [cvOpen, setCvOpen] = useState(false)
-  const overlayOpen = useAnyOverlayOpen()
   const [settled, setSettled] = useState("") // clave de la última petición terminada: mientras no coincida con la actual, se está buscando
   const [mode, setMode] = useState("")
   const area: Area = "tecnologia" // la app es solo del sector: no hay «Todas las áreas» (19-dic-2026)
@@ -95,6 +96,8 @@ export function JobSearch() {
     Promise.resolve().then(() => {
       if (!alive) return
       setRegion(initialRegion())
+      const asked = new URLSearchParams(window.location.search).get("tab")
+      if (TABS.includes(asked as Tab)) setTab(asked as Tab)
       // «Aplicar mis filtros al abrir»: lo guardado manda sobre la región y el área recordadas por separado.
       const mine = getFilters()
       if (mine?.auto) {
@@ -200,6 +203,11 @@ export function JobSearch() {
     }
   }
 
+  const changeTab = (v: Tab) => {
+    setTab(v)
+    window.history.replaceState(null, "", v === "ofertas" ? "/ofertas" : `/ofertas?tab=${v}`)
+  }
+
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
     setMode(f.mode)
@@ -222,8 +230,13 @@ export function JobSearch() {
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 text-sm font-medium">
           <Logo className="size-5" />
-          Sooosh
+          <span className="sr-only sm:not-sr-only">Sooosh</span>
         </Link>
+        {shown !== null && (
+          <p role="status" className="mr-auto ml-2 text-xs whitespace-nowrap text-muted-foreground">
+            {shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}
+          </p>
+        )}
         <div className="flex items-center">
           {/* A la izquierda del botón: con CV cargado, el estado de su versión ATS (¿está optimizado o no?); sin CV, la invitación a subirlo. */}
           {profile ? (
@@ -236,16 +249,29 @@ export function JobSearch() {
           <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
             {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
           </Button>
-          <SourcesStatus />
           <CvRepository />
           <NotificationsBell />
           <AccountMenu />
         </div>
       </header>
 
-      <main id="contenido" className="flex flex-1 flex-col">
+      <main id="contenido" className="flex flex-1 flex-col pt-16">
+        <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="gap-6">
+          <TabsList className="self-center group-data-horizontal/tabs:pointer-coarse:h-11">
+            <TabsTrigger value="ofertas" className="px-4">Ofertas</TabsTrigger>
+            <TabsTrigger value="guardados" className="px-4">Guardados</TabsTrigger>
+            <TabsTrigger value="fuentes" className="px-4">Fuentes</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="guardados" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+            <SavedTab />
+          </TabsContent>
+          <TabsContent value="fuentes" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+            <SourcesTab />
+          </TabsContent>
+          <TabsContent value="ofertas" className="flex flex-col">
         {/* Portada: título, subtítulo y buscador, bajados hacia el centro de la pantalla; las ofertas empiezan justo debajo y se ven desde el inicio. */}
-        <section className="flex flex-col items-center gap-8 px-4 pt-28 pb-6 text-center sm:px-6 sm:pt-40">
+        <section className="flex flex-col items-center gap-8 px-4 pt-6 pb-6 text-center sm:px-6 sm:pt-16">
           <Rise className={token("hero-stack")}>
             <h1 className={token("display-title")}>Tu próximo trabajo, más cerca</h1>
             <p className={`max-w-xl ${token("hero-subtitle")}`}>Juntamos ofertas de muchas empresas y portales en un solo lugar, las actualizamos varias veces al día y te mostramos cómo postular a cada una.</p>
@@ -286,11 +312,17 @@ export function JobSearch() {
                 ))}
               </div>
             )}
-            <FollowCompany onFollowed={() => { setSettled(""); setAttempt((n) => n + 1) }} />
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href="/oferta?modo=enlace" className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}>
+                <LinkIcon data-icon="inline-start" aria-hidden />
+                <span className="truncate">Pegar enlace de oferta</span>
+              </Link>
+              <FollowCompany onFollowed={() => { setSettled(""); setAttempt((n) => n + 1) }} />
+            </div>
           </Rise>
         </section>
 
-        <div className={`mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pb-28 sm:px-6 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+        <div className={`mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-16 sm:px-6 ${shouldAsk(consent) ? "pb-72" : ""}`}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
             <p>{error}</p>
@@ -307,7 +339,7 @@ export function JobSearch() {
             <p className="py-8 text-center text-sm text-muted-foreground">Sin resultados. Prueba otras palabras o ajusta los filtros.</p>
           ) : (
             <Rise step={1}>
-              <ul ref={listRef} className="flex flex-col gap-3">
+              <ul ref={listRef} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {jobs
                   ?.filter((j) => onlySaved || !marks.dismissed.includes(j.id))
                   .map((j, i) => (
@@ -329,19 +361,9 @@ export function JobSearch() {
           <PrivacyLink />
         </BlurReveal>
         </div>
+          </TabsContent>
+        </Tabs>
       </main>
-
-      {/* Distintivo inferior: cuántas ofertas cumplen lo que se ve ahora (cambia con cada búsqueda o filtro). Se oculta mientras hay un panel abierto. */}
-      <BlurReveal show={shown !== null && jobs !== null && !overlayOpen} className="pointer-events-none fixed inset-x-0 bottom-6 z-20 flex justify-center px-4">
-        <div role="status" aria-live="polite">
-          <BeamBadge>
-            <span className="flex items-center gap-1 whitespace-nowrap">
-              <DrumNumber value={shown ?? 0} className="font-medium" />
-              <span className="text-muted-foreground">{shown === 1 ? "Oferta encontrada" : "Ofertas encontradas"}</span>
-            </span>
-          </BeamBadge>
-        </div>
-      </BlurReveal>
 
       {region !== null && (
         <SearchFiltersSheet

@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uuid, halfvec } from "drizzle-orm/pg-core"
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uuid, halfvec, primaryKey } from "drizzle-orm/pg-core"
 
 /**
  * Esquema de Supabase (Postgres). La fuente de verdad del DDL son los archivos de `db/migrations/`; esto es su reflejo tipado.
@@ -112,6 +112,17 @@ export const sourceCompanies = pgTable(
     createdAt: ts("created_at").notNull().defaultNow(),
   },
   (t) => [unique("source_companies_ats_token_key").on(t.ats, t.token)],
+)
+
+/** Empresas que sigue cada persona (el directorio es común; esto es solo suyo). */
+export const followedCompanies = pgTable(
+  "followed_companies",
+  {
+    userId: uuid("user_id").notNull(),
+    companyId: uuid("company_id").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.companyId] })],
 )
 
 /** Consentimientos de medición (un registro por decisión; el vigente es el último). Ver docs/CONSENTIMIENTO.md. */

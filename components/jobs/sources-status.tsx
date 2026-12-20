@@ -1,18 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
-import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon, FlameIcon, RadioTowerIcon } from "lucide-react"
+import { useState } from "react"
+import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon, FlameIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ResponsiveSheet, type SheetShell } from "@/components/jobs/responsive-sheet"
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { Area, AreaChart } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
-import { LoadingState } from "@/components/ai/loading-state"
 import type { SourceState, SourceStatus } from "@/lib/sources/status"
-
-const SOURCES_MESSAGES = ["Revisando el estado de cada fuente…", "Contando las ofertas activas…", "Mirando el historial de lecturas…"]
 
 const STATE: Record<SourceState, { label: string; variant: "secondary" | "outline" | "destructive"; icon: typeof CheckIcon }> = {
   ok: { label: "Al día", variant: "secondary", icon: CheckIcon },
@@ -184,120 +180,49 @@ function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack:
   )
 }
 
-function Grid({ data, failed, problems, onSelect, shell }: { data: { sources: SourceStatus[] } | null; failed: boolean; problems: number; onSelect: (id: string) => void; shell: Shell }) {
-  const { Header, Title, Description } = shell
-  // Regla de las hojas: mientras carga, SOLO el cargador, centrado en vertical y en horizontal; todo lo demás se oculta (el título queda solo para lectores de pantalla).
-  if (data === null && !failed) {
-    return (
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <Header className="sr-only">
-          <Title>Fuentes</Title>
-        </Header>
-        <LoadingState messages={SOURCES_MESSAGES} />
-      </div>
-    )
-  }
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <Header className="text-left">
-        <Title className="text-lg">Fuentes</Title>
-        <Description>{problems === 0 ? "Todas al día." : `${problems} ${problems === 1 ? "necesita" : "necesitan"} atención.`}</Description>
-      </Header>
-      {/* Con muchas fuentes, la cuadrícula se desplaza dentro del panel. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-        {failed && (
-          <p role="alert" className="text-sm text-destructive">
-            No se pudo cargar el estado. Inténtalo de nuevo.
-          </p>
-        )}
-        <Link href="/fuentes" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit shrink-0" })}>
-          <span className="truncate">Ver cada empresa</span>
-        </Link>
-        {data && (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {data.sources.map((s) => (
-              <li key={s.id} className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150">
-                <Item
-                  variant="outline"
-                  render={<button type="button" onClick={() => onSelect(s.id)} />}
-                  className="aspect-4/3 min-h-32 flex-col flex-nowrap items-stretch justify-between gap-2 text-left hover:bg-muted/40"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <ItemDescription className="line-clamp-1">{s.kind}</ItemDescription>
-                    <StateBadge state={s.state} />
-                  </div>
-                  <ItemContent>
-                    <ItemTitle className="line-clamp-2 text-sm">{s.name}</ItemTitle>
-                  </ItemContent>
-                  <div className="flex items-end justify-between gap-2">
-                    <span className="text-lg font-medium">
-                      {s.activeOffers}
-                      <span className="pl-1 text-xs font-normal text-muted-foreground">{s.activeOffers === 1 ? "oferta" : "ofertas"}</span>
-                    </span>
-                    {s.stats.new48 > 0 && (
-                      <Badge variant="outline" className="text-primary">
-                        <FlameIcon data-icon="inline-start" aria-hidden />
-                        {s.stats.new48}
-                      </Badge>
-                    )}
-                  </div>
-                </Item>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  )
-}
-
 /**
- * «Fuentes»: de dónde salen las ofertas. Una cuadrícula de tarjetas (una por fuente) con su estado, ofertas activas y cuántas son nuevas;
- * al tocar una, su ficha: qué es, qué trae (tecnología, salario, remotas, países, cargos), historial de 30 días y enlace a la fuente.
- * Ventana en escritorio, panel desde abajo en el móvil. Los errores técnicos nunca se muestran.
+ * Portales y plataformas: una tarjeta por fuente con su estado, ofertas activas y cuántas son nuevas; al tocar una, su ficha (qué trae, países,
+ * cargos, historial de 30 días y enlace). Los errores técnicos nunca se muestran.
  */
-export function SourcesStatus() {
-  const [open, setOpen] = useState(false)
-  const [data, setData] = useState<{ sources: SourceStatus[]; at: number } | null>(null)
-  const [failed, setFailed] = useState(false)
+export function PortalGrid({ sources, at }: { sources: SourceStatus[]; at: number }) {
   const [selected, setSelected] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!open) return
-    let alive = true
-    fetch("/api/sources/status")
-      .then(async (r) => {
-        if (!r.ok) throw new Error()
-        const d = (await r.json()) as { sources: SourceStatus[] }
-        if (alive) {
-          setData({ sources: d.sources, at: Date.now() })
-          setFailed(false)
-        }
-      })
-      .catch(() => alive && setFailed(true))
-    return () => {
-      alive = false
-    }
-  }, [open])
-
-  const problems = (data?.sources ?? []).filter((s) => s.state === "late" || s.state === "paused" || s.state === "warn").length
-  const current = data?.sources.find((s) => s.id === selected) ?? null
-  const onOpenChange = (o: boolean) => {
-    setOpen(o)
-    if (!o) setSelected(null)
-  }
-
-  const content = (shell: Shell) =>
-    current && data ? <Detail key={current.id} s={current} at={data.at} onBack={() => setSelected(null)} shell={shell} /> : <Grid data={data} failed={failed} problems={problems} onSelect={setSelected} shell={shell} />
-
+  const current = sources.find((s) => s.id === selected) ?? null
   return (
-    <>
-      <Button variant="ghost" size="icon" aria-label="Fuentes de ofertas" onClick={() => setOpen(true)}>
-        <RadioTowerIcon aria-hidden />
-      </Button>
-      <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
-        {content}
+    <section className="flex flex-col gap-2" aria-label="Portales y plataformas">
+      <h2 className="text-base font-medium">Portales y plataformas ({sources.length})</h2>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {sources.map((s) => (
+          <li key={s.id} className="min-w-0">
+            <Item variant="outline" render={<button type="button" onClick={() => setSelected(s.id)} />} className="h-full flex-col items-stretch gap-2 text-left hover:bg-muted/40">
+              <div className="flex items-start justify-between gap-2">
+                <ItemDescription className="line-clamp-1">
+                  {s.kind} · cada {s.everyHours} h
+                </ItemDescription>
+                <StateBadge state={s.state} />
+              </div>
+              <ItemContent>
+                <ItemTitle className="line-clamp-2 text-sm">{s.name}</ItemTitle>
+              </ItemContent>
+              <div className="flex items-end justify-between gap-2">
+                <span className="text-lg font-medium">
+                  {s.activeOffers}
+                  <span className="pl-1 text-xs font-normal text-muted-foreground">{s.activeOffers === 1 ? "oferta" : "ofertas"}</span>
+                </span>
+                {s.stats.new48 > 0 && (
+                  <Badge variant="outline" className="text-primary">
+                    <FlameIcon data-icon="inline-start" aria-hidden />
+                    {s.stats.new48}
+                  </Badge>
+                )}
+              </div>
+              <p className="truncate text-xs text-muted-foreground">{s.stats.countries.map((c) => `${c.name} ${c.n}`).join(" · ") || "Sin ofertas activas"}</p>
+            </Item>
+          </li>
+        ))}
+      </ul>
+      <ResponsiveSheet open={!!current} onOpenChange={(o) => !o && setSelected(null)}>
+        {(shell: Shell) => (current ? <Detail key={current.id} s={current} at={at} onBack={() => setSelected(null)} shell={shell} /> : null)}
       </ResponsiveSheet>
-    </>
+    </section>
   )
 }

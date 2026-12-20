@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { SourcesStatus } from "@/components/jobs/sources-status"
+import { PortalGrid } from "@/components/jobs/sources-status"
 import { describeRun, friendlyError, pct, stateOf } from "@/lib/sources/status"
 
 describe("estado público de las fuentes", () => {
@@ -32,9 +32,9 @@ describe("estado público de las fuentes", () => {
     expect(pct(0, 0)).toBe(0)
     expect(pct(5, 5)).toBe(100)
   })
-  it("el botón del panel está en el buscador y el panel no se pinta hasta abrirlo", () => {
-    const html = renderToStaticMarkup(<SourcesStatus />)
-    expect(html).toContain('aria-label="Fuentes de ofertas"')
-    expect(html).not.toContain("Revisando")
+  it("sin fuentes, la cuadrícula lo dice con su contador y no abre ninguna ficha", () => {
+    const html = renderToStaticMarkup(<PortalGrid sources={[]} at={0} />)
+    expect(html).toContain("Portales y plataformas")
+    expect(html).not.toContain("Historial")
   })
 })
