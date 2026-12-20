@@ -4,7 +4,7 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 ## Lo agregado por enlace se ve en «Guardados» (20-dic-2026)
 
-**Problema (Juan):** guardó tres ofertas y no sabía dónde quedaron: estaban en «Mis ofertas», fuera del buscador. **Hecho:** «Guardados» las muestra primero (la más nueva arriba), con su ficha (texto, original, organizar, quitar), y al agregar una oferta la vista salta allí. La cuadrícula de «Ofertas» no cambia: ya ordena por fecha cuando no se busca texto. Lo que agregaste lleva un distintivo con icono (`MineBadge`).
+**Problema (Juan):** guardó tres ofertas y no sabía dónde quedaron: estaban en «Mis ofertas», fuera del buscador. **Hecho:** «Guardados» las muestra primero (la más nueva arriba), con su ficha (texto, original, organizar, quitar), y **además** van de primeras en la cuadrícula de «Ofertas» (las de 14 días) y el buscador las encuentra por cargo, empresa o texto (antes solo buscaba en las fuentes). Lo que agregaste lleva un distintivo con icono (`MineBadge`).
 
 ## «Agregar» lee publicaciones de LinkedIn (20-dic-2026)
 

@@ -40,6 +40,19 @@ export function SavedOfferTile({ o, onOpen }: { o: SavedOffer; onOpen: () => voi
   )
 }
 
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+const RECENT_MS = 14 * 86_400_000
+
+/**
+ * Cuáles de las agregadas por la persona van en la cuadrícula de «Ofertas»: buscando, todas las que coinciden (cargo, empresa o texto); sin
+ * buscar, las de los últimos 14 días (las demás quedan en «Guardados»). Vienen de la más nueva a la más vieja.
+ */
+export function mineFor(offers: SavedOffer[], query: string, now = Date.now()): SavedOffer[] {
+  const needle = plain(query.trim())
+  if (needle) return offers.filter((o) => plain(`${o.title} ${o.company ?? ""} ${o.text}`).includes(needle))
+  return offers.filter((o) => now - Date.parse(o.savedAt) < RECENT_MS)
+}
+
 /** Lo guardado de una oferta de enlace: su texto, el original y quitarla. */
 export function SavedOfferDialog({ offer: o, onClose, onRemoved }: { offer: SavedOffer | null; onClose: () => void; onRemoved: (id: string) => void }) {
   async function remove(id: string) {

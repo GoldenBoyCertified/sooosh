@@ -109,7 +109,7 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
               {answer.created ? "Guardada" : "Ya la tenías"}: <span className="font-medium">{answer.title}</span>
               {answer.company ? ` · ${answer.company}` : ""}
             </p>
-            <p className="text-xs text-muted-foreground">Está en «Guardados», de primera.</p>
+            <p className="text-xs text-muted-foreground">Queda de primera en «Ofertas» y en «Guardados».</p>
             {answer.suggestion && <Follow board={answer.suggestion} followed={false} busy={busy === "follow"} onFollow={() => void follow(answer.suggestion!)} />}
           </>
         )}
