@@ -7,7 +7,8 @@ import { toast } from "sonner"
 import { JobCard } from "@/components/jobs/job-card"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Item } from "@/components/ui/item"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { useMarks } from "@/lib/profile/job-marks"
 import type { RankedJob } from "@/lib/jobs/rank"
 import type { CompanyCard } from "@/lib/sources/directory"
@@ -60,10 +61,10 @@ export function SavedTab() {
   const jobs = !savedKey ? [] : fetched?.key === savedKey ? fetched.jobs : null
   return (
     <Tabs defaultValue="ofertas" className="gap-2">
-      <TabsList variant="line">
-        <TabsTrigger value="ofertas">Ofertas{jobs ? ` · ${jobs.length}` : ""}</TabsTrigger>
-        <TabsTrigger value="empresas">Empresas{companies ? ` · ${companies.length}` : ""}</TabsTrigger>
-      </TabsList>
+      <PillTabsList>
+        <PillTabsTrigger value="ofertas">Ofertas{jobs ? ` · ${jobs.length}` : ""}</PillTabsTrigger>
+        <PillTabsTrigger value="empresas">Empresas{companies ? ` · ${companies.length}` : ""}</PillTabsTrigger>
+      </PillTabsList>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <TabsContent value="empresas" className="flex flex-col gap-2">
         {companies?.length === 0 && <p className="text-sm text-muted-foreground">Aún no sigues ninguna. Usa «Agregar».</p>}

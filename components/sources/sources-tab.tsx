@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 import { CompanyDirectory } from "@/components/sources/company-directory"
 import { PortalGrid } from "@/components/jobs/sources-status"
 import { LoadingState } from "@/components/ai/loading-state"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import type { CompanyCard } from "@/lib/sources/directory"
 import type { SourceStatus } from "@/lib/sources/status"
 
@@ -34,10 +35,10 @@ export function SourcesTab() {
   if (!data) return <div className="flex justify-center py-16"><LoadingState messages={MESSAGES} /></div>
   return (
     <Tabs defaultValue="portales" className="gap-2">
-      <TabsList variant="line">
-        <TabsTrigger value="portales">Portales · {data.sources.length}</TabsTrigger>
-        <TabsTrigger value="empresas">Empresas · {data.companies.length}</TabsTrigger>
-      </TabsList>
+      <PillTabsList>
+        <PillTabsTrigger value="portales">Portales · {data.sources.length}</PillTabsTrigger>
+        <PillTabsTrigger value="empresas">Empresas · {data.companies.length}</PillTabsTrigger>
+      </PillTabsList>
       <TabsContent value="portales">
         <PortalGrid sources={data.sources} at={data.at} />
       </TabsContent>

@@ -6,6 +6,8 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 **Pedido de Juan:** demasiado en la misma pantalla. **Criterio:** menos opciones a la vez (Hick), una sola acción principal, agrupar, detalle bajo demanda. **Hecho:** cabecera única (marca y total · tres vistas · «Agregar», avisos, cuenta); fuera la portada con título y subtítulo, el botón de CV por oferta y el distintivo ATS; una barra con búsqueda, filtros y CV; «Pega cualquier enlace» pasa al diálogo de «Agregar»; «Guardados» y «Fuentes» muestran una lista a la vez; las tarjetas de fuentes y empresas dicen lo esencial y el resto se ve al abrirlas. La cuadrícula no cambia.
 
+**Ajuste (mismo día):** el buscador vuelve al centro y las pestañas quedan entre él y la cuadrícula, como botones sin borde (`components/pill-tabs.tsx`).
+
 **Sin probar en navegador.** Para revisar por Juan: `/ofertas` en 375, 768 y 1280 px, las tres vistas y «Agregar».
 
 ## «Pega cualquier enlace» y cuadrícula de borde a borde (20-dic-2026)
