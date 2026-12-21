@@ -29,6 +29,22 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
+  // Sin `form-action`: el formulario de entrada redirige a Google y el navegador lo bloquearía. La ubicación la usa el registro.
+  // Cabeceras de seguridad en todas las respuestas: nadie puede enmarcar la app (robo de clics), el navegador no adivina tipos y no se filtra la ruta a otros sitios.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+        ],
+      },
+    ]
+  },
   // Las rutas `/api/*` pasan por `proxy.ts`, que guarda en memoria el cuerpo de la petición (10 MB por defecto): el CV puede pesar hasta 10 MB más la envoltura del formulario.
   experimental: { proxyClientMaxBodySize: "12mb" },
   turbopack: {

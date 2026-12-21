@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import { fullHeadline } from "@/lib/cv/headline"
-import { eq, isNull } from "drizzle-orm"
+import { eq, isNull, and } from "drizzle-orm"
 import { embed, resolveEmbedModel } from "@/lib/ai/embeddings"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
@@ -80,7 +80,7 @@ export async function embedJob(db: Db, id: string): Promise<boolean> {
 
 /** Calcula los vectores que falten, de a 24 por llamada a Ollama (mucho más rápido que de a uno). */
 export async function embedMissing(db: Db, limit = 50): Promise<{ done: number; pending: number }> {
-  const rows = await db.select().from(jobs).where(isNull(jobs.embedding)).limit(limit)
+  const rows = await db.select().from(jobs).where(and(isNull(jobs.embedding), eq(jobs.status, "activa"))).limit(limit)
   const m = await resolveEmbedModel()
   if (rows.length === 0 || !m || m.model.split(":")[0] !== "bge-m3") return { done: 0, pending: rows.length }
   let done = 0
