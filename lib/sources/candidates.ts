@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, or, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { companyCandidates } from "@/lib/db/schema"
 import { fold } from "@/lib/keywords/normalize"
+import { inspectCareers, type CareerSite } from "./career-page"
 import { addCompany } from "./companies"
 import { detectBoard, readPage, type Detected, type Opts } from "./detect"
 import { platformOf } from "./platforms"
@@ -12,7 +13,7 @@ import { platformOf } from "./platforms"
  * (una startup que hoy no contrata puede abrir su página mañana). Todo respeta `robots.txt` y se identifica como SoooshBot (`readPage`).
  */
 export type CandidateStatus = "descubierta" | "dominio_hallado" | "pagina_hallada" | "ats_detectado" | "activa" | "sin_tablero" | "descartada"
-export type Probe = { status: CandidateStatus; domain?: string; careersUrl?: string; board?: Detected; platform?: string; note?: string }
+export type Probe = { status: CandidateStatus; domain?: string; careersUrl?: string; board?: Detected; platform?: string; note?: string; /** sin API, pero sus vacantes publican JSON-LD: las lee `fetchCareerPages` */ page?: boolean }
 
 const TLDS = ["com", "co", "com.co", "io", "ai", "app", "co.uk"]
 const PATHS = ["/careers", "/jobs", "/trabaja-con-nosotros", "/empleo", "/talento", "/unete", "/join-us", "/about/careers"]
@@ -73,6 +74,10 @@ export async function probeDomain(domain: string, name: string, opts: Opts = {})
       /* sin portada legible */
     }
   }
+  if (careersUrl) {
+    const i = await inspectCareers(careersUrl, opts).catch(() => null)
+    if (i && i.jsonLdLinks > 0) return { status: "activa", domain, careersUrl, page: true, platform }
+  }
   return careersUrl || platform ? { status: "pagina_hallada", domain, careersUrl, platform, note: platform ? `Usa ${platform}` : `Sin tablero reconocido en ${name}` } : { status: "sin_tablero", domain }
 }
 
@@ -106,6 +111,8 @@ export async function saveProbe(db: Db, id: string, name: string, p: Probe, prom
   let status = p.status
   let ats: string | null = null
   let token: string | null = null
+  if (p.page && promote) ats = "pagina"
+  else if (p.page) status = "pagina_hallada"
   if (p.board) {
     ats = p.board.ats
     token = p.board.token
@@ -130,4 +137,10 @@ export async function coverage(db: Db): Promise<{ countries: { country: string; 
   const countries = (await db.execute(sql`select coalesce(country, '?') as country, count(*)::int as n from jobs where status = 'activa' group by 1 order by 2 desc`)) as unknown as { country: string; n: number }[]
   const sources = (await db.execute(sql`select split_part(coalesce(source_key, '?'), ':', 1) as source, count(*)::int as n from jobs where status = 'activa' group by 1 order by 2 desc`)) as unknown as { source: string; n: number }[]
   return { countries: [...countries], sources: [...sources] }
+}
+
+/** Las páginas propias que sabemos leer (`ats = 'pagina'`). */
+export async function careerSites(db: Db): Promise<CareerSite[]> {
+  const rows = await db.select().from(companyCandidates).where(and(eq(companyCandidates.status, "activa"), eq(companyCandidates.ats, "pagina")))
+  return rows.flatMap((r) => (r.careersUrl ? [{ name: r.name, url: r.careersUrl, country: r.country ?? undefined }] : []))
 }

@@ -19,6 +19,8 @@ import { fetchSmartRecruiters } from "./adapters/smartrecruiters"
 import { REMOTE_FETCHERS, REMOTE_SOURCES, type RemoteKey } from "./adapters/remote"
 import { fetchWorkable } from "./adapters/workable"
 import { fetchBuk } from "./portals/buk"
+import { fetchCareerPages } from "./career-page"
+import { careerSites } from "./candidates"
 import { fetchEmpresas } from "./portals/empresas"
 import { fetchPortal, PORTALS, type PortalConfig } from "./portals/portal"
 import { listCompanies, recordCompanySync, type Ats } from "./companies"
@@ -92,7 +94,11 @@ export async function syncBuk(db: Db, maxPages = 100, refresh = false): Promise<
 /** Sitios de empleo de empresas colombianas (Terpel, Ecopetrol, ISA, Colsubsidio, Choucair, Sofka…): solo ofertas nuevas, todos los cargos. Ver `portals/empresas.ts`. */
 export async function syncEmpresas(db: Db, maxPages = 120, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, "portal:empresas"))).map((r) => r.u))
-  return run(db, "Sitios de empresas", "portal:empresas", () => fetchEmpresas({ known, maxPages, techFirst: true }))
+  return run(db, "Sitios de empresas", "portal:empresas", async () => {
+    const own = await fetchEmpresas({ known, maxPages, techFirst: true })
+    const pages = await fetchCareerPages(await careerSites(db), { known })
+    return { jobs: [...own.jobs, ...pages.jobs], complete: false, notes: [...(own.notes ?? []), ...(pages.notes ?? [])] }
+  })
 }
 export { PORTALS }
 
