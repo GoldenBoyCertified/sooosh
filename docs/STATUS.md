@@ -2650,3 +2650,5 @@ Al compartir o «Agregar» una publicación con 2 o más enlaces de oferta, se m
 ## Atajo sin pantalla (21-dic-2026)
 El Atajo envía el enlace a `POST /api/share` con la clave personal y muestra una notificación («Oferta guardada», «Ya la tenías», «No se pudo guardar»). Si la publicación trae varias ofertas, abre `/guardar?lista=1` con la lista. Clave: se crea, copia y anula en `/guardar`; se guarda solo su hash (tabla `share_keys`, migración 0048 aplicada). El Atajo firmado está en `public/` (solo con sesión; el certificado de firma no lleva correo ni nombre). Cambia la regla: `/api/share` es pública con clave (aprobado por Juan). Verificado: lint, tsc, pruebas y build. **No probado el Atajo en un dispositivo.**
 **Para revisar por Juan:** crear la clave en `/guardar`, instalar el Atajo nuevo (borrar antes el viejo), compartir una oferta y una publicación con varias; permitir las notificaciones de Atajos.
+
+La clave y la descarga del Atajo se movieron a **Ajustes → Guardar desde «Compartir»** (pedido de Juan); `/guardar` solo recibe enlaces. **Revisar:** `/ajustes` en escritorio y a 375 px.

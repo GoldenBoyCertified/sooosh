@@ -3,20 +3,13 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { PostPicker } from "@/components/offers/post-picker"
-import { ShortcutKey } from "@/components/offers/shortcut-key"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { PostItem } from "@/lib/offer/post"
 
 type Answer = { kind: "offer"; created: boolean; title: string; company: string | null } | { kind: "company"; found: { name: string } } | { kind: "post"; items: PostItem[] }
 
-const STEPS = [
-  "Crea tu clave aquí abajo y cópiala.",
-  "Abre el archivo del Atajo «Guardar en Sooosh», pulsa «Añadir atajo» y pega la clave cuando la pida.",
-  "En la oferta toca «Compartir» y elige «Guardar en Sooosh». Te llega una notificación.",
-]
-
-/** La pantalla que recibe un enlace compartido: se guarda al pulsar (nunca solo, para que un enlace ajeno no escriba en tu cuenta). Sin enlace, explica cómo compartir. */
+/** La pantalla que recibe un enlace compartido: se guarda al pulsar (nunca solo, para que un enlace ajeno no escriba en tu cuenta). El Atajo se prepara en Ajustes. */
 export function SaveShared({ link, list = false }: { link: string | null; /** llega del Atajo: es una publicación con varias ofertas */ list?: boolean }) {
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [error, setError] = useState("")
@@ -50,17 +43,11 @@ export function SaveShared({ link, list = false }: { link: string | null; /** ll
 
   if (!link)
     return (
-      <div className="flex flex-col gap-6">
-        <p className="text-sm text-muted-foreground">Guarda ofertas con «Compartir», sin abrir Sooosh. Se prepara una vez.</p>
-        <ol className="flex list-decimal flex-col gap-2 pl-6 text-sm">
-          {STEPS.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <ShortcutKey />
-        <a href="/Guardar%20en%20Sooosh.shortcut" download className={buttonVariants({ variant: "secondary", className: "w-fit self-center pointer-coarse:h-11" })}>
-          <span className="truncate">Descargar el Atajo</span>
-        </a>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">No llegó ningún enlace. El Atajo se prepara en Ajustes.</p>
+        <Link href="/ajustes#atajo" className={buttonVariants({ variant: "secondary", className: "w-fit self-center pointer-coarse:h-11" })}>
+          <span className="truncate">Ir a Ajustes</span>
+        </Link>
       </div>
     )
 

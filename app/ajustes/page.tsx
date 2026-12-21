@@ -15,6 +15,7 @@ import { ExtensionSettings } from "@/components/settings/extension-settings"
 import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfileSettings } from "@/components/settings/profile-settings"
 import { SettingsSection } from "@/components/settings/settings-section"
+import { ShortcutSettings } from "@/components/settings/shortcut-settings"
 import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
 import { requireProfile } from "@/lib/auth/session"
 import { getExtensionPrefs } from "@/lib/extension/prefs-account"
@@ -46,6 +47,9 @@ async function Settings() {
       <CvDesignSettings country={profile.country} />
       <SettingsSection id="extension" title="Extensión de formularios" description="Prellena postulaciones en Chrome o Safari con los datos de «Your resume».">
         <ExtensionSettings initial={extensionPrefs} />
+      </SettingsSection>
+      <SettingsSection id="atajo" title="Guardar desde «Compartir»" description="En iPhone o Mac: comparte una oferta y llega a Sooosh.">
+        <ShortcutSettings />
       </SettingsSection>
       <SettingsSection id="historias" title="Banco de historias" description="Tus logros reales, con tus palabras, para las preguntas abiertas de las postulaciones.">
         <Link href="/historias" className={buttonVariants({ variant: "outline", className: "self-start" })}>

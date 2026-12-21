@@ -13,7 +13,7 @@ async function Shared({ searchParams }: { searchParams: PageProps<"/guardar">["s
   return <SaveShared link={sharedLink(params)} list={params.lista === "1"} />
 }
 
-/** «Compartir → Guardar en Sooosh» (Juan, 21-dic-2026): recibe el enlace que manda el Atajo. */
+/** «Compartir → Guardar en Sooosh» (Juan, 21-dic-2026): recibe el enlace que manda el Atajo (la clave y el archivo están en Ajustes). */
 export default function GuardarPage(props: PageProps<"/guardar">) {
   return (
     <ProfileGate>

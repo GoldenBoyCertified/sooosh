@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   // Antes de mirar la base: así probar claves al azar también tiene límite.
   if (!limiter(`ip:${ip}`, RATE_PER_MINUTE.pesada).ok) return text("No se pudo guardar. Demasiadas peticiones; espera un minuto.", 429)
   const userId = await userOfShareKey(getDb(), key)
-  if (!userId) return text("No se pudo guardar: la clave no vale. Crea otra en Sooosh, en «Guardar desde el teléfono».", 401)
+  if (!userId) return text("No se pudo guardar: la clave no vale. Crea otra en Sooosh, en Ajustes.", 401)
   const body = (await request.json().catch(() => ({}))) as { url?: unknown }
   const link = sharedLink({ texto: typeof body.url === "string" ? body.url : "" })
   if (!link) return text("No se pudo guardar: no llegó ningún enlace.", 400)
