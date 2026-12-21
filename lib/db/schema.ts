@@ -423,6 +423,14 @@ export const apiKeys = pgTable("api_keys", {
   lastUsedAt: ts("last_used_at"),
 })
 
+/** Vínculo Discord ↔ Sooosh (migración 0054): solo el id de Discord. */
+export const discordLinks = pgTable("discord_links", {
+  discordUserId: text("discord_user_id").primaryKey(),
+  userId: uuid("user_id").notNull().unique(),
+  keyHash: text("key_hash").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+})
+
 export const shareKeys = pgTable("share_keys", {
   userId: uuid("user_id").primaryKey(),
   keyHash: text("key_hash").notNull().unique(),

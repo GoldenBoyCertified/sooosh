@@ -16,6 +16,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/share", access: "publica" },
   { route: "/api/share/batch", access: "publica" },
   { route: "/api/mcp", access: "publica" },
+  { route: "/api/discord", access: "publica" },
 
   { route: "/api/ai/status", access: "sesion" },
   { route: "/api/ats", access: "sesion", pesada: true },

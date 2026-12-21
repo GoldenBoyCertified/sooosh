@@ -4,6 +4,7 @@ import { formatSalary } from "@/lib/jobs/salary"
 import type { WorkMode } from "@/lib/jobs/draft"
 import { LEVEL_IDS } from "@/lib/jobs/filters"
 import { addLink } from "@/lib/offer/add-link"
+import { summarizeAdd } from "@/lib/offer/add-summary"
 import { listTrackedOffers } from "@/lib/tracking/store"
 import { buildWeek } from "@/lib/week/summary"
 import type { JobDetail, JobSummary, McpBackend, SavedSummary } from "./server"
@@ -60,11 +61,7 @@ export function realBackend(db: Db, userId: string, signal?: AbortSignal): McpBa
       return { cierranPronto: w.closingSoon.map(dias), cerraronEstaSemana: w.closedRecently.map(dias), llevanTiempoGuardadas: w.stale.map(dias), guardadasEstaSemana: w.savedThisWeek }
     },
     async saveLink(url) {
-      const r = await addLink(userId, { url }, signal)
-      const b = r.body as { error?: string; created?: boolean; title?: string; kind?: string; needsPage?: boolean }
-      if (r.status >= 400 || b.error) return { ok: false, mensaje: b.error ?? "No se pudo guardar." }
-      if (b.needsPage) return { ok: false, mensaje: "Esa página pide iniciar sesión y no se pudo leer. Guárdala desde el Atajo o pega su texto en Sooosh." }
-      return { ok: true, titulo: b.title, yaLaTenias: b.created === false, mensaje: b.created === false ? "Ya la tenías guardada." : "Guardada en Sooosh." }
+      return summarizeAdd(await addLink(userId, { url }, signal))
     },
   }
 }

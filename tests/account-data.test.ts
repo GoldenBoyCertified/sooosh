@@ -16,7 +16,7 @@ const luis = "22222222-2222-4222-8222-222222222222"
 type Client = { exec: (q: string) => Promise<unknown>; query: <T>(q: string) => Promise<{ rows: T[] }> }
 
 /** Las tablas que guardan datos de la persona y ya están en el archivo de exportación. Si se agrega una tabla nueva con datos de personas, esta prueba falla hasta que se exporte. */
-const EXPORTED_TABLES = ["alerts", "api_keys", "collections", "cvs", "followed_companies", "notifications", "profiles", "push_subscriptions", "share_keys", "tracked_offers", "trusted_devices"]
+const EXPORTED_TABLES = ["alerts", "api_keys", "collections", "cvs", "discord_links", "followed_companies", "notifications", "profiles", "push_subscriptions", "share_keys", "tracked_offers", "trusted_devices"]
 
 describe("exportar y borrar la cuenta", () => {
   let db: Db
@@ -28,7 +28,7 @@ describe("exportar y borrar la cuenta", () => {
     await client.exec(`insert into auth.users (id) values ('${ana}'), ('${luis}')`)
     // Basta un doble del directorio de empresas: la migración real depende de la tabla de ofertas.
     await client.exec("create table public.source_companies (id uuid primary key default gen_random_uuid(), name text not null)")
-    for (const f of ["0016_accounts.sql", "0017_cvs.sql", "0018_tracked_offers.sql", "0019_collections_notes.sql", "0020_alerts_notifications.sql", "0021_profile_city.sql", "0031_cv_ats_version.sql", "0033_profile_cv_design.sql", "0034_profile_resume.sql", "0035_profile_resume_size.sql", "0036_profile_extension_prefs.sql", "0037_profile_salary_expectation.sql", "0039_profile_stories.sql", "0045_followed_companies.sql", "0048_share_keys.sql", "0049_push_subscriptions.sql", "0053_api_keys.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
+    for (const f of ["0016_accounts.sql", "0017_cvs.sql", "0018_tracked_offers.sql", "0019_collections_notes.sql", "0020_alerts_notifications.sql", "0021_profile_city.sql", "0031_cv_ats_version.sql", "0033_profile_cv_design.sql", "0034_profile_resume.sql", "0035_profile_resume_size.sql", "0036_profile_extension_prefs.sql", "0037_profile_salary_expectation.sql", "0039_profile_stories.sql", "0045_followed_companies.sql", "0048_share_keys.sql", "0049_push_subscriptions.sql", "0053_api_keys.sql", "0054_discord_links.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
     const cv = (n: string) => cvSchema.parse({ header: { fullName: n }, summary: "", experience: [], education: [], skills: [], languages: [] })
     const offer = (t: string) => offerSchema.parse({ title: t, company: "Acme", language: "es", requirements: ["SQL"], niceToHave: [], responsibilities: [] })
     await client.exec(`insert into public.source_companies (name) values ('Acme')`)
@@ -41,6 +41,7 @@ describe("exportar y borrar la cuenta", () => {
       await client.exec(`insert into public.notifications (user_id, kind, title, href) values ('${id}', 'alerta', 'Algo nuevo', '/notificaciones')`)
       await client.exec(`insert into public.followed_companies (user_id, company_id) select '${id}', id from public.source_companies limit 1`)
       await client.exec(`insert into public.share_keys (user_id, key_hash) values ('${id}', 'huella-${n}')`)
+      await client.exec(`insert into public.discord_links (discord_user_id, user_id, key_hash) values ('d-${n}', '${id}', 'huella-${n}')`)
       await client.exec(`insert into public.api_keys (user_id, key_hash) values ('${id}', 'huella-api-${n}')`)
       await client.exec(`insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://web.push.apple.com/${n}', '${id}', 'p', 'a')`)
       await saveTrackedOffer(db, id, { url: "https://empresa.com/e/1", offer: offer(`Oferta de ${n}`), text: `texto de ${n}` })
@@ -64,6 +65,8 @@ describe("exportar y borrar la cuenta", () => {
     expect(d.dispositivosConNotificaciones).toMatchObject([{ servicio: "web.push.apple.com" }])
     expect(d.claveDelAtajo).not.toBeNull()
     expect(d.claveDelAsistente).not.toBeNull()
+    expect(d.discord).not.toBeNull()
+    expect(JSON.stringify(d)).not.toContain("d-Ana")
     expect(d.empresasSeguidas).toMatchObject([{ nombre: "Acme" }])
     expect(JSON.stringify(d)).not.toContain("huella-")
     expect(JSON.stringify(d)).not.toContain("Luis")
