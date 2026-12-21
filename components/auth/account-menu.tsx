@@ -2,12 +2,13 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { BookmarkIcon, UserRoundPenIcon, LogOutIcon, SettingsIcon } from "lucide-react"
+import { BookmarkIcon, UserRoundPenIcon, LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react"
 import { whoAmI } from "@/app/cuenta/actions"
 import { initialsOf as initials } from "@/lib/auth/last-user"
 import { clearLocalAccountData } from "@/lib/auth/local-data"
 import { NAV_POPOVER_OFFSET } from "@/lib/nav"
 import { useAccountName } from "@/components/auth/account-context"
+import { PrivacyDialog } from "@/components/privacy/privacy-dialog"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
@@ -16,6 +17,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 export function AccountMenu() {
   const [me, setMe] = useState<{ name: string; email: string } | null>(null)
   const [leaving, setLeaving] = useState(false)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   // Las iniciales vienen del servidor (siempre visibles); el correo se pide al abrir el menú.
   const name = useAccountName() ?? me?.name ?? ""
 
@@ -27,6 +29,7 @@ export function AccountMenu() {
   }
 
   return (
+    <>
     <DropdownMenu onOpenChange={(open) => open && void whoAmI().then(setMe).catch(() => {})}>
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Mi cuenta" className="bg-muted text-xs font-medium dark:bg-muted/50" />}>
         {initials(name)}
@@ -51,11 +54,17 @@ export function AccountMenu() {
           <SettingsIcon aria-hidden />
           Ajustes
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
+          <ShieldCheckIcon aria-hidden />
+          Privacidad
+        </DropdownMenuItem>
         <DropdownMenuItem disabled={leaving} onClick={() => void logout()}>
           <LogOutIcon aria-hidden />
           Cerrar sesión
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <PrivacyDialog open={privacyOpen} onOpenChange={setPrivacyOpen} />
+    </>
   )
 }

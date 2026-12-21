@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
 import { ArrowUpIcon, CheckIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
-import { BlurReveal } from "@/components/motion/blur-reveal"
 import { Rise } from "@/components/motion/rise"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,20 +17,19 @@ import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { SavedTab } from "@/components/jobs/saved-tab"
 import { SourcesTab } from "@/components/sources/sources-tab"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
-import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
 import { mineFor, SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
 import { TILE_GRID } from "@/components/tile"
+import { ageGroup } from "@/lib/jobs/age-groups"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
 import { useAccountCountry } from "@/components/auth/account-context"
-import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
+import { SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
 import { markFirstSearch, shouldAsk, track, useConsent } from "@/lib/events/consent"
 import { useMarks } from "@/lib/profile/job-marks"
 import { getFilters, type SavedFilters } from "@/lib/profile/saved-filters"
 import { useSearchProfile } from "@/lib/profile/search-profile"
-import { REGION_OPTIONS } from "@/lib/jobs/geo"
 import { ALL_REGIONS, defaultRegion, isRegion } from "@/lib/jobs/region"
 import type { RankedJob } from "@/lib/jobs/rank"
 import { atsBadgeLabel } from "@/lib/ats/badge"
@@ -44,11 +42,20 @@ type Sort = "relevancia" | "recientes" | "encaje"
 const TABS = ["ofertas", "guardados", "fuentes"] as const
 type Tab = (typeof TABS)[number]
 
-/** Escritorio, «Guardados» y «Fuentes»: la misma cápsula que los paneles de «Ofertas», con el buscador arriba. En móvil y tableta solo deja pasar el contenido. */
+/** Separador de la lista («Últimos 7 días»): ocupa todo el ancho de la cuadrícula o de la columna. */
+function DateLabel({ children }: { children: ReactNode }) {
+  return (
+    <li className="col-span-full pt-2 first:pt-0">
+      <h3 className="text-xs text-muted-foreground">{children}</h3>
+    </li>
+  )
+}
+
+/** Escritorio, «Guardados» y «Fuentes»: el mismo orden que el panel izquierdo de «Ofertas» (buscador y, debajo, el contenido, sin cápsula). En móvil y tableta solo deja pasar el contenido. */
 function Capsule({ search, children }: { search: ReactNode; children: ReactNode }) {
   if (!search) return <>{children}</>
   return (
-    <div className="flex min-h-full flex-col gap-2 rounded-2xl bg-card p-2">
+    <div className="flex min-h-full flex-col gap-4">
       {search}
       {children}
     </div>
@@ -231,7 +238,7 @@ export function JobSearch() {
         }
       })
     return () => ctrl.abort()
-  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, marks.saved, requestKey, attempt])
+  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, marks.saved, requestKey, attempt, page])
 
   // Búsquedas populares de la región (solo las que hicieron 5 o más personas distintas que aceptaron «Para todos»; casi siempre vacío al inicio).
   useEffect(() => {
@@ -269,6 +276,10 @@ export function JobSearch() {
   const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
   const current = inList ? selected : first
 
+  // Separadores por antigüedad solo cuando la lista va de la más nueva a la más vieja (sin texto de búsqueda, sin orden por encaje ni «Para mí»).
+  const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
+  const dateOf = (j: RankedJob) => (effectiveSort === "recientes" ? j.createdAt : (j.postedAt ?? j.createdAt))
+
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
     setMode(f.mode)
@@ -280,21 +291,20 @@ export function JobSearch() {
   const untouched = typed.trim() === "" && !filtersTouched
   const shown = untouched ? (typeof platformTotal === "number" ? platformTotal : platformTotal === "error" ? total : null) : total
 
-  const regionName = useMemo(() => (region === ALL_REGIONS ? "Todas las regiones" : (REGION_OPTIONS.find((r) => r.code === region)?.name ?? "")), [region])
   // Resumen de lo que está activo (la pantalla no muestra los filtros, solo esta línea) y cuántos difieren del arranque.
-  const summary = [regionName, mode ? MODE_LABEL[mode] : null, onlySaved ? "Guardadas" : null, onlyCurated ? "Seleccionadas por Sooosh" : null, cv && onlyMatches ? "Solo match" : null].filter(Boolean).join(" · ")
   const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0)
 
   // El buscador con su línea de resumen: centrado arriba en móvil y tableta; en escritorio va en la cabecera del panel izquierdo.
   const searchBox = (
     <>
-          <div className={desktop ? "relative w-full" : "relative w-full max-w-2xl"}>
+          <div className={desktop ? "flex w-full items-center gap-2" : "flex w-full max-w-2xl items-center gap-2"}>
+          <div className="relative min-w-0 flex-1">
             <SearchIcon className={desktop ? "pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" : "pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"} aria-hidden />
             <Input
               id="buscar"
               type="search"
               aria-label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
-              className={desktop ? "h-11 pr-14 pl-11 text-sm" : "h-13 pr-16 pl-12 text-base"}
+              className={desktop ? "h-11 pl-11 text-sm" : "h-13 pl-12 text-base"}
               placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
               value={tab === "ofertas" ? typed : find}
               onChange={(e) => {
@@ -304,8 +314,9 @@ export function JobSearch() {
               onKeyDown={(e) => e.key === "Enter" && commit()}
               enterKeyHint="search"
             />
+          </div>
             {tab === "ofertas" && (
-              <Button variant="ghost" size="icon" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className="absolute top-1/2 right-2.5 -translate-y-1/2" onClick={() => setFiltersOpen(true)}>
+              <Button variant="secondary" size="icon-lg" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className="relative shrink-0" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontalIcon aria-hidden />
                 {activeFilters > 0 && (
                   <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
@@ -315,10 +326,6 @@ export function JobSearch() {
               </Button>
             )}
           </div>
-          {/* La línea ocupa su sitio en las tres vistas para que las pestañas no salten. */}
-          <button type="button" onClick={() => setFiltersOpen(true)} disabled={tab !== "ofertas"} className="text-xs text-muted-foreground transition-colors hover:text-foreground disabled:invisible">
-            {region === null ? "…" : summary}
-          </button>
           {!desktop && tab === "ofertas" && trending.length > 0 && (
             <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
               {trending.map((t) => (
@@ -390,9 +397,9 @@ export function JobSearch() {
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
         <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 pb-2" : `flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
-        <div className={desktop ? "col-span-3 flex min-h-0 flex-col rounded-2xl bg-card" : "contents"}>
-        {desktop && <div className="flex flex-col gap-2 p-2 pb-0">{searchBox}</div>}
-        <div className={desktop ? "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-2" : "contents"}>
+        <div className={desktop ? "col-span-3 flex min-h-0 flex-col gap-4" : "contents"}>
+        {desktop && <div className="flex flex-col gap-2">{searchBox}</div>}
+        <div className={desktop ? "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto" : "contents"}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
             <p>{error}</p>
@@ -410,12 +417,17 @@ export function JobSearch() {
           ) : (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
+                {byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
                 {mine.map((o) => (
                   <li key={o.id} className="min-w-0">
                     <SavedOfferTile o={o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={desktop && current?.kind === "saved" && current.id === o.id} />
                   </li>
                 ))}
-                {shownJobs.map((j, i) => (
+                {shownJobs.flatMap((j, i) => {
+                  const label = byDate ? ageGroup(dateOf(j)) : ""
+                  const head = label && label !== (i > 0 ? ageGroup(dateOf(shownJobs[i - 1])) : "") ? [<DateLabel key={`d-${label}-${j.id}`}>{label}</DateLabel>] : []
+                  return [
+                    ...head,
                     <JobCard
                       key={j.id}
                       job={j}
@@ -423,8 +435,9 @@ export function JobSearch() {
                       onSelect={desktop ? (id) => setSelected({ kind: "job", id }) : undefined}
                       active={desktop && current?.kind === "job" && current.id === j.id}
                       onOpen={() => track("open", { jobId: j.id, position: i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
-                    />
-                  ))}
+                    />,
+                  ]
+                })}
               </ul>
             </Rise>
           )}
@@ -433,15 +446,11 @@ export function JobSearch() {
         {jobs && total !== null && page < 5 && jobs.length >= 25 * page && total > jobs.length && (
           <div className="flex justify-center">
             <Button variant="secondary" disabled={loading} onClick={() => setPaging({ key: baseKey, n: page + 1 })}>
-              Ver más ofertas
+              Ver más ofertas · {(total - jobs.length).toLocaleString("es-CO")} {total - jobs.length === 1 ? "restante" : "restantes"}
             </Button>
           </div>
         )}
 
-        {/* «Privacidad» y el distintivo aparecen solo cuando ya hay resultados a la vista. */}
-        <BlurReveal show={jobs !== null} className="flex justify-center pt-2">
-          <PrivacyLink />
-        </BlurReveal>
         </div>
         </div>
         {desktop && (

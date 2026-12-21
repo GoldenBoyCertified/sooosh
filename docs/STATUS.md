@@ -8,6 +8,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 ## Escritorio, opción C: el buscador dentro del panel izquierdo (20-dic-2026)
 
+Ajuste (Juan, 20-dic-2026): el panel izquierdo **no** va encapsulado (solo el detalle); el botón de filtros va **al lado** del buscador (también en móvil) y se quitó la línea «Colombia» (la región está en los filtros). La lista se separa por antigüedad («Últimas 24 horas», «Últimos 7 días», «Últimos 30 días», «Anteriores») y lo agregado por la persona va bajo «Agregadas por ti»; los separadores solo salen cuando la lista va por fecha (sin texto, sin orden por encaje, sin «Para mí»).
+
+Ajuste (Juan, 20-dic-2026): «Privacidad» pasó al menú de la cuenta (ya no está al final de la lista) y «Ver más ofertas» muestra cuántas quedan y baja con cada carga. Tope: 5 tandas (150 ofertas) por búsqueda.
+
 La barra superior de escritorio queda con la marca, las pestañas y las acciones (una fila). El buscador, el resumen («Colombia») y los filtros van arriba del panel izquierdo; en «Guardados» y «Fuentes», arriba de su propio panel. Las búsquedas populares no se muestran en escritorio. Móvil y tableta, sin cambios. **Para revisar por Juan** (1280 px o más): las tres pestañas, buscar con el panel izquierdo, abrir filtros.
 
 ## Escritorio: lista a la izquierda y detalle a la derecha (20-dic-2026)
