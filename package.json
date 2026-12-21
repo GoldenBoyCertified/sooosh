@@ -19,6 +19,7 @@
     "sync:install": "node scripts/sync-install.mjs",
     "sync:uninstall": "node scripts/sync-install.mjs --remove",
     "a11y": "node scripts/a11y.mjs",
+    "audit:movil": "node --env-file=.env.local scripts/mobile-audit.mjs docs/shots/movil",
     "bench": "vitest run --config vitest.bench.config.mts",
     "shots:loader": "node scripts/shots-loader.mjs"
   },

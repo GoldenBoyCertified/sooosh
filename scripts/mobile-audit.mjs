@@ -38,7 +38,7 @@ try {
 
   const browser = await webkit.launch()
   const report = []
-  for (const w of [375, 768, 1280]) {
+  for (const w of (process.env.WIDTHS ?? "320,375,768,1280").split(",").map(Number)) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w === 1280 ? 800 : w === 768 ? 1024 : 812 }, isMobile: w < 1280, hasTouch: w < 1280, colorScheme: "dark" })
     const host = new URL(BASE).hostname
     await ctx.addCookies([{ name: "ct_device", value: device, domain: host, path: "/" }, ...[...jar].map(([name, value]) => ({ name, value, domain: host, path: "/" }))])
@@ -46,12 +46,14 @@ try {
     page.setDefaultTimeout(20000)
     const errs = []
     page.on("console", (m) => m.type() === "error" && errs.push(m.text().slice(0, 140)))
-    page.on("pageerror", (e) => errs.push("pageerror " + String(e).slice(0, 140)))
+    page.on("pageerror", (e) => errs.push("pageerror " + String(e).slice(0, Number(process.env.ERRLEN ?? 140))))
     for (const path of PAGES) {
       const tag = `${(path === "/" ? "inicio" : path.slice(1).replace(/[\/?=]/g, "_"))}-${w}`
       try {
         const resp = await page.goto(BASE + path, { waitUntil: "load", timeout: 90000 })
         await page.waitForTimeout(Number(process.env.WAIT ?? 2500))
+        // CLICK="Nombre del botón": se pulsa tras cargar (p. ej. abrir Filtros).
+        if (process.env.CLICK) { await page.getByRole("button", { name: process.env.CLICK }).first().click().catch(() => console.log("sin botón", process.env.CLICK)); await page.waitForTimeout(1500) }
         if (process.env.DEBUG) console.log(path, resp?.status(), page.url(), (await page.content()).slice(0, 600).replace(/\s+/g, " "))
         const m = await page.evaluate(() => {
           const de = document.documentElement
@@ -75,6 +77,9 @@ try {
   }
   await browser.close()
   writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1))
+  const fails = report.filter((r) => r.error || r.hOverflow || r.errs?.some((e) => /Hydration/i.test(e)))
+  process.exitCode = fails.length ? 1 : 0
+  console.log(fails.length ? `FALLAN ${fails.length}: ${fails.map((f) => f.tag).join(", ")}` : "SIN DESBORDES NI ERRORES DE HIDRATACIÓN")
   for (const r of report) console.log(r.tag.padEnd(24), r.error ? "ERROR " + r.error : `${r.url} texto:${r.text} ${r.errs?.join(" | ")} ${r.hOverflow ? "DESBORDE " + r.scrollW + ">" + r.vw : "ok"} pequeños:${r.smallCount} fuera:${r.outside.length}`)
 } finally {
   if (userId) { const { error } = await admin.auth.admin.deleteUser(userId); console.log(error ? "NO SE PUDO BORRAR EL USUARIO " + userId + " " + error.message : "usuario de prueba borrado") }
