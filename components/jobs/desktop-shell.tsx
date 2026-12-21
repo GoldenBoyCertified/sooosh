@@ -9,7 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 export function DesktopShell({ children, ...sidebar }: ComponentProps<typeof AppSidebar> & { children: ReactNode }) {
   return (
     <TooltipProvider>
-      <SidebarProvider defaultOpen className="h-dvh min-h-0 overflow-hidden" style={{ "--sidebar-width": "14rem" } as CSSProperties}>
+      <SidebarProvider defaultOpen className="h-dvh min-h-0 overflow-hidden" style={{ "--sidebar-width": "15.4rem" } as CSSProperties}>
         <AppSidebar {...sidebar} />
         <SidebarInset className="min-h-0 overflow-hidden">{children}</SidebarInset>
       </SidebarProvider>

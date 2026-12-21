@@ -37,7 +37,7 @@ Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón
 
 ## 4. Estructura de la app en escritorio (≥ 1280 px)
 ```
-[ Barra lateral 14rem, sin fondo ] [ Lista 3/11, sin cápsula ] [ Detalle 8/11, cápsula `card` ]
+[ Barra lateral 15,4 rem (246 px; +10 % pedido por Juan el 21-dic-2026), sin fondo ] [ Lista 3/11, sin cápsula ] [ Detalle 8/11, cápsula `card` ]
 ```
 - Margen exterior y separación entre columnas: **8 px** (`gap-2`/`p-2`) — arriba, abajo y a los lados, igual.
 - La barra lateral es siempre abierta (no se colapsa), transparente y sin borde.

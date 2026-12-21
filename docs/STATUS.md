@@ -2602,3 +2602,6 @@ Tarjeta de seis filas (quién y fecha · título · lugar · nivel y contrato ·
 ## Registros dentro de «Ofertas», retención de 15 días y buscador de cristal (21-dic-2026)
 «Registros» ya no sale a otra pantalla: es la cuarta vista del buscador (corridas a la izquierda, detalle a la derecha; en móvil, una columna). El historial de lecturas (`sync_runs`, fichas de fuentes y Registros) dura 15 días: la corrida diaria borra lo anterior y se borraron de una vez las 396 filas viejas. El buscador y el botón de filtros van centrados al pie de la pantalla (no de la lista) con cristal (`GLASS`: fondo al 60 %, desenfoque y saturación). Verificado: lint, tsc y 2198 pruebas.
 **Para revisar por Juan:** que el texto del buscador se lea sobre tarjetas claras y oscuras; Registros a 1280 y 375 px; que «Mis ofertas», «Alertas» y «Notificaciones» siguen saliendo de «Ofertas» (pendiente moverlas a la misma estructura).
+
+## Barra lateral +10 % (21-dic-2026)
+De 14 rem a 15,4 rem; la lista conserva su proporción (3/11) y el detalle cede el espacio. **Para revisar por Juan:** a 1280 px, que el detalle no quede apretado.
