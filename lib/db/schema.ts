@@ -411,3 +411,10 @@ export const notifications = pgTable(
   },
   (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
 )
+
+/** Clave del Atajo «Guardar en Sooosh» (una por persona; solo su hash). */
+export const shareKeys = pgTable("share_keys", {
+  userId: uuid("user_id").primaryKey(),
+  keyHash: text("key_hash").notNull().unique(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+})

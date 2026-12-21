@@ -9,7 +9,8 @@ import { sharedLink } from "@/lib/share-link"
 export const metadata: Metadata = { title: "Guardar oferta · Sooosh", robots: { index: false, follow: false } }
 
 async function Shared({ searchParams }: { searchParams: PageProps<"/guardar">["searchParams"] }) {
-  return <SaveShared link={sharedLink(await searchParams)} address="https://sooosh.vercel.app/guardar?texto=" />
+  const params = await searchParams
+  return <SaveShared link={sharedLink(params)} list={params.lista === "1"} />
 }
 
 /** «Compartir → Guardar en Sooosh» (Juan, 21-dic-2026): recibe el enlace que manda el Atajo. */

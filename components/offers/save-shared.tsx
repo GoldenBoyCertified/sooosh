@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { PostPicker } from "@/components/offers/post-picker"
+import { ShortcutKey } from "@/components/offers/shortcut-key"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { PostItem } from "@/lib/offer/post"
@@ -10,14 +11,13 @@ import type { PostItem } from "@/lib/offer/post"
 type Answer = { kind: "offer"; created: boolean; title: string; company: string | null } | { kind: "company"; found: { name: string } } | { kind: "post"; items: PostItem[] }
 
 const STEPS = [
-  "Abre la app «Atajos» y crea un atajo llamado «Guardar en Sooosh».",
-  "En sus detalles (ⓘ) activa «Mostrar en hoja para compartir» y acepta URL, texto y páginas de Safari.",
-  "Añade la acción «Codificar URL» y dale la «Entrada del atajo».",
-  "Añade «Abrir URL» con la dirección de abajo y, al final, el texto codificado.",
+  "Crea tu clave aquí abajo y cópiala.",
+  "Abre el archivo del Atajo «Guardar en Sooosh», pulsa «Añadir atajo» y pega la clave cuando la pida.",
+  "En la oferta toca «Compartir» y elige «Guardar en Sooosh». Te llega una notificación.",
 ]
 
 /** La pantalla que recibe un enlace compartido: se guarda al pulsar (nunca solo, para que un enlace ajeno no escriba en tu cuenta). Sin enlace, explica cómo compartir. */
-export function SaveShared({ link, address }: { link: string | null; /** dirección que va en el Atajo */ address: string }) {
+export function SaveShared({ link, list = false }: { link: string | null; /** llega del Atajo: es una publicación con varias ofertas */ list?: boolean }) {
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
@@ -37,17 +37,30 @@ export function SaveShared({ link, address }: { link: string | null; /** direcci
     }
   }
 
+  // La lista sale sola: `preview` no guarda nada, así que abrir un enlace ajeno no escribe en la cuenta.
+  useEffect(() => {
+    if (!list || !link) return
+    fetch("/api/link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link, preview: true }) })
+      .then((r) => r.json())
+      .then((d: Answer) => {
+        if (d.kind === "post") setAnswer(d)
+      })
+      .catch(() => {})
+  }, [list, link])
+
   if (!link)
     return (
       <div className="flex flex-col gap-6">
-        <p className="text-sm text-muted-foreground">Guarda una oferta desde LinkedIn o Safari con «Compartir», sin copiar ni pegar. Se prepara una sola vez.</p>
+        <p className="text-sm text-muted-foreground">Guarda ofertas con «Compartir», sin abrir Sooosh. Se prepara una vez.</p>
         <ol className="flex list-decimal flex-col gap-2 pl-6 text-sm">
           {STEPS.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ol>
-        <p className="rounded-lg bg-muted p-3 text-sm break-all select-all">{address}</p>
-        <p className="text-xs text-muted-foreground">Después: en la oferta toca «Compartir» y elige «Guardar en Sooosh».</p>
+        <ShortcutKey />
+        <a href="/Guardar%20en%20Sooosh.shortcut" download className={buttonVariants({ variant: "secondary", className: "w-fit self-center pointer-coarse:h-11" })}>
+          <span className="truncate">Descargar el Atajo</span>
+        </a>
       </div>
     )
 
