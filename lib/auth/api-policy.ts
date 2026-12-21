@@ -15,6 +15,7 @@ export const API_POLICY: ApiRule[] = [
   // Sin sesión pero con la clave personal del Atajo, que la propia ruta comprueba y limita.
   { route: "/api/share", access: "publica" },
   { route: "/api/share/batch", access: "publica" },
+  { route: "/api/mcp", access: "publica" },
 
   { route: "/api/ai/status", access: "sesion" },
   { route: "/api/ats", access: "sesion", pesada: true },
@@ -23,6 +24,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/companies", access: "sesion", pesada: true },
   { route: "/api/link", access: "sesion", pesada: true },
   { route: "/api/share-key", access: "sesion" },
+  { route: "/api/api-key", access: "sesion" },
   { route: "/api/push", access: "sesion" },
   { route: "/api/saved", access: "sesion" },
   { route: "/api/avisos", access: "sesion" },

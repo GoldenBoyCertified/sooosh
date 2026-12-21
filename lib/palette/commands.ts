@@ -15,6 +15,7 @@ export const COMMANDS: PaletteCommand[] = [
   { id: "ajustes", group: "Ir a", label: "Ajustes", hint: "Perfil, cuenta y datos", href: "/ajustes", keywords: ["configuración", "preferencias", "cuenta"] },
   { id: "nueva-alerta", group: "Acciones", label: "Crear una alerta", hint: "Avisos de ofertas nuevas", href: "/ofertas?tab=avisos", keywords: ["nueva", "avísame"] },
   { id: "atajo", group: "Acciones", label: "Guardar desde LinkedIn (Atajo)", hint: "Clave y descarga del Atajo", href: "/ajustes#atajo", keywords: ["compartir", "linkedin", "clave", "shortcut"] },
+  { id: "asistente", group: "Acciones", label: "Conectar mi asistente de IA", hint: "Clave y comando (MCP)", href: "/ajustes#asistente", keywords: ["claude", "chatgpt", "mcp", "api", "clave"] },
   { id: "push", group: "Acciones", label: "Activar notificaciones", hint: "En este dispositivo", href: "/ajustes", keywords: ["push", "avisos del teléfono"] },
 ]
 

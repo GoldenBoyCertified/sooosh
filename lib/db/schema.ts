@@ -415,6 +415,14 @@ export const notifications = pgTable(
 )
 
 /** Clave del Atajo «Guardar en Sooosh» (una por persona; solo su hash). */
+/** Clave personal del asistente de IA (migración 0053): solo el hash; una por persona. */
+export const apiKeys = pgTable("api_keys", {
+  userId: uuid("user_id").primaryKey(),
+  keyHash: text("key_hash").notNull().unique(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  lastUsedAt: ts("last_used_at"),
+})
+
 export const shareKeys = pgTable("share_keys", {
   userId: uuid("user_id").primaryKey(),
   keyHash: text("key_hash").notNull().unique(),

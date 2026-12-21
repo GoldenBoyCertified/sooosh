@@ -17,6 +17,7 @@ import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfileSettings } from "@/components/settings/profile-settings"
 import { PushSettings } from "@/components/settings/push-settings"
 import { SettingsSection } from "@/components/settings/settings-section"
+import { AssistantSettings } from "@/components/settings/assistant-settings"
 import { ShortcutSettings } from "@/components/settings/shortcut-settings"
 import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
 import { requireProfile } from "@/lib/auth/session"
@@ -52,6 +53,9 @@ async function Settings() {
       </SettingsSection>
       <SettingsSection id="atajo" title="Guardar desde «Compartir»" description="En iPhone o Mac: comparte una oferta y llega a Sooosh.">
         <ShortcutSettings />
+      </SettingsSection>
+      <SettingsSection id="asistente" title="Conecta tu asistente de IA" description="Claude y otros asistentes podrán buscar y guardar ofertas por ti.">
+        <AssistantSettings />
       </SettingsSection>
       <SettingsSection id="alertas-linkedin" title="Alertas de LinkedIn" description="Las ofertas de tus correos de alerta entran solas.">
         <AlertsScript />

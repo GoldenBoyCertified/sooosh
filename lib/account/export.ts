@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
-import { alerts, collections, cvs, followedCompanies, notifications, profiles, pushSubscriptions, shareKeys, sourceCompanies, trackedOffers, trustedDevices } from "@/lib/db/schema"
+import { alerts, apiKeys, collections, cvs, followedCompanies, notifications, profiles, pushSubscriptions, shareKeys, sourceCompanies, trackedOffers, trustedDevices } from "@/lib/db/schema"
 
 export const EXPORT_VERSION = 1
 
@@ -20,6 +20,7 @@ export async function buildExport(db: Db, userId: string, account: { email: stri
   const followed = await db.select({ name: sourceCompanies.name, since: followedCompanies.createdAt }).from(followedCompanies).innerJoin(sourceCompanies, eq(sourceCompanies.id, followedCompanies.companyId)).where(eq(followedCompanies.userId, userId))
   const pushes = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId))
   const [key] = await db.select({ createdAt: shareKeys.createdAt }).from(shareKeys).where(eq(shareKeys.userId, userId)).limit(1)
+  const [assistantKey] = await db.select({ createdAt: apiKeys.createdAt, lastUsedAt: apiKeys.lastUsedAt }).from(apiKeys).where(eq(apiKeys.userId, userId)).limit(1)
   return {
     sooosh: { version: EXPORT_VERSION, exportedAt: now.toISOString(), note: "Todos tus datos en Sooosh. Los CV y las ofertas están completos." },
     cuenta: { correo: account.email, id: userId },
@@ -47,6 +48,7 @@ export async function buildExport(db: Db, userId: string, account: { email: stri
     empresasSeguidas: followed.map((f) => ({ nombre: f.name, desde: f.since })),
     // La dirección de notificación es una credencial del dispositivo: solo se indica el servicio. La clave del Atajo no se guarda (solo su huella).
     dispositivosConNotificaciones: pushes.map((p) => ({ servicio: new URL(p.endpoint).hostname, activadoEn: p.createdAt })),
+    claveDelAsistente: assistantKey ? { creadaEn: assistantKey.createdAt, ultimoUso: assistantKey.lastUsedAt } : null,
     claveDelAtajo: key ? { creadaEn: key.createdAt } : null,
     dispositivos: devices.map((d) => ({ nombre: d.label, sesionMantenida: d.remember, creadoEn: d.createdAt, ultimoUso: d.lastSeenAt, revocado: !!d.revokedAt })),
   }
