@@ -45,7 +45,7 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 - Orden: marca → grupos → **selector de cuenta en el extremo inferior** (`AccountMenu wide`: iniciales, nombre, correo y flecha ⇅; el menú se abre hacia arriba). «Agregar» es la primera fila de Explorar (como «New chat» del referente), no un botón aparte.
 - Grupos con título `text-xs` (24 px de alto): **Explorar** (Ofertas, Guardados, Fuentes), **Tu espacio** (Mis ofertas, Alertas, Notificaciones), **Perfil** (Your resume, CV, Ajustes), **Tus categorías**.
 - Medidas: filas `h-8` (32 px) separadas 4 px; título y su primera fila 4 px; entre grupos 16 px; relleno de la barra 8 px. Todo con el componente `NavGroup`.
-- Arriba del selector de cuenta, `NextSync` (`components/jobs/next-sync.tsx`): «Próxima actualización» con barra de avance y «en 1 h 12 min»; durante los ~10 min de la corrida, «Actualizando ofertas» con `Spinner`. El horario sale de `lib/sync-clock.ts` (cada 3 h, minuto 17 UTC, el cron de Supabase).
+- Arriba del selector de cuenta, `NextSync` (`components/jobs/next-sync.tsx`): una sola fila en píldora (`h-9`, `rounded-full`, `bg-muted`, como «Getting started · 1 of 5» del referente): anillo de avance, «Próxima actualización» y a la derecha «1 h 12 min»; durante los ~10 min de la corrida, «Actualizando ofertas» con `Spinner`. El horario sale de `lib/sync-clock.ts` (cada 3 h, minuto 17 UTC, el cron de Supabase).
 - Varias cuentas: ver «Pendiente» (requiere decisión de producto; Supabase no mantiene dos sesiones a la vez).
 
 ## 5. Componentes de estructura (un solo sitio por cosa)

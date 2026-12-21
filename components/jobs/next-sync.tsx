@@ -1,12 +1,26 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { RefreshCwIcon } from "lucide-react"
-import { Progress } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
 import { syncClock, untilText } from "@/lib/sync-clock"
 
-/** Estado de la actualización de ofertas en la barra lateral: «Actualizando…» durante la corrida y, si no, cuánto falta para la siguiente (se recalcula cada 30 s). */
+const RADIUS = 6
+const LENGTH = 2 * Math.PI * RADIUS
+
+/** Anillo de avance (como el del referente): el arco muestra cuánto del ciclo de 3 h ya pasó. Toma los colores del tema con `currentColor`. */
+function Ring({ progress }: { progress: number }) {
+  return (
+    <svg viewBox="0 0 16 16" className="size-4 shrink-0 -rotate-90" aria-hidden>
+      <circle cx="8" cy="8" r={RADIUS} fill="none" strokeWidth="2" stroke="currentColor" className="text-border" />
+      <circle cx="8" cy="8" r={RADIUS} fill="none" strokeWidth="2" strokeLinecap="round" stroke="currentColor" className="text-primary" strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - progress / 100)} />
+    </svg>
+  )
+}
+
+/**
+ * Estado de la actualización de ofertas, en una sola fila con forma de píldora (referente «Getting started · 1 of 5», pedido por Juan el 21-dic-2026):
+ * a la izquierda el anillo de avance (o el spinner mientras corre) y el título; a la derecha, lo que falta. Se recalcula cada 30 s.
+ */
 export function NextSync() {
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
@@ -18,17 +32,10 @@ export function NextSync() {
   if (now === null) return null
   const clock = syncClock(now)
   return (
-    <div role="status" className="flex flex-col gap-2 rounded-2xl bg-muted p-3">
-      <div className="flex items-center gap-2 text-sm">
-        {clock.updating ? <Spinner aria-hidden /> : <RefreshCwIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-        <span className="min-w-0 flex-1 truncate">{clock.updating ? "Actualizando ofertas" : "Próxima actualización"}</span>
-      </div>
-      {!clock.updating && (
-        <>
-          <Progress value={clock.progress} aria-label="Avance hacia la próxima actualización" />
-          <p className="text-xs text-muted-foreground">{untilText(clock.msLeft)}</p>
-        </>
-      )}
+    <div role="status" className="flex h-9 items-center gap-2 rounded-full bg-muted px-3 text-sm">
+      {clock.updating ? <Spinner aria-hidden /> : <Ring progress={clock.progress} />}
+      <span className="min-w-0 flex-1 truncate">{clock.updating ? "Actualizando ofertas" : "Próxima actualización"}</span>
+      {!clock.updating && <span className="shrink-0 text-xs text-muted-foreground">{untilText(clock.msLeft).replace("en ", "")}</span>}
     </div>
   )
 }
