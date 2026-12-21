@@ -165,7 +165,7 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <Collapsible open={open} onOpenChange={onOpenChange} className="rounded-xl border bg-card">
+    <Collapsible open={open} onOpenChange={onOpenChange} className="rounded-xl bg-muted">
       <CollapsibleTrigger className="group flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 text-left font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         <span className="flex items-center gap-2">
           {title}
@@ -196,7 +196,7 @@ export function findMove(before: string[], after: string[]): { from: number; to:
 function SortableEntry({ field, index, total, itemLabel, onRemove, onMove, children }: { field: { id: string }; index: number; total: number; itemLabel: string; onRemove: () => void; onMove: (to: number) => void; children: ReactNode }) {
   const controls = useDragControls()
   return (
-    <Reorder.Item as="div" value={field} dragListener={false} dragControls={controls} className="flex flex-col gap-3 rounded-lg border bg-background p-3">
+    <Reorder.Item as="div" value={field} dragListener={false} dragControls={controls} className="flex flex-col gap-3 rounded-lg bg-background p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
           <button
@@ -274,7 +274,7 @@ export function EntryList({
         </Reorder.Group>
       )}
       {!sortable && fields.map((f, i) => (
-        <div key={f.id} className="flex flex-col gap-3 rounded-lg border bg-background p-3">
+        <div key={f.id} className="flex flex-col gap-3 rounded-lg bg-background p-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">
               {itemLabel} {i + 1}

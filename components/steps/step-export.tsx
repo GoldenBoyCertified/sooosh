@@ -93,9 +93,9 @@ export function StepExport({ cv, offer, accepted, report, onExported, ats }: { c
       </div>
 
       {format === "txt" || format === "md" ? (
-        <pre aria-label="Vista previa del CV" className="h-96 overflow-auto rounded-xl border border-border/40 bg-background/60 p-4 text-xs whitespace-pre-wrap lg:h-128">{preview}</pre>
+        <pre aria-label="Vista previa del CV" className="h-96 overflow-auto rounded-xl bg-muted p-4 text-xs whitespace-pre-wrap lg:h-128">{preview}</pre>
       ) : (
-        <iframe title="Vista previa del CV" srcDoc={preview} sandbox="" className="h-96 w-full rounded-xl border border-border/40 bg-background lg:h-128" />
+        <iframe title="Vista previa del CV" srcDoc={preview} sandbox="" className="h-96 w-full rounded-xl bg-background lg:h-128" />
       )}
 
       <div className="flex flex-col gap-1.5">

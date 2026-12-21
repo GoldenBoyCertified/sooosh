@@ -79,7 +79,7 @@ export function OfferPage({ header, left, right, bar, single = false }: { header
 export function OfferDescription({ paragraphs }: { paragraphs: string[] }) {
   if (paragraphs.length === 0) return null
   return (
-    <section aria-labelledby="offer-description-title" className="flex flex-col gap-3 rounded-2xl border p-4">
+    <section aria-labelledby="offer-description-title" className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
       <h2 id="offer-description-title" className="text-sm font-medium">
         Descripción de la oferta
       </h2>

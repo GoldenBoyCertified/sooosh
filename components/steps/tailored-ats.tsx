@@ -50,7 +50,7 @@ export function TailoredAts({ cv, offer, sourceText, extras, onGenerated }: { cv
     onGenerated(state.r)
   }
   return (
-    <section aria-labelledby="tailored-ats-title" className="flex flex-col gap-3 rounded-2xl border p-4">
+    <section aria-labelledby="tailored-ats-title" className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
       <div className="flex flex-col gap-1">
         <h2 id="tailored-ats-title" className="text-sm leading-snug font-medium">
           CV ATS para esta oferta

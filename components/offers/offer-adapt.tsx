@@ -184,7 +184,7 @@ export function AdaptPanel({ adapt }: { adapt: OfferAdapt }) {
   return (
     <div ref={el} className="flex flex-col gap-3 empty:hidden">
       {phase.k === "working" && (
-        <section aria-labelledby="adapt-title" className="flex flex-col gap-3 rounded-2xl border p-4">
+        <section aria-labelledby="adapt-title" className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
           <h2 id="adapt-title" className="text-sm font-medium">
             Adaptando tu CV a esta oferta
           </h2>
@@ -192,7 +192,7 @@ export function AdaptPanel({ adapt }: { adapt: OfferAdapt }) {
         </section>
       )}
       {phase.k === "error" && (
-        <section className="flex flex-col gap-3 rounded-2xl border p-4">
+        <section className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
           <p role="alert" className="text-sm text-destructive">
             {phase.message}
           </p>
@@ -202,7 +202,7 @@ export function AdaptPanel({ adapt }: { adapt: OfferAdapt }) {
         </section>
       )}
       {phase.k === "done" && (
-        <section aria-labelledby="adapt-done-title" className="flex flex-col gap-2 rounded-2xl border p-4">
+        <section aria-labelledby="adapt-done-title" className="flex flex-col gap-2 rounded-2xl bg-muted p-4">
           <h2 id="adapt-done-title" className="text-sm font-medium">
             Tu CV está adaptado
           </h2>
@@ -287,7 +287,7 @@ function FigureRow({ bullet, where, disabled, onUse }: { bullet: string; where: 
       <p className="text-xs text-muted-foreground">{where}</p>
       {state.k === "proposal" ? (
         <>
-          <p className="rounded-xl border p-3 text-sm">{state.text}</p>
+          <p className="rounded-xl bg-muted p-3 text-sm">{state.text}</p>
           <div className="flex flex-wrap gap-2">
             <Button disabled={disabled} onClick={() => onUse(state.text)}>
               Usar este logro

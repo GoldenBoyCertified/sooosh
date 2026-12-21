@@ -152,7 +152,7 @@ export function ValidationFlow({ cv, file, onChange, onChangeFile, onContinue, v
       </section>
 
       <ColdGlow className="rounded-2xl">
-        <section aria-label="Validación de tus datos" aria-live="polite" className="flex h-full min-h-112 flex-col rounded-2xl border bg-background p-4 md:p-6">
+        <section aria-label="Validación de tus datos" aria-live="polite" className="flex h-full min-h-112 flex-col rounded-2xl bg-muted p-4 md:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${step}-${editing}`}

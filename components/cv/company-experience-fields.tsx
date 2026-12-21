@@ -206,7 +206,7 @@ function CompanyRow({ groupId, indexes, roles, fieldIds, position, total, open, 
   const name = globalName || (names.length ? names.join(" · ") : "Empresa sin nombre")
   const titles = indexes.map((i) => roles[i]?.role?.trim()).filter(Boolean).join(" · ")
   return (
-    <Reorder.Item as="div" value={groupId} dragListener={false} dragControls={controls} className="rounded-lg border bg-background">
+    <Reorder.Item as="div" value={groupId} dragListener={false} dragControls={controls} className="rounded-lg bg-muted">
       <Collapsible open={open.has(groupId)} onOpenChange={(v) => onToggle(groupId, v)}>
         <div className="flex items-center gap-1 p-1.5">
           <Handle label={`Mover ${name} (arrastra o usa las flechas arriba y abajo)`} onStart={(e) => controls.start(e)} onMove={onMove} position={position} total={total} />
@@ -277,7 +277,7 @@ function RoleRow({ fieldId, index, number, role, open, onToggle, onRemove, onDat
   const { formState } = useFormContext<CVInput>()
   const hasError = !!errorMessage(formState.errors, `experience.${index}.role`)
   return (
-    <Collapsible open={open.has(fieldId)} onOpenChange={(v) => onToggle(fieldId, v)} className="rounded-md border">
+    <Collapsible open={open.has(fieldId)} onOpenChange={(v) => onToggle(fieldId, v)} className="rounded-md bg-background">
       <div className="flex items-center gap-1 pr-1">
         <CollapsibleTrigger className="group/row flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           <span className="flex min-w-0 flex-1 flex-col">

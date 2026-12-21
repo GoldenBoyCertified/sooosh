@@ -30,7 +30,7 @@ export function OfferFacts({ facts }: { facts: Fact[] }) {
   return (
     <dl className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3">
       {facts.map((f) => (
-        <div key={f.key} className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border px-3 py-2">
+        <div key={f.key} className="flex min-w-0 flex-col justify-between gap-2 rounded-xl bg-muted px-3 py-2">
           <dt className="text-xs text-muted-foreground">{f.label}</dt>
           <dd className="text-sm break-words">{f.value}</dd>
         </div>

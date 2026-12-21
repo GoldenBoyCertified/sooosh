@@ -48,7 +48,7 @@ export function AtsContext({ state }: { state: OriginalState }) {
   return (
     <div className="flex flex-col gap-6">
       {/* En una cápsula (Juan, 30-nov-2026): borde gris suave y esquinas redondeadas, como el panel de la validación del CV. */}
-      <section aria-labelledby="ats-missing" aria-live="polite" className="flex flex-col gap-2 rounded-2xl border p-4 md:p-6">
+      <section aria-labelledby="ats-missing" aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-muted p-4 md:p-6">
         <h2 id="ats-missing" className="text-sm font-medium">
           Lo que le falta a tu CV
         </h2>

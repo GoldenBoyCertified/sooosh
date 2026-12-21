@@ -33,7 +33,7 @@ export function LoginCard({ error, last }: { error?: string; last?: LastUser | n
       )}
 
       {last && (
-        <div className="flex items-center gap-3 rounded-2xl border px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2.5">
           {/* Semiredondo, del mismo tamaño y forma que el botón de perfil de la barra superior (nunca un círculo). */}
           <Avatar className="size-9 rounded-lg after:rounded-lg">
             <AvatarFallback className="rounded-lg text-xs font-medium text-foreground">{initialsOf(last.name)}</AvatarFallback>

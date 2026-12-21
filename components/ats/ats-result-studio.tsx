@@ -123,7 +123,7 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
   const current = shown[tab]
   return (
     <div className="fixed inset-0 z-30 flex flex-col gap-3 bg-background p-3 md:flex-row">
-      <div className="flex h-1/2 min-h-0 w-full shrink-0 flex-col rounded-2xl border border-border/40 bg-card md:h-full md:w-96">
+      <div className="flex h-1/2 min-h-0 w-full shrink-0 flex-col rounded-2xl bg-muted md:h-full md:w-96">
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
           <Button type="button" variant="ghost" size="sm" className="-ml-2.5 self-start text-muted-foreground" onClick={onBack}>
             <ArrowLeftIcon data-icon="inline-start" aria-hidden />

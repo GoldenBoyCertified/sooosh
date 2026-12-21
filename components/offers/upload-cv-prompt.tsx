@@ -49,7 +49,7 @@ export function UploadCvPrompt() {
   }
 
   return (
-    <section aria-labelledby="upload-cv-title" className="flex flex-col gap-3 rounded-2xl border p-4">
+    <section aria-labelledby="upload-cv-title" className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
       <h2 id="upload-cv-title" className="text-sm font-medium">
         Sube tu CV para esta oferta
       </h2>

@@ -78,9 +78,9 @@ describe("pantalla «Optimizar para ATS»: contexto", () => {
     expect(ctx).not.toMatch(/ollama|generateText|\/api\/ai/i)
   })
 
-  it("«Lo que le falta a tu CV» va en una cápsula: borde gris suave y esquinas redondeadas", () => {
+  it("«Lo que le falta a tu CV» va en una cápsula: fondo gris sólido, sin borde y esquinas redondeadas", () => {
     const html = renderToStaticMarkup(<AtsContext state={{ k: "none" }} />)
-    expect(html).toMatch(/<section aria-labelledby="ats-missing"[^>]*class="[^"]*rounded-2xl border p-4/)
+    expect(html).toMatch(/<section aria-labelledby="ats-missing"[^>]*class="[^"]*rounded-2xl bg-muted p-4/)
     expect(read("components/steps/step-profile.tsx")).not.toContain("<Separator") // la cápsula ya separa
   })
 

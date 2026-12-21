@@ -46,7 +46,7 @@ describe("UI v2 · pantalla de Entrada (criterios verificables por código)", ()
   it("todas las pantallas del recorrido (perfil, oferta, análisis, revisión y exportar) usan el estilo v2: sin cajas, Alert ni tipografía grande", () => {
     for (const f of ["components/steps/step-profile.tsx", "components/cv/diagnosis-card.tsx", "components/cv/profile-summary.tsx", "components/steps/step-export.tsx", "components/steps/step-offer.tsx", "components/steps/step-analysis.tsx", "components/steps/step-review.tsx"]) {
       const s = read(f)
-      expect(s).not.toMatch(/font-heading|text-(xl|2xl|3xl|4xl|5xl)|bg-muted(?!-)|<Alert\b|<Card\b|border-dashed/)
+      expect(s).not.toMatch(/font-heading|text-(xl|2xl|3xl|4xl|5xl)|<Alert\b|<Card\b|border-dashed/)
     }
   })
 })
