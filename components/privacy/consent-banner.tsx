@@ -38,13 +38,17 @@ export function ConsentBanner() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium">Mejora tus recomendaciones</p>
-                <p className="text-sm text-muted-foreground">Podemos recordar qué buscas, qué abres y a qué postulas para mostrarte primero lo que más te sirve. No guardamos tu CV ni tu nombre.</p>
+                <p className="text-sm text-muted-foreground">
+                  <span className="sm:hidden">Recordamos qué buscas y abres para ordenar mejor tus ofertas. Sin tu CV ni tu nombre.</span>
+                  <span className="max-sm:hidden">Podemos recordar qué buscas, qué abres y a qué postulas para mostrarte primero lo que más te sirve. No guardamos tu CV ni tu nombre.</span>
+                </p>
               </div>
               <Button variant="ghost" size="icon" aria-label="Cerrar sin elegir" onClick={dismissAsk}>
                 <XIcon aria-hidden />
               </Button>
             </div>
-            <div className="flex flex-col gap-2 text-sm">
+            {/* En el móvil la franja es corta (no tapa el buscador): la elección a medias se hace desde «Ver qué guardamos». */}
+            <div className="flex flex-col gap-2 text-sm max-sm:hidden">
               <label className="flex items-center gap-2">
                 <Checkbox checked={personal} onCheckedChange={(v) => setPersonal(v === true)} />
                 Para mí: ordenar mejor las ofertas según lo que hago

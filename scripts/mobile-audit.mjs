@@ -48,7 +48,7 @@ try {
     page.on("console", (m) => m.type() === "error" && errs.push(m.text().slice(0, 140)))
     page.on("pageerror", (e) => errs.push("pageerror " + String(e).slice(0, 140)))
     for (const path of PAGES) {
-      const tag = `${(path === "/" ? "inicio" : path.slice(1).replace(/\//g, "_"))}-${w}`
+      const tag = `${(path === "/" ? "inicio" : path.slice(1).replace(/[\/?=]/g, "_"))}-${w}`
       try {
         const resp = await page.goto(BASE + path, { waitUntil: "load", timeout: 90000 })
         await page.waitForTimeout(Number(process.env.WAIT ?? 2500))

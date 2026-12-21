@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { toast } from "sonner"
 import { setRememberDevice } from "@/app/cuenta/actions"
 import { shouldAsk, useConsent } from "@/lib/events/consent"
@@ -25,14 +25,25 @@ const write = (store: "local" | "session", key: string) => {
 export function RememberPrompt({ remembered }: { remembered: boolean }) {
   // Un solo aviso a la vez en el pie: mientras la franja de privacidad esté abierta, este espera (en el móvil se superponían).
   const consentOpen = shouldAsk(useConsent())
+  const shown = useRef<{ id: string | number; retired: boolean } | null>(null)
   useEffect(() => {
-    if (consentOpen) return
+    if (consentOpen) {
+      // La franja apareció con el aviso ya en pantalla: se retira (sin contarlo como respuesta) y vuelve cuando la franja se cierre.
+      if (shown.current) {
+        shown.current.retired = true
+        toast.dismiss(shown.current.id)
+        try { sessionStorage.removeItem(REMEMBER_SHOWN_KEY) } catch { /* sin almacenamiento */ }
+        shown.current = null
+      }
+      return
+    }
     if (remembered) return write("local", REMEMBER_ANSWERED_KEY) // ya la mantiene: no hay nada que sugerir nunca más
     if (!shouldAskRemember({ remembered, answered: read("local", REMEMBER_ANSWERED_KEY), shownThisTab: read("session", REMEMBER_SHOWN_KEY) })) return
     const timer = setTimeout(() => {
       write("session", REMEMBER_SHOWN_KEY)
-      const answer = () => write("local", REMEMBER_ANSWERED_KEY)
-      toast("¿Es tu equipo personal?", {
+      const state = { id: "" as string | number, retired: false }
+      const answer = () => { if (!state.retired) write("local", REMEMBER_ANSWERED_KEY) }
+      state.id = toast("¿Es tu equipo personal?", {
         description: "Mantén la sesión iniciada y no tendrás que entrar de nuevo al cerrar el navegador. Lo cambias cuando quieras en Ajustes.",
         duration: Infinity,
         action: {
@@ -45,6 +56,7 @@ export function RememberPrompt({ remembered }: { remembered: boolean }) {
         cancel: { label: "Ahora no", onClick: answer },
         onDismiss: answer,
       })
+      shown.current = state
     }, REMEMBER_DELAY_MS)
     // El aviso vive en el `Toaster` de la raíz: sigue ahí al cambiar de página hasta que se responda. Aquí solo se cancela el temporizador si se sale antes de mostrarlo.
     return () => clearTimeout(timer)
