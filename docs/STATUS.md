@@ -2660,3 +2660,6 @@ Si LinkedIn pide sesión, el Atajo (v2) lee el texto de la publicación abierta 
 ## Notificación propia de Sooosh (21-dic-2026)
 Web Push (`web-push` 4.0.0, versión fija): **Ajustes → Notificaciones** activa este dispositivo y manda una de prueba; el Atajo v3 las usa y, sin dispositivos activos, muestra la suya como antes. Manifest e iconos para añadir Sooosh a la pantalla de inicio (requisito en iPhone). Claves derivadas de `AUTH_DEVICE_SECRET`; tabla `push_subscriptions` (migración 0049). **No probado en ningún dispositivo.**
 **Para revisar por Juan:** activar en el Mac (Safari) y en el iPhone (desde el icono de la pantalla de inicio, entrando otra vez); reinstalar el Atajo y compartir una oferta.
+
+## Alertas de LinkedIn por correo (21-dic-2026)
+Script de Google Apps Script (`public/alertas-linkedin.txt`, se copia en **Ajustes → Alertas de LinkedIn**) que cada hora busca en Gmail las alertas y manda solo los enlaces a `POST /api/share/batch` (clave del Atajo, máximo 8 por pasada, con pausas). Entra solo lo del sector; las que LinkedIn frena se reintentan. Límite: 200 ofertas guardadas por persona. **No probado con un correo real ni en Apps Script.**

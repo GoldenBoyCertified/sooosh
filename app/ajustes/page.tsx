@@ -10,6 +10,7 @@ import { DataControls } from "@/components/auth/data-controls"
 import { DevicesList } from "@/components/auth/devices-list"
 import { RememberSwitch } from "@/components/auth/remember-switch"
 import { LogoutButton } from "@/components/auth/logout-button"
+import { AlertsScript } from "@/components/settings/alerts-script"
 import { SalarySettings } from "@/components/settings/salary-settings"
 import { ExtensionSettings } from "@/components/settings/extension-settings"
 import { CvDesignSettings } from "@/components/settings/cv-design-settings"
@@ -51,6 +52,9 @@ async function Settings() {
       </SettingsSection>
       <SettingsSection id="atajo" title="Guardar desde «Compartir»" description="En iPhone o Mac: comparte una oferta y llega a Sooosh.">
         <ShortcutSettings />
+      </SettingsSection>
+      <SettingsSection id="alertas-linkedin" title="Alertas de LinkedIn" description="Las ofertas de tus correos de alerta entran solas.">
+        <AlertsScript />
       </SettingsSection>
       <SettingsSection id="notificaciones" title="Notificaciones" description="Avisos de Sooosh en este dispositivo.">
         <PushSettings />

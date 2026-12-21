@@ -1,0 +1,33 @@
+// Sooosh: manda las ofertas de tus alertas de LinkedIn. Solo envía los enlaces de las vacantes, no tus correos.
+var CLAVE = "PEGA_AQUI_TU_CLAVE";
+
+function instalar() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("revisar").timeBased().everyHours(1).create();
+  revisar();
+}
+
+function revisar() {
+  var store = PropertiesService.getUserProperties();
+  var hechas = JSON.parse(store.getProperty("hechas") || "[]");
+  var nuevas = [];
+  var hilos = GmailApp.search("from:(jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com) newer_than:7d", 0, 30);
+  hilos.forEach(function (h) {
+    h.getMessages().forEach(function (m) {
+      (m.getBody().match(/jobs\/view\/\d{6,}/g) || []).forEach(function (x) {
+        var url = "https://www.linkedin.com/" + x + "/";
+        if (hechas.indexOf(url) < 0 && nuevas.indexOf(url) < 0) nuevas.push(url);
+      });
+    });
+  });
+  if (!nuevas.length) return Logger.log("No hay ofertas nuevas.");
+  var res = UrlFetchApp.fetch("https://sooosh.vercel.app/api/share/batch", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true,
+    headers: { Authorization: "Bearer " + CLAVE },
+    payload: JSON.stringify({ urls: nuevas.slice(0, 8) })
+  });
+  Logger.log(res.getResponseCode() + " " + res.getContentText());
+  if (res.getResponseCode() !== 200) return;
+  var hechasAhora = JSON.parse(res.getContentText()).done;
+  store.setProperty("hechas", JSON.stringify(hechas.concat(hechasAhora).slice(-150)));
+}

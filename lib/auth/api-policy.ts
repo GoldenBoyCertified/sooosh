@@ -2,7 +2,7 @@
  * QUIÉN puede llamar a cada ruta `/api/*` (decisión del 27-nov-2026). Por defecto TODA ruta exige sesión válida en este dispositivo (lo aplica `proxy.ts`);
  * solo se abre lo que está marcado «publica» aquí. Una prueba (`tests/api-policy.test.ts`) exige que cada ruta de `app/api` esté en esta tabla: agregar una
  * ruta sin decidir su acceso hace fallar la suite.
- *  - publica: sin sesión (la comprobación de salud y `/api/share`, que exige la clave del Atajo).
+ *  - publica: sin sesión (la comprobación de salud y `/api/share` y `/api/share/batch`, que exigen la clave del Atajo).
  *  - sesion: cualquier persona con sesión.
  *  - admin: sesión Y la clave de administrador (`x-admin-token`), que comprueba la propia ruta (`requireAdmin`).
  * `pesada`: trabaja mucho (archivos, IA, descargas): límite de peticiones más estricto.
@@ -14,6 +14,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/db/health", access: "publica" },
   // Sin sesión pero con la clave personal del Atajo, que la propia ruta comprueba y limita.
   { route: "/api/share", access: "publica" },
+  { route: "/api/share/batch", access: "publica" },
 
   { route: "/api/ai/status", access: "sesion" },
   { route: "/api/ats", access: "sesion", pesada: true },
