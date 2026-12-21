@@ -289,6 +289,11 @@ export function JobSearch() {
     }
   }
 
+  // En el móvil la fila de vistas se desliza: la activa se centra sola (también al abrir con `?tab=`).
+  useEffect(() => {
+    document.querySelector<HTMLElement>('[data-slot="tabs-list"] [role="tab"][data-active]')?.scrollIntoView({ block: "nearest", inline: "center" })
+  }, [tab])
+
   const changeTab = (v: Tab) => {
     setTab(v)
     setCategory(null)
@@ -380,8 +385,9 @@ export function JobSearch() {
         <h1 className="sr-only">Buscar ofertas</h1>
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
         {!desktop && (
-          <div className="flex flex-col items-center gap-2 px-2 pt-4 pb-4">
-            <PillTabsList>
+          <div className="flex flex-col gap-2 px-2 pt-4 pb-4">
+            {/* Cinco vistas no caben en 375 px: la fila se desliza (sin barra, con difuminado en los bordes) y la activa se centra sola. */}
+            <PillTabsList className="w-full justify-start overflow-x-auto no-scrollbar scroll-fade-x">
               <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
               <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
               <PillTabsTrigger value="avisos">Avisos</PillTabsTrigger>

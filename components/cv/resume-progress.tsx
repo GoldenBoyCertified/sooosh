@@ -56,7 +56,7 @@ export function ResumeProgress() {
             <SwapText id={percent}>{percent} %</SwapText>
           </Badge>
         </div>
-        <Progress value={percent} aria-label="Avance de tu perfil" className="gap-2">
+        <Progress value={percent} aria-label="Avance de tu perfil" className="gap-2 max-sm:hidden">
           <ProgressLabel className="text-xs text-muted-foreground">Progreso</ProgressLabel>
           <ProgressValue className="text-xs">{() => <SwapText id={`${done}/${total}`}>{`${done}/${total}`}</SwapText>}</ProgressValue>
         </Progress>

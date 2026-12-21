@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import { toast } from "sonner"
 import { setRememberDevice } from "@/app/cuenta/actions"
+import { shouldAsk, useConsent } from "@/lib/events/consent"
 import { REMEMBER_ANSWERED_KEY, REMEMBER_DELAY_MS, REMEMBER_SHOWN_KEY, shouldAskRemember } from "@/lib/auth/remember-prompt"
 
 const read = (store: "local" | "session", key: string) => {
@@ -22,7 +23,10 @@ const write = (store: "local" | "session", key: string) => {
 
 /** Sugerencia única (por dispositivo) de mantener la sesión iniciada. No pinta nada: lanza un aviso (Sonner) unos segundos después de entrar. Ver `lib/auth/remember-prompt.ts`. */
 export function RememberPrompt({ remembered }: { remembered: boolean }) {
+  // Un solo aviso a la vez en el pie: mientras la franja de privacidad esté abierta, este espera (en el móvil se superponían).
+  const consentOpen = shouldAsk(useConsent())
   useEffect(() => {
+    if (consentOpen) return
     if (remembered) return write("local", REMEMBER_ANSWERED_KEY) // ya la mantiene: no hay nada que sugerir nunca más
     if (!shouldAskRemember({ remembered, answered: read("local", REMEMBER_ANSWERED_KEY), shownThisTab: read("session", REMEMBER_SHOWN_KEY) })) return
     const timer = setTimeout(() => {
@@ -44,6 +48,6 @@ export function RememberPrompt({ remembered }: { remembered: boolean }) {
     }, REMEMBER_DELAY_MS)
     // El aviso vive en el `Toaster` de la raíz: sigue ahí al cambiar de página hasta que se responda. Aquí solo se cancela el temporizador si se sale antes de mostrarlo.
     return () => clearTimeout(timer)
-  }, [remembered])
+  }, [remembered, consentOpen])
   return null
 }

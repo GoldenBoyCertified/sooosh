@@ -6,7 +6,9 @@ import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigg
 import { Badge } from "@/components/ui/badge"
 import { durationText, type RunGroup } from "@/lib/sources/run-log"
 
-const when = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+/** Zona fija: el servidor (UTC) y el navegador deben escribir la misma hora o React avisa de un desajuste al hidratar. */
+const TZ = "America/Bogota"
+const when = new Intl.DateTimeFormat("es-CO", { timeZone: TZ, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
 const n = (v: number) => v.toLocaleString("es-CO")
 
 /** Datos de un paso, en filas de «nombre · valor» (misma estructura en todos). */
@@ -51,7 +53,7 @@ export function RunBody({ run }: { run: RunGroup }) {
             <TraceCollapsibleContent>
               <Facts
                 rows={[
-                  ["Hora", `${when.format(new Date(s.startedAt))} → ${new Intl.DateTimeFormat("es-CO", { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date(s.finishedAt))}`],
+                  ["Hora", `${when.format(new Date(s.startedAt))} → ${new Intl.DateTimeFormat("es-CO", { timeZone: TZ, hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date(s.finishedAt))}`],
                   ["Duración", durationText(s.ms)],
                   ["Tiempo por oferta", s.msPerOffer === null ? "—" : durationText(s.msPerOffer)],
                   ["Leídas", n(s.fetched)],
