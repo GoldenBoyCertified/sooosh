@@ -51,14 +51,18 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 | Barra lateral | `components/jobs/app-sidebar.tsx` | ítems `SidebarMenuButton`, sin colores propios |
 | Buscador flotante | `components/jobs/floating-search.tsx` | movimiento de `lib/motion.ts` |
 
-## 6. Deuda de consistencia detectada (auditoría del 20-dic-2026)
-Pendiente de corregir en la pantalla de ofertas, en este orden:
-1. **Campo de búsqueda:** 44 px en escritorio y 52 px (`h-13`) en móvil → unificar a 44 px.
-2. **Aire para la barra flotante:** `pb-24`, `pb-28`, `pb-72` sueltos → una constante (alto del campo 44 + margen 12 + 8) en un solo archivo.
-3. **Márgenes laterales:** `px-2` en el shell, `px-4` en `OfferPage` embebido, `p-6` en el estado de error → 8 px de shell, 16 px de relleno de panel.
-4. **`job-search.tsx` mezcla estructura y datos** (~480 líneas, dos layouts con `desktop ? … : …`): extraer `AppShell` (barra + columnas), `ListColumn` y `SearchBar` (campo + botón de filtros) como componentes.
-5. **`Capsule`** (Guardados y Fuentes) y el panel de detalle son «paneles» distintos → un solo componente `Panel`.
-6. **Vistas sin migrar** a la barra lateral (Mis ofertas, Your resume, Ajustes, Alertas, Notificaciones) usan barra superior propia.
+## 6. Deuda de consistencia (auditoría del 20-dic-2026)
+**Resuelto el mismo día** en la pantalla de ofertas:
+1. Campo de búsqueda y botón de filtros: 44 px en todos los anchos → `SearchBar` (`components/jobs/search-bar.tsx`). El botón de filtros hace pareja con el campo (`rounded-full`); los demás botones de solo ícono siguen `rounded-lg`.
+2. Aire de la barra flotante y del aviso de privacidad → `FLOATING_CLEARANCE` y `CONSENT_CLEARANCE` en `lib/layout.ts`.
+3. Rellenos: shell 8 px; panel 16 px (detalle embebido y su barra de acciones, estado de error).
+4. Estructura sacada de `job-search.tsx`: `DesktopShell` (`desktop-shell.tsx`), `SearchBar`, `Panel`.
+5. Un solo panel: `Panel` (`components/layout/panel.tsx`); la lista ya no va en cápsula.
+
+**Pendiente:**
+- Mis ofertas, Your resume, Ajustes, Alertas y Notificaciones siguen con barra superior propia (llevarlas a `DesktopShell`).
+- `job-search.tsx` aún concentra estado de búsqueda, filtros y paginación (~480 líneas): extraer un hook `useJobSearch`.
+- Guardados y Fuentes en cuadrícula en escritorio: decidir si pasan a lista + detalle.
 
 ## 7. Lista de revisión antes de entregar una pantalla
 - [ ] Todo espacio sale de la escala del §2; ningún `pb-NN` suelto.

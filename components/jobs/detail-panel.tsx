@@ -48,7 +48,7 @@ export function DetailPanel({ selected, userCountry, onClose }: { selected: Sele
     )
   if (loaded.error)
     return (
-      <div role="alert" className="flex flex-col items-center gap-2 p-6 text-center text-sm text-muted-foreground">
+      <div role="alert" className="flex flex-col items-center gap-2 p-4 text-center text-sm text-muted-foreground">
         <p>{loaded.error}</p>
         <Button variant="secondary" onClick={onClose}>
           Volver a la lista

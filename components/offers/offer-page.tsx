@@ -63,7 +63,7 @@ export function OfferPage({ header, left, right, bar, single = false, embedded =
     return (
       <div className="flex w-full flex-col">
         {header}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 px-4 pt-2 pb-6 md:grid-cols-5">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 p-4 pt-2 md:grid-cols-5">
           <div className="flex min-w-0 flex-col gap-6 md:col-span-3 md:col-start-3">{right}</div>
           {left && <div className="flex min-w-0 flex-col gap-6 md:order-first md:col-span-2 md:col-start-1 md:self-start">{left}</div>}
         </div>
@@ -88,7 +88,7 @@ export function OfferPage({ header, left, right, bar, single = false, embedded =
 /** Barra de acciones del detalle dentro del panel del buscador: guardar y compartir. */
 export function OfferToolbar({ saved, onSave, saveLabel, saveDisabled, onShare }: { saved?: boolean; onSave?: () => void; saveLabel?: string; saveDisabled?: boolean; onShare?: () => void }) {
   return (
-    <div className="sticky top-0 z-10 flex items-center justify-end gap-1 bg-card px-2 py-2">
+    <div className="sticky top-0 z-10 flex items-center justify-end gap-1 bg-card px-4 py-2">
       {onSave && (
         <Button variant="ghost" size="icon" aria-label={saveLabel ?? (saved ? "Quitar de guardadas" : "Guardar oferta")} aria-pressed={saved} disabled={saveDisabled} onClick={onSave}>
           <BookmarkIcon className={saved ? "fill-current" : undefined} aria-hidden />

@@ -2,15 +2,13 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowUpIcon, CheckIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ArrowUpIcon, CheckIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
 import { Rise } from "@/components/motion/rise"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { AddLink } from "@/components/jobs/link-box"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
@@ -22,9 +20,10 @@ import { mineFor, SavedOfferTile, type SavedOffer } from "@/components/jobs/save
 import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { FloatingSearch, useScrollIntent } from "@/components/jobs/floating-search"
-import { AppSidebar } from "@/components/jobs/app-sidebar"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { TooltipProvider } from "@/components/ui/tooltip"
+import { DesktopShell } from "@/components/jobs/desktop-shell"
+import { SearchBar } from "@/components/jobs/search-bar"
+import { Panel } from "@/components/layout/panel"
+import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
 import { useAccountCountry } from "@/components/auth/account-context"
 import { SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
@@ -56,7 +55,7 @@ function DateLabel({ children }: { children: ReactNode }) {
 }
 
 /** Escritorio, «Guardados» y «Fuentes»: el mismo orden que el panel izquierdo de «Ofertas» (buscador y, debajo, el contenido, sin cápsula). En móvil y tableta solo deja pasar el contenido. */
-function Capsule({ search, children }: { search: ReactNode; children: ReactNode }) {
+function ListColumn({ search, children }: { search: ReactNode; children: ReactNode }) {
   if (!search) return <>{children}</>
   return (
     <div className="flex min-h-full flex-col gap-4">
@@ -312,44 +311,24 @@ export function JobSearch() {
   // El buscador con su línea de resumen: centrado arriba en móvil y tableta; en escritorio va en la cabecera del panel izquierdo.
   const renderSearch = (floating: boolean) => (
     <>
-          <div className={desktop ? "flex w-full items-center gap-2" : "flex w-full max-w-2xl items-center gap-2"}>
-          <div className="relative min-w-0 flex-1">
-            <SearchIcon className={desktop ? "pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" : "pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"} aria-hidden />
-            <Input
-              id={floating ? "buscar-flotante" : "buscar"}
-              type="search"
-              aria-label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
-              className={desktop ? "h-11 pl-11 text-sm" : "h-13 pl-12 text-base"}
-              placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
-              value={tab === "ofertas" ? typed : find}
-              onChange={(e) => {
-                if (tab === "ofertas") setTyped(e.target.value)
-                else setFind(e.target.value)
-              }}
-              onKeyDown={(e) => e.key === "Enter" && commit()}
-              enterKeyHint="search"
-            />
-          </div>
-            {tab === "ofertas" && (
-              <Button variant="secondary" size="icon-lg" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className={desktop ? "relative size-11 shrink-0 rounded-full" : "relative size-13 shrink-0 rounded-full"} onClick={() => setFiltersOpen(true)}>
-                <SlidersHorizontalIcon aria-hidden />
-                {activeFilters > 0 && (
-                  <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
-                    {activeFilters}
-                  </Badge>
-                )}
-              </Button>
-            )}
-          </div>
-          {!desktop && !floating && tab === "ofertas" && trending.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
-              {trending.map((t) => (
-                <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
-                  {t.q}
-                </Button>
-              ))}
-            </div>
-          )}
+      <SearchBar
+        id={floating ? "buscar-flotante" : "buscar"}
+        label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
+        placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
+        value={tab === "ofertas" ? typed : find}
+        onChange={tab === "ofertas" ? setTyped : setFind}
+        onEnter={commit}
+        filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}
+      />
+      {!desktop && !floating && tab === "ofertas" && trending.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
+          {trending.map((t) => (
+            <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
+              {t.q}
+            </Button>
+          ))}
+        </div>
+      )}
     </>
   )
 
@@ -402,20 +381,20 @@ export function JobSearch() {
             </PillTabsList>
           </div>
         )}
-          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className="w-full px-2 pb-28 xl:min-h-0 xl:overflow-y-auto xl:pt-2 xl:pb-24">
-            <Capsule search={desktop ? searchBox : null}>
+          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className={`w-full px-2 xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
+            <ListColumn search={desktop ? searchBox : null}>
               <SavedTab key={savedVersion} query={find} />
-            </Capsule>
+            </ListColumn>
           </TabsContent>
-          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className="w-full px-2 pb-28 xl:min-h-0 xl:overflow-y-auto xl:pt-2 xl:pb-24">
-            <Capsule search={desktop ? searchBox : null}>
+          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className={`w-full px-2 xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
+            <ListColumn search={desktop ? searchBox : null}>
               <SourcesTab key={savedVersion} query={find} />
-            </Capsule>
+            </ListColumn>
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
-        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 py-2" : `flex w-full flex-col gap-6 px-2 pb-28 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 py-2" : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
-        <div ref={desktop ? setScroller : undefined} className={desktop ? "col-span-3 flex min-h-0 flex-col gap-4 overflow-y-auto pb-24" : "contents"}>
+        <div ref={desktop ? setScroller : undefined} className={desktop ? `col-span-3 flex min-h-0 flex-col gap-4 overflow-y-auto ${FLOATING_CLEARANCE}` : "contents"}>
         {desktop && <div className="flex flex-col gap-2">{searchBox}</div>}
         <div className={desktop ? "flex flex-col gap-6" : "contents"}>
         {error && (
@@ -472,9 +451,9 @@ export function JobSearch() {
         </div>
         </div>
         {desktop && (
-          <section aria-label="Detalle de la oferta" className="col-span-7 min-h-0 overflow-y-auto rounded-2xl bg-card">
+          <Panel aria-label="Detalle de la oferta" role="region" className="col-span-7 min-h-0 overflow-y-auto">
             <DetailPanel selected={current} userCountry={country} onClose={() => setSelected(null)} />
-          </section>
+          </Panel>
         )}
         </div>
           </TabsContent>
@@ -532,15 +511,12 @@ export function JobSearch() {
     </div>
   )
 
-  // Escritorio: barra lateral | lista | detalle. Abierta desde 1536 px; entre 1280 y 1535 px, reducida a íconos.
+  // Escritorio: barra lateral | lista | detalle (docs/DESIGN-SYSTEM.md §4).
   if (!desktop) return view
   return (
-    <TooltipProvider>
-      <SidebarProvider defaultOpen className="h-dvh min-h-0 overflow-hidden" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
-        <AppSidebar tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} />
-        <SidebarInset className="min-h-0 overflow-hidden">{view}</SidebarInset>
-      </SidebarProvider>
-    </TooltipProvider>
+    <DesktopShell tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded}>
+      {view}
+    </DesktopShell>
   )
 }
 

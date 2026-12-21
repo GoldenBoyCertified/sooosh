@@ -1,0 +1,56 @@
+import { SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+
+/**
+ * El buscador: campo y, si hay filtros, su botón. El campo y el botón miden lo mismo (44 px) en TODOS los anchos (docs/DESIGN-SYSTEM.md §2). Lo usan el buscador de arriba
+ * (móvil y tableta, y la lista de escritorio) y el flotante; solo cambia `id` para que no se repita en la página.
+ */
+export function SearchBar({
+  id,
+  value,
+  onChange,
+  onEnter,
+  placeholder,
+  label,
+  filters,
+}: {
+  id: string
+  value: string
+  onChange: (value: string) => void
+  onEnter?: () => void
+  placeholder: string
+  label: string
+  /** el botón de filtros (solo en «Ofertas»): cuántos hay activos y cómo se abre el panel */
+  filters?: { active: number; onOpen: () => void }
+}) {
+  return (
+    <div className="flex w-full max-w-2xl items-center gap-2">
+      <div className="relative min-w-0 flex-1">
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input
+          id={id}
+          type="search"
+          aria-label={label}
+          className="h-11 pl-10"
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
+          enterKeyHint="search"
+        />
+      </div>
+      {filters && (
+        <Button variant="secondary" size="icon-lg" aria-label={filters.active > 0 ? `Filtros (${filters.active} activos)` : "Filtros"} className="relative size-11 shrink-0 rounded-full" onClick={filters.onOpen}>
+          <SlidersHorizontalIcon aria-hidden />
+          {filters.active > 0 && (
+            <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
+              {filters.active}
+            </Badge>
+          )}
+        </Button>
+      )}
+    </div>
+  )
+}
