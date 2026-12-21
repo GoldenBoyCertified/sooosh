@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
+import { getTableName, is, Table } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vitest"
+import * as schema from "@/lib/db/schema"
 import type { Db } from "@/lib/db"
 import { createTestDb } from "@/lib/db/testing"
 import { buildExport } from "@/lib/account/export"
@@ -14,7 +16,7 @@ const luis = "22222222-2222-4222-8222-222222222222"
 type Client = { exec: (q: string) => Promise<unknown>; query: <T>(q: string) => Promise<{ rows: T[] }> }
 
 /** Las tablas que guardan datos de la persona y ya están en el archivo de exportación. Si se agrega una tabla nueva con datos de personas, esta prueba falla hasta que se exporte. */
-const EXPORTED_TABLES = ["alerts", "collections", "cvs", "notifications", "profiles", "tracked_offers", "trusted_devices"]
+const EXPORTED_TABLES = ["alerts", "collections", "cvs", "followed_companies", "notifications", "profiles", "push_subscriptions", "share_keys", "tracked_offers", "trusted_devices"]
 
 describe("exportar y borrar la cuenta", () => {
   let db: Db
@@ -24,9 +26,12 @@ describe("exportar y borrar la cuenta", () => {
     client = (db as unknown as { $client: Client }).$client
     await client.exec("create schema auth; create table auth.users (id uuid primary key); create function auth.uid() returns uuid language sql as 'select null::uuid';")
     await client.exec(`insert into auth.users (id) values ('${ana}'), ('${luis}')`)
-    for (const f of ["0016_accounts.sql", "0017_cvs.sql", "0018_tracked_offers.sql", "0019_collections_notes.sql", "0020_alerts_notifications.sql", "0021_profile_city.sql", "0031_cv_ats_version.sql", "0033_profile_cv_design.sql", "0034_profile_resume.sql", "0035_profile_resume_size.sql", "0036_profile_extension_prefs.sql", "0037_profile_salary_expectation.sql", "0039_profile_stories.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
+    // Basta un doble del directorio de empresas: la migración real depende de la tabla de ofertas.
+    await client.exec("create table public.source_companies (id uuid primary key default gen_random_uuid(), name text not null)")
+    for (const f of ["0016_accounts.sql", "0017_cvs.sql", "0018_tracked_offers.sql", "0019_collections_notes.sql", "0020_alerts_notifications.sql", "0021_profile_city.sql", "0031_cv_ats_version.sql", "0033_profile_cv_design.sql", "0034_profile_resume.sql", "0035_profile_resume_size.sql", "0036_profile_extension_prefs.sql", "0037_profile_salary_expectation.sql", "0039_profile_stories.sql", "0045_followed_companies.sql", "0048_share_keys.sql", "0049_push_subscriptions.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
     const cv = (n: string) => cvSchema.parse({ header: { fullName: n }, summary: "", experience: [], education: [], skills: [], languages: [] })
     const offer = (t: string) => offerSchema.parse({ title: t, company: "Acme", language: "es", requirements: ["SQL"], niceToHave: [], responsibilities: [] })
+    await client.exec(`insert into public.source_companies (name) values ('Acme')`)
     for (const [id, n] of [[ana, "Ana"], [luis, "Luis"]] as const) {
       await client.exec(`insert into public.profiles (id, name, country, role_interests) values ('${id}', '${n}', 'CO', '{Diseñador}')`)
       await client.exec(`insert into public.trusted_devices (user_id, label, expires_at) values ('${id}', 'Safari en macOS', now() + interval '1 day')`)
@@ -34,6 +39,9 @@ describe("exportar y borrar la cuenta", () => {
       await client.exec(`insert into public.collections (user_id, name) values ('${id}', 'Plan B')`)
       await client.exec(`insert into public.alerts (user_id, name, filters) values ('${id}', 'Datos en CO', '{"regions":["CO"]}')`)
       await client.exec(`insert into public.notifications (user_id, kind, title, href) values ('${id}', 'alerta', 'Algo nuevo', '/notificaciones')`)
+      await client.exec(`insert into public.followed_companies (user_id, company_id) select '${id}', id from public.source_companies limit 1`)
+      await client.exec(`insert into public.share_keys (user_id, key_hash) values ('${id}', 'huella-${n}')`)
+      await client.exec(`insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://web.push.apple.com/${n}', '${id}', 'p', 'a')`)
       await saveTrackedOffer(db, id, { url: "https://empresa.com/e/1", offer: offer(`Oferta de ${n}`), text: `texto de ${n}` })
     }
   })
@@ -52,7 +60,18 @@ describe("exportar y borrar la cuenta", () => {
     expect(d.alertas).toMatchObject([{ nombre: "Datos en CO", condiciones: { regions: ["CO"] }, frecuencia: "cada_pasada", activa: true }])
     expect(d.notificaciones).toMatchObject([{ titulo: "Algo nuevo", leida: false }])
     expect(d.dispositivos).toHaveLength(1)
+    expect(d.dispositivosConNotificaciones).toMatchObject([{ servicio: "web.push.apple.com" }])
+    expect(d.claveDelAtajo).not.toBeNull()
+    expect(d.empresasSeguidas).toMatchObject([{ nombre: "Acme" }])
+    expect(JSON.stringify(d)).not.toContain("huella-")
     expect(JSON.stringify(d)).not.toContain("Luis")
+  })
+
+  it("toda tabla con `userId` en el esquema está en la lista de exportadas", () => {
+    const withUser = Object.values(schema as Record<string, unknown>)
+      .filter((t): t is Table => is(t, Table) && "userId" in t)
+      .map((t) => getTableName(t))
+    for (const name of withUser) expect(EXPORTED_TABLES, name).toContain(name)
   })
 
   it("borrar a la persona (auth.users) se lleva todos sus datos y deja los de otra", async () => {

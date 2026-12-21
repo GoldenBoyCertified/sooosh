@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
-import { alerts, collections, cvs, notifications, profiles, trackedOffers, trustedDevices } from "@/lib/db/schema"
+import { alerts, collections, cvs, followedCompanies, notifications, profiles, pushSubscriptions, shareKeys, sourceCompanies, trackedOffers, trustedDevices } from "@/lib/db/schema"
 
 export const EXPORT_VERSION = 1
 
@@ -17,6 +17,9 @@ export async function buildExport(db: Db, userId: string, account: { email: stri
   const myAlerts = await db.select().from(alerts).where(eq(alerts.userId, userId)).orderBy(desc(alerts.createdAt))
   const notes = await db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt))
   const devices = await db.select().from(trustedDevices).where(eq(trustedDevices.userId, userId)).orderBy(desc(trustedDevices.lastSeenAt))
+  const followed = await db.select({ name: sourceCompanies.name, since: followedCompanies.createdAt }).from(followedCompanies).innerJoin(sourceCompanies, eq(sourceCompanies.id, followedCompanies.companyId)).where(eq(followedCompanies.userId, userId))
+  const pushes = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId))
+  const [key] = await db.select({ createdAt: shareKeys.createdAt }).from(shareKeys).where(eq(shareKeys.userId, userId)).limit(1)
   return {
     sooosh: { version: EXPORT_VERSION, exportedAt: now.toISOString(), note: "Todos tus datos en Sooosh. Los CV y las ofertas están completos." },
     cuenta: { correo: account.email, id: userId },
@@ -41,6 +44,10 @@ export async function buildExport(db: Db, userId: string, account: { email: stri
     })),
     alertas: myAlerts.map((a) => ({ nombre: a.name, condiciones: a.filters, frecuencia: a.frequency, activa: a.enabled, creadaEn: a.createdAt })),
     notificaciones: notes.map((n) => ({ tipo: n.kind, titulo: n.title, texto: n.body, enlace: n.href, creadaEn: n.createdAt, leida: !!n.readAt })),
+    empresasSeguidas: followed.map((f) => ({ nombre: f.name, desde: f.since })),
+    // La dirección de notificación es una credencial del dispositivo: solo se indica el servicio. La clave del Atajo no se guarda (solo su huella).
+    dispositivosConNotificaciones: pushes.map((p) => ({ servicio: new URL(p.endpoint).hostname, activadoEn: p.createdAt })),
+    claveDelAtajo: key ? { creadaEn: key.createdAt } : null,
     dispositivos: devices.map((d) => ({ nombre: d.label, sesionMantenida: d.remember, creadoEn: d.createdAt, ultimoUso: d.lastSeenAt, revocado: !!d.revokedAt })),
   }
 }
