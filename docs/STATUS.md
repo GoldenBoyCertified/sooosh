@@ -6,6 +6,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 `GlassPanel`, `Card`, `Item outline` y las cajas con borde de CV, oferta, análisis y paneles de estudio pasan a `bg-muted` sin borde ni blur; las cajas anidadas usan `bg-background`. **Quedan con borde** los menús, diálogos y desplegables flotantes (necesitan separarse de lo que tapan) y los campos. **Para revisar por Juan:** «Mi CV», validación del CV, «Optimizar para ATS», oferta y los estudios de diseño, en 375 y 1280 px.
 
+## Barra lateral en escritorio (20-dic-2026)
+
+Desde 1280 px, la barra superior del buscador se sustituye por una barra lateral (`Sidebar` de shadcn, `collapsible="icon"`): orden **barra | lista | detalle**. Abierta desde 1536 px; entre 1280 y 1535 px reducida a íconos (clic en el borde o Cmd + B). Contiene: logo, «Agregar», las vistas Ofertas (con el total), Guardados y Fuentes (sustituyen a las pestañas), «Tu espacio» (Mis ofertas, Alertas, Notificaciones con su contador, Your resume, Ajustes, Subir/ver mi CV), «Tus categorías» (las colecciones; llevan a «Mis ofertas») y la cuenta abajo. Móvil y tableta no cambian. Solo en el buscador por ahora. `SidebarInset` se cambió a `div` (la pantalla ya trae su `main`) y `hooks/use-mobile.ts` usa `useSyncExternalStore` (regla de lint). **Para revisar por Juan:** 1280, 1440 y 1600 px; abrir y reducir la barra; que el detalle no quede apretado a 1280 px.
+
 ## Buscador flotante al subir el scroll (20-dic-2026)
 
 Al bajar por la lista, el buscador y el botón de filtros se van con la lista; al subir un poco reaparecen **abajo**, sin franja de fondo (solo flotan el campo y el botón), entrando desde abajo con desenfoque (0,5 s, curva de `MOTION`). Se quedan a la vista mientras haya texto escrito o foco, y vuelven a su sitio arriba al llegar al inicio. Vale para móvil, tableta y escritorio (en escritorio, sobre la columna de la lista) y para las tres pestañas. Con «reducir movimiento» aparece sin animar. **Para revisar por Juan (pruebas):** velocidad y suavidad, que no parpadee al cambiar de dirección, que no tape la última tarjeta, el teclado en móvil.

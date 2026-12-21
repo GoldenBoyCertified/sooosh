@@ -22,6 +22,9 @@ import { mineFor, SavedOfferTile, type SavedOffer } from "@/components/jobs/save
 import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { FloatingSearch, useScrollIntent } from "@/components/jobs/floating-search"
+import { AppSidebar } from "@/components/jobs/app-sidebar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
 import { useAccountCountry } from "@/components/auth/account-context"
 import { SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
@@ -351,11 +354,18 @@ export function JobSearch() {
   )
 
   const searchBox = renderSearch(false)
+  const onAdded = (kind: "offer" | "company") => {
+    setSettled("")
+    setAttempt((n) => n + 1)
+    setSavedVersion((n) => n + 1)
+    if (kind === "offer") changeTab("ofertas")
+  }
 
-  return (
+  const view = (
     <div className="relative flex min-h-dvh w-full flex-col xl:h-dvh">
       <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
+      {!desktop && (
       <header className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-background p-2">
         <div className="flex min-w-0 items-center gap-2">
           <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium">
@@ -368,15 +378,8 @@ export function JobSearch() {
             </p>
           )}
         </div>
-        {desktop && (
-          <PillTabsList>
-            <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
-            <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
-            <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
-          </PillTabsList>
-        )}
         <div className="flex items-center justify-end gap-1">
-          <AddLink onChange={(kind) => { setSettled(""); setAttempt((n) => n + 1); setSavedVersion((n) => n + 1); if (kind === "offer") changeTab("ofertas") }} />
+          <AddLink onChange={onAdded} />
           <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
             {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
           </Button>
@@ -384,6 +387,7 @@ export function JobSearch() {
           <AccountMenu />
         </div>
       </header>
+      )}
 
       <main id="contenido" className="relative flex flex-1 flex-col xl:min-h-0">
         <h1 className="sr-only">Buscar ofertas</h1>
@@ -526,6 +530,17 @@ export function JobSearch() {
       <SearchProfileDrawer open={cvOpen} onOpenChange={setCvOpen} />
       <ConsentBanner />
     </div>
+  )
+
+  // Escritorio: barra lateral | lista | detalle. Abierta desde 1536 px; entre 1280 y 1535 px, reducida a íconos.
+  if (!desktop) return view
+  return (
+    <TooltipProvider>
+      <SidebarProvider defaultOpen={window.innerWidth >= 1536} className="h-dvh min-h-0 overflow-hidden" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
+        <AppSidebar tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} />
+        <SidebarInset className="min-h-0 overflow-hidden">{view}</SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
   )
 }
 

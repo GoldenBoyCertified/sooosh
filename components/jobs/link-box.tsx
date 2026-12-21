@@ -120,12 +120,12 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
 }
 
 /** La acción principal de la cabecera: abre el campo «Pega cualquier enlace». */
-export function AddLink({ onChange }: { onChange?: (kind: "offer" | "company") => void }) {
+export function AddLink({ onChange, sidebar = false }: { onChange?: (kind: "offer" | "company") => void; /** dentro de la barra lateral: ocupa el ancho y, con la barra reducida, queda solo el ícono */ sidebar?: boolean }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>
+      <DialogTrigger render={<Button aria-label="Agregar enlace" className={sidebar ? "w-full group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0" : "pointer-coarse:h-11"} />}>
         <PlusIcon data-icon="inline-start" aria-hidden />
-        <span className="hidden truncate sm:inline">Agregar</span>
+        <span className={sidebar ? "truncate group-data-[collapsible=icon]:hidden" : "hidden truncate sm:inline"}>Agregar</span>
       </DialogTrigger>
       <DialogContent className="flex flex-col gap-6">
         <DialogHeader>
