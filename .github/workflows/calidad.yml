@@ -26,4 +26,4 @@ jobs:
       - run: pnpm exec next typegen && pnpm exec tsc --noEmit
       # Quedan fuera los archivos que comparan tipografías del Mac (Georgia, Baskerville); en el Mac corren todos. Las pruebas de PDF usan el motor de PDF de la propia app (Chromium sin interfaz), no un navegador de pruebas (Juan, 21-dic-2026).
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test
+      - run: pnpm test --exclude tests/ats-presets-preview.test.tsx --exclude tests/ats-verify.test.ts
