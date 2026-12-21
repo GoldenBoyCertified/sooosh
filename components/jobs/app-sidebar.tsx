@@ -3,7 +3,7 @@
 import { NextSync } from "@/components/jobs/next-sync"
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
-import { BellIcon, BellRingIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, SettingsIcon, UserRoundPenIcon } from "lucide-react"
+import { BellIcon, BellRingIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, ScrollTextIcon, SettingsIcon, UserRoundPenIcon } from "lucide-react"
 import { getBell } from "@/app/notificaciones/actions"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { Logo } from "@/components/brand/logo"
@@ -73,6 +73,12 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
               {v.id === "ofertas" && total !== null && <SidebarMenuBadge>{total.toLocaleString("es-CO")}</SidebarMenuBadge>}
             </SidebarMenuItem>
           ))}
+          <SidebarMenuItem>
+            <SidebarMenuButton render={<Link href="/registros" />}>
+              <ScrollTextIcon aria-hidden />
+              <span>Registros</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </NavGroup>
 
         <NavGroup label="Tu espacio">

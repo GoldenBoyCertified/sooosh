@@ -54,17 +54,6 @@ function DateLabel({ children }: { children: ReactNode }) {
   )
 }
 
-/** Escritorio, «Guardados» y «Fuentes»: el mismo orden que el panel izquierdo de «Ofertas» (buscador y, debajo, el contenido, sin cápsula). En móvil y tableta solo deja pasar el contenido. */
-function ListColumn({ search, children }: { search: ReactNode; children: ReactNode }) {
-  if (!search) return <>{children}</>
-  return (
-    <div className="flex min-h-full flex-col gap-4">
-      {search}
-      {children}
-    </div>
-  )
-}
-
 const DESKTOP = "(min-width: 80rem)"
 /** Escritorio (≥ 1280 px): lista a la izquierda y detalle a la derecha. En el servidor y en pantallas menores es falso (la tarjeta abre otra pantalla). */
 function useDesktop(): boolean {
@@ -381,21 +370,20 @@ export function JobSearch() {
             </PillTabsList>
           </div>
         )}
-          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className={`w-full px-2 xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
-            <ListColumn search={desktop ? searchBox : null}>
+          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className={`w-full px-2 no-scrollbar xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
+            <>
               <SavedTab key={savedVersion} query={find} />
-            </ListColumn>
+            </>
           </TabsContent>
-          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className={`w-full px-2 xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
-            <ListColumn search={desktop ? searchBox : null}>
+          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className={`w-full px-2 no-scrollbar xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
+            <>
               <SourcesTab key={savedVersion} query={find} />
-            </ListColumn>
+            </>
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
-        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 py-2" : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
+        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2" : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
-        <div ref={desktop ? setScroller : undefined} className={desktop ? `col-span-3 flex min-h-0 flex-col gap-4 overflow-y-auto ${FLOATING_CLEARANCE}` : "contents"}>
-        {desktop && <div className="flex flex-col gap-2">{searchBox}</div>}
+        <div ref={desktop ? setScroller : undefined} className={desktop ? `no-scrollbar col-span-3 flex min-h-0 flex-col gap-4 overflow-y-auto pt-2 ${FLOATING_CLEARANCE}` : "contents"}>
         <div className={desktop ? "flex flex-col gap-6" : "contents"}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
@@ -451,15 +439,15 @@ export function JobSearch() {
         </div>
         </div>
         {desktop && (
-          <Panel aria-label="Detalle de la oferta" role="region" className="col-span-7 min-h-0 overflow-y-auto">
+          <Panel aria-label="Detalle de la oferta" role="region" className="no-scrollbar col-span-7 my-2 min-h-0 overflow-y-auto">
             <DetailPanel selected={current} userCountry={country} onClose={() => setSelected(null)} />
           </Panel>
         )}
         </div>
           </TabsContent>
-        {/* El buscador flotante: al subir el scroll reaparece abajo, sin fondo propio. En escritorio queda sobre la columna de la lista; en móvil y tableta, fijo al pie de la pantalla. */}
-        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-10 gap-2 px-2 pb-3" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-3"}>
-          <FloatingSearch intent={intent} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className={desktop ? (tab === "ofertas" ? "pointer-events-auto col-span-3 flex w-full items-center gap-2" : "pointer-events-auto col-span-10 mx-auto flex w-full max-w-2xl items-center gap-2") : "pointer-events-auto flex w-full max-w-2xl items-center gap-2"}>
+        {/* El buscador: en escritorio va ANCLADO al pie de la columna de la lista (entra con movimiento al llegar o al cambiar de vista, Juan 21-dic-2026); en móvil y tableta reaparece al subir el scroll; en móvil y tableta, fijo al pie de la pantalla. */}
+        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-10 gap-2 px-2 pb-2" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-3"}>
+          <FloatingSearch intent={intent} always={desktop} resetKey={`${tab}-${desktop ? "d" : "m"}`} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className={desktop ? (tab === "ofertas" ? "pointer-events-auto col-span-3 flex w-full items-center gap-2" : "pointer-events-auto col-span-10 mx-auto flex w-full max-w-2xl items-center gap-2") : "pointer-events-auto flex w-full max-w-2xl items-center gap-2"}>
             {renderSearch(true)}
           </FloatingSearch>
         </div>

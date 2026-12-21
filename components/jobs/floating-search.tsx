@@ -43,16 +43,16 @@ export function useScrollIntent(target: HTMLElement | "window" | null | undefine
  * El buscador flotante: no tiene fondo propio (solo flotan el campo y el botón de filtros, cada uno con su gris), así que las tarjetas pasan por detrás sin corte. Aparece al subir
  * el scroll —entra desde abajo con desenfoque— y se va al bajar. Se queda a la vista mientras la persona escribe (foco o texto). Con «reducir movimiento» aparece sin animar.
  */
-export function FloatingSearch({ intent, keep, className, children }: { intent: ScrollIntent; /** hay texto escrito: no se esconde */ keep: boolean; className?: string; children: ReactNode }) {
+export function FloatingSearch({ intent, keep, always = false, resetKey = "floating-search", className, children }: { intent: ScrollIntent; /** hay texto escrito: no se esconde */ keep: boolean; /** anclado: siempre visible (escritorio); solo entra con movimiento al llegar */ always?: boolean; /** al cambiar, la barra vuelve a entrar con movimiento (p. ej. al cambiar de vista) */ resetKey?: string; className?: string; children: ReactNode }) {
   const reduce = useReducedMotion()
   const [focused, setFocused] = useState(false)
-  const show = intent !== "top" && (intent === "up" || keep || focused)
+  const show = always || (intent !== "top" && (intent === "up" || keep || focused))
   const hidden = reduce ? { opacity: 0 } : { opacity: 0, y: MOTION.offset * 2.4, filter: `blur(${MOTION.blur * 2}px)` }
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          key="floating-search"
+          key={resetKey}
           initial={hidden}
           animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={hidden}

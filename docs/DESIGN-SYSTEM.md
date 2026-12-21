@@ -38,7 +38,8 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 ```
 - Margen exterior y separación entre columnas: **8 px** (`gap-2`/`p-2`) — arriba, abajo y a los lados, igual.
 - La barra lateral es siempre abierta (no se colapsa), transparente y sin borde.
-- Cada columna hace su propio scroll; ninguna toca el borde de la pantalla.
+- Cada columna hace su propio scroll **sin barra visible** (`no-scrollbar`). El scroll llega hasta el borde de la pantalla: el aire de 8 px de arriba y de abajo es relleno DENTRO de lo que se desplaza (`pt-2` y `FLOATING_CLEARANCE`), no margen del contenedor; así, al hacer scroll, las tarjetas pasan hasta el borde y en reposo se ve el aire (Juan, 21-dic-2026). El panel de detalle no se desplaza como lista: lleva su propio margen `my-2`.
+- **El buscador y el botón de filtros van JUNTOS, anclados al pie de la columna de la lista** (en Guardados y Fuentes, centrados al pie). Entran con movimiento al llegar a la pantalla o al cambiar de vista (`FloatingSearch always resetKey`) y quedan fijos. En móvil y tableta siguen arriba y reaparecen al subir el scroll.
 - Móvil y tableta: una columna; la tarjeta abre otra pantalla (`/ofertas/[id]`, `/mis-ofertas/[id]`).
 
 ### Barra lateral (decidido con Juan el 21-dic-2026, referente ElevenLabs)
@@ -56,6 +57,7 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 | Detalle de oferta | `components/offers/offer-page.tsx` (`embedded` en el panel) | la misma vista en página y en panel |
 | Panel de filtros | `components/jobs/search-filters-sheet.tsx` | drawer derecho, espaciado de drawers de `CLAUDE.md` |
 | Barra lateral | `components/jobs/app-sidebar.tsx` | ítems `SidebarMenuButton`, sin colores propios |
+| Registros de actualización | `components/logs/run-log.tsx` (`/registros`) | una caja `muted` por corrida; un paso por fuente con el `Trace` de shadcn; el detalle va en filas «nombre · valor» |
 | Buscador flotante | `components/jobs/floating-search.tsx` | movimiento de `lib/motion.ts` |
 
 ## 6. Deuda de consistencia (auditoría del 20-dic-2026)
