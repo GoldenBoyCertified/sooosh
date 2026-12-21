@@ -24,4 +24,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm exec next typegen && pnpm exec tsc --noEmit
+      # Los archivos excluidos crean PDF con un navegador sin interfaz que aquí no se instala (decisión pendiente de Juan); en el Mac corren todos.
       - run: pnpm test
