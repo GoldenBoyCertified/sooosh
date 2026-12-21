@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeftIcon, BookmarkIcon, LinkIcon } from "lucide-react"
+import { ArrowLeftIcon, BookmarkIcon, LinkIcon, XIcon } from "lucide-react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { Logo } from "@/components/brand/logo"
 import { PAGE_WIDTH } from "@/components/common/page-shell"
@@ -58,7 +58,17 @@ export function OfferHeader({ backHref, saved, onSave, saveLabel, saveDisabled, 
  * «CV ATS para esta oferta»), fija al hacer scroll en pantallas anchas. Cabecera y contenido comparten el ancho `wide` POR CONSTRUCCIÓN. En el móvil es una sola columna: primero la oferta y,
  * debajo, lo que se hace con ella; `bar` (las acciones principales) queda fija abajo. `single`: solo la columna de la oferta (estado vacío, cargando o con error).
  */
-export function OfferPage({ header, left, right, bar, single = false }: { header: ReactNode; left?: ReactNode; right: ReactNode; bar?: ReactNode; single?: boolean }) {
+export function OfferPage({ header, left, right, bar, single = false, embedded = false }: { header: ReactNode; left?: ReactNode; right: ReactNode; bar?: ReactNode; single?: boolean; /** dentro del panel derecho del buscador (escritorio): sin cabecera de página ni ancho propio */ embedded?: boolean }) {
+  if (embedded)
+    return (
+      <div className="flex w-full flex-col">
+        {header}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 px-4 pt-2 pb-6 md:grid-cols-5">
+          <div className="flex min-w-0 flex-col gap-6 md:col-span-3 md:col-start-3">{right}</div>
+          {left && <div className="flex min-w-0 flex-col gap-6 md:order-first md:col-span-2 md:col-start-1 md:self-start">{left}</div>}
+        </div>
+      </div>
+    )
   return (
     <div className="flex min-h-dvh w-full flex-col">
       {header}
@@ -71,6 +81,27 @@ export function OfferPage({ header, left, right, bar, single = false }: { header
           <div className={cn("sticky bottom-0 mx-auto flex w-full gap-2 border-t border-border/40 bg-background py-3 md:hidden", PAGE_WIDTH.wide)}>{bar}</div>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Barra de acciones del detalle dentro del panel del buscador: guardar, compartir y cerrar (vuelve a la lista sola). */
+export function OfferToolbar({ saved, onSave, saveLabel, saveDisabled, onShare, onClose }: { saved?: boolean; onSave?: () => void; saveLabel?: string; saveDisabled?: boolean; onShare?: () => void; onClose: () => void }) {
+  return (
+    <div className="sticky top-0 z-10 flex items-center justify-end gap-1 bg-background px-2 py-2">
+      {onSave && (
+        <Button variant="ghost" size="icon" aria-label={saveLabel ?? (saved ? "Quitar de guardadas" : "Guardar oferta")} aria-pressed={saved} disabled={saveDisabled} onClick={onSave}>
+          <BookmarkIcon className={saved ? "fill-current" : undefined} aria-hidden />
+        </Button>
+      )}
+      {onShare && (
+        <Button variant="ghost" size="icon" aria-label="Compartir esta oferta" onClick={onShare}>
+          <LinkIcon aria-hidden />
+        </Button>
+      )}
+      <Button variant="ghost" size="icon" aria-label="Cerrar el detalle" onClick={onClose}>
+        <XIcon aria-hidden />
+      </Button>
     </div>
   )
 }

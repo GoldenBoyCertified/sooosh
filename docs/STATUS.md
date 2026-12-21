@@ -6,6 +6,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 `GlassPanel`, `Card`, `Item outline` y las cajas con borde de CV, oferta, análisis y paneles de estudio pasan a `bg-muted` sin borde ni blur; las cajas anidadas usan `bg-background`. **Quedan con borde** los menús, diálogos y desplegables flotantes (necesitan separarse de lo que tapan) y los campos. **Para revisar por Juan:** «Mi CV», validación del CV, «Optimizar para ATS», oferta y los estudios de diseño, en 375 y 1280 px.
 
+## Escritorio: lista a la izquierda y detalle a la derecha (20-dic-2026)
+
+Desde 1280 px, «Ofertas» deja la cuadrícula: una columna de tarjetas (30 %, scroll propio, «Ver más ofertas» por tandas de 30) y el detalle de la oferta elegida en el 70 % (sin cambiar de pantalla; «X» o Esc lo cierran). Sirve igual para las ofertas del buscador (`/api/oferta/[id]`) y las agregadas por enlace (`/api/saved?id=`). Móvil y tableta no cambian (cuadrícula y tarjeta que abre otra pantalla). «Guardados» y «Fuentes» siguen en cuadrícula. **Para revisar por Juan** (1280 px y más): elegir tarjetas de las dos clases, guardar, compartir, cerrar con Esc, «Ver más ofertas», buscar con una oferta abierta. No lo he visto en el navegador.
+
 ## Tarjeta de una oferta agregada por enlace abre la vista completa (20-dic-2026)
 
 Antes abría un modal con texto plano. Ahora abre `/mis-ofertas/[id]`: la misma vista de una oferta leída (datos, requisitos, cómo postular, encaje con tu CV, adaptar el CV), armada con lo ya guardado, sin IA ni nueva lectura. **Para revisar por Juan:** tocar una oferta agregada en «Guardados»; una de LinkedIn sin ubicación ni salario saldrá con menos datos.

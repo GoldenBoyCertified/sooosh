@@ -1,14 +1,22 @@
 import { NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth/session"
 import { getDb } from "@/lib/db"
+import { offerCardFor } from "@/lib/jobs/offer-card"
 import { listTrackedOffers } from "@/lib/tracking/store"
 
 /** Las ofertas que la persona guardó desde un enlace o un texto (pestaña «Guardados»), la más nueva primero. Las marcadas en el buscador salen de `/api/search`. */
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getCurrentUser()
   if (!user) return NextResponse.json({ error: "Necesitas iniciar sesión." }, { status: 401 })
   try {
     const all = await listTrackedOffers(getDb(), user.id)
+    // Con `?id=` se devuelve esa oferta completa (para el panel de detalle de escritorio).
+    const one = new URL(request.url).searchParams.get("id")
+    if (one) {
+      const o = all.find((t) => t.id === one)
+      if (!o) return NextResponse.json({ error: "Esa oferta ya no está guardada." }, { status: 404 })
+      return NextResponse.json({ result: { offer: o.offer, text: o.text, dropped: [], cleaning: { removed: 0 }, card: offerCardFor(o.offer, o.text, o.sourceUrl) }, url: o.sourceUrl })
+    }
     const offers = all
       .filter((o) => o.origin !== "buscador")
       .map((o) => ({ id: o.id, title: o.title, company: o.company, url: o.sourceUrl, status: o.status, savedAt: o.savedAt, text: o.text.slice(0, 4000) }))

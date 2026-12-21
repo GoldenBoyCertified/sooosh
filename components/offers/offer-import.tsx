@@ -6,7 +6,7 @@ import { trackOffer } from "@/app/mis-ofertas/actions"
 import { StagesTrace } from "@/components/ats/ats-stages"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
-import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { OfferDescription, OfferHeader, OfferPage, OfferToolbar } from "@/components/offers/offer-page"
 import { AdaptDrawer, AdaptPanel, CvChoice, useOfferAdapt } from "@/components/offers/offer-adapt"
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { BookmarkletInstall } from "@/components/steps/step-offer"
@@ -204,11 +204,11 @@ function Manual({ error, onRun }: { error: string; onRun: (text: string, url: st
 }
 
 /** La vista de una oferta ya guardada (se abre desde «Guardados»): la de una oferta leída, marcada como guardada. */
-export function SavedOfferView({ r, url }: { r: Result; url: string }) {
-  return <Ready r={r} source={{ url }} alreadySaved />
+export function SavedOfferView({ r, url, onClose }: { r: Result; url: string; /** dentro del panel del buscador (escritorio) */ onClose?: () => void }) {
+  return <Ready r={r} source={{ url }} alreadySaved onClose={onClose} />
 }
 
-function Ready({ r, source, alreadySaved = false }: { r: Result; source: Source; alreadySaved?: boolean }) {
+function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source: Source; alreadySaved?: boolean; onClose?: () => void }) {
   const profile = useSearchProfile()
   const profileCv = profile?.cv ?? null
   const { offer, card } = r
@@ -282,7 +282,8 @@ function Ready({ r, source, alreadySaved = false }: { r: Result; source: Source;
   return (
     <>
     <OfferPage
-      header={<OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
+      embedded={!!onClose}
+      header={onClose ? <OfferToolbar saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} onClose={onClose} /> : <OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
       right={
         <>
           <div className="flex flex-col gap-1 md:hidden">

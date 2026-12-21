@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
-import { OfferDescription, OfferHeader, OfferPage } from "@/components/offers/offer-page"
+import { OfferDescription, OfferHeader, OfferPage, OfferToolbar } from "@/components/offers/offer-page"
 import { AdaptDrawer, AdaptPanel, CvChoice, useOfferAdapt } from "@/components/offers/offer-adapt"
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
@@ -30,7 +30,7 @@ type Fit = { score: number; covered: string[]; related: string[]; missing: strin
  * Detalle de una oferta DENTRO de Sooosh: un resumen concreto con los datos que tenemos (nada de «No indica»), cómo se postula, cuánto
  * encaja el CV y, siempre a la vista, el botón de postular y el de adaptar el CV.
  */
-export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la cuenta (para avisar si la oferta es de otra región) */ userCountry?: string }) {
+export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** país de la cuenta (para avisar si la oferta es de otra región) */ userCountry?: string; /** con esto el detalle va dentro del panel del buscador (escritorio) */ onClose?: () => void }) {
   const router = useRouter()
   const marks = useMarks()
   const isSaved = marks.saved.includes(job.id)
@@ -93,13 +93,14 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
     void unsaveJobOffer(job.id)
     track("dismiss", { jobId: job.id })
     toast.success("Listo: no te la mostraremos más")
-    router.push("/ofertas")
+    if (onClose) onClose()
+    else router.push("/ofertas")
   }
 
   const adaptation = useOfferAdapt({ offer: job.offer, offerText: offerToText(job.offer, { location: job.locationText, remoteScope: job.remoteScope }) })
 
   const share = async () => {
-    const url = window.location.href
+    const url = onClose ? `${window.location.origin}/ofertas/${job.id}` : window.location.href
     try {
       if (navigator.share) await navigator.share({ title: job.title, url })
       else {
@@ -134,7 +135,8 @@ export function JobDetail({ job, userCountry }: { job: JobCard; /** país de la 
   return (
     <>
       <OfferPage
-        header={<OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
+        embedded={!!onClose}
+        header={onClose ? <OfferToolbar saved={isSaved} onSave={save} onShare={() => void share()} onClose={onClose} /> : <OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
         right={
           <>
         <Rise className="flex flex-col items-start gap-1 md:hidden">

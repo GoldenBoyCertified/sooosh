@@ -17,14 +17,25 @@ const site = (url: string) => {
 }
 
 /** Abre la vista completa de la oferta (`/mis-ofertas/[id]`). */
-export function SavedOfferTile({ o }: { o: SavedOffer }) {
+export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** escritorio: se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
   return (
-    <Link href={`/mis-ofertas/${o.id}`} className={TILE_TRIGGER}>
+    <Link
+      href={`/mis-ofertas/${o.id}`}
+      aria-current={active || undefined}
+      onClick={(e) => {
+        if (onSelect && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          e.preventDefault()
+          onSelect(o.id)
+        }
+      }}
+      className={TILE_TRIGGER}
+    >
       <Tile
         eyebrow={o.company ?? site(o.url)}
         title={o.title}
         detail={`Enlace de ${site(o.url)}`}
         datum={`Guardada el ${day(o.savedAt)}`}
+        active={active}
         mark={
           <span className="flex items-center gap-1">
             {o.status === "finalizada" && <Badge variant="destructive">Cerrada</Badge>}

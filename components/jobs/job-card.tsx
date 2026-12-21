@@ -11,7 +11,7 @@ import type { RankedJob } from "@/lib/jobs/rank"
  * Una oferta en la cuadrícula: empresa, título, lugar y modalidad, UN dato (salario y, si no hay, experiencia) y UNA marca (encaje, selección de
  * Sooosh o «Nueva», en ese orden). El resto (habilidades, cómo se postula, fecha) está en el detalle.
  */
-export function JobCard({ job, saved, onOpen }: { job: RankedJob; saved?: boolean; onOpen?: () => void }) {
+export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJob; saved?: boolean; onOpen?: () => void; /** escritorio: en vez de ir a otra pantalla, se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
   const facts = buildFacts(job)
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
@@ -28,7 +28,16 @@ export function JobCard({ job, saved, onOpen }: { job: RankedJob; saved?: boolea
   ) : null
   return (
     <li className="min-w-0">
-      <Link href={`/ofertas/${job.id}`} onClick={onOpen} className={TILE_TRIGGER}>
+      <Link href={`/ofertas/${job.id}`} aria-current={active || undefined}
+        onClick={(e) => {
+          onOpen?.()
+          if (onSelect && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+            e.preventDefault()
+            onSelect(job.id)
+          }
+        }}
+        className={TILE_TRIGGER}
+      >
         <Tile
           eyebrow={companyLine(job)}
           title={
@@ -45,6 +54,7 @@ export function JobCard({ job, saved, onOpen }: { job: RankedJob; saved?: boolea
           }
           detail={where}
           datum={value("salario") ?? value("exp")}
+          active={active}
           mark={mark}
         />
       </Link>

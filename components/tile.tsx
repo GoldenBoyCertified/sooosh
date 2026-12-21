@@ -9,9 +9,9 @@ export const TILE_GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-
 /** Para el enlace o botón que envuelve la tarjeta. */
 export const TILE_TRIGGER = "group block h-full w-full cursor-pointer rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
-export function Tile({ eyebrow, title, detail, datum, mark }: { eyebrow?: string; title: ReactNode; detail?: string; datum?: string; mark?: ReactNode }) {
+export function Tile({ eyebrow, title, detail, datum, mark, active }: { eyebrow?: string; title: ReactNode; detail?: string; datum?: string; mark?: ReactNode; /** la oferta que se ve en el panel de detalle (escritorio) */ active?: boolean }) {
   return (
-    <div className={cn("flex h-full min-w-0 flex-col gap-1 rounded-2xl bg-muted p-3 transition-colors duration-150 group-hover:bg-accent")}>
+    <div className={cn("flex h-full min-w-0 flex-col gap-1 rounded-2xl bg-muted p-3 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>
       <p className="h-4 truncate text-xs text-muted-foreground">{eyebrow}</p>
       <h3 className="line-clamp-2 min-h-10 text-sm leading-snug font-medium break-words">{title}</h3>
       <p className="h-4 truncate text-xs text-muted-foreground">{detail}</p>

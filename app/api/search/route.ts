@@ -27,6 +27,8 @@ const bodySchema = z.object({
   anonId: z.string().uuid().optional(),
   /** solo las seleccionadas por Sooosh (las cargadas y revisadas desde el panel) */
   curated: z.boolean().default(false),
+  /** tanda de resultados (cargar más en escritorio): 1 = 30, 2 = 60… */
+  page: z.number().int().min(1).max(5).default(1),
   /** solo las guardadas: ids de las ofertas (ignora región, área y texto) */
   savedIds: z.array(z.string().uuid()).max(100).optional(),
   /** El CV de quien busca (opcional): solo sirve para calcular el encaje; no se guarda en ningún lado. */
@@ -47,7 +49,8 @@ const POOL = 80
 export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Búsqueda inválida." }, { status: 400 })
-  const { region, q, mode, area, sort, onlyMatches, fast, curated } = parsed.data
+  const { region, q, mode, area, sort, onlyMatches, fast, curated, page } = parsed.data
+  const size = PAGE * page
   const cv = parsed.data.cv ? cvSchema.safeParse(parsed.data.cv) : null
   const profile = cv?.success ? cv.data : null
   try {
@@ -59,7 +62,7 @@ export async function POST(request: Request) {
     const wide = !!profile && (sort === "encaje" || onlyMatches)
     // Sin texto de búsqueda, las candidatas son las más cercanas al CV (vectores); con texto, las del texto y el significado.
     const profileEmbedding = wide && !q && profile ? await embedProfile(profile, AbortSignal.timeout(8000)).catch(() => null) : null
-    const params = { region, q, mode, area, curated, limit: wide ? POOL : PAGE, embedding: embedding ?? undefined, profileEmbedding: profileEmbedding ?? undefined }
+    const params = { region, q, mode, area, curated, limit: wide ? Math.max(POOL, size) : size, embedding: embedding ?? undefined, profileEmbedding: profileEmbedding ?? undefined }
     // Lo que depende del CV (el vector del perfil) no se guarda en memoria; lo demás sí.
     const run = () => withDb((db) => searchJobs(db, params))
     const { jobs, semantic, total } = profileEmbedding ? await run() : await searchMemo(JSON.stringify([region, q ?? "", mode ?? "", area, curated, params.limit, !!embedding]), run)
@@ -75,7 +78,7 @@ export async function POST(request: Request) {
     const matches = ranked.filter((j) => j.fit?.match).length
     if (profile && onlyMatches) ranked = ranked.filter((j) => j.fit?.match)
     // Con «solo match» el total es el de ofertas que hacen match entre las candidatas; si no, el de todas las que cumplen los filtros.
-    return NextResponse.json({ jobs: ranked.slice(0, PAGE), semantic, hasCv: !!profile, matches: profile ? matches : null, matchMin: MATCH_MIN, scored: wide ? jobs.length : null, personalized, total: profile && onlyMatches ? matches : total })
+    return NextResponse.json({ jobs: ranked.slice(0, size), semantic, hasCv: !!profile, matches: profile ? matches : null, matchMin: MATCH_MIN, scored: wide ? jobs.length : null, personalized, total: profile && onlyMatches ? matches : total })
   } catch (e) {
     console.error("[search]", e)
     return NextResponse.json({ error: "No se pudo buscar ofertas ahora. Inténtalo de nuevo." }, { status: 502 })

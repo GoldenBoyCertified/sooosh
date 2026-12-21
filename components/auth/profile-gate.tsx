@@ -7,7 +7,7 @@ import { requireProfile } from "@/lib/auth/session"
 async function Gate({ children }: { children: ReactNode }) {
   const { user, profile } = await requireProfile()
   return (
-    <AccountProvider name={profile.name}>
+    <AccountProvider name={profile.name} country={profile.country}>
       <CvSync />
       <RememberPrompt remembered={user.remember} />
       {children}

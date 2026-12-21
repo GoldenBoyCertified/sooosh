@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { ArrowUpIcon, CheckIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
@@ -22,6 +22,8 @@ import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
 import { mineFor, SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
 import { TILE_GRID } from "@/components/tile"
+import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
+import { useAccountCountry } from "@/components/auth/account-context"
 import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
 import { SearchProfileDrawer } from "@/components/jobs/search-profile-panel"
@@ -41,6 +43,20 @@ type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
 const TABS = ["ofertas", "guardados", "fuentes"] as const
 type Tab = (typeof TABS)[number]
+
+const DESKTOP = "(min-width: 80rem)"
+/** Escritorio (≥ 1280 px): lista a la izquierda y detalle a la derecha. En el servidor y en pantallas menores es falso (la tarjeta abre otra pantalla). */
+function useDesktop(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(DESKTOP)
+      m.addEventListener("change", cb)
+      return () => m.removeEventListener("change", cb)
+    },
+    () => window.matchMedia(DESKTOP).matches,
+    () => false,
+  )
+}
 
 /** Región inicial: la que la persona eligió antes o, si no, la deducida de su zona horaria e idioma (sin pedir permiso de ubicación). */
 function initialRegion(): string {
@@ -94,6 +110,11 @@ export function JobSearch() {
   // «Reintentar» tras un error o una espera demasiado larga: cambia este número para repetir la misma búsqueda.
   const [attempt, setAttempt] = useState(0)
   // Altas, bajas y cambios de orden de la lista (búsqueda en vivo, descartar una oferta) se animan solos; respeta «reducir movimiento».
+  const desktop = useDesktop()
+  const country = useAccountCountry()
+  // Escritorio: la oferta que se ve en el panel derecho.
+  const [selected, setSelected] = useState<Selected | null>(null)
+  const [paging, setPaging] = useState({ key: "", n: 1 })
   const [listRef] = useAutoAnimate({ duration: 180, easing: "ease-out" })
 
   // La región depende del navegador: se lee después de montar (en el servidor no existe).
@@ -155,11 +176,24 @@ export function JobSearch() {
     }
   }, [savedVersion])
 
+  // Esc cierra el detalle del panel (escritorio), salvo que haya un diálogo abierto encima.
+  useEffect(() => {
+    if (!selected) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("[role=dialog]")) setSelected(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [selected])
+
   // Enter confirma ya la búsqueda completa (sin esperar la pausa).
   const commit = () => setSearch({ q: typed.trim(), fast: false })
 
   const effectiveSort: Sort = sort === "encaje" && !cv ? "relevancia" : sort
-  const requestKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, marks.saved.join(",")].join("|")
+  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, marks.saved.join(",")].join("|")
+  // «Ver más» pide la tanda siguiente; cualquier cambio de búsqueda o filtro vuelve a la primera.
+  const page = paging.key === baseKey ? paging.n : 1
+  const requestKey = `${baseKey}|${page}`
   const loading = region !== null && settled !== requestKey
 
   useEffect(() => {
@@ -168,7 +202,7 @@ export function JobSearch() {
     fetch("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
+      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
       // Si el servidor no responde en 20 s se avisa (con «Reintentar») en vez de dejar el cargador para siempre.
       signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
     })
@@ -245,8 +279,8 @@ export function JobSearch() {
   const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0)
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col">
-      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0">
+    <div className="relative flex min-h-dvh w-full flex-col xl:h-dvh">
+      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
       <header className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-background p-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -270,10 +304,10 @@ export function JobSearch() {
         </div>
       </header>
 
-      <main id="contenido" className="flex flex-1 flex-col">
+      <main id="contenido" className="flex flex-1 flex-col xl:min-h-0">
         <h1 className="sr-only">Buscar ofertas</h1>
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
-        <div className="flex flex-col items-center gap-2 px-2 pt-8 pb-6">
+        <div className="flex flex-col items-center gap-2 px-2 pt-8 pb-6 xl:pt-2 xl:pb-3">
           <div className="relative w-full max-w-2xl">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
@@ -320,14 +354,16 @@ export function JobSearch() {
             <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
           </PillTabsList>
         </div>
-          <TabsContent value="guardados" className="w-full px-2 pb-16">
+          <TabsContent value="guardados" className="w-full px-2 pb-16 xl:min-h-0 xl:overflow-y-auto">
             <SavedTab key={savedVersion} query={find} />
           </TabsContent>
-          <TabsContent value="fuentes" className="w-full px-2 pb-16">
+          <TabsContent value="fuentes" className="w-full px-2 pb-16 xl:min-h-0 xl:overflow-y-auto">
             <SourcesTab key={savedVersion} query={find} />
           </TabsContent>
-          <TabsContent value="ofertas" className="flex flex-col">
-        <div className={`flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+          <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
+        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2" : `flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+        {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
+        <div className={desktop ? "col-span-3 flex min-h-0 flex-col gap-6 overflow-y-auto pb-6" : "contents"}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
             <p>{error}</p>
@@ -344,10 +380,10 @@ export function JobSearch() {
             <p className="py-8 text-center text-sm text-muted-foreground">Sin resultados. Prueba otras palabras o ajusta los filtros.</p>
           ) : (
             <Rise step={1}>
-              <ul ref={listRef} className={TILE_GRID}>
+              <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
                 {mine.map((o) => (
                   <li key={o.id} className="min-w-0">
-                    <SavedOfferTile o={o} />
+                    <SavedOfferTile o={o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={selected?.kind === "saved" && selected.id === o.id} />
                   </li>
                 ))}
                 {jobs
@@ -357,6 +393,8 @@ export function JobSearch() {
                       key={j.id}
                       job={j}
                       saved={marks.saved.includes(j.id)}
+                      onSelect={desktop ? (id) => setSelected({ kind: "job", id }) : undefined}
+                      active={selected?.kind === "job" && selected.id === j.id}
                       onOpen={() => track("open", { jobId: j.id, position: i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
                     />
                   ))}
@@ -365,10 +403,24 @@ export function JobSearch() {
           )}
         </section>
 
+        {jobs && total !== null && page < 5 && jobs.length >= 25 * page && total > jobs.length && (
+          <div className="flex justify-center">
+            <Button variant="secondary" disabled={loading} onClick={() => setPaging({ key: baseKey, n: page + 1 })}>
+              Ver más ofertas
+            </Button>
+          </div>
+        )}
+
         {/* «Privacidad» y el distintivo aparecen solo cuando ya hay resultados a la vista. */}
         <BlurReveal show={jobs !== null} className="flex justify-center pt-2">
           <PrivacyLink />
         </BlurReveal>
+        </div>
+        {desktop && (
+          <section aria-label="Detalle de la oferta" className="col-span-7 min-h-0 overflow-y-auto">
+            <DetailPanel selected={selected} userCountry={country} onClose={() => setSelected(null)} />
+          </section>
+        )}
         </div>
           </TabsContent>
       </main>
