@@ -176,16 +176,6 @@ export function JobSearch() {
     }
   }, [savedVersion])
 
-  // Esc cierra el detalle del panel (escritorio), salvo que haya un diálogo abierto encima.
-  useEffect(() => {
-    if (!selected) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("[role=dialog]")) setSelected(null)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [selected])
-
   // Enter confirma ya la búsqueda completa (sin esperar la pausa).
   const commit = () => setSearch({ q: typed.trim(), fast: false })
 
@@ -261,6 +251,12 @@ export function JobSearch() {
   }
 
   const mine = mode || onlyCurated || onlySaved || (cv && onlyMatches) ? [] : mineFor(added, typed)
+
+  const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
+  // Escritorio: siempre hay una oferta a la vista. Si la persona no ha elegido (o la elegida ya no está en la lista), se muestra la primera.
+  const first: Selected | null = mine[0] ? { kind: "saved", id: mine[0].id } : shownJobs[0] ? { kind: "job", id: shownJobs[0].id } : null
+  const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
+  const current = inList ? selected : first
 
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
@@ -383,18 +379,16 @@ export function JobSearch() {
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
                 {mine.map((o) => (
                   <li key={o.id} className="min-w-0">
-                    <SavedOfferTile o={o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={selected?.kind === "saved" && selected.id === o.id} />
+                    <SavedOfferTile o={o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={desktop && current?.kind === "saved" && current.id === o.id} />
                   </li>
                 ))}
-                {jobs
-                  ?.filter((j) => onlySaved || !marks.dismissed.includes(j.id))
-                  .map((j, i) => (
+                {shownJobs.map((j, i) => (
                     <JobCard
                       key={j.id}
                       job={j}
                       saved={marks.saved.includes(j.id)}
                       onSelect={desktop ? (id) => setSelected({ kind: "job", id }) : undefined}
-                      active={selected?.kind === "job" && selected.id === j.id}
+                      active={desktop && current?.kind === "job" && current.id === j.id}
                       onOpen={() => track("open", { jobId: j.id, position: i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
                     />
                   ))}
@@ -418,7 +412,7 @@ export function JobSearch() {
         </div>
         {desktop && (
           <section aria-label="Detalle de la oferta" className="col-span-7 min-h-0 overflow-y-auto">
-            <DetailPanel selected={selected} userCountry={country} onClose={() => setSelected(null)} />
+            <DetailPanel selected={current} userCountry={country} onClose={() => setSelected(null)} />
           </section>
         )}
         </div>

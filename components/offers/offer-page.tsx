@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeftIcon, BookmarkIcon, LinkIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, BookmarkIcon, LinkIcon } from "lucide-react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { Logo } from "@/components/brand/logo"
 import { PAGE_WIDTH } from "@/components/common/page-shell"
@@ -85,8 +85,8 @@ export function OfferPage({ header, left, right, bar, single = false, embedded =
   )
 }
 
-/** Barra de acciones del detalle dentro del panel del buscador: guardar, compartir y cerrar (vuelve a la lista sola). */
-export function OfferToolbar({ saved, onSave, saveLabel, saveDisabled, onShare, onClose }: { saved?: boolean; onSave?: () => void; saveLabel?: string; saveDisabled?: boolean; onShare?: () => void; onClose: () => void }) {
+/** Barra de acciones del detalle dentro del panel del buscador: guardar y compartir. */
+export function OfferToolbar({ saved, onSave, saveLabel, saveDisabled, onShare }: { saved?: boolean; onSave?: () => void; saveLabel?: string; saveDisabled?: boolean; onShare?: () => void }) {
   return (
     <div className="sticky top-0 z-10 flex items-center justify-end gap-1 bg-background px-2 py-2">
       {onSave && (
@@ -99,9 +99,6 @@ export function OfferToolbar({ saved, onSave, saveLabel, saveDisabled, onShare, 
           <LinkIcon aria-hidden />
         </Button>
       )}
-      <Button variant="ghost" size="icon" aria-label="Cerrar el detalle" onClick={onClose}>
-        <XIcon aria-hidden />
-      </Button>
     </div>
   )
 }

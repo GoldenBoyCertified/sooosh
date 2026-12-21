@@ -283,7 +283,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
     <>
     <OfferPage
       embedded={!!onClose}
-      header={onClose ? <OfferToolbar saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} onClose={onClose} /> : <OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
+      header={onClose ? <OfferToolbar saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} /> : <OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
       right={
         <>
           <div className="flex flex-col gap-1 md:hidden">

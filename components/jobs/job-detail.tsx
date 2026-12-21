@@ -136,7 +136,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
     <>
       <OfferPage
         embedded={!!onClose}
-        header={onClose ? <OfferToolbar saved={isSaved} onSave={save} onShare={() => void share()} onClose={onClose} /> : <OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
+        header={onClose ? <OfferToolbar saved={isSaved} onSave={save} onShare={() => void share()} /> : <OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
         right={
           <>
         <Rise className="flex flex-col items-start gap-1 md:hidden">

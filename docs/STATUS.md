@@ -8,7 +8,7 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 ## Escritorio: lista a la izquierda y detalle a la derecha (20-dic-2026)
 
-Desde 1280 px, «Ofertas» deja la cuadrícula: una columna de tarjetas (30 %, scroll propio, «Ver más ofertas» por tandas de 30) y el detalle de la oferta elegida en el 70 % (sin cambiar de pantalla; «X» o Esc lo cierran). Sirve igual para las ofertas del buscador (`/api/oferta/[id]`) y las agregadas por enlace (`/api/saved?id=`). Móvil y tableta no cambian (cuadrícula y tarjeta que abre otra pantalla). «Guardados» y «Fuentes» siguen en cuadrícula. **Para revisar por Juan** (1280 px y más): elegir tarjetas de las dos clases, guardar, compartir, cerrar con Esc, «Ver más ofertas», buscar con una oferta abierta. No lo he visto en el navegador.
+Desde 1280 px, «Ofertas» deja la cuadrícula: una columna de tarjetas (30 %, scroll propio, «Ver más ofertas» por tandas de 30) y el detalle de la oferta elegida en el 70 % (sin cambiar de pantalla; siempre hay una oferta a la vista: por defecto la primera de la lista). Sirve igual para las ofertas del buscador (`/api/oferta/[id]`) y las agregadas por enlace (`/api/saved?id=`). Móvil y tableta no cambian (cuadrícula y tarjeta que abre otra pantalla). «Guardados» y «Fuentes» siguen en cuadrícula. **Para revisar por Juan** (1280 px y más): elegir tarjetas de las dos clases, guardar, compartir, cerrar con Esc, «Ver más ofertas», buscar con una oferta abierta. No lo he visto en el navegador.
 
 ## Tarjeta de una oferta agregada por enlace abre la vista completa (20-dic-2026)
 
