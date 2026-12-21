@@ -2576,3 +2576,8 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 - Juan: «sí, que se lea como disponibilidad». Al volver a subir un CV generado por la app, la última frase del resumen («Disponibilidad inmediata y modalidad híbrida desde Bogotá, CO.») ahora se lee como `availability` y sale del resumen (`takeAvailability` en `lib/cv/availability.ts`, usado por `runCvPipeline`). Seguro por construcción: solo se acepta si volver a escribirla con `availabilityLines` da EXACTAMENTE la misma frase (todas las combinaciones, en español e inglés); un texto escrito por la persona que hable de disponibilidad no se toca (probado). «Llenar con tu CV» también completa la disponibilidad si el perfil no la tiene (`mergeCv`). `LOGIC_VERSION` 10 → 11 (guarda actualizada).
 - Con su PDF real: disponibilidad = inmediata + híbrida y el resumen termina en «…para decidir con evidencia.».
 - Verificado: tsc, lint, check:build y pruebas (ver cierre). NO medido con el modelo real.
+
+
+## Barra lateral con grupos y selector de cuenta (21-dic-2026)
+Referente ElevenLabs (pedido de Juan). Grupos Explorar / Tu espacio / Perfil / Tus categorías con título pequeño y medidas de la escala; selector de cuenta arriba (nombre, correo, flecha) que abre el menú de la cuenta; filas de 32 px; se quitó el pie con las iniciales. Verificado: lint, tsc y 2184 pruebas en verde.
+**Para revisar por Juan:** buscador a 1280 y 1440 px: espacios entre grupos, selector de cuenta y su menú, insignias (total de ofertas y notificaciones).
