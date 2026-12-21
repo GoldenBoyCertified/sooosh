@@ -402,18 +402,18 @@ export function JobSearch() {
             </PillTabsList>
           </div>
         )}
-          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className="w-full px-2 pb-28 xl:min-h-0 xl:overflow-y-auto xl:pb-24">
+          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className="w-full px-2 pb-28 xl:min-h-0 xl:overflow-y-auto xl:pt-2 xl:pb-24">
             <Capsule search={desktop ? searchBox : null}>
               <SavedTab key={savedVersion} query={find} />
             </Capsule>
           </TabsContent>
-          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className="w-full px-2 pb-28 xl:min-h-0 xl:overflow-y-auto xl:pb-24">
+          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className="w-full px-2 pb-28 xl:min-h-0 xl:overflow-y-auto xl:pt-2 xl:pb-24">
             <Capsule search={desktop ? searchBox : null}>
               <SourcesTab key={savedVersion} query={find} />
             </Capsule>
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
-        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 pb-2" : `flex w-full flex-col gap-6 px-2 pb-28 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 py-2" : `flex w-full flex-col gap-6 px-2 pb-28 ${shouldAsk(consent) ? "pb-72" : ""}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
         <div ref={desktop ? setScroller : undefined} className={desktop ? "col-span-3 flex min-h-0 flex-col gap-4 overflow-y-auto pb-24" : "contents"}>
         {desktop && <div className="flex flex-col gap-2">{searchBox}</div>}
@@ -536,7 +536,7 @@ export function JobSearch() {
   if (!desktop) return view
   return (
     <TooltipProvider>
-      <SidebarProvider defaultOpen={window.innerWidth >= 1536} className="h-dvh min-h-0 overflow-hidden" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
+      <SidebarProvider defaultOpen className="h-dvh min-h-0 overflow-hidden" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
         <AppSidebar tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} />
         <SidebarInset className="min-h-0 overflow-hidden">{view}</SidebarInset>
       </SidebarProvider>

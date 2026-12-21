@@ -20,8 +20,6 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
-  SidebarTrigger,
 } from "@/components/ui/sidebar"
 
 export type SidebarTab = "ofertas" | "guardados" | "fuentes"
@@ -40,8 +38,8 @@ const LINKS = [
 ] as const
 
 /**
- * Navegación de escritorio (desde 1280 px): sustituye a la barra superior. Orden de izquierda a derecha: esta barra, la lista de ofertas y el detalle. Abierta desde 1536 px
- * y reducida a íconos entre 1280 y 1535 px (se abre con un clic en el borde o con Cmd + B).
+ * Navegación de escritorio (desde 1280 px): sustituye a la barra superior. Orden de izquierda a derecha: esta barra, la lista de ofertas y el detalle. Siempre abierta y sin fondo
+ * (Juan, 20-dic-2026).
  */
 export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { tab: SidebarTab; onTab: (t: SidebarTab) => void; total: number | null; hasCv: boolean; onOpenCv: () => void; onAdded: (kind: "offer" | "company") => void }) {
   const name = useAccountName()
@@ -61,15 +59,12 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
   }, [])
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="none" className="shrink-0">
       <SidebarHeader>
-        <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="flex min-w-0 items-center gap-2 px-2 py-1 text-sm font-medium">
-            <Logo className="size-5 shrink-0" />
-            <span className="truncate group-data-[collapsible=icon]:hidden">Sooosh</span>
-          </Link>
-          <SidebarTrigger className="group-data-[collapsible=icon]:hidden" aria-label="Contraer la barra lateral" />
-        </div>
+        <Link href="/" className="flex min-w-0 items-center gap-2 px-2 py-1 text-sm font-medium">
+          <Logo className="size-5 shrink-0" />
+          <span className="truncate">Sooosh</span>
+        </Link>
         <AddLink onChange={onAdded} sidebar />
       </SidebarHeader>
 
@@ -144,7 +139,6 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
           <span className="min-w-0 truncate text-sm group-data-[collapsible=icon]:hidden">{name}</span>
         </div>
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   )
 }
