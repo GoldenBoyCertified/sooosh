@@ -1,0 +1,70 @@
+# Sistema de diseño de Sooosh — estructura, medidas y capas
+
+Creado el 20-dic-2026 a pedido de Juan: «no tienes criterios claros de diseño; estás diseñando a como te voy pidiendo cosas». Este documento es el **criterio**. Antes de tocar cualquier pantalla se lee; si una decisión no está aquí, se **agrega aquí primero** y luego se aplica. Complementa a `DESIGN-PATTERNS.md` (principios y movimiento) y `DESIGN-TOKENS.md` (tokens con nombre) y a las reglas de `CLAUDE.md`.
+
+## 1. Cómo se decide (en este orden)
+1. ¿Ya existe un componente de shadcn o de la app que lo resuelve? Se usa tal cual (`components/ui/*`, `Tile`, `PageShell`, `CompactSelect`, `SettingSelect`…).
+2. ¿Se repite en dos sitios? Entonces es un componente (o una constante en un solo archivo), no una cadena de clases copiada.
+3. ¿La medida está en las escalas de abajo? Si no, no se inventa: se elige la más cercana o se cambia la escala **aquí**.
+4. Se revisa cada par de elementos contiguos (espacio elegido a propósito) y cada borde compartido (mismo contenedor).
+
+## 2. Escalas (las únicas permitidas en pantallas)
+**Espacio** (Tailwind, múltiplos de 4 px):
+| Paso | px | Uso |
+|---|---|---|
+| `1` | 4 | título y su descripción; ícono y texto muy pegados |
+| `2` | 8 | **entre hermanos de un bloque**; **margen exterior del shell**; separación entre columnas y entre tarjetas de una lista |
+| `3` | 12 | solo relleno interno de una `Tile` |
+| `4` | 16 | **relleno interno de un panel/cápsula**; separación de secciones densas |
+| `6` | 24 | **entre bloques** de una pantalla o drawer |
+| `8` | 32 | solo entre columnas de una página de lectura (`OfferPage`) |
+No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras flotantes salen de una constante (ver §6), no de números sueltos (`pb-24`, `pb-28`, `pb-72`).
+
+**Radios:** contenedores (`Tile`, paneles, cápsulas, diálogos) `rounded-2xl`; controles (botones, campos, chips) los de su componente de shadcn (`rounded-full` en campo de búsqueda y botones de texto; `rounded-lg` en botones de solo ícono). No se mezclan otros.
+
+**Alturas de control:** 32 px (`h-8`, denso), 36 px (`h-9`, por defecto), **44 px (`h-11`)**: campo de búsqueda y su botón de filtros, en **todos** los anchos (el campo y el botón miden lo mismo, `size-11`). Objetivo táctil mínimo 44 px (ampliando el área, no el texto).
+
+**Texto:** `text-xs`, `text-sm` (cuerpo), `text-base`, `text-lg font-medium`; títulos grandes solo `display-title`.
+
+## 3. Capas de superficie (solo tema oscuro; sin bordes para separar)
+`background` (la página) → `card` (panel o cápsula grande) → `muted` (tarjeta o caja **dentro** de un panel) → `accent` (hover y elemento activo).
+- Una superficie se apoya en la de abajo; si una caja va dentro de un panel `card`, es `muted`; si va dentro de la página, es `card`/`muted` según el nivel.
+- Un contenedor **nunca** lleva borde ni sombra para separarse: se separa por el cambio de capa y por el espacio.
+- Los menús y diálogos flotantes sí conservan su borde tenue (necesitan separarse de lo que tapan).
+
+## 4. Estructura de la app en escritorio (≥ 1280 px)
+```
+[ Barra lateral 14rem, sin fondo ] [ Lista 30 %, sin cápsula ] [ Detalle 70 %, cápsula `card` ]
+```
+- Margen exterior y separación entre columnas: **8 px** (`gap-2`/`p-2`) — arriba, abajo y a los lados, igual.
+- La barra lateral es siempre abierta (no se colapsa), transparente y sin borde.
+- Cada columna hace su propio scroll; ninguna toca el borde de la pantalla.
+- Móvil y tableta: una columna; la tarjeta abre otra pantalla (`/ofertas/[id]`, `/mis-ofertas/[id]`).
+
+## 5. Componentes de estructura (un solo sitio por cosa)
+| Pieza | Archivo | Regla |
+|---|---|---|
+| Tarjeta de lista | `components/tile.tsx` | única tarjeta de ofertas, guardados, fuentes; radio 2xl, `muted` |
+| Ancho de páginas con «volver» | `components/common/page-shell.tsx` | `narrow` / `medium` / `wide` |
+| Detalle de oferta | `components/offers/offer-page.tsx` (`embedded` en el panel) | la misma vista en página y en panel |
+| Panel de filtros | `components/jobs/search-filters-sheet.tsx` | drawer derecho, espaciado de drawers de `CLAUDE.md` |
+| Barra lateral | `components/jobs/app-sidebar.tsx` | ítems `SidebarMenuButton`, sin colores propios |
+| Buscador flotante | `components/jobs/floating-search.tsx` | movimiento de `lib/motion.ts` |
+
+## 6. Deuda de consistencia detectada (auditoría del 20-dic-2026)
+Pendiente de corregir en la pantalla de ofertas, en este orden:
+1. **Campo de búsqueda:** 44 px en escritorio y 52 px (`h-13`) en móvil → unificar a 44 px.
+2. **Aire para la barra flotante:** `pb-24`, `pb-28`, `pb-72` sueltos → una constante (alto del campo 44 + margen 12 + 8) en un solo archivo.
+3. **Márgenes laterales:** `px-2` en el shell, `px-4` en `OfferPage` embebido, `p-6` en el estado de error → 8 px de shell, 16 px de relleno de panel.
+4. **`job-search.tsx` mezcla estructura y datos** (~480 líneas, dos layouts con `desktop ? … : …`): extraer `AppShell` (barra + columnas), `ListColumn` y `SearchBar` (campo + botón de filtros) como componentes.
+5. **`Capsule`** (Guardados y Fuentes) y el panel de detalle son «paneles» distintos → un solo componente `Panel`.
+6. **Vistas sin migrar** a la barra lateral (Mis ofertas, Your resume, Ajustes, Alertas, Notificaciones) usan barra superior propia.
+
+## 7. Lista de revisión antes de entregar una pantalla
+- [ ] Todo espacio sale de la escala del §2; ningún `pb-NN` suelto.
+- [ ] Cada superficie es de la capa que le toca (§3); ningún borde para separar.
+- [ ] Campos y botones del mismo grupo miden lo mismo.
+- [ ] Mismo comportamiento y mismas medidas en 375, 768 y 1280 px.
+- [ ] Los estados vacío, cargando y error existen y usan los mismos componentes que el resto.
+- [ ] Textos en español y cortos (`docs/CONTENT-DESIGN.md`).
+- [ ] Se actualizó este documento si se tomó una decisión nueva.
