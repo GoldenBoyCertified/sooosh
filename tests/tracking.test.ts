@@ -7,7 +7,7 @@ import { listNotifications } from "@/lib/alerts/notifications"
 import { companyKey } from "@/lib/tracking/company"
 import { judgeResponse, probeOfferLink, type Verdict } from "@/lib/tracking/liveness"
 import { ago, groupByCompany } from "@/lib/tracking/relative"
-import { MAX_TRACKED, checkDueOffers, listTrackedOffers, nextState, removeTrackedOffer, saveTrackedOffer } from "@/lib/tracking/store"
+import { MAX_ALERT_TRACKED, MAX_TRACKED, checkDueOffers, listTrackedOffers, nextState, removeTrackedOffer, saveTrackedOffer } from "@/lib/tracking/store"
 import { offerSchema } from "@/lib/schemas/offer"
 
 const page = (body: string, extra = "") => `<html><head><title>Oferta</title>${extra}</head><body><main>${body}</main></body></html>`
@@ -92,7 +92,7 @@ describe("ofertas guardadas en la cuenta", () => {
     const client = (db as unknown as { $client: { exec: (q: string) => Promise<unknown> } }).$client
     await client.exec("create schema auth; create table auth.users (id uuid primary key); create function auth.uid() returns uuid language sql as 'select null::uuid';")
     await client.exec(`insert into auth.users (id) values ('${ana}'), ('${luis}')`)
-    for (const f of ["0016_accounts.sql", "0018_tracked_offers.sql", "0019_collections_notes.sql", "0020_alerts_notifications.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
+    for (const f of ["0016_accounts.sql", "0018_tracked_offers.sql", "0019_collections_notes.sql", "0051_origin_alerta.sql", "0020_alerts_notifications.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
   })
 
   it("guarda la oferta completa y no la duplica aunque el enlace traiga rastreadores", async () => {
@@ -121,6 +121,14 @@ describe("ofertas guardadas en la cuenta", () => {
     const client = (db as unknown as { $client: { exec: (q: string) => Promise<unknown> } }).$client
     await client.exec(`insert into public.tracked_offers (user_id, source_url, original_url, title, offer, text) select '${ana}', 'https://x.com/' || g, 'https://x.com/' || g, 't', '{}'::jsonb, 't' from generate_series(1, ${MAX_TRACKED}) g`)
     expect(await saveTrackedOffer(db, ana, { url: "https://empresa.com/e/otra", offer: offer("A"), text: "t" })).toEqual({ error: "limit" })
+  })
+
+  it("las ofertas de las alertas tienen su propio tope y no gastan el de la persona", async () => {
+    const client = (db as unknown as { $client: { exec: (q: string) => Promise<unknown> } }).$client
+    await client.exec(`insert into public.tracked_offers (user_id, source_url, original_url, title, offer, text, origin) select '${ana}', 'https://x.com/' || g, 'https://x.com/' || g, 't', '{}'::jsonb, 't', 'alerta' from generate_series(1, ${MAX_ALERT_TRACKED}) g`)
+    expect(await saveTrackedOffer(db, ana, { url: "https://empresa.com/e/otra", offer: offer("A"), text: "t", origin: "alerta" })).toEqual({ error: "limit" })
+    const mine = await saveTrackedOffer(db, ana, { url: "https://empresa.com/e/mia", offer: offer("B"), text: "t" })
+    expect(mine).toMatchObject({ created: true })
   })
 
   it("la revisión automática: una sola vez por enlace, confirma el cierre en la segunda y reabre si vuelve", async () => {

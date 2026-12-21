@@ -9,6 +9,8 @@ import type { Verdict } from "./liveness"
 
 /** Tope de ofertas guardadas por persona. */
 export const MAX_TRACKED = 200
+/** Las que entran solas desde las alertas de LinkedIn no gastan el tope de las que la persona guarda; tienen el suyo. */
+export const MAX_ALERT_TRACKED = 300
 /** Cuántas revisiones seguidas dicen «cerrada» antes de marcarla finalizada (una caída puntual del sitio no basta). */
 export const DEAD_CONFIRMATIONS = 2
 export const RECHECK_HOURS = 12
@@ -32,7 +34,7 @@ export type TrackedOffer = {
   checkNote: string | null
   collectionId: string | null
   note: string | null
-  origin: "enlace" | "buscador" | "texto"
+  origin: "enlace" | "buscador" | "texto" | "alerta"
   jobId: string | null
   savedAt: string
   offer: Offer
@@ -46,7 +48,7 @@ const validDate = (s?: string): string | null => {
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
 }
 
-export type SaveInput = { url: string; offer: Offer; text: string; postedAt?: string; validThrough?: string }
+export type SaveInput = { url: string; offer: Offer; text: string; postedAt?: string; validThrough?: string; /** `alerta`: entró sola desde una alerta de LinkedIn */ origin?: "alerta" }
 
 /** Guarda la oferta completa (o la actualiza si ya estaba: misma dirección canónica). Devuelve su id y si es nueva. */
 export async function saveTrackedOffer(db: Db, userId: string, input: SaveInput): Promise<{ id: string; created: boolean } | { error: "limit" | "invalid_url" }> {
@@ -73,9 +75,10 @@ export async function saveTrackedOffer(db: Db, userId: string, input: SaveInput)
     await db.update(trackedOffers).set(values).where(eq(trackedOffers.id, existing.id))
     return { id: existing.id, created: false }
   }
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(trackedOffers).where(eq(trackedOffers.userId, userId))
-  if (n >= MAX_TRACKED) return { error: "limit" }
-  const [row] = await db.insert(trackedOffers).values({ userId, sourceUrl: canon.url, ...values }).returning({ id: trackedOffers.id })
+  const auto = input.origin === "alerta"
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(trackedOffers).where(and(eq(trackedOffers.userId, userId), auto ? eq(trackedOffers.origin, "alerta") : ne(trackedOffers.origin, "alerta")))
+  if (n >= (auto ? MAX_ALERT_TRACKED : MAX_TRACKED)) return { error: "limit" }
+  const [row] = await db.insert(trackedOffers).values({ userId, sourceUrl: canon.url, ...values, ...(auto ? { origin: "alerta" } : {}) }).returning({ id: trackedOffers.id })
   return { id: row.id, created: true }
 }
 

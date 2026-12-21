@@ -1,8 +1,9 @@
-import { CheckIcon, CircleXIcon, FlameIcon, HandHelpingIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "lucide-react"
+import { BellIcon, CheckIcon, CircleXIcon, FlameIcon, HandHelpingIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "lucide-react"
 import type { TileBadge } from "@/components/magic/tile-badges"
 
 /** Las marcas que puede llevar una tarjeta, definidas UNA vez (qué ícono, qué color y qué dice cada una en el detalle). Orden de importancia: lo que pasa con la oferta primero. */
 export const mineMark = (what: "oferta" | "empresa" = "oferta"): TileBadge => ({ key: "mine", label: "Agregada por ti", detail: what === "oferta" ? "La agregaste tú, a mano, con su enlace." : "La agregaste tú a mano.", icon: HandHelpingIcon, tone: "pink" })
+export const alertMark: TileBadge = { key: "alert", label: "De tus alertas", detail: "Entró sola desde una alerta de empleo de tu correo.", icon: BellIcon, tone: "neutral" }
 export const curatedMark: TileBadge = { key: "curated", label: "Curated by Sooosh", detail: "Una persona de Sooosh la revisó y la cargó a mano.", icon: HandshakeIcon, tone: "pink" }
 export const newMark: TileBadge = { key: "new", label: "Nueva", detail: "Entró a Sooosh hace menos de 48 horas.", icon: FlameIcon, tone: "accent" }
 export const closedMark: TileBadge = { key: "closed", label: "Cerrada", detail: "El enlace de la oferta ya no está abierto.", icon: CircleXIcon, tone: "danger" }

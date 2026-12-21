@@ -40,7 +40,7 @@ export async function saveAlertJobs(db: Db, userId: string, urls: string[], paus
       const offer = offerFromPage(page)
       // Las alertas traen de todo: solo entra lo del sector.
       if (offer && isTechFamily(classifyRole({ title: offer.offer.title }).family)) {
-        const res = await saveTrackedOffer(db, userId, { url, ...offer, postedAt: page.ld?.datePosted, validThrough: page.ld?.validThrough })
+        const res = await saveTrackedOffer(db, userId, { url, ...offer, origin: "alerta", postedAt: page.ld?.datePosted, validThrough: page.ld?.validThrough })
         if ("error" in res) continue
         if (res.created) out.saved.push(offer.offer.title)
       }

@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm"
+import { and, asc, eq, ne, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { collections, jobs, trackedOffers } from "@/lib/db/schema"
 import { normalizeSourceUrl } from "@/lib/jobs/url"
@@ -84,7 +84,7 @@ export async function saveJobAsOffer(db: Db, userId: string, jobId: string): Pro
     await db.update(trackedOffers).set({ jobId, updatedAt: sql`now()` }).where(eq(trackedOffers.id, byUrl.id))
     return { id: byUrl.id, created: false }
   }
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(trackedOffers).where(eq(trackedOffers.userId, userId))
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(trackedOffers).where(and(eq(trackedOffers.userId, userId), ne(trackedOffers.origin, "alerta")))
   if (n >= MAX_TRACKED) return { error: "limit" }
   const offer = job.offer as Offer
   const closed = job.status === "cerrada"

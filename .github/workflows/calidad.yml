@@ -24,5 +24,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm exec next typegen && pnpm exec tsc --noEmit
-      # Los archivos excluidos crean PDF con un navegador sin interfaz que aquí no se instala (decisión pendiente de Juan); en el Mac corren todos.
-      - run: pnpm test --exclude tests/ats-api.test.ts --exclude tests/ats-design.test.ts --exclude tests/ats-enrich.test.ts --exclude tests/ats-generator.test.ts --exclude tests/ats-pages.test.ts --exclude tests/ats-presets-preview.test.tsx --exclude tests/ats-verify.test.ts --exclude tests/availability.test.ts --exclude tests/confirm-skills.test.ts --exclude tests/education-bold.test.ts --exclude tests/figure-candidates.test.ts --exclude tests/head-lines.test.ts --exclude tests/pdf.test.ts --exclude tests/role-dates-above.test.ts
+      # Las pruebas de PDF usan el motor de PDF de la propia app (Chromium sin interfaz), no un navegador de pruebas (Juan, 21-dic-2026).
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
