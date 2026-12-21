@@ -2638,3 +2638,7 @@ Hecho: `docs/MERCADO-EMPLEO-COLOMBIA.md` (cómo se distribuyen las ofertas, qué
 ## Plan de cobertura: tabla de candidatas y medidor (21-dic-2026)
 Hecho: tabla `company_candidates` (migración `0047`, aplicada), descubrimiento por dominio (`lib/sources/candidates.ts`, respeta `robots.txt`, se identifica como SoooshBot), script `scripts/candidates.mjs` (`seed`, `probe`, `report`) y medidor de cobertura por país y fuente. Primera corrida: 126 empresas, 8 con tablero (6 con ofertas del sector), 67 con página de empleo propia sin API, 51 sin página. Verificado: lint, tsc, build y pruebas (ver el commit). Sin cambios visibles en la app.
 **Para revisar por Juan:** `docs/MERCADO-EMPLEO-COLOMBIA.md` (§5 y §7) y decidir cuál sigue: extractor para las 67 páginas propias, permisos con portales, o ampliar la lista de nombres (aceleradoras, YC, KPMG).
+
+## «Compartir → Guardar en Sooosh» (21-dic-2026)
+Pantalla `/guardar`: recibe el enlace (`link`, `url`, `texto` o `text`), lo guarda al pulsar y, sin enlace, explica cómo crear el Atajo de Apple. Si no hay sesión, el enlace se recuerda 10 minutos y se vuelve a él al entrar. Acceso desde «Agregar → Guardar desde el teléfono». Verificado: lint, tsc, build y pruebas. **No probado en un iPhone ni con un Atajo real.**
+**Para revisar por Juan:** crear el Atajo siguiendo `/guardar`, compartir una oferta desde la app de LinkedIn y desde Safari; revisar `/guardar` a 375 px; probar sin sesión.

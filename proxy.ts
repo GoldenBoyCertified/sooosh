@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { PENDING_COOKIE, pendingPath } from "@/lib/share-link"
 import { RATE_PER_MINUTE, policyFor } from "@/lib/auth/api-policy"
 import { DEVICE_COOKIE, verifyDevice } from "@/lib/auth/device"
 import { LAST_USER_COOKIE, LAST_USER_MAX_AGE, encodeLastUser } from "@/lib/auth/last-user"
@@ -65,7 +66,13 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (!signedIn && !isPublic(pathname)) return NextResponse.redirect(new URL("/login", request.url))
+  if (!signedIn && !isPublic(pathname)) {
+    const toLogin = NextResponse.redirect(new URL("/login", request.url))
+    // Una oferta compartida sin sesión no se pierde: se recuerda 10 minutos y se vuelve a ella al entrar.
+    const pending = pendingPath(pathname + request.nextUrl.search)
+    if (pending) toLogin.cookies.set(PENDING_COOKIE, pending, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 })
+    return toLogin
+  }
   if (signedIn && pathname === "/login") return NextResponse.redirect(new URL("/", request.url))
   return response
 }
