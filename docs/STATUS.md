@@ -2656,3 +2656,7 @@ La clave y la descarga del Atajo se movieron a **Ajustes → Guardar desde «Com
 ## Publicaciones cerradas de LinkedIn (21-dic-2026)
 Si LinkedIn pide sesión, el Atajo (v2) lee el texto de la publicación abierta en Safari y lo envía; el servidor quita la cabecera del autor, reacciones y comentarios. No se guarda ni usa la sesión de LinkedIn. Desde la app de LinkedIn no funciona para las cerradas. Textos de la notificación: «Guardada ✅», «Ya la tenías ↩︎», «No se guardó ⚠️». **No probado en un dispositivo** (ni la lectura con JavaScript).
 **Para revisar por Juan:** reinstalar el Atajo, activar «Permitir ejecutar scripts» (y en Safari del Mac, Desarrollo → «Permitir JavaScript desde eventos de Apple») y compartir la publicación de Consultor UX/UI. **Pendiente:** push propia de Sooosh.
+
+## Notificación propia de Sooosh (21-dic-2026)
+Web Push (`web-push` 4.0.0, versión fija): **Ajustes → Notificaciones** activa este dispositivo y manda una de prueba; el Atajo v3 las usa y, sin dispositivos activos, muestra la suya como antes. Manifest e iconos para añadir Sooosh a la pantalla de inicio (requisito en iPhone). Claves derivadas de `AUTH_DEVICE_SECRET`; tabla `push_subscriptions` (migración 0049). **No probado en ningún dispositivo.**
+**Para revisar por Juan:** activar en el Mac (Safari) y en el iPhone (desde el icono de la pantalla de inicio, entrando otra vez); reinstalar el Atajo y compartir una oferta.

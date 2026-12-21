@@ -1,6 +1,9 @@
+import { createECDH, randomBytes } from "node:crypto"
 import { describe, expect, it } from "vitest"
+import { generateRequestDetails } from "web-push"
 import { KEY_FORMAT, hashKey, newKey } from "@/lib/share-key"
 import { shareReply } from "@/lib/share-reply"
+import { isPushEndpoint, vapidKeys } from "@/lib/push"
 import { trimPageText } from "@/lib/offer/post"
 
 describe("Atajo sin pantalla", () => {
@@ -23,5 +26,19 @@ describe("texto leído desde Safari", () => {
   it("deja solo la publicación", () => {
     const page = "Ana Pérez\nTalent Acquisition\n3 h • \n¡Estamos buscando Consultor UX/UI!\nMínimo 4 años.\nRecomendar\nComentar\nYo comenté algo privado"
     expect(trimPageText(page)).toBe("¡Estamos buscando Consultor UX/UI!\nMínimo 4 años.")
+  })
+})
+
+describe("notificación propia", () => {
+  it("las claves salen del secreto, siempre iguales, y solo se escribe a servicios conocidos", () => {
+    const secret = "x".repeat(32)
+    expect(vapidKeys(secret)).toEqual(vapidKeys(secret))
+    expect(Buffer.from(vapidKeys(secret).publicKey, "base64url")).toHaveLength(65)
+    expect(isPushEndpoint("https://web.push.apple.com/abc")).toBe(true)
+    const device = createECDH("prime256v1")
+    device.generateKeys()
+    const request = generateRequestDetails({ endpoint: "https://web.push.apple.com/abc", keys: { p256dh: device.getPublicKey("base64url"), auth: randomBytes(16).toString("base64url") } }, "hola", { vapidDetails: { subject: "https://sooosh.vercel.app", ...vapidKeys(secret) } })
+    expect(request.headers.Authorization).toContain("vapid t=")
+    for (const bad of ["http://web.push.apple.com/a", "https://evil.com/a", "https://push.apple.com.evil.com/a", "https://localhost/a"]) expect(isPushEndpoint(bad)).toBe(false)
   })
 })

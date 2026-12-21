@@ -14,6 +14,7 @@ import { SalarySettings } from "@/components/settings/salary-settings"
 import { ExtensionSettings } from "@/components/settings/extension-settings"
 import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfileSettings } from "@/components/settings/profile-settings"
+import { PushSettings } from "@/components/settings/push-settings"
 import { SettingsSection } from "@/components/settings/settings-section"
 import { ShortcutSettings } from "@/components/settings/shortcut-settings"
 import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
@@ -50,6 +51,9 @@ async function Settings() {
       </SettingsSection>
       <SettingsSection id="atajo" title="Guardar desde «Compartir»" description="En iPhone o Mac: comparte una oferta y llega a Sooosh.">
         <ShortcutSettings />
+      </SettingsSection>
+      <SettingsSection id="notificaciones" title="Notificaciones" description="Avisos de Sooosh en este dispositivo.">
+        <PushSettings />
       </SettingsSection>
       <SettingsSection id="historias" title="Banco de historias" description="Tus logros reales, con tus palabras, para las preguntas abiertas de las postulaciones.">
         <Link href="/historias" className={buttonVariants({ variant: "outline", className: "self-start" })}>
