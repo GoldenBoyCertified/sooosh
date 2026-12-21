@@ -205,3 +205,19 @@ Se probaron ≈ 570 nombres de empresas de CO, MX y ES en tres sistemas más con
 
 ## 20. Catálogo único de plataformas y Gem (21-dic-2026)
 `lib/sources/platforms.ts` reúne en un solo sitio los sistemas de selección que se reconocen por la dirección, con su estado: `readable` (hay lector), `blocked` (protege la lectura automática) o `closed` (sin API pública sin clave). Al agregar un enlace de uno que no se sabe leer, el mensaje dice cuál es y qué hacer, sin abrir la página. Sondeo del 21-dic-2026 (una petición por plataforma, con la identidad `SoooshBot`): **Gem** tiene API pública de tableros (`api.gem.com/job_board/v0/{tablero}/job_posts/`, 200, JSON con descripción) → lector nuevo `adapters/gem.ts` (migración `0046_ats_gem.sql`, aplicada); **Rippling** responde con el desafío de Cloudflare (403) → `blocked`; **Workday** de Porch también (429 con `cf-mitigated: challenge`) → no se salta; **iCIMS** no respondió, **Oracle** devolvió 504, **Jobvite** solo trae HTML, **Join** retiró su API v1 (la v3 pide revisión), **Pinpoint** no tiene el JSON público probado → `closed`. Para sumar un lector: fila en `platforms.ts`, adaptador, migración de `source_companies_ats_check` y entrada en `companies.ts`, `sync.ts`, `detect.ts` y `directory.ts`.
+
+## 21. Más portales de LATAM: sondeo del 21-dic-2026
+
+Con la identidad `SoooshBot`: robots.txt, sitemap, una oferta de muestra y términos. **Ninguno se conectó.**
+
+| Portal | Resultado |
+|---|---|
+| Laborum PE (`laborum.pe`) | Sitemap con ≈ 50.000 ofertas, pero la **página de la oferta responde 403**: no se lee |
+| Trabajopolis (Bolivia) | ≈ 1.039 ofertas en sitemap; la página de la oferta responde **403** |
+| Buscojobs (Uruguay y familia) | 521 ofertas en Uruguay (13 de tecnología por el título), con JSON-LD, pero sus **términos prohíben robots y lectura automática** sin un acuerdo. Colombia además responde 403 al sitemap |
+| Trabajito (Bolivia) | `robots.txt` permite todo; 801 ofertas (33 de tecnología), con JSON-LD. **No hallé sus términos** (su página de privacidad no carga sin navegador): pendiente de decisión |
+| Tecoloco (Centroamérica) | El sitemap solo trae categorías, sin ofertas |
+| Encuentra24, Bumeran PE, Aptitus, Acción Trabajo, Empleos.net | Sin ofertas estructuradas comprobadas en este sondeo |
+| JobStreet | `robots.txt` responde 403 |
+
+**Lectura:** en los portales generales de LATAM que quedan, lo de tecnología es poco (decenas por país) y los grandes bloquean. El volumen que falta está en LinkedIn (solo por la persona) y en portales que requieren un acuerdo.
