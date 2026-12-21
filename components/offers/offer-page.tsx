@@ -88,7 +88,7 @@ export function OfferPage({ header, left, right, bar, single = false, embedded =
 /** Barra de acciones del detalle dentro del panel del buscador: guardar y compartir. */
 export function OfferToolbar({ saved, onSave, saveLabel, saveDisabled, onShare }: { saved?: boolean; onSave?: () => void; saveLabel?: string; saveDisabled?: boolean; onShare?: () => void }) {
   return (
-    <div className="sticky top-0 z-10 flex items-center justify-end gap-1 bg-background px-2 py-2">
+    <div className="sticky top-0 z-10 flex items-center justify-end gap-1 bg-card px-2 py-2">
       {onSave && (
         <Button variant="ghost" size="icon" aria-label={saveLabel ?? (saved ? "Quitar de guardadas" : "Guardar oferta")} aria-pressed={saved} disabled={saveDisabled} onClick={onSave}>
           <BookmarkIcon className={saved ? "fill-current" : undefined} aria-hidden />

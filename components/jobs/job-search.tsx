@@ -357,9 +357,9 @@ export function JobSearch() {
             <SourcesTab key={savedVersion} query={find} />
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
-        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2" : `flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
+        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 pb-2" : `flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
-        <div className={desktop ? "col-span-3 flex min-h-0 flex-col gap-6 overflow-y-auto pb-6" : "contents"}>
+        <div className={desktop ? "col-span-3 flex min-h-0 flex-col gap-6 overflow-y-auto rounded-2xl bg-card p-2" : "contents"}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
             <p>{error}</p>
@@ -411,7 +411,7 @@ export function JobSearch() {
         </BlurReveal>
         </div>
         {desktop && (
-          <section aria-label="Detalle de la oferta" className="col-span-7 min-h-0 overflow-y-auto">
+          <section aria-label="Detalle de la oferta" className="col-span-7 min-h-0 overflow-y-auto rounded-2xl bg-card">
             <DetailPanel selected={current} userCountry={country} onClose={() => setSelected(null)} />
           </section>
         )}
