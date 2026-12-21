@@ -18,7 +18,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ result: { offer: o.offer, text: o.text, dropped: [], cleaning: { removed: 0 }, card: offerCardFor(o.offer, o.text, o.sourceUrl) }, url: o.sourceUrl })
     }
     const offers = all
-      .map((o) => ({ origin: o.origin, collectionId: o.collectionId, note: o.note, id: o.id, title: o.title, company: o.company, url: o.sourceUrl, status: o.status, savedAt: o.savedAt, text: o.text.slice(0, 4000) }))
+      .map((o) => ({ origin: o.origin, collectionId: o.collectionId, note: o.note, id: o.id, title: o.title, company: o.company, url: o.sourceUrl, status: o.status, savedAt: o.savedAt, validThrough: o.validThrough, closedDetectedAt: o.closedDetectedAt, text: o.text.slice(0, 4000) }))
     return NextResponse.json({ offers }, { headers: { "Cache-Control": "no-store" } })
   } catch (e) {
     console.error("[saved]", e)

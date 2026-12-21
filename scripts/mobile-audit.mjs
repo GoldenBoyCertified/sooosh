@@ -25,6 +25,17 @@ try {
   const expiresAt = Date.now() + 3_600_000
   await sql`insert into public.profiles (id, name, country, city, role_interests, alerts_seeded) values (${userId}, 'Persona de Prueba', 'CO', 'Bogotá', ${["Diseñador UX/UI", "Analista de datos"]}, true)`
   await sql`insert into public.trusted_devices (id, user_id, remember, label, expires_at) values (${deviceId}, ${userId}, false, 'Auditoría', ${new Date(expiresAt).toISOString()})`
+  if (process.env.SEED) {
+    // Ofertas guardadas de ejemplo (solo de este usuario temporal; se borran con él).
+    const rows = [
+      ["Diseñador/a de producto", "Acme", "vigente", "now() + interval '2 days'", null, "now() - interval '1 day'"],
+      ["Analista de datos senior con un título muy largo para probar el recorte", "Empresa con un nombre larguísimo S.A.S.", "vigente", "now() + interval '5 days'", null, "now() - interval '3 days'"],
+      ["Ingeniero/a de software", "Globex", "finalizada", null, "now() - interval '2 days'", "now() - interval '10 days'"],
+      ["UX Researcher", "Initech", "vigente", null, null, "now() - interval '40 days'"],
+    ]
+    for (const [i, [title, company, status, vt, cd, created]] of rows.entries())
+      await sql.unsafe(`insert into public.tracked_offers (user_id, source_url, original_url, title, company, offer, text, status, valid_through, closed_detected_at, created_at) values ($1, $2, $2, $3, $4, '{}'::jsonb, 'texto', $5, ${vt ?? "null"}, ${cd ?? "null"}, ${created})`, [userId, `https://ejemplo.com/o/${i}`, title, company, status])
+  }
   await sql.end()
   const body = `${deviceId}.${userId}.${expiresAt}.0`
   const device = `${body}.${createHmac("sha256", process.env.AUTH_DEVICE_SECRET).update(body).digest("hex")}`

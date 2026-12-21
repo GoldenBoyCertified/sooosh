@@ -4,7 +4,7 @@ import Link from "next/link"
 import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 
-export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; text: string }
+export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" })
 const site = (url: string) => {

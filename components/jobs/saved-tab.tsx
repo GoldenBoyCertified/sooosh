@@ -14,6 +14,7 @@ import { Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import type { Collection } from "@/lib/tracking/collections-shared"
 import { fold } from "@/lib/keywords/normalize"
+import { WeekCard } from "@/components/jobs/week-card"
 import { useMarks } from "@/lib/profile/job-marks"
 import type { RankedJob } from "@/lib/jobs/rank"
 import type { CompanyCard } from "@/lib/sources/directory"
@@ -90,6 +91,7 @@ export function SavedTab({ query, desktop = false, category = null, categories =
   const onFollow = (c: CompanyCard, follow: boolean) => setCompanies((list) => (follow ? [...(list ?? []), c] : (list?.filter((x) => x.id !== c.id) ?? null)))
   const list = (
     <div className="flex flex-col gap-6">
+      {!category && !needle && links && <WeekCard offers={links.filter((o) => o.origin !== "alerta")} onSelect={desktop ? (id) => setSel({ kind: "saved", id }) : undefined} />}
       {chosen && <SectionHeader collection={chosen} count={added?.length ?? 0} onChanged={onCategoriesChanged} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {empty && <p className="py-8 text-center text-sm text-muted-foreground">{needle ? "Nada coincide." : category ? "Aún no hay ofertas aquí. Muévelas con «Mover» desde su detalle." : "Guarda una oferta o usa «Agregar» para seguir una empresa."}</p>}
