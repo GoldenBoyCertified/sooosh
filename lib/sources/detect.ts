@@ -22,7 +22,7 @@ import type { FetchResult } from "./types"
 /** Dada la página de empleo de una empresa, averigua qué sistema de selección usa y cuántas vacantes del sector tiene. */
 export type Board = { ats: Ats; token: string }
 export type Detected = Board & { name: string; total: number; sector: number; samples: string[] }
-type Opts = { fetchImpl?: typeof fetch; lookup?: Lookup }
+export type Opts = { fetchImpl?: typeof fetch; lookup?: Lookup }
 
 /** Para reconocer un tablero basta una muestra: Workday trae miles de vacantes y pide el detalle de cada una (con límites estrictos), así que aquí se leen pocas. */
 const SAMPLE = { maxList: 200, maxDetails: 15 }
@@ -73,7 +73,7 @@ export function boardsInHtml(html: string): Board[] {
   return [...found.values()]
 }
 
-async function readPage(raw: string, opts: Opts): Promise<{ html: string; url: URL }> {
+export async function readPage(raw: string, opts: Opts): Promise<{ html: string; url: URL }> {
   const doFetch = opts.fetchImpl ?? fetch
   const lookup = opts.lookup ?? defaultLookup
   let url = parseOfferUrl(raw)

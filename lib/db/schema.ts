@@ -97,6 +97,26 @@ export const jobs = pgTable("jobs", {
 })
 
 /** Empresas cuyo tablero de empleo (Greenhouse, Lever, Ashby) se sincroniza (directorio de fuentes). */
+export const companyCandidates = pgTable(
+  "company_candidates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    domain: text("domain"),
+    country: text("country"),
+    origin: text("origin").notNull().default("manual"),
+    status: text("status").notNull().default("descubierta"),
+    careersUrl: text("careers_url"),
+    ats: text("ats"),
+    token: text("token"),
+    platform: text("platform"),
+    note: text("note"),
+    checkedAt: ts("checked_at"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [unique("company_candidates_name_key").on(t.name)],
+)
+
 export const sourceCompanies = pgTable(
   "source_companies",
   {
