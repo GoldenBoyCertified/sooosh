@@ -2630,3 +2630,7 @@ El buscador queda a la misma distancia del logo que de «Explorar» (`gap-4` en 
 
 ## Radios semiredondos por altura (21-dic-2026)
 Botones, campos, desplegables, pestañas, el selector de cuenta, la píldora de próxima actualización y el selector deslizante dejan `rounded-full`; el radio sale de la altura (tabla en `docs/DESIGN-SYSTEM.md`). **Para revisar por Juan:** botones de texto y de ícono, campos, el buscador (barra lateral y flotante), «Filtros» y las pestañas en 1280 y 375 px.
+
+## Plan de cobertura de ofertas: semana 1 en marcha (21-dic-2026)
+Hecho: `docs/MERCADO-EMPLEO-COLOMBIA.md` (cómo se distribuyen las ofertas, qué cubrimos y qué no, el ecosistema de donde salen las empresas) y una corrida de descubrimiento con 399 empresas colombianas y de la región contra 10 plataformas (4.109 pruebas): 5 empresas nuevas registradas. Hallazgo: adivinar el tablero por nombre ya está casi agotado en Colombia; el paso siguiente es descubrir por dominio y página de empleo y vigilar a las startups que aún no contratan. Sin cambios en la app (solo documentos y el script).
+**Para revisar por Juan:** leer `docs/MERCADO-EMPLEO-COLOMBIA.md` y decidir si pasamos a la tabla de candidatas (descubrimiento por dominio).

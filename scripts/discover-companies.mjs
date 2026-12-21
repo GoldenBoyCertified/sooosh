@@ -17,6 +17,7 @@ const FETCH = {
   bamboohr: await load("bamboohr", "fetchBambooHR"),
   teamtailor: await load("teamtailor", "fetchTeamtailor"),
   breezy: await load("breezy", "fetchBreezy"),
+  gem: await load("gem", "fetchGem"),
 }
 // Publican el mismo aviso repetido en masa (uno por país) o repiten avisos de otras empresas; o son la misma cuenta con otro nombre.
 const SKIP = new Set(["lever:bluelightconsulting", "recruitee:rebootmonkey", "lever:jobgether", "recruitee:transperfect", "recruitee:transperfect4"])
