@@ -4,6 +4,7 @@ import { fetchBreezy } from "./adapters/breezy"
 import { fetchTeamtailor } from "./adapters/teamtailor"
 import { fetchAshby } from "./adapters/ashby"
 import { fetchBambooHR } from "./adapters/bamboohr"
+import { fetchGem } from "./adapters/gem"
 import { fetchGreenhouse } from "./adapters/greenhouse"
 import { fetchLever } from "./adapters/lever"
 import { fetchPersonio } from "./adapters/personio"
@@ -14,6 +15,7 @@ import { fetchWorkday } from "./adapters/workday"
 import type { Ats } from "./companies"
 import { companyFromLink } from "./learn"
 import { externalToDraft } from "./normalize"
+import { platformMessage, platformOf } from "./platforms"
 import { isAllowed, loadRobots } from "./portals/robots"
 import type { FetchResult } from "./types"
 
@@ -36,6 +38,7 @@ const FETCHERS: Partial<Record<Ats, (token: string, company: string | undefined,
   teamtailor: fetchTeamtailor,
   breezy: fetchBreezy,
   workday: fetchWorkday,
+  gem: fetchGem,
 }
 
 /**
@@ -106,6 +109,9 @@ const nameFrom = (html: string, url: URL) => {
 export async function detectBoard(raw: string, opts: Opts = {}): Promise<Detected | null> {
   const address = /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`
   const direct = companyFromLink(address) ?? workdayBoard(address)
+  // Un sistema que reconocemos por la dirección pero que no sabemos leer (o que bloquea la lectura): se dice cuál es y por qué, sin abrir la página.
+  const known = direct ? null : platformOf(address)
+  if (known && known.status !== "readable") throw new OfferError("unreachable", platformMessage(known))
   let boards = direct ? [direct] : []
   let name: string | undefined
   if (!direct) {

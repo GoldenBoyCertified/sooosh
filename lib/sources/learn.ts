@@ -7,7 +7,7 @@ export const MAX_COMPANIES = 600
 /** Partes de una dirección que no son el nombre de ninguna empresa. */
 const NOT_A_COMPANY = new Set(["embed", "api", "jobs", "j", "o", "v0", "v1"])
 /** Direcciones de sistemas de selección con API pública, para pedirle a la base solo esas filas y no todas (el tráfico gratis es limitado). */
-const ATS_HOSTS = "(greenhouse\\.io|jobs\\.lever\\.co|jobs\\.ashbyhq\\.com|apply\\.workable\\.com|jobs\\.smartrecruiters\\.com|\\.recruitee\\.com|\\.jobs\\.personio\\.|\\.bamboohr\\.com|\\.teamtailor\\.com|\\.breezy\\.hr)"
+const ATS_HOSTS = "(greenhouse\\.io|jobs\\.lever\\.co|jobs\\.ashbyhq\\.com|apply\\.workable\\.com|jobs\\.smartrecruiters\\.com|\\.recruitee\\.com|\\.jobs\\.personio\\.|\\.bamboohr\\.com|\\.teamtailor\\.com|\\.breezy\\.hr|jobs\\.gem\\.com)"
 
 export function companyFromLink(url: string): { ats: Ats; token: string } | null {
   const hit = parseAtsUrl(url)

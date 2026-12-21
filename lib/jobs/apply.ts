@@ -42,7 +42,7 @@ const PLATFORMS: [RegExp, string][] = [
   [/(^|\.)workana\.com$/, "Workana"],
 ]
 /** Sistemas de selección: el enlace lleva al formulario de la empresa. */
-const ATS = /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|recruitee\.com|smartrecruiters\.com|personio\.(de|com)|breezy\.hr|teamtailor\.com|bamboohr\.com|workday\.com|myworkdayjobs\.com|jobvite\.com|icims\.com|applytojob\.com)$/
+const ATS = /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|recruitee\.com|smartrecruiters\.com|personio\.(de|com)|breezy\.hr|teamtailor\.com|bamboohr\.com|workday\.com|myworkdayjobs\.com|gem\.com|jobvite\.com|icims\.com|applytojob\.com)$/
 
 const hostOf = (u: string) => {
   try {

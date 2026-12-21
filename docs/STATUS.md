@@ -2612,3 +2612,7 @@ Pegar un enlace `*.myworkdayjobs.com` decía «no se reconoce»: el detector no 
 ## Buscador en la barra lateral (21-dic-2026)
 En escritorio el campo de búsqueda pasó a la barra lateral (debajo del logo; semiredondo, fondo y borde de bajo contraste), cambia de texto y alcance con la vista, y «Filtros» es una fila de «Explorar» con contador. Se quitó el buscador flotante en escritorio; en móvil y tableta sigue al pie con cristal. Verificado: lint, tsc y pruebas.
 **Para revisar por Juan:** barra lateral a 1280 px (campo, «Filtros», contador), cambiar de vista y ver que el placeholder y lo que filtra cambian; a 375 px, el buscador al pie.
+
+## Catálogo de plataformas y lector de Gem (21-dic-2026)
+Tabla única de plataformas reconocidas (`platforms.ts`) con mensajes claros para las que no se pueden leer, y lector nuevo de Gem (tablero público `jobs.gem.com/{tablero}`); migración `0046` aplicada en Supabase. Verificado: lint, tsc y pruebas.
+**Para revisar por Juan:** «Agregar» una empresa con un enlace de `jobs.gem.com/...` (debe detectarla) y con uno de iCIMS o Rippling (debe decir qué sistema es y por qué no se lee).

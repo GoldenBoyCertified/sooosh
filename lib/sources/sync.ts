@@ -8,6 +8,7 @@ import { fetchBreezy } from "./adapters/breezy"
 import { fetchTeamtailor } from "./adapters/teamtailor"
 import { fetchAshby } from "./adapters/ashby"
 import { fetchBambooHR } from "./adapters/bamboohr"
+import { fetchGem } from "./adapters/gem"
 import { fetchWorkday } from "./adapters/workday"
 import { fetchGetOnBoard } from "./adapters/getonboard"
 import { fetchGreenhouse } from "./adapters/greenhouse"
@@ -117,6 +118,7 @@ export async function syncCompany(db: Db, c: { id: string; ats: Ats; token: stri
     bamboohr: () => fetchBambooHR(c.token, company ?? c.token),
     teamtailor: () => fetchTeamtailor(c.token, c.name ?? undefined),
     breezy: () => fetchBreezy(c.token, c.name ?? undefined),
+    gem: () => fetchGem(c.token, c.name ?? undefined),
     workday: async () => fetchWorkday(c.token, company ?? c.token, { known: new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, `workday:${c.token}`))).map((r) => r.u)), round: Math.floor(Date.now() / (6 * 3600 * 1000)) }),
   }
   const r = await run(db, `${c.name ?? c.token} (${c.ats})`, `${c.ats}:${c.token}`, fetchers[c.ats])

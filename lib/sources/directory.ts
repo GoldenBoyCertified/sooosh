@@ -42,6 +42,7 @@ export function boardUrl(ats: Ats, token: string): string | null {
     case "bamboohr": return `https://${t}.bamboohr.com/careers`
     case "teamtailor": return `https://${t}.teamtailor.com`
     case "breezy": return `https://${t}.breezy.hr`
+    case "gem": return `https://jobs.gem.com/${t}`
     case "workday": return null
   }
 }
