@@ -6,6 +6,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 `GlassPanel`, `Card`, `Item outline` y las cajas con borde de CV, oferta, análisis y paneles de estudio pasan a `bg-muted` sin borde ni blur; las cajas anidadas usan `bg-background`. **Quedan con borde** los menús, diálogos y desplegables flotantes (necesitan separarse de lo que tapan) y los campos. **Para revisar por Juan:** «Mi CV», validación del CV, «Optimizar para ATS», oferta y los estudios de diseño, en 375 y 1280 px.
 
+## Buscador flotante al subir el scroll (20-dic-2026)
+
+Al bajar por la lista, el buscador y el botón de filtros se van con la lista; al subir un poco reaparecen **abajo**, sin franja de fondo (solo flotan el campo y el botón), entrando desde abajo con desenfoque (0,5 s, curva de `MOTION`). Se quedan a la vista mientras haya texto escrito o foco, y vuelven a su sitio arriba al llegar al inicio. Vale para móvil, tableta y escritorio (en escritorio, sobre la columna de la lista) y para las tres pestañas. Con «reducir movimiento» aparece sin animar. **Para revisar por Juan (pruebas):** velocidad y suavidad, que no parpadee al cambiar de dirección, que no tape la última tarjeta, el teclado en móvil.
+
 ## Filtros en un panel lateral, paginación real y botón del tamaño del buscador (20-dic-2026)
 
 Los filtros abren un panel lateral derecho (el mismo tipo que «Mi CV») con: región y orden, modalidad, tipo de contrato, nivel de experiencia, habilidades (16 de las más pedidas), solo con salario publicado, y los interruptores de siempre; abajo «Limpiar» y «Ver N ofertas» (N se actualiza al elegir). El botón de filtros mide lo mismo que el campo (44 px escritorio, 52 px móvil). **Paginación real** sin texto de búsqueda: cada «Ver más» pide solo las 30 siguientes (orden por fecha e id) y las suma; el contador baja con las filas recorridas. Con texto o por encaje sigue la ventana ampliable (hasta 5 tandas). «Guardar filtros» sigue guardando solo región, modalidad, orden y match. **Para revisar por Juan:** abrir filtros en 1280 y 375 px, elegir nivel + habilidad, recorrer «Ver más» varias veces.
