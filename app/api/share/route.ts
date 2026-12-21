@@ -16,12 +16,12 @@ export async function POST(request: Request) {
   const key = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ?? ""
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?"
   // Antes de mirar la base: así probar claves al azar también tiene límite.
-  if (!limiter(`ip:${ip}`, RATE_PER_MINUTE.pesada).ok) return text("No se pudo guardar. Demasiadas peticiones; espera un minuto.", 429)
+  if (!limiter(`ip:${ip}`, RATE_PER_MINUTE.pesada).ok) return text("No se guardó ⚠️ Demasiadas peticiones; espera un minuto.", 429)
   const userId = await userOfShareKey(getDb(), key)
-  if (!userId) return text("No se pudo guardar: la clave no vale. Crea otra en Sooosh, en Ajustes.", 401)
-  const body = (await request.json().catch(() => ({}))) as { url?: unknown }
+  if (!userId) return text("No se guardó ⚠️ La clave no vale. Crea otra en Sooosh, en Ajustes.", 401)
+  const body = (await request.json().catch(() => ({}))) as { url?: unknown; page?: unknown; v?: unknown }
   const link = sharedLink({ texto: typeof body.url === "string" ? body.url : "" })
-  if (!link) return text("No se pudo guardar: no llegó ningún enlace.", 400)
-  const result = await addLink(userId, { url: link }, request.signal)
+  if (!link) return text("No se guardó ⚠️ No llegó ningún enlace.", 400)
+  const result = await addLink(userId, { url: link, canSendPage: body.v === "2", pageText: typeof body.page === "string" ? body.page.slice(0, 20000) : undefined }, request.signal)
   return text(shareReply(result, link, "https://sooosh.vercel.app"), result.status)
 }

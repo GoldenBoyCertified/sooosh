@@ -65,3 +65,15 @@ export function externalTarget(page: { finalUrl?: string; text: string }): strin
   if (!/^https?:\/\/lnkd\.in\//i.test(page.finalUrl ?? "") || !/external link|not on LinkedIn|enlace externo/i.test(page.text)) return null
   return page.text.match(/https?:\/\/(?![\w.-]*linkedin\.com|lnkd\.in)[^\s<>"']+/i)?.[0] ?? null
 }
+
+/**
+ * El texto que el Atajo lee de la página abierta en Safari (publicaciones que LinkedIn no entrega sin sesión): se queda solo con la publicación,
+ * sin la cabecera del autor ni las reacciones y comentarios.
+ */
+export function trimPageText(raw: string): string {
+  const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean)
+  const time = lines.slice(0, 30).findLastIndex((l) => /^\d+\s*(min|h|d|sem\.?|mes(es)?|m|w|años?)\b.{0,20}•/i.test(l))
+  const body = lines.slice(time + 1)
+  const end = body.findIndex((l) => /^(recomendar|me gusta|comentar|like|comment|\d+ comentarios?|\d+ comments?|añadir un comentario|add a comment)\b/i.test(l))
+  return (end < 0 ? body : body.slice(0, end)).join("\n").slice(0, 6000)
+}

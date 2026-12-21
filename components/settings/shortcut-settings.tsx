@@ -60,6 +60,7 @@ export function ShortcutSettings() {
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">2. El Atajo</p>
         <p className="text-xs text-muted-foreground">Ábrelo, pulsa «Añadir atajo» y pega la clave.</p>
+        <p className="text-xs text-muted-foreground">En Atajos, activa «Permitir ejecutar scripts».</p>
         <a href="/Guardar%20en%20Sooosh.shortcut" download className={buttonVariants({ variant: "secondary", className: "w-fit pointer-coarse:h-11" })}>
           <span className="truncate">Descargar el Atajo</span>
         </a>

@@ -2652,3 +2652,7 @@ El Atajo envía el enlace a `POST /api/share` con la clave personal y muestra un
 **Para revisar por Juan:** crear la clave en `/guardar`, instalar el Atajo nuevo (borrar antes el viejo), compartir una oferta y una publicación con varias; permitir las notificaciones de Atajos.
 
 La clave y la descarga del Atajo se movieron a **Ajustes → Guardar desde «Compartir»** (pedido de Juan); `/guardar` solo recibe enlaces. **Revisar:** `/ajustes` en escritorio y a 375 px.
+
+## Publicaciones cerradas de LinkedIn (21-dic-2026)
+Si LinkedIn pide sesión, el Atajo (v2) lee el texto de la publicación abierta en Safari y lo envía; el servidor quita la cabecera del autor, reacciones y comentarios. No se guarda ni usa la sesión de LinkedIn. Desde la app de LinkedIn no funciona para las cerradas. Textos de la notificación: «Guardada ✅», «Ya la tenías ↩︎», «No se guardó ⚠️». **No probado en un dispositivo** (ni la lectura con JavaScript).
+**Para revisar por Juan:** reinstalar el Atajo, activar «Permitir ejecutar scripts» (y en Safari del Mac, Desarrollo → «Permitir JavaScript desde eventos de Apple») y compartir la publicación de Consultor UX/UI. **Pendiente:** push propia de Sooosh.

@@ -2,7 +2,7 @@ import { after } from "next/server"
 import { getDb } from "@/lib/db"
 import { fetchOffer, OfferError, type FetchedOffer } from "@/lib/offer/fetch-url"
 import { offerFromPage } from "@/lib/offer/from-link"
-import { externalTarget, isLinkedInPost, postItems } from "@/lib/offer/post"
+import { externalTarget, isLinkedInPost, postItems, trimPageText } from "@/lib/offer/post"
 import { offerSchema } from "@/lib/schemas/offer"
 import { parseAtsUrl, listCompanies } from "@/lib/sources/companies"
 import { detectBoard } from "@/lib/sources/detect"
@@ -17,13 +17,13 @@ import type { PostItem } from "./post"
 const PASTE = "No pudimos leer esa página. Si es una oferta, pega su texto."
 
 export type AddInput = { url: string; fallback?: { title: string; text: string } }
-export type AddResult = { status: number; body: Record<string, unknown> & { kind?: "offer" | "company" | "post"; error?: string; created?: boolean; title?: string; company?: string | null; items?: PostItem[] } }
+export type AddResult = { status: number; body: Record<string, unknown> & { kind?: "offer" | "company" | "post"; needsPage?: boolean; error?: string; created?: boolean; title?: string; company?: string | null; items?: PostItem[] } }
 
 const ok = (body: AddResult["body"]): AddResult => ({ status: 200, body })
 const fail = (error: string, status: number): AddResult => ({ status, body: { error } })
 
 /** Lee un enlace y, si es una oferta, la guarda en la cuenta `userId`. `preview`: no guarda nada, solo dice si es una publicación con varias ofertas. */
-export async function addLink(userId: string, input: AddInput & { preview?: boolean }, signal?: AbortSignal): Promise<AddResult> {
+export async function addLink(userId: string, input: AddInput & { preview?: boolean; /** texto de la página que la persona está viendo */ pageText?: string; /** quien llama puede mandarlo si hace falta */ canSendPage?: boolean }, signal?: AbortSignal): Promise<AddResult> {
   let url = normalizeLink(input.url)
   const { fallback, preview } = input
   try {
@@ -52,6 +52,13 @@ export async function addLink(userId: string, input: AddInput & { preview?: bool
     const items = page && isLinkedInPost(page.finalUrl) ? postItems(page.text) : []
     if (items.length) return ok({ kind: "post", items })
     if (preview) return ok({})
+
+    // LinkedIn cierra algunas publicaciones sin sesión: se usa el texto que la persona ya está viendo (nunca su sesión).
+    if (!page && /(^|\.)linkedin\.com$/.test(new URL(url).hostname)) {
+      const seen = trimPageText(input.pageText ?? "")
+      if (seen) page = { text: seen, method: "site", finalUrl: url }
+      else if (input.canSendPage && pageError?.code === "login_required") return ok({ needsPage: true })
+    }
 
     // Una oferta es una página con datos de oferta, o la dirección de una oferta suelta en un sitio conocido.
     const looksLikeOffer = !!page && (page.method === "json-ld" || isLinkedInPost(page.finalUrl) || !!parseAtsUrl(url) || /linkedin\.com\/jobs\/view|[?&](jk|vjk)=|\/(jobs?|empleos?|vacantes?|ofertas?|careers?)\/[^/?]*\d/i.test(url))
