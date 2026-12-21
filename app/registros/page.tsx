@@ -17,7 +17,7 @@ async function Runs() {
 export default function RegistrosPage() {
   return (
     <PageShell width="medium" title="Registros" back={{ href: "/" }} className="gap-6">
-      <p className="text-sm text-muted-foreground">Cada actualización de ofertas de los últimos 7 días: cuándo corrió, qué trajo de cada fuente, cuánto tardó y los errores.</p>
+      <p className="text-sm text-muted-foreground">Cada actualización de ofertas de los últimos 15 días: cuándo corrió, qué trajo de cada fuente, cuánto tardó y los errores.</p>
       <Suspense fallback={<ListSkeleton />}>
         <Runs />
       </Suspense>

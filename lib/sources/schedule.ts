@@ -10,6 +10,7 @@ import { expireStale } from "./expire"
 import { learnCompanies } from "./learn"
 import { effective, listCatalog, type CatalogRow } from "./catalog"
 import { acquireLock, releaseLock } from "./lock"
+import { RUN_LOG_DAYS } from "./run-log"
 import { purgeMatches, runAlerts, type AlertRunSummary } from "@/lib/alerts/engine"
 import { purgeNotifications } from "@/lib/alerts/notifications"
 import { probeOfferLink } from "@/lib/tracking/liveness"
@@ -156,8 +157,8 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       const snap = await snapshotSourceStats(db).catch(() => 0)
       log(`Foto diaria: ${snap} fuentes`)
       await db.execute(sql`delete from public.source_daily_stats where day < (now() at time zone 'utc')::date - 400`).catch(() => {})
-      // El historial de lecturas que ve el público dura 30 días.
-      await db.delete(syncRuns).where(lt(syncRuns.finishedAt, sql`now() - interval '30 days'`)).catch(() => {})
+      // El historial de lecturas (fichas de fuentes y «Registros») dura 15 días: lo anterior se borra (Juan, 21-dic-2026).
+      await db.delete(syncRuns).where(lt(syncRuns.finishedAt, sql`now() - make_interval(days => ${RUN_LOG_DAYS})`)).catch(() => {})
     }
 
     if (phases.includes("vectors")) {

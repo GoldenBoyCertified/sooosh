@@ -2,6 +2,8 @@ import { SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { GLASS } from "@/lib/layout"
+import { cn } from "cn"
 
 /**
  * El buscador: campo y, si hay filtros, su botón. El campo y el botón miden lo mismo (44 px) en TODOS los anchos (docs/DESIGN-SYSTEM.md §2). Lo usan el buscador de arriba
@@ -33,7 +35,7 @@ export function SearchBar({
           id={id}
           type="search"
           aria-label={label}
-          className="h-11 pl-10"
+          className={cn("h-11 pl-10", GLASS)}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -42,7 +44,7 @@ export function SearchBar({
         />
       </div>
       {filters && (
-        <Button variant="secondary" size="icon-lg" aria-label={filters.active > 0 ? `Filtros (${filters.active} activos)` : "Filtros"} className="relative size-11 shrink-0 rounded-full" onClick={filters.onOpen}>
+        <Button variant="secondary" size="icon-lg" aria-label={filters.active > 0 ? `Filtros (${filters.active} activos)` : "Filtros"} className={cn("relative size-11 shrink-0 rounded-full hover:bg-accent/60", GLASS)} onClick={filters.onOpen}>
           <SlidersHorizontalIcon aria-hidden />
           {filters.active > 0 && (
             <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>

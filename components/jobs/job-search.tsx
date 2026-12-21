@@ -21,6 +21,7 @@ import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { FloatingSearch, useScrollIntent } from "@/components/jobs/floating-search"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
+import { RunsTab } from "@/components/logs/runs-tab"
 import { SearchBar } from "@/components/jobs/search-bar"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
@@ -43,7 +44,7 @@ import { atsBadgeLabel } from "@/lib/ats/badge"
 const REGION_KEY = "sooosh:region"
 type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
-const TABS = ["ofertas", "guardados", "fuentes"] as const
+const TABS = ["ofertas", "guardados", "fuentes", "registros"] as const
 type Tab = (typeof TABS)[number]
 
 /** Separador de la lista («Últimos 7 días»): ocupa todo el ancho de la cuadrícula o de la columna. */
@@ -303,7 +304,7 @@ export function JobSearch() {
     <SearchBar
       id="buscar"
       label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
-      placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
+      placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : tab === "registros" ? "Buscar por fuente" : "Empresa, portal o país"}
       value={tab === "ofertas" ? typed : find}
       onChange={tab === "ofertas" ? setTyped : setFind}
       onEnter={commit}
@@ -364,6 +365,7 @@ export function JobSearch() {
               <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
               <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
               <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
+              <PillTabsTrigger value="registros">Registros</PillTabsTrigger>
             </PillTabsList>
             {popular}
           </div>
@@ -372,6 +374,9 @@ export function JobSearch() {
             <>
               <SavedTab key={savedVersion} query={find} desktop={desktop} />
             </>
+          </TabsContent>
+          <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
+            <RunsTab query={find} desktop={desktop} />
           </TabsContent>
           <TabsContent value="fuentes" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
             <>
@@ -444,8 +449,8 @@ export function JobSearch() {
         </div>
           </TabsContent>
         {/* El buscador: en escritorio va ANCLADO al pie de la columna de la lista (entra con movimiento al llegar o al cambiar de vista, Juan 21-dic-2026); en móvil y tableta reaparece al subir el scroll; en móvil y tableta, fijo al pie de la pantalla. */}
-        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-11 gap-2 px-2 pb-2" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-3"}>
-          <FloatingSearch intent={intent} always resetKey={`${tab}-${desktop ? "d" : "m"}`} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className={desktop ? (tab === "ofertas" ? "pointer-events-auto col-span-3 flex w-full items-center gap-2" : "pointer-events-auto col-span-11 mx-auto flex w-full max-w-2xl items-center gap-2") : "pointer-events-auto flex w-full max-w-2xl items-center gap-2"}>
+        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2"}>
+          <FloatingSearch intent={intent} always resetKey={`${tab}-${desktop ? "d" : "m"}`} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className="pointer-events-auto flex w-full max-w-2xl items-center gap-2">
             {renderSearch()}
           </FloatingSearch>
         </div>

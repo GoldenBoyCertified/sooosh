@@ -10,10 +10,10 @@ import { syncHealth, TARGETS, type Health } from "./schedule"
 
 /**
  * Estado público de las fuentes de ofertas (para el panel «Fuentes» del buscador): qué fuente es, si está al día, cuántas ofertas activas
- * aporta y su historial de lecturas de los últimos 30 días. NUNCA expone errores crudos (pueden traer rutas, claves o detalles internos):
+ * aporta y su historial de lecturas de los últimos 15 días. NUNCA expone errores crudos (pueden traer rutas, claves o detalles internos):
  * se traducen a mensajes simples con `friendlyError`.
  */
-export const LOG_DAYS = 30
+export const LOG_DAYS = 15
 const LOG_PER_SOURCE = 12
 
 /** `off` = pausada a propósito en el catálogo de fuentes */

@@ -23,10 +23,10 @@ function Facts({ rows }: { rows: [string, string][] }) {
   )
 }
 
-/** Una corrida: cabecera (cuándo, cuánto tardó, qué trajo) y un paso por fuente con su detalle, con el `Trace` de shadcn (mismo estilo que el análisis del CV). */
-function Run({ run }: { run: RunGroup }) {
+/** El contenido de una corrida: cabecera (cuándo, cuánto tardó, qué trajo) y un paso por fuente con su detalle, con el `Trace` de shadcn (mismo estilo que el análisis del CV). */
+export function RunBody({ run }: { run: RunGroup }) {
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-muted p-4" aria-label={`Actualización del ${when.format(new Date(run.startedAt))}`}>
+    <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h2 className="text-base font-medium">{when.format(new Date(run.startedAt))}</h2>
@@ -65,6 +65,15 @@ function Run({ run }: { run: RunGroup }) {
           </TraceCollapsible>
         ))}
       </Trace>
+    </div>
+  )
+}
+
+/** Una corrida en una caja `muted` (la página de móvil y tableta). */
+function Run({ run }: { run: RunGroup }) {
+  return (
+    <section className="rounded-2xl bg-muted p-4" aria-label={`Actualización del ${when.format(new Date(run.startedAt))}`}>
+      <RunBody run={run} />
     </section>
   )
 }
@@ -75,7 +84,7 @@ export function RunLog({ runs }: { runs: RunGroup[] }) {
       <Empty>
         <EmptyHeader>
           <EmptyTitle>Aún no hay actualizaciones</EmptyTitle>
-          <EmptyDescription>Aquí aparecerá cada lectura de las fuentes de ofertas de los últimos 7 días.</EmptyDescription>
+          <EmptyDescription>Aquí aparecerá cada lectura de las fuentes de ofertas de los últimos 15 días.</EmptyDescription>
         </EmptyHeader>
       </Empty>
     )

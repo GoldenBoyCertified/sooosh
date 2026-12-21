@@ -159,7 +159,7 @@ function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack?
         {s.attribution && <p className="text-xs text-muted-foreground">{s.attribution}</p>}
 
         <section className="flex flex-col gap-2" aria-label="Historial">
-          <h3 className="text-sm font-medium">Historial (30 días)</h3>
+          <h3 className="text-sm font-medium">Historial (15 días)</h3>
           {s.log.length === 0 ? (
             <p className="text-sm text-muted-foreground">Todavía no hay lecturas registradas.</p>
           ) : (
@@ -216,7 +216,7 @@ export function PortalTile({ s, onOpen, active }: { s: SourceStatus; onOpen: () 
   )
 }
 
-/** La ficha de un portal: qué es, qué trae, historial de 30 días y enlace. Los errores técnicos nunca se muestran. */
+/** La ficha de un portal: qué es, qué trae, historial de 15 días y enlace. Los errores técnicos nunca se muestran. */
 export function PortalSheet({ source, at, onClose }: { source: SourceStatus | null; at: number; onClose: () => void }) {
   return (
     <ResponsiveSheet open={!!source} onOpenChange={(o) => !o && onClose()}>

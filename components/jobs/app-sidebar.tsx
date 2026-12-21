@@ -22,12 +22,13 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
-export type SidebarTab = "ofertas" | "guardados" | "fuentes"
+export type SidebarTab = "ofertas" | "guardados" | "fuentes" | "registros"
 
 const VIEWS: { id: SidebarTab; label: string; icon: typeof BriefcaseBusinessIcon }[] = [
   { id: "ofertas", label: "Ofertas", icon: BriefcaseBusinessIcon },
   { id: "guardados", label: "Guardados", icon: BookmarkIcon },
   { id: "fuentes", label: "Fuentes", icon: Building2Icon },
+  { id: "registros", label: "Registros", icon: ScrollTextIcon },
 ]
 
 /**
@@ -73,12 +74,6 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
               {v.id === "ofertas" && total !== null && <SidebarMenuBadge>{total.toLocaleString("es-CO")}</SidebarMenuBadge>}
             </SidebarMenuItem>
           ))}
-          <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/registros" />}>
-              <ScrollTextIcon aria-hidden />
-              <span>Registros</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
         </NavGroup>
 
         <NavGroup label="Tu espacio">

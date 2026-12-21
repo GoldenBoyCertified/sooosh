@@ -7,3 +7,10 @@ export const FLOATING_CLEARANCE = "pb-24"
 
 /** Aire extra mientras el aviso de privacidad (consentimiento) ocupa el pie de la pantalla. */
 export const CONSENT_CLEARANCE = "pb-72"
+
+/**
+ * Cristal para lo que FLOTA sobre contenido que se desplaza (hoy: el buscador y el botón de filtros; docs/DESIGN-SYSTEM.md §3): fondo del tema semitransparente + desenfoque + más saturación,
+ * para que el texto se lea sin importar lo que pase por detrás. Solo `backdrop-filter` con `blur` y `saturate` (funciona en Safari y Chrome); el efecto de refracción con filtros SVG no
+ * lo soporta Safari. Se repite `dark:` porque los campos de shadcn fijan su fondo con esa variante.
+ */
+export const GLASS = "bg-background/60 dark:bg-background/60 backdrop-blur-xl backdrop-saturate-150"

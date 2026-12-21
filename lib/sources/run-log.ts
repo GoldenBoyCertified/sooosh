@@ -7,6 +7,9 @@ import { listCatalog } from "./catalog"
 export type RunStep = { id: string; target: string; name: string; startedAt: string; finishedAt: string; ms: number; ok: boolean; fetched: number; created: number; updated: number; closed: number; error: string | null; msPerOffer: number | null }
 export type RunGroup = { startedAt: string; finishedAt: string; ms: number; steps: RunStep[]; ok: boolean; failed: number; fetched: number; created: number; updated: number; closed: number }
 
+/** Cuánto se conserva el registro (Juan, 21-dic-2026): lo anterior se borra en cada corrida, para no llenar la base de datos con lo que ya no sirve. */
+export const RUN_LOG_DAYS = 15
+
 const GAP_MS = 15 * 60_000 // entre una fuente y la siguiente de la misma corrida pasan segundos; más de esto ya es otra corrida
 
 type Row = { id: string; target: string; startedAt: string; finishedAt: string | null; ok: boolean; fetched: number; created: number; updated: number; closed: number; error: string | null }
@@ -38,7 +41,7 @@ export function groupRuns(rows: Row[], names: Map<string, string>): RunGroup[] {
     .reverse()
 }
 
-export async function listRunLog(db: Db, days = 7): Promise<RunGroup[]> {
+export async function listRunLog(db: Db, days = RUN_LOG_DAYS): Promise<RunGroup[]> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString()
   const [rows, catalog] = await Promise.all([
     db.select().from(syncRuns).where(gte(syncRuns.startedAt, since)).orderBy(desc(syncRuns.startedAt)).limit(400),
