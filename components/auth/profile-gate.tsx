@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 import { AccountProvider } from "@/components/auth/account-context"
+import { CommandPalette } from "@/components/command-palette"
 import { CvSync } from "@/components/auth/cv-sync"
 import { RememberPrompt } from "@/components/auth/remember-prompt"
 import { requireProfile } from "@/lib/auth/session"
@@ -9,6 +10,7 @@ async function Gate({ children }: { children: ReactNode }) {
   return (
     <AccountProvider name={profile.name} country={profile.country}>
       <CvSync />
+      <CommandPalette />
       <RememberPrompt remembered={user.remember} />
       {children}
     </AccountProvider>

@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useEffect } from "react"
-import { BookmarkIcon, ChevronsUpDownIcon, PlusIcon, UsersIcon, UserRoundPenIcon, LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react"
+import { BookmarkIcon, ChevronsUpDownIcon, PlusIcon, UsersIcon, UserRoundPenIcon, LogOutIcon, SearchIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react"
 import { toast } from "sonner"
 import { linkedAccounts, whoAmI } from "@/app/cuenta/actions"
 import { MAX_ACCOUNTS, type AccountView } from "@/lib/auth/accounts"
@@ -13,7 +13,8 @@ import { NAV_POPOVER_OFFSET } from "@/lib/nav"
 import { useAccountName } from "@/components/auth/account-context"
 import { PrivacyDialog } from "@/components/privacy/privacy-dialog"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { PALETTE_EVENT } from "@/lib/palette/commands"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 
 /** Menú de la cuenta (en todas las cabeceras): quién eres, Ajustes y «Cerrar sesión» en este dispositivo. */
@@ -111,6 +112,11 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))}>
+          <SearchIcon aria-hidden />
+          Buscar en Sooosh
+          <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/cv" />}>
           <UserRoundPenIcon aria-hidden />
           Your resume
