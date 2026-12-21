@@ -141,6 +141,8 @@ export const followedCompanies = pgTable(
     userId: uuid("user_id").notNull(),
     companyId: uuid("company_id").notNull(),
     createdAt: ts("created_at").notNull().defaultNow(),
+    /** radar de empresas (migración 0052): hasta cuándo se revisaron sus ofertas nuevas */
+    radarAt: ts("radar_at").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.companyId] })],
 )

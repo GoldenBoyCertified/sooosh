@@ -4,7 +4,7 @@ import { notifications } from "@/lib/db/schema"
 
 export const RETENTION_DAYS = 60
 
-export type Notification = { id: string; kind: "alerta" | "oferta_cerrada"; title: string; body: string; href: string; createdAt: string; read: boolean }
+export type Notification = { id: string; kind: "alerta" | "oferta_cerrada" | "empresa_nueva"; title: string; body: string; href: string; createdAt: string; read: boolean }
 
 const iso = (s: string) => new Date(/[zZ]|[+-]\d\d(:?\d\d)?$/.test(s) ? s : `${s}Z`).toISOString()
 

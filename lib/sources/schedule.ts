@@ -12,6 +12,7 @@ import { effective, listCatalog, type CatalogRow } from "./catalog"
 import { acquireLock, releaseLock } from "./lock"
 import { RUN_LOG_DAYS } from "./run-log"
 import { purgeMatches, runAlerts, type AlertRunSummary } from "@/lib/alerts/engine"
+import { runRadar } from "@/lib/alerts/radar"
 import { purgeNotifications } from "@/lib/alerts/notifications"
 import { probeOfferLink } from "@/lib/tracking/liveness"
 import { checkDueOffers, type CheckSummary } from "@/lib/tracking/store"
@@ -190,6 +191,11 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       return undefined
     })
     if (summary.alerts) log(`Alertas: ${summary.alerts.alerts} revisadas, ${summary.alerts.newMatches} ofertas nuevas encontradas, ${summary.alerts.notifications} avisos, ${summary.alerts.paused} pausadas por inactividad`)
+    const radar = await runRadar(db, now(), log).catch((e) => {
+      log(`Radar de empresas: error (${(e as Error).message})`)
+      return undefined
+    })
+    if (radar) log(`Radar de empresas: ${radar.follows} seguimientos revisados, ${radar.notifications} avisos`)
     await purgeMatches(db).catch(() => 0)
     await purgeNotifications(db).catch(() => 0)
   }

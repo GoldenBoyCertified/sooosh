@@ -25,7 +25,7 @@ import { ago } from "@/lib/tracking/relative"
 type Sel = { kind: "n" | "a"; id: string } | { kind: "new" }
 type Data = { notifications: Notification[]; alerts: Alert[] }
 
-const KIND: Record<Notification["kind"], string> = { alerta: "Alerta", oferta_cerrada: "Oferta cerrada" }
+const KIND: Record<Notification["kind"], string> = { alerta: "Alerta", oferta_cerrada: "Oferta cerrada", empresa_nueva: "Empresa que sigues" }
 const alertIdOf = (href: string) => /^\/alertas\/([0-9a-f-]{36})/.exec(href)?.[1] ?? null
 const freqOf = (a: Alert) => FREQUENCIES.find((f) => f.value === a.frequency)?.label ?? ""
 
