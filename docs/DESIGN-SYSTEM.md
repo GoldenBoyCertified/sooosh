@@ -34,12 +34,12 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 
 ## 4. Estructura de la app en escritorio (≥ 1280 px)
 ```
-[ Barra lateral 14rem, sin fondo ] [ Lista 30 %, sin cápsula ] [ Detalle 70 %, cápsula `card` ]
+[ Barra lateral 14rem, sin fondo ] [ Lista 3/11, sin cápsula ] [ Detalle 8/11, cápsula `card` ]
 ```
 - Margen exterior y separación entre columnas: **8 px** (`gap-2`/`p-2`) — arriba, abajo y a los lados, igual.
 - La barra lateral es siempre abierta (no se colapsa), transparente y sin borde.
 - Cada columna hace su propio scroll **sin barra visible** (`no-scrollbar`). El scroll llega hasta el borde de la pantalla: el aire de 8 px de arriba y de abajo es relleno DENTRO de lo que se desplaza (`pt-2` y `FLOATING_CLEARANCE`), no margen del contenedor; así, al hacer scroll, las tarjetas pasan hasta el borde y en reposo se ve el aire (Juan, 21-dic-2026). El panel de detalle no se desplaza como lista: lleva su propio margen `my-2`.
-- **El buscador y el botón de filtros van JUNTOS, anclados al pie de la columna de la lista** (en Guardados y Fuentes, centrados al pie). Entran con movimiento al llegar a la pantalla o al cambiar de vista (`FloatingSearch always resetKey`) y quedan fijos. En móvil y tableta siguen arriba y reaparecen al subir el scroll.
+- **El buscador y el botón de filtros van JUNTOS, anclados al pie de la columna de la lista** (en Guardados y Fuentes, centrados al pie). Entran con movimiento al llegar a la pantalla o al cambiar de vista (`FloatingSearch always resetKey`) y quedan fijos. Lo mismo en móvil y tableta (Juan, 21-dic-2026: mismo comportamiento en todos los anchos); arriba solo quedan las vistas y las búsquedas populares.
 - Móvil y tableta: una columna; la tarjeta abre otra pantalla (`/ofertas/[id]`, `/mis-ofertas/[id]`).
 
 ### Barra lateral (decidido con Juan el 21-dic-2026, referente ElevenLabs)
@@ -48,6 +48,12 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 - Medidas: filas `h-8` (32 px) separadas 4 px; título y su primera fila 4 px; entre grupos 16 px; relleno de la barra 8 px. Todo con el componente `NavGroup`.
 - Arriba del selector de cuenta, `NextSync` (`components/jobs/next-sync.tsx`): una sola fila en píldora (`h-9`, `rounded-full`, `bg-muted`, como «Getting started · 1 of 5» del referente): anillo de avance, «Próxima actualización» y a la derecha «1 h 12 min»; durante los ~10 min de la corrida, «Actualizando ofertas» con `Spinner`. El horario sale de `lib/sync-clock.ts` (cada 3 h, minuto 17 UTC, el cron de Supabase).
 - Varias cuentas: ver «Pendiente» (requiere decisión de producto; Supabase no mantiene dos sesiones a la vez).
+
+### La tarjeta de lista (decidido con Juan el 21-dic-2026)
+Más larga y algo más angosta: la lista ocupa 3 de 11 columnas (≈ 27 %) y el detalle 8. Siempre las mismas seis filas, aunque alguna vaya vacía, para que todas midan lo mismo: (1) quién y, a la derecha, la fecha de publicación («hace 2 días»); (2) título, hasta dos líneas; (3) lugar y modalidad; (4) nivel y tipo de contrato; (5) un dato (salario o experiencia) y, a la derecha, UNA marca; (6) la fuente. `Tile` es el único sitio donde se define.
+
+### Guardados y Fuentes (mismo esquema que Ofertas)
+En escritorio las tres vistas son lista vertical a la izquierda y detalle a la derecha (`MasterDetail`, `components/layout/master-detail.tsx`). El primer elemento llega seleccionado. Guardados: ofertas y, debajo, empresas que sigues; el detalle es el de la oferta o la ficha de la empresa. Fuentes: «Portales» y «Empresas» como dos grupos con título; el detalle es la ficha del portal (estado, tendencia, historial) o de la empresa. En móvil y tableta se mantiene la cuadrícula y la ficha en ventana.
 
 ## 5. Componentes de estructura (un solo sitio por cosa)
 | Pieza | Archivo | Regla |

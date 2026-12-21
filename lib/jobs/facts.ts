@@ -63,6 +63,12 @@ export function buildFacts(job: Pick<JobCard, "offer" | "workMode" | "remoteScop
 
 const SOURCE_NAMES: Record<string, string> = { linkedin: "LinkedIn", indeed: "Indeed", getonboard: "Get on Board", greenhouse: "Greenhouse", lever: "Lever" }
 
+/** Nombre legible de la fuente de una oferta («getonboard» → «Get on Board»). */
+export function sourceLabel(name: string | null | undefined): string | undefined {
+  if (!name || name === "manual") return undefined
+  return SOURCE_NAMES[name] ?? name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 /** Quién ofrece el puesto: la empresa, o —si la oferta no la nombra— dónde se publicó («Publicado en LinkedIn»). Una oferta cargada a mano sin fuente conocida no muestra nada. */
 export function companyLine(job: { company?: string | null; sourceName?: string | null }): string | undefined {
   if (job.company) return job.company

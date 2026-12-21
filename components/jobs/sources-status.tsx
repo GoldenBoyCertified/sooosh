@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon } from "lucide-react"
+import { ago as agoDays } from "@/lib/jobs/facts"
+import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ResponsiveSheet, type SheetShell } from "@/components/jobs/responsive-sheet"
@@ -70,16 +72,18 @@ function Trend({ trend }: { trend: SourceStatus["trend"] }) {
   )
 }
 
-function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack: () => void; shell: Shell }) {
+function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack?: () => void; shell: Shell }) {
   const { Header, Title, Description } = shell
   const st = s.stats
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-200">
       <Header className="items-start gap-2 text-left">
-        <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={onBack}>
-          <ArrowLeftIcon data-icon="inline-start" aria-hidden />
-          Fuentes
-        </Button>
+        {onBack && (
+          <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={onBack}>
+            <ArrowLeftIcon data-icon="inline-start" aria-hidden />
+            Fuentes
+          </Button>
+        )}
         <Title className="text-lg">{s.name}</Title>
         <Description>
           {s.kind} · se lee cada {s.everyHours} h
@@ -180,11 +184,29 @@ function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack:
   )
 }
 
-export function PortalTile({ s, onOpen }: { s: SourceStatus; onOpen: () => void }) {
+const PLAIN_SHELL: Shell = {
+  Header: ({ className, children }) => <div className={cn("flex flex-col gap-1", className)}>{children}</div>,
+  Title: ({ className, children }) => <h2 className={cn("font-medium", className)}>{children}</h2>,
+  Description: ({ className, children }) => <p className={cn("text-sm text-muted-foreground", className)}>{children}</p>,
+}
+
+/** Escritorio: la ficha del portal en el panel de detalle (sin botón de volver: la lista sigue a la izquierda). */
+export function PortalDetail({ s, at }: { s: SourceStatus; at: number }) {
+  return (
+    <div className="flex flex-col p-4">
+      <Detail s={s} at={at} shell={PLAIN_SHELL} />
+    </div>
+  )
+}
+
+export function PortalTile({ s, onOpen, active }: { s: SourceStatus; onOpen: () => void; /** la que se ve en el detalle (escritorio) */ active?: boolean }) {
   return (
     <button type="button" onClick={onOpen} className={TILE_TRIGGER}>
       <Tile
         eyebrow={s.kind}
+        when={s.lastOkAt ? agoDays(s.lastOkAt) : undefined}
+        meta={`Se lee cada ${s.everyHours} h`}
+        active={active}
         title={s.name}
         detail={s.stats.countries.map((c) => c.name).join(" · ") || "Sin ofertas activas"}
         datum={`${s.activeOffers.toLocaleString("es-CO")} ${s.activeOffers === 1 ? "oferta" : "ofertas"}`}

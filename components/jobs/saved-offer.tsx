@@ -32,6 +32,7 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
     >
       <Tile
         eyebrow={o.company ?? site(o.url)}
+        source={site(o.url)}
         title={o.title}
         detail={`Enlace de ${site(o.url)}`}
         datum={`Guardada el ${day(o.savedAt)}`}

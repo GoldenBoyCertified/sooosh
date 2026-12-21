@@ -4,7 +4,7 @@ import { CuratedBadge } from "@/components/magic/curated-badge"
 import { NewBadge } from "@/components/jobs/new-badge"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Badge } from "@/components/ui/badge"
-import { buildFacts, companyLine } from "@/lib/jobs/facts"
+import { ago, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
 import type { RankedJob } from "@/lib/jobs/rank"
 
 /**
@@ -40,6 +40,9 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
       >
         <Tile
           eyebrow={companyLine(job)}
+          when={ago(job.postedAt)}
+          meta={[value("nivel"), value("contrato")].filter(Boolean).join(" · ")}
+          source={sourceLabel(job.sourceName)}
           title={
             <>
               {job.title}

@@ -22,6 +22,7 @@ import { ageGroup } from "@/lib/jobs/age-groups"
 import { FloatingSearch, useScrollIntent } from "@/components/jobs/floating-search"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { SearchBar } from "@/components/jobs/search-bar"
+import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
 import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
@@ -297,31 +298,28 @@ export function JobSearch() {
   // Resumen de lo que está activo (la pantalla no muestra los filtros, solo esta línea) y cuántos difieren del arranque.
   const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0) + (withSalary ? 1 : 0) + types.length + levels.length + skills.length
 
-  // El buscador con su línea de resumen: centrado arriba en móvil y tableta; en escritorio va en la cabecera del panel izquierdo.
-  const renderSearch = (floating: boolean) => (
-    <>
-      <SearchBar
-        id={floating ? "buscar-flotante" : "buscar"}
-        label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
-        placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
-        value={tab === "ofertas" ? typed : find}
-        onChange={tab === "ofertas" ? setTyped : setFind}
-        onEnter={commit}
-        filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}
-      />
-      {!desktop && !floating && tab === "ofertas" && trending.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
-          {trending.map((t) => (
-            <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
-              {t.q}
-            </Button>
-          ))}
-        </div>
-      )}
-    </>
+  // El buscador va ANCLADO al pie en todos los anchos (Juan, 21-dic-2026); las búsquedas populares quedan arriba, bajo las vistas.
+  const renderSearch = () => (
+    <SearchBar
+      id="buscar"
+      label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
+      placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
+      value={tab === "ofertas" ? typed : find}
+      onChange={tab === "ofertas" ? setTyped : setFind}
+      onEnter={commit}
+      filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}
+    />
+  )
+  const popular = !desktop && tab === "ofertas" && trending.length > 0 && (
+    <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
+      {trending.map((t) => (
+        <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
+          {t.q}
+        </Button>
+      ))}
+    </div>
   )
 
-  const searchBox = renderSearch(false)
   const onAdded = (kind: "offer" | "company") => {
     setSettled("")
     setAttempt((n) => n + 1)
@@ -361,29 +359,29 @@ export function JobSearch() {
         <h1 className="sr-only">Buscar ofertas</h1>
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
         {!desktop && (
-          <div className="flex flex-col items-center gap-2 px-2 pt-8 pb-6">
-            {searchBox}
-            <PillTabsList className="mt-4">
+          <div className="flex flex-col items-center gap-2 px-2 pt-4 pb-4">
+            <PillTabsList>
               <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
               <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
               <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
             </PillTabsList>
+            {popular}
           </div>
         )}
-          <TabsContent value="guardados" ref={desktop ? setScroller : undefined} className={`w-full px-2 no-scrollbar xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
+          <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
             <>
-              <SavedTab key={savedVersion} query={find} />
+              <SavedTab key={savedVersion} query={find} desktop={desktop} />
             </>
           </TabsContent>
-          <TabsContent value="fuentes" ref={desktop ? setScroller : undefined} className={`w-full px-2 no-scrollbar xl:min-h-0 xl:overflow-y-auto xl:pt-2 ${FLOATING_CLEARANCE}`}>
+          <TabsContent value="fuentes" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
             <>
-              <SourcesTab key={savedVersion} query={find} />
+              <SourcesTab key={savedVersion} query={find} desktop={desktop} />
             </>
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
-        <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2" : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
+        <div className={desktop ? MASTER_GRID : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
-        <div ref={desktop ? setScroller : undefined} className={desktop ? `no-scrollbar col-span-3 flex min-h-0 flex-col gap-4 overflow-y-auto pt-2 ${FLOATING_CLEARANCE}` : "contents"}>
+        <div ref={desktop ? setScroller : undefined} className={desktop ? MASTER_LIST : "contents"}>
         <div className={desktop ? "flex flex-col gap-6" : "contents"}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
@@ -439,16 +437,16 @@ export function JobSearch() {
         </div>
         </div>
         {desktop && (
-          <Panel aria-label="Detalle de la oferta" role="region" className="no-scrollbar col-span-7 my-2 min-h-0 overflow-y-auto">
+          <Panel aria-label="Detalle de la oferta" role="region" className="no-scrollbar col-span-8 my-2 min-h-0 overflow-y-auto">
             <DetailPanel selected={current} userCountry={country} onClose={() => setSelected(null)} />
           </Panel>
         )}
         </div>
           </TabsContent>
         {/* El buscador: en escritorio va ANCLADO al pie de la columna de la lista (entra con movimiento al llegar o al cambiar de vista, Juan 21-dic-2026); en móvil y tableta reaparece al subir el scroll; en móvil y tableta, fijo al pie de la pantalla. */}
-        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-10 gap-2 px-2 pb-2" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-3"}>
-          <FloatingSearch intent={intent} always={desktop} resetKey={`${tab}-${desktop ? "d" : "m"}`} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className={desktop ? (tab === "ofertas" ? "pointer-events-auto col-span-3 flex w-full items-center gap-2" : "pointer-events-auto col-span-10 mx-auto flex w-full max-w-2xl items-center gap-2") : "pointer-events-auto flex w-full max-w-2xl items-center gap-2"}>
-            {renderSearch(true)}
+        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-11 gap-2 px-2 pb-2" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-3"}>
+          <FloatingSearch intent={intent} always resetKey={`${tab}-${desktop ? "d" : "m"}`} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className={desktop ? (tab === "ofertas" ? "pointer-events-auto col-span-3 flex w-full items-center gap-2" : "pointer-events-auto col-span-11 mx-auto flex w-full max-w-2xl items-center gap-2") : "pointer-events-auto flex w-full max-w-2xl items-center gap-2"}>
+            {renderSearch()}
           </FloatingSearch>
         </div>
       </main>
