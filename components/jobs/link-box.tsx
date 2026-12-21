@@ -1,5 +1,6 @@
 "use client"
 
+import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { LinkIcon, PlusIcon } from "lucide-react"
@@ -120,13 +121,20 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
 }
 
 /** La acción principal de la cabecera: abre el campo «Pega cualquier enlace». */
-export function AddLink({ onChange, sidebar = false }: { onChange?: (kind: "offer" | "company") => void; /** dentro de la barra lateral: ocupa el ancho y, con la barra reducida, queda solo el ícono */ sidebar?: boolean }) {
+export function AddLink({ onChange, sidebar = false }: { onChange?: (kind: "offer" | "company") => void; /** dentro de la barra lateral: una fila más del menú (sin botón aparte) */ sidebar?: boolean }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button aria-label="Agregar enlace" className={sidebar ? "w-full group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0" : "pointer-coarse:h-11"} />}>
-        <PlusIcon data-icon="inline-start" aria-hidden />
-        <span className={sidebar ? "truncate group-data-[collapsible=icon]:hidden" : "hidden truncate sm:inline"}>Agregar</span>
-      </DialogTrigger>
+      {sidebar ? (
+        <DialogTrigger render={<SidebarMenuButton aria-label="Agregar enlace" />}>
+          <PlusIcon aria-hidden />
+          <span>Agregar</span>
+        </DialogTrigger>
+      ) : (
+        <DialogTrigger render={<Button aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>
+          <PlusIcon data-icon="inline-start" aria-hidden />
+          <span className="hidden truncate sm:inline">Agregar</span>
+        </DialogTrigger>
+      )}
       <DialogContent className="flex flex-col gap-6">
         <DialogHeader>
           <DialogTitle>Agregar enlace</DialogTitle>

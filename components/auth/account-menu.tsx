@@ -50,7 +50,7 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
           {initials(name)}
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent align={wide ? "start" : "end"} sideOffset={wide ? 8 : NAV_POPOVER_OFFSET} className={wide ? "w-(--anchor-width) min-w-56" : "w-67"}>
+      <DropdownMenuContent side={wide ? "top" : "bottom"} align={wide ? "start" : "end"} sideOffset={wide ? 8 : NAV_POPOVER_OFFSET} className={wide ? "w-(--anchor-width) min-w-56" : "w-67"}>
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="truncate text-base font-medium text-foreground">{name || "Mi cuenta"}</span>

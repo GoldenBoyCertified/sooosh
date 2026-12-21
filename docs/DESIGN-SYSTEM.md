@@ -42,7 +42,7 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 - Móvil y tableta: una columna; la tarjeta abre otra pantalla (`/ofertas/[id]`, `/mis-ofertas/[id]`).
 
 ### Barra lateral (decidido con Juan el 21-dic-2026, referente ElevenLabs)
-- Orden: marca → **selector de cuenta** (`AccountMenu wide`: iniciales, nombre, correo y flecha ⇅; abre el menú de la cuenta) → «Agregar» → grupos.
+- Orden: marca → grupos → **selector de cuenta en el extremo inferior** (`AccountMenu wide`: iniciales, nombre, correo y flecha ⇅; el menú se abre hacia arriba). «Agregar» es la primera fila de Explorar (como «New chat» del referente), no un botón aparte.
 - Grupos con título `text-xs` (24 px de alto): **Explorar** (Ofertas, Guardados, Fuentes), **Tu espacio** (Mis ofertas, Alertas, Notificaciones), **Perfil** (Your resume, CV, Ajustes), **Tus categorías**.
 - Medidas: filas `h-8` (32 px) separadas 4 px; título y su primera fila 4 px; entre grupos 16 px; relleno de la barra 8 px. Todo con el componente `NavGroup`.
 - Varias cuentas: ver «Pendiente» (requiere decisión de producto; Supabase no mantiene dos sesiones a la vez).

@@ -13,6 +13,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuBadge,
@@ -55,12 +56,13 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
           <Logo className="size-5 shrink-0" />
           <span className="truncate">Sooosh</span>
         </Link>
-        <AccountMenu wide />
-        <AddLink onChange={onAdded} sidebar />
       </SidebarHeader>
 
       <SidebarContent className="gap-4 p-2">
         <NavGroup label="Explorar">
+          <SidebarMenuItem>
+            <AddLink onChange={onAdded} sidebar />
+          </SidebarMenuItem>
           {VIEWS.map((v) => (
             <SidebarMenuItem key={v.id}>
               <SidebarMenuButton isActive={tab === v.id} onClick={() => onTab(v.id)}>
@@ -128,6 +130,10 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
           </NavGroup>
         )}
       </SidebarContent>
+
+      <SidebarFooter className="p-2">
+        <AccountMenu wide />
+      </SidebarFooter>
     </Sidebar>
   )
 }
