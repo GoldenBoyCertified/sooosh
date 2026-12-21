@@ -2624,3 +2624,6 @@ Tabla única de plataformas reconocidas (`platforms.ts`) con mensajes claros par
 ## Marcas de las tarjetas (21-dic-2026)
 Todas las marcas (nueva, encaje, agregada por ti, curada, cerrada, con fallos…) van en la esquina superior derecha: hasta 3 y un «+N», con el detalle completo al pasar el cursor; fondo de color sin borde; lo agregado a mano en rosa pálido y con ícono de mano con corazón. La fecha pasó abajo a la derecha. Verificado: lint, tsc, build y 2206 pruebas.
 **Para revisar por Juan:** tarjetas de Ofertas, Guardados (una agregada por enlace), Fuentes y Registros: marcas arriba a la derecha, la ventana al pasar el cursor, y que el título no choque con ellas.
+
+## Barra lateral: aire entre logo y buscador (21-dic-2026)
+El buscador queda a la misma distancia del logo que de «Explorar» (`gap-4` en la cabecera). **Para revisar por Juan:** a 1280 px, logo → buscador → «Explorar» con el mismo aire.

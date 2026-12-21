@@ -57,7 +57,7 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded, search
 
   return (
     <Sidebar collapsible="none" className="shrink-0">
-      <SidebarHeader className="gap-2 p-2">
+      <SidebarHeader className="gap-4 p-2">
         <Link href="/" className="flex min-w-0 items-center gap-2 px-2 py-1 text-sm font-medium">
           <Logo className="size-5 shrink-0" />
           <span className="truncate">Sooosh</span>
