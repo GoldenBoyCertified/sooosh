@@ -33,3 +33,35 @@ export function readPost(text: string): { title: string; company?: string } | nu
   const title = postRole(text) ?? capital(first.slice(0, 120))
   return title ? { title, company: postCompany(text) } : null
 }
+
+export type PostItem = { url: string; title: string; text: string; tech: boolean }
+
+const JOB_LINK = /https?:\/\/(?:lnkd\.in\/[\w-]+|(?:[\w-]+\.)?linkedin\.com\/jobs\/view\/[\w%/-]+)/i
+const SEPARATOR = /^[.·•\-–—_\s]*$/
+
+/** Las ofertas de una publicación que enlaza varias: el párrafo que precede a cada enlace es la suya. Con menos de dos no es una lista. */
+export function postItems(text: string): PostItem[] {
+  const items = new Map<string, PostItem>()
+  let block: string[] = []
+  for (const line of text.split("\n").map((l) => l.trim())) {
+    const url = line.match(JOB_LINK)?.[0]
+    if (!url) {
+      if (SEPARATOR.test(line)) {
+        if (block.length) block.push("")
+      } else block.push(line)
+      continue
+    }
+    const before = line.slice(0, line.indexOf(url))
+    const paragraph = [...block, before].join("\n").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).pop() ?? ""
+    const title = tidy(paragraph.split("\n")[0]?.replace(/^\s*\d{1,2}\s*[.)-]\s*/, "") ?? "").slice(0, 160)
+    if (title && !items.has(url)) items.set(url, { url, title, text: paragraph.slice(0, 1500), tech: isTechFamily(classifyRole({ title }).family) })
+    block = []
+  }
+  return items.size >= 2 ? [...items.values()].slice(0, 25) : []
+}
+
+/** `lnkd.in` hacia otro sitio no redirige: muestra un aviso de «enlace externo» con la dirección. Devuelve esa dirección. */
+export function externalTarget(page: { finalUrl?: string; text: string }): string | null {
+  if (!/^https?:\/\/lnkd\.in\//i.test(page.finalUrl ?? "") || !/external link|not on LinkedIn|enlace externo/i.test(page.text)) return null
+  return page.text.match(/https?:\/\/(?![\w.-]*linkedin\.com|lnkd\.in)[^\s<>"']+/i)?.[0] ?? null
+}

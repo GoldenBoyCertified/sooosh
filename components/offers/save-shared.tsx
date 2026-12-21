@@ -2,10 +2,12 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { PostPicker } from "@/components/offers/post-picker"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import type { PostItem } from "@/lib/offer/post"
 
-type Answer = { kind: "offer"; created: boolean; title: string; company: string | null } | { kind: "company"; found: { name: string } }
+type Answer = { kind: "offer"; created: boolean; title: string; company: string | null } | { kind: "company"; found: { name: string } } | { kind: "post"; items: PostItem[] }
 
 const STEPS = [
   "Abre la app «Atajos» y crea un atajo llamado «Guardar en Sooosh».",
@@ -46,6 +48,16 @@ export function SaveShared({ link, address }: { link: string | null; /** direcci
         </ol>
         <p className="rounded-lg bg-muted p-3 text-sm break-all select-all">{address}</p>
         <p className="text-xs text-muted-foreground">Después: en la oferta toca «Compartir» y elige «Guardar en Sooosh».</p>
+      </div>
+    )
+
+  if (answer?.kind === "post")
+    return (
+      <div className="flex flex-col gap-6">
+        <PostPicker items={answer.items} />
+        <Link href="/ofertas?tab=guardados" className={buttonVariants({ variant: "ghost", className: "w-fit self-center pointer-coarse:h-11" })}>
+          <span className="truncate">Ver guardadas</span>
+        </Link>
       </div>
     )
 

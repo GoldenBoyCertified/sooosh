@@ -4,7 +4,8 @@ import { getCurrentUser } from "@/lib/auth/session"
 import { getDb } from "@/lib/db"
 import { fetchOffer, OfferError, type FetchedOffer } from "@/lib/offer/fetch-url"
 import { offerFromPage } from "@/lib/offer/from-link"
-import { isLinkedInPost } from "@/lib/offer/post"
+import { externalTarget, isLinkedInPost, postItems } from "@/lib/offer/post"
+import { offerSchema } from "@/lib/schemas/offer"
 import { parseAtsUrl, listCompanies } from "@/lib/sources/companies"
 import { detectBoard } from "@/lib/sources/detect"
 import { followedIds } from "@/lib/sources/follows"
@@ -16,7 +17,11 @@ import { checkOne, saveTrackedOffer } from "@/lib/tracking/store"
 
 export const maxDuration = 300
 
-const Body = z.object({ url: z.string().trim().min(4).max(1200) })
+const Body = z.object({
+  url: z.string().trim().min(4).max(1200),
+  /** Lo que la publicación dice de esta oferta: solo se guarda si el enlace no se deja leer. */
+  fallback: z.object({ title: z.string().trim().min(3).max(200), text: z.string().max(1500) }).optional(),
+})
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
 const PASTE = "No pudimos leer esa página. Si es una oferta, pega su texto."
 
@@ -29,7 +34,8 @@ export async function POST(request: Request) {
   if (!user) return fail("Necesitas iniciar sesión.", 401)
   const body = Body.safeParse(await request.json().catch(() => null))
   if (!body.success) return fail("Pega un enlace.", 400)
-  const url = normalizeLink(body.data.url)
+  let url = normalizeLink(body.data.url)
+  const { fallback } = body.data
   try {
     const db = getDb()
     const isFollowed = async (ats: string, token: string) => {
@@ -42,11 +48,20 @@ export async function POST(request: Request) {
     if (!isBoardRoot(url)) {
       try {
         page = await fetchOffer(url, { signal: request.signal })
+        const target = externalTarget(page)
+        if (target) {
+          url = normalizeLink(target)
+          page = null
+          page = await fetchOffer(url, { signal: request.signal })
+        }
       } catch (e) {
         if (!(e instanceof OfferError)) throw e
         pageError = e
       }
     }
+    const items = page && isLinkedInPost(page.finalUrl) ? postItems(page.text) : []
+    if (items.length) return NextResponse.json({ kind: "post", items })
+
     // Una oferta es una página con datos de oferta, o la dirección de una oferta suelta en un sitio conocido.
     const looksLikeOffer = !!page && (page.method === "json-ld" || isLinkedInPost(page.finalUrl) || !!parseAtsUrl(url) || /linkedin\.com\/jobs\/view|[?&](jk|vjk)=|\/(jobs?|empleos?|vacantes?|ofertas?|careers?)\/[^/?]*\d/i.test(url))
     const read = looksLikeOffer && page ? offerFromPage(page) : null
@@ -62,6 +77,13 @@ export async function POST(request: Request) {
       const board = direct ? await detectBoard(url).then((f) => (f ? { ...f, url } : null)).catch(() => null) : company ? await findCompanyBoard(company).catch(() => null) : null
       const suggestion = board && !(await isFollowed(board.ats, board.token)) ? board : null
       return NextResponse.json({ kind: "offer", created: saved.created, title: read.offer.title, company, suggestion })
+    }
+
+    if (fallback) {
+      const offer = offerSchema.parse({ title: fallback.title, language: "es", yearsExperience: null, requirements: [], niceToHave: [], responsibilities: [], tools: [] })
+      const saved = await saveTrackedOffer(db, user.id, { url, offer, text: fallback.text })
+      if ("error" in saved) return fail(saved.error === "limit" ? "Llegaste al máximo de ofertas guardadas." : "Ese enlace no es válido.", 422)
+      return NextResponse.json({ kind: "offer", created: saved.created, partial: true, title: offer.title, company: null, suggestion: null })
     }
 
     const found = await detectBoard(url).catch((e) => {

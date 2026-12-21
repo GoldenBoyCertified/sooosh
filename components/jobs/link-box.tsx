@@ -5,6 +5,8 @@ import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { LinkIcon, PlusIcon } from "lucide-react"
 import { toast } from "sonner"
+import { PostPicker } from "@/components/offers/post-picker"
+import type { PostItem } from "@/lib/offer/post"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -14,6 +16,7 @@ type Board = { name: string; total: number; sector: number; samples: string[]; u
 type Answer =
   | { kind: "offer"; created: boolean; title: string; company: string | null; suggestion: Board | null }
   | { kind: "company"; found: Board; followed: boolean }
+  | { kind: "post"; items: PostItem[] }
 
 /** Ofrece seguir una empresa: cuántas vacantes del sector tiene, ejemplos y el botón. */
 function Follow({ board, followed, busy, onFollow }: { board: Board; followed: boolean; busy: boolean; onFollow: () => void }) {
@@ -114,6 +117,7 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
             {answer.suggestion && <Follow board={answer.suggestion} followed={false} busy={busy === "follow"} onFollow={() => void follow(answer.suggestion!)} />}
           </>
         )}
+        {answer?.kind === "post" && <PostPicker items={answer.items} onSaved={() => onChange?.("offer")} />}
         {answer?.kind === "company" && <Follow board={answer.found} followed={answer.followed} busy={busy === "follow"} onFollow={() => void follow(answer.found)} />}
       </div>
     </div>

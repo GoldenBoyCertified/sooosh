@@ -2642,3 +2642,7 @@ Hecho: tabla `company_candidates` (migración `0047`, aplicada), descubrimiento 
 ## «Compartir → Guardar en Sooosh» (21-dic-2026)
 Pantalla `/guardar`: recibe el enlace (`link`, `url`, `texto` o `text`), lo guarda al pulsar y, sin enlace, explica cómo crear el Atajo de Apple. Si no hay sesión, el enlace se recuerda 10 minutos y se vuelve a él al entrar. Acceso desde «Agregar → Guardar desde el teléfono». Verificado: lint, tsc, build y pruebas. **No probado en un iPhone ni con un Atajo real.**
 **Para revisar por Juan:** crear el Atajo siguiendo `/guardar`, compartir una oferta desde la app de LinkedIn y desde Safari; revisar `/guardar` a 375 px; probar sin sesión.
+
+## Publicaciones de LinkedIn con varias ofertas (21-dic-2026)
+Al compartir o «Agregar» una publicación con 2 o más enlaces de oferta, se muestra la lista (las del sector marcadas) y se guardan una por una, con 3 s de pausa y un reintento. Los avisos de «enlace externo» de `lnkd.in` se siguen hasta el destino. Si un enlace no se deja leer, se guarda lo que dice la publicación (cargo, texto y enlace) y se indica así. Las repetidas se avisan al guardar («Ya la tenías»), no antes: para saberlo antes habría que leer cada enlace dos veces. Verificado con la publicación real: separa las 5 ofertas. **No probado en la pantalla con sesión ni el guardado real.**
+**Para revisar por Juan:** pegar `https://lnkd.in/p/ev3E2dyp` en «Agregar», guardar las 5 y mirar «Guardados»; la lista a 375 px.
