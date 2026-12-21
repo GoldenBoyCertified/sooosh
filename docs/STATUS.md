@@ -2585,3 +2585,8 @@ Referente ElevenLabs (pedido de Juan). Grupos Explorar / Tu espacio / Perfil / T
 ## Próxima actualización de ofertas en la barra lateral (21-dic-2026)
 `NextSync` muestra cuánto falta para la siguiente corrida (cada 3 h, minuto 17 UTC, el cron de `pg_cron`) y «Actualizando ofertas» mientras corre (~10 min, medido 593 s). Se calcula en el navegador: no consulta al servidor. Verificado: lint, tsc, 2187 pruebas.
 **Para revisar por Juan:** pie de la barra lateral a 1280 px: la tarjeta sobre el selector de cuenta; que la hora coincida con la última sincronización de `/admin/ofertas`.
+
+## Avance real de «Actualizando ofertas» y varias cuentas (21-dic-2026)
+- `NextSync` ya no supone 10 minutos: pregunta a `/api/sync-status` (candado `sync` + `sync_runs`) solo en la ventana de 40 min tras los :17 y muestra «Leyendo <fuente>» con el porcentaje real (fuentes hechas / fuentes que tocan; «Terminando» al 95 %). Si el servidor dice que no corre, vuelve a «Próxima actualización». Consulta verificada contra la base real (candado vigente, 6 fuentes en 3 h, 14 activas).
+- Varias cuentas por dispositivo: ver `docs/PLAN-VARIAS-CUENTAS.md`. Verificado: lint, tsc, pruebas del cifrado.
+**Para revisar por Juan:** (1) la píldora durante y fuera de una corrida; (2) en el selector de cuenta: «Agregar otra cuenta» (con «Mantener sesión iniciada» activo en Ajustes), cambiar entre dos cuentas, «Cerrar sesión» (pasa a la otra) y «Cerrar todas las sesiones».

@@ -3,8 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useEffect } from "react"
-import { BookmarkIcon, ChevronsUpDownIcon, UserRoundPenIcon, LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react"
-import { whoAmI } from "@/app/cuenta/actions"
+import { BookmarkIcon, ChevronsUpDownIcon, PlusIcon, UsersIcon, UserRoundPenIcon, LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react"
+import { toast } from "sonner"
+import { linkedAccounts, whoAmI } from "@/app/cuenta/actions"
+import { MAX_ACCOUNTS, type AccountView } from "@/lib/auth/accounts"
 import { initialsOf as initials } from "@/lib/auth/last-user"
 import { clearLocalAccountData } from "@/lib/auth/local-data"
 import { NAV_POPOVER_OFFSET } from "@/lib/nav"
@@ -18,6 +20,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 export function AccountMenu({ wide = false }: { /** selector de cuenta de la barra lateral: nombre y correo con una flecha, en vez del botón de iniciales */ wide?: boolean }) {
   const [me, setMe] = useState<{ name: string; email: string } | null>(null)
   const [leaving, setLeaving] = useState(false)
+  const [accounts, setAccounts] = useState<AccountView[]>([])
   const [privacyOpen, setPrivacyOpen] = useState(false)
   // Las iniciales vienen del servidor (siempre visibles); el correo se pide al abrir el menú.
   const name = useAccountName() ?? me?.name ?? ""
@@ -33,9 +36,41 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
     window.location.assign("/login") // recarga completa a propósito: no debe quedar estado de la sesión anterior
   }
 
+  /** Varias cuentas (docs/PLAN-VARIAS-CUENTAS.md): las rutas responden JSON y, si salió bien, la página se recarga entera para no mezclar datos de dos personas. */
+  async function post(path: string, body?: unknown): Promise<{ ok: boolean; data: { url?: string; error?: string; expired?: boolean } }> {
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) }).catch(() => null)
+    if (!res) return { ok: false, data: { error: "No hay conexión. Inténtalo de nuevo." } }
+    return { ok: res.ok, data: await res.json().catch(() => ({})) }
+  }
+  async function switchTo(id: string) {
+    const r = await post("/auth/cambiar", { id })
+    if (r.ok) {
+      clearLocalAccountData({ silent: true })
+      return window.location.assign("/")
+    }
+    toast.error(r.data.error ?? "No se pudo cambiar de cuenta.")
+    if (r.data.expired) void linkedAccounts().then(setAccounts)
+  }
+  async function addAccount() {
+    const r = await post("/auth/vincular")
+    if (r.ok && r.data.url) return window.location.assign(r.data.url)
+    toast.error(r.data.error ?? "No se pudo agregar la cuenta.")
+  }
+  async function logoutAll() {
+    setLeaving(true)
+    await fetch("/auth/salir?todas=1", { method: "POST" }).catch(() => {})
+    clearLocalAccountData({ silent: true })
+    window.location.assign("/login")
+  }
+  const others = accounts.filter((a) => !a.active)
+
   return (
     <>
-    <DropdownMenu onOpenChange={(open) => open && void whoAmI().then(setMe).catch(() => {})}>
+    <DropdownMenu onOpenChange={(open) => {
+      if (!open) return
+      void whoAmI().then(setMe).catch(() => {})
+      void linkedAccounts().then(setAccounts).catch(() => {})
+    }}>
       {wide ? (
         <DropdownMenuTrigger render={<Button variant="secondary" aria-label="Mi cuenta" className="h-11 w-full justify-start gap-2 rounded-xl px-2" />}>
           <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-medium">{initials(name)}</span>
@@ -58,6 +93,24 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          {others.map((a) => (
+            <DropdownMenuItem key={a.id} onClick={() => void switchTo(a.id)}>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-medium">{initials(a.name || a.email)}</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0 leading-tight">
+                <span className="truncate text-sm">{a.name || a.email}</span>
+                <span className="truncate text-xs text-muted-foreground">{a.email}</span>
+              </span>
+            </DropdownMenuItem>
+          ))}
+          {accounts.length < MAX_ACCOUNTS && (
+            <DropdownMenuItem onClick={() => void addAccount()}>
+              <PlusIcon aria-hidden />
+              Agregar otra cuenta
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/cv" />}>
           <UserRoundPenIcon aria-hidden />
           Your resume
@@ -78,6 +131,12 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
           <LogOutIcon aria-hidden />
           Cerrar sesión
         </DropdownMenuItem>
+        {others.length > 0 && (
+          <DropdownMenuItem disabled={leaving} onClick={() => void logoutAll()}>
+            <UsersIcon aria-hidden />
+            Cerrar todas las sesiones
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
     <PrivacyDialog open={privacyOpen} onOpenChange={setPrivacyOpen} />

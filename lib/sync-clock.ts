@@ -6,12 +6,14 @@ const CYCLE_MS = 3 * 60 * 60 * 1000
 const OFFSET_MS = 17 * 60 * 1000
 /** Lo que tarda una corrida en leer las fuentes (593 s medidos, docs/SINCRONIZACION.md): ese rato se muestra «Actualizando». */
 const RUN_MS = 10 * 60 * 1000
+/** Tras lanzarse, una corrida puede tardar en arrancar (cola de GitHub) y durar hasta ~40 min: en ese rato se pregunta al servidor si de verdad corre. Fuera de él, no se consulta. */
+const WATCH_MS = 40 * 60 * 1000
 
-export type SyncClock = { updating: boolean; msLeft: number; progress: number }
+export type SyncClock = { updating: boolean; /** conviene preguntar al servidor si hay una corrida en curso */ watch: boolean; msLeft: number; progress: number }
 
 export function syncClock(now: number): SyncClock {
   const since = (((now - OFFSET_MS) % CYCLE_MS) + CYCLE_MS) % CYCLE_MS // ms desde la última corrida lanzada
-  return { updating: since < RUN_MS, msLeft: CYCLE_MS - since, progress: Math.round((since / CYCLE_MS) * 100) }
+  return { updating: since < RUN_MS, watch: since < WATCH_MS, msLeft: CYCLE_MS - since, progress: Math.round((since / CYCLE_MS) * 100) }
 }
 
 /** «en 1 h 12 min», «en 8 min», «en menos de 1 min». */

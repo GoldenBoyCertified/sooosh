@@ -1,5 +1,6 @@
 "use server"
 
+import { accountViews, type AccountView } from "@/lib/auth/accounts"
 import { revalidatePath } from "next/cache"
 import { and, eq, isNull } from "drizzle-orm"
 import { z } from "zod"
@@ -109,4 +110,15 @@ export async function setRememberDevice(remember: boolean): Promise<boolean> {
     console.error("[cuenta] mantener sesión", e)
     return false
   }
+}
+
+/** Cuentas vinculadas en este dispositivo para el selector (sin ningún dato secreto). La activa va marcada. */
+export async function linkedAccounts(): Promise<AccountView[]> {
+  const session = await getSession()
+  if (!session) return []
+  const { readLinked } = await import("@/lib/auth/linked")
+  const list = await readLinked()
+  const views = accountViews(list, session.user.id)
+  if (!views.some((v) => v.active)) views.unshift({ id: session.user.id, name: session.profile?.name ?? session.user.googleName, email: session.user.email, active: true })
+  return views
 }

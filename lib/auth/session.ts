@@ -90,7 +90,7 @@ export async function requireProfile(): Promise<{ user: AuthUser; profile: Profi
 }
 
 /** Crea el dispositivo de esta sesión y deja su cookie firmada. Solo desde rutas o acciones (escribe cookies). */
-export async function registerDevice(userId: string, remember: boolean): Promise<void> {
+export async function registerDevice(userId: string, remember: boolean): Promise<string> {
   const expiresAt = deviceExpiry(remember)
   const label = deviceLabel((await headers()).get("user-agent")).slice(0, 80)
   const [row] = await getDb()
@@ -99,6 +99,7 @@ export async function registerDevice(userId: string, remember: boolean): Promise
     .returning({ id: trustedDevices.id })
   const value = await signDevice({ id: row.id, userId, expiresAt, remember })
   ;(await cookies()).set(DEVICE_COOKIE, value, deviceCookieOptions(remember, expiresAt))
+  return value
 }
 
 /**
