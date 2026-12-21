@@ -116,6 +116,12 @@ export function JobSearch() {
   const [onlyMatches, setOnlyMatches] = useState(false)
   const [onlySaved, setOnlySaved] = useState(false)
   const [onlyCurated, setOnlyCurated] = useState(false)
+  const [types, setTypes] = useState<string[]>([])
+  const [levels, setLevels] = useState<string[]>([])
+  const [skills, setSkills] = useState<string[]>([])
+  const [withSalary, setWithSalary] = useState(false)
+  // Paginación real (sin texto): cuántas filas se han recorrido y si cada tanda se suma a la lista.
+  const [pager, setPager] = useState<{ paged: boolean; consumed: number }>({ paged: false, consumed: 0 })
   const [trending, setTrending] = useState<{ q: string; users: number }[]>([])
   const consent = useConsent()
   const marks = useMarks()
@@ -198,7 +204,7 @@ export function JobSearch() {
   const commit = () => setSearch({ q: typed.trim(), fast: false })
 
   const effectiveSort: Sort = sort === "encaje" && !cv ? "relevancia" : sort
-  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, marks.saved.join(",")].join("|")
+  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, types.join(","), levels.join(","), skills.join(","), marks.saved.join(",")].join("|")
   // «Ver más» pide la tanda siguiente; cualquier cambio de búsqueda o filtro vuelve a la primera.
   const page = paging.key === baseKey ? paging.n : 1
   const requestKey = `${baseKey}|${page}`
@@ -210,14 +216,16 @@ export function JobSearch() {
     fetch("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
+      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
       // Si el servidor no responde en 20 s se avisa (con «Reintentar») en vez de dejar el cargador para siempre.
       signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
     })
       .then(async (r) => {
         const d = await r.json()
         if (!r.ok) throw new Error(d.error ?? "No se pudo buscar.")
-        setJobs(d.jobs)
+        // Con paginación real, cada tanda se suma a lo que ya se ve; si no, la lista se reemplaza.
+        setJobs((prev) => (d.paged && page > 1 && prev ? [...prev, ...(d.jobs as RankedJob[]).filter((n) => !prev.some((o) => o.id === n.id))] : d.jobs))
+        setPager({ paged: !!d.paged, consumed: typeof d.consumed === "number" ? d.consumed : d.jobs.length })
         setSettled(requestKey)
         setTotal(typeof d.total === "number" ? d.total : d.jobs.length)
         if (!onlySaved && !fast) {
@@ -238,7 +246,7 @@ export function JobSearch() {
         }
       })
     return () => ctrl.abort()
-  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, marks.saved, requestKey, attempt, page])
+  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, types, levels, skills, marks.saved, requestKey, attempt, page])
 
   // Búsquedas populares de la región (solo las que hicieron 5 o más personas distintas que aceptaron «Para todos»; casi siempre vacío al inicio).
   useEffect(() => {
@@ -292,7 +300,7 @@ export function JobSearch() {
   const shown = untouched ? (typeof platformTotal === "number" ? platformTotal : platformTotal === "error" ? total : null) : total
 
   // Resumen de lo que está activo (la pantalla no muestra los filtros, solo esta línea) y cuántos difieren del arranque.
-  const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0)
+  const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0) + (withSalary ? 1 : 0) + types.length + levels.length + skills.length
 
   // El buscador con su línea de resumen: centrado arriba en móvil y tableta; en escritorio va en la cabecera del panel izquierdo.
   const searchBox = (
@@ -316,7 +324,7 @@ export function JobSearch() {
             />
           </div>
             {tab === "ofertas" && (
-              <Button variant="secondary" size="icon-lg" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className="relative shrink-0" onClick={() => setFiltersOpen(true)}>
+              <Button variant="secondary" size="icon-lg" aria-label={activeFilters > 0 ? `Filtros (${activeFilters} activos)` : "Filtros"} className={desktop ? "relative size-11 shrink-0 rounded-full" : "relative size-13 shrink-0 rounded-full"} onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontalIcon aria-hidden />
                 {activeFilters > 0 && (
                   <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>
@@ -443,10 +451,10 @@ export function JobSearch() {
           )}
         </section>
 
-        {jobs && total !== null && page < 5 && jobs.length >= 25 * page && total > jobs.length && (
+        {jobs && total !== null && (pager.paged ? pager.consumed < total : page < 5 && jobs.length >= 25 * page && total > jobs.length) && (
           <div className="flex justify-center">
             <Button variant="secondary" disabled={loading} onClick={() => setPaging({ key: baseKey, n: page + 1 })}>
-              Ver más ofertas · {(total - jobs.length).toLocaleString("es-CO")} {total - jobs.length === 1 ? "restante" : "restantes"}
+              Ver más ofertas · {((pager.paged ? total - pager.consumed : total - jobs.length)).toLocaleString("es-CO")} {(pager.paged ? total - pager.consumed : total - jobs.length) === 1 ? "restante" : "restantes"}
             </Button>
           </div>
         )}
@@ -467,7 +475,20 @@ export function JobSearch() {
         <SearchFiltersSheet
           open={filtersOpen}
           onOpenChange={setFiltersOpen}
-          values={{ region, area, mode: mode as SavedFilters["mode"], sort, onlyMatches, onlySaved, onlyCurated }}
+          values={{ region, area, mode: mode as SavedFilters["mode"], sort, onlyMatches, onlySaved, onlyCurated, types, levels, skills, withSalary }}
+          total={total}
+          onClear={() => {
+            setFiltersTouched(true)
+            setMode("")
+            setSort("relevancia")
+            setOnlyMatches(false)
+            setOnlySaved(false)
+            setOnlyCurated(false)
+            setTypes([])
+            setLevels([])
+            setSkills([])
+            setWithSalary(false)
+          }}
           hasCv={!!cv}
           savedCount={marks.saved.length}
           onChange={(patch) => {
@@ -478,6 +499,10 @@ export function JobSearch() {
             if (patch.onlyMatches !== undefined) setOnlyMatches(patch.onlyMatches)
             if (patch.onlySaved !== undefined) setOnlySaved(patch.onlySaved)
             if (patch.onlyCurated !== undefined) setOnlyCurated(patch.onlyCurated)
+            if (patch.types !== undefined) setTypes(patch.types)
+            if (patch.levels !== undefined) setLevels(patch.levels)
+            if (patch.skills !== undefined) setSkills(patch.skills)
+            if (patch.withSalary !== undefined) setWithSalary(patch.withSalary)
           }}
           onApplySaved={(f) => {
             setFiltersTouched(true)

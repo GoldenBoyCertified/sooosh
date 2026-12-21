@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { WORK_MODES } from "@/lib/jobs/draft"
+import { EMPLOYMENT_IDS, LEVEL_IDS, SKILL_FILTERS } from "@/lib/jobs/filters"
 import { embedProfile, embedQuery } from "@/lib/jobs/embed"
 import { affinityFor } from "@/lib/events/server"
 import { personalize } from "@/lib/events/personalize"
@@ -27,6 +28,10 @@ const bodySchema = z.object({
   anonId: z.string().uuid().optional(),
   /** solo las seleccionadas por Sooosh (las cargadas y revisadas desde el panel) */
   curated: z.boolean().default(false),
+  types: z.array(z.enum(EMPLOYMENT_IDS)).max(8).default([]),
+  levels: z.array(z.enum(LEVEL_IDS)).max(8).default([]),
+  skills: z.array(z.enum(SKILL_FILTERS)).max(SKILL_FILTERS.length).default([]),
+  withSalary: z.boolean().default(false),
   /** tanda de resultados (cargar más en escritorio): 1 = 30, 2 = 60… */
   page: z.number().int().min(1).max(5).default(1),
   /** solo las guardadas: ids de las ofertas (ignora región, área y texto) */
@@ -49,7 +54,7 @@ const POOL = 80
 export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Búsqueda inválida." }, { status: 400 })
-  const { region, q, mode, area, sort, onlyMatches, fast, curated, page } = parsed.data
+  const { region, q, mode, area, sort, onlyMatches, fast, curated, page, types, levels, skills, withSalary } = parsed.data
   const size = PAGE * page
   const cv = parsed.data.cv ? cvSchema.safeParse(parsed.data.cv) : null
   const profile = cv?.success ? cv.data : null
@@ -62,10 +67,12 @@ export async function POST(request: Request) {
     const wide = !!profile && (sort === "encaje" || onlyMatches)
     // Sin texto de búsqueda, las candidatas son las más cercanas al CV (vectores); con texto, las del texto y el significado.
     const profileEmbedding = wide && !q && profile ? await embedProfile(profile, AbortSignal.timeout(8000)).catch(() => null) : null
-    const params = { region, q, mode, area, curated, limit: wide ? Math.max(POOL, size) : size, embedding: embedding ?? undefined, profileEmbedding: profileEmbedding ?? undefined }
+    // Sin texto y sin ordenar por encaje: paginación real (cada tanda trae solo sus 30 filas). Con texto o por encaje se amplía la ventana (hasta 5 tandas).
+    const paged = !q && !wide
+    const params = { region, q, mode, area, curated, types, levels, skills, withSalary, offset: paged ? (page - 1) * PAGE : undefined, limit: paged ? PAGE : wide ? Math.max(POOL, size) : size, embedding: embedding ?? undefined, profileEmbedding: profileEmbedding ?? undefined }
     // Lo que depende del CV (el vector del perfil) no se guarda en memoria; lo demás sí.
     const run = () => withDb((db) => searchJobs(db, params))
-    const { jobs, semantic, total } = profileEmbedding ? await run() : await searchMemo(JSON.stringify([region, q ?? "", mode ?? "", area, curated, params.limit, !!embedding]), run)
+    const { jobs, semantic, total, consumed } = profileEmbedding ? await run() : await searchMemo(JSON.stringify([region, q ?? "", mode ?? "", area, curated, types, levels, skills, withSalary, params.offset ?? null, params.limit, !!embedding]), run)
     let ranked = rankByFit(jobs, profile, sort)
     // «Para mí»: con consentimiento personal y suficientes señales, la lista por relevancia se reordena suavemente según su gusto.
     let personalized = false
@@ -78,7 +85,7 @@ export async function POST(request: Request) {
     const matches = ranked.filter((j) => j.fit?.match).length
     if (profile && onlyMatches) ranked = ranked.filter((j) => j.fit?.match)
     // Con «solo match» el total es el de ofertas que hacen match entre las candidatas; si no, el de todas las que cumplen los filtros.
-    return NextResponse.json({ jobs: ranked.slice(0, size), semantic, hasCv: !!profile, matches: profile ? matches : null, matchMin: MATCH_MIN, scored: wide ? jobs.length : null, personalized, total: profile && onlyMatches ? matches : total })
+    return NextResponse.json({ jobs: ranked.slice(0, paged ? PAGE : size), paged, consumed: consumed ?? null, semantic, hasCv: !!profile, matches: profile ? matches : null, matchMin: MATCH_MIN, scored: wide ? jobs.length : null, personalized, total: profile && onlyMatches ? matches : total })
   } catch (e) {
     console.error("[search]", e)
     return NextResponse.json({ error: "No se pudo buscar ofertas ahora. Inténtalo de nuevo." }, { status: 502 })

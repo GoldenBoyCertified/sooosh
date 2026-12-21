@@ -6,6 +6,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 `GlassPanel`, `Card`, `Item outline` y las cajas con borde de CV, oferta, análisis y paneles de estudio pasan a `bg-muted` sin borde ni blur; las cajas anidadas usan `bg-background`. **Quedan con borde** los menús, diálogos y desplegables flotantes (necesitan separarse de lo que tapan) y los campos. **Para revisar por Juan:** «Mi CV», validación del CV, «Optimizar para ATS», oferta y los estudios de diseño, en 375 y 1280 px.
 
+## Filtros en un panel lateral, paginación real y botón del tamaño del buscador (20-dic-2026)
+
+Los filtros abren un panel lateral derecho (el mismo tipo que «Mi CV») con: región y orden, modalidad, tipo de contrato, nivel de experiencia, habilidades (16 de las más pedidas), solo con salario publicado, y los interruptores de siempre; abajo «Limpiar» y «Ver N ofertas» (N se actualiza al elegir). El botón de filtros mide lo mismo que el campo (44 px escritorio, 52 px móvil). **Paginación real** sin texto de búsqueda: cada «Ver más» pide solo las 30 siguientes (orden por fecha e id) y las suma; el contador baja con las filas recorridas. Con texto o por encaje sigue la ventana ampliable (hasta 5 tandas). «Guardar filtros» sigue guardando solo región, modalidad, orden y match. **Para revisar por Juan:** abrir filtros en 1280 y 375 px, elegir nivel + habilidad, recorrer «Ver más» varias veces.
+
 ## Escritorio, opción C: el buscador dentro del panel izquierdo (20-dic-2026)
 
 Ajuste (Juan, 20-dic-2026): el panel izquierdo **no** va encapsulado (solo el detalle); el botón de filtros va **al lado** del buscador (también en móvil) y se quitó la línea «Colombia» (la región está en los filtros). La lista se separa por antigüedad («Últimas 24 horas», «Últimos 7 días», «Últimos 30 días», «Anteriores») y lo agregado por la persona va bajo «Agregadas por ti»; los separadores solo salen cuando la lista va por fecha (sin texto, sin orden por encaje, sin «Para mí»).

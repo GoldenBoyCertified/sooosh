@@ -1,5 +1,5 @@
 import { descriptionOf } from "@/lib/offer/description"
-import { and, desc, eq, gt, inArray, isNull, or, sql, type SQL } from "drizzle-orm"
+import { and, desc, eq, gt, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import type { Offer } from "@/lib/schemas/offer"
@@ -7,6 +7,7 @@ import type { Apply } from "./apply"
 import { WORK_MODES, type WorkMode } from "./draft"
 import type { Salary } from "./salary"
 import { LATAM_CODES } from "./geo"
+import { employmentValues, LEVEL_FILTERS, SKILL_FILTERS } from "./filters"
 import { fold } from "@/lib/keywords/normalize"
 import { ALL_REGIONS } from "./region"
 
@@ -42,9 +43,9 @@ export type JobCard = {
 
 /** `tecnologia` = solo cargos de tecnología (desarrollo, datos, diseño digital, producto, infraestructura…); `todas` = sin filtro. */
 export type Area = "tecnologia" | "todas"
-export type SearchParams = { region: string; q?: string; /** solo las seleccionadas por Sooosh (cargadas y revisadas desde el panel) */ curated?: boolean; mode?: WorkMode; area?: Area; limit?: number; embedding?: number[]; /** vector del CV: sin texto de búsqueda, trae primero las ofertas más cercanas a la persona */ profileEmbedding?: number[] }
+export type SearchParams = { region: string; /** tipos de contrato (identificadores de `EMPLOYMENT_FILTERS`) */ types?: string[]; /** niveles (`LEVEL_FILTERS`) */ levels?: string[]; /** cualquiera de estas habilidades */ skills?: string[]; /** solo las que publican salario */ withSalary?: boolean; /** sin texto: desde qué posición seguir (paginación real) */ offset?: number; q?: string; /** solo las seleccionadas por Sooosh (cargadas y revisadas desde el panel) */ curated?: boolean; mode?: WorkMode; area?: Area; limit?: number; embedding?: number[]; /** vector del CV: sin texto de búsqueda, trae primero las ofertas más cercanas a la persona */ profileEmbedding?: number[] }
 /** `total` = cuántas ofertas activas cumplen los filtros y el texto (no solo las de la página): es el número del distintivo «Ofertas encontradas». */
-export type SearchResult = { jobs: JobCard[]; semantic: boolean; total: number }
+export type SearchResult = { jobs: JobCard[]; semantic: boolean; total: number; /** con `offset`: cuántas filas de la base se han recorrido en total (para el «quedan N») */ consumed?: number }
 
 /** Distancia coseno máxima para que un resultado semántico cuente como relacionado (bge-m3). Calibrado con 5 ofertas y 12 consultas (docs/BENCHMARKS.md): lo relevante queda en 0,39–0,52 y lo que no tiene relación en ≥ 0,57. Reajustar con ofertas reales. */
 export const MAX_SEMANTIC_DISTANCE = 0.54
@@ -100,6 +101,10 @@ const base = (p: SearchParams) =>
     p.mode && (WORK_MODES as readonly string[]).includes(p.mode) ? eq(jobs.workMode, p.mode) : undefined,
     p.area === "tecnologia" ? eq(jobs.isTech, true) : undefined,
     p.curated ? eq(jobs.origin, "manual") : undefined,
+    p.types?.length ? inArray(jobs.employmentType, employmentValues(p.types)) : undefined,
+    p.levels?.length ? inArray(jobs.seniority, LEVEL_FILTERS.filter((l) => p.levels?.includes(l.id)).map((l) => l.id)) : undefined,
+    p.skills?.length ? sql`${jobs.skills} && ARRAY[${sql.join(SKILL_FILTERS.filter((s) => p.skills?.includes(s)).map((s) => sql`${s}`), sql`, `)}]::text[]` : undefined,
+    p.withSalary ? isNotNull(jobs.salary) : undefined,
   )
 
 const countWhere = async (db: Db, where: SQL | undefined): Promise<number> => (await db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(where))[0]?.n ?? 0
@@ -145,6 +150,14 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
   const q = p.q?.trim().slice(0, 120)
   if (!q) {
     const byProfile = p.profileEmbedding?.length ? sql`${jobs.embedding}::extensions.halfvec <=> ${sql`${JSON.stringify(p.profileEmbedding)}::extensions.halfvec`} asc nulls last` : null
+    // Paginación real: con `offset` se piden exactamente las filas de esa página (orden estable por fecha y id).
+    if (p.offset !== undefined && !byProfile) {
+      const [page, total] = await Promise.all([
+        db.select(jobCols).from(jobs).where(base(p)).orderBy(sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`, jobs.id).limit(limit).offset(p.offset),
+        countWhere(db, base(p)),
+      ])
+      return { jobs: collapseSimilar(page.map(toCard)), semantic: false, total, consumed: p.offset + page.length }
+    }
     const [rows, total] = await Promise.all([
       db.select(jobCols).from(jobs).where(base(p)).orderBy(byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
       countWhere(db, base(p)),

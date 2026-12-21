@@ -81,16 +81,14 @@ describe("insignia rosa «Curated by Sooosh»", () => {
 })
 
 describe("filtros del buscador público", () => {
-  it("la hoja de filtros ofrece «Solo seleccionadas por Sooosh»", async () => {
-    vi.doMock("@/components/jobs/responsive-sheet", () => ({
-      ResponsiveSheet: ({ children }: { children: (s: Record<string, React.ComponentType<{ children?: React.ReactNode }>>) => React.ReactNode }) => <div>{children({ Header: ({ children: c }) => <div>{c}</div>, Title: ({ children: c }) => <h2>{c}</h2>, Description: ({ children: c }) => <p>{c}</p> })}</div>,
-    }))
+  it("el panel de filtros ofrece «Solo seleccionadas por Sooosh» y los filtros de contrato, nivel y habilidades", async () => {
     vi.doMock("@/components/jobs/saved-filters-bar", () => ({ SavedFiltersBar: () => null }))
-    const { SearchFiltersSheet } = await import("@/components/jobs/search-filters-sheet")
+    const { FiltersPanel } = await import("@/components/jobs/search-filters-sheet")
     const html = renderToStaticMarkup(
-      <SearchFiltersSheet open onOpenChange={() => {}} values={{ region: "CO", area: "tecnologia", mode: "", sort: "relevancia", onlyMatches: false, onlySaved: false, onlyCurated: true }} hasCv={false} savedCount={0} onChange={() => {}} onApplySaved={() => {}} />,
+      <FiltersPanel values={{ region: "CO", area: "tecnologia", mode: "", sort: "relevancia", onlyMatches: false, onlySaved: false, onlyCurated: true, types: [], levels: [], skills: [], withSalary: false }} hasCv={false} savedCount={0} total={124} onChange={() => {}} onApplySaved={() => {}} onClear={() => {}} onClose={() => {}} shell={{ Title: ({ children }) => <h2>{children}</h2>, Description: ({ children }) => <p>{children}</p> }} />,
     )
     expect(html).toContain("Solo seleccionadas por Sooosh")
     expect(html).toContain('id="f-curated"')
+    for (const t of ["Tipo de contrato", "Nivel de experiencia", "Habilidades", "Solo con salario publicado", "Ver 124 ofertas", "Limpiar"]) expect(html).toContain(t)
   })
 })
