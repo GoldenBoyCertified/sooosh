@@ -10,6 +10,7 @@ import { fetchPersonio } from "./adapters/personio"
 import { fetchRecruitee } from "./adapters/recruitee"
 import { fetchSmartRecruiters } from "./adapters/smartrecruiters"
 import { fetchWorkable } from "./adapters/workable"
+import { fetchWorkday } from "./adapters/workday"
 import type { Ats } from "./companies"
 import { companyFromLink } from "./learn"
 import { externalToDraft } from "./normalize"
@@ -21,7 +22,9 @@ export type Board = { ats: Ats; token: string }
 export type Detected = Board & { name: string; total: number; sector: number; samples: string[] }
 type Opts = { fetchImpl?: typeof fetch; lookup?: Lookup }
 
-const FETCHERS: Partial<Record<Ats, (token: string, company: string | undefined, o: Opts) => Promise<FetchResult>>> = {
+/** Para reconocer un tablero basta una muestra: Workday trae miles de vacantes y pide el detalle de cada una (con límites estrictos), así que aquí se leen pocas. */
+const SAMPLE = { maxList: 200, maxDetails: 15 }
+const FETCHERS: Partial<Record<Ats, (token: string, company: string | undefined, o: Opts & { maxList?: number; maxDetails?: number }) => Promise<FetchResult>>> = {
   greenhouse: fetchGreenhouse,
   lever: fetchLever,
   ashby: fetchAshby,
@@ -32,6 +35,27 @@ const FETCHERS: Partial<Record<Ats, (token: string, company: string | undefined,
   bamboohr: fetchBambooHR,
   teamtailor: fetchTeamtailor,
   breezy: fetchBreezy,
+  workday: fetchWorkday,
+}
+
+/**
+ * Un enlace de Workday → su tablero. SOLO se usa al agregar una fuente a mano (`detectBoard`), no en `parseAtsUrl`: así la app no aprende sola cada empresa de Workday que aparece en un enlace
+ * de postulación (son tableros pesados, con límites estrictos). `{empresa}.wdN.myworkdayjobs.com/[idioma/]{sitio}/…` o su API `/wday/cxs/{empresa}/{sitio}/…`; el token es `empresa.wdN.Sitio`.
+ */
+export function workdayBoard(raw: string): Board | null {
+  let u: URL
+  try {
+    u = new URL(raw)
+  } catch {
+    return null
+  }
+  const host = u.hostname.toLowerCase()
+  if (!/^[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com$/.test(host)) return null
+  const seg = u.pathname.split("/").filter(Boolean)
+  const [tenant, wd] = host.split(".")
+  const rest = seg[0] === "wday" ? seg.slice(3) : seg[0] && /^[a-z]{2}([-_][A-Za-z]{2})?$/.test(seg[0]) ? seg.slice(1) : seg
+  const site = rest[0]
+  return site && /^[A-Za-z0-9_-]+$/.test(site) ? { ats: "workday", token: `${tenant}.${wd}.${site}` } : null
 }
 
 /** Los tableros que menciona el código de una página: enlaces, iframes y widgets incrustados. */
@@ -81,7 +105,7 @@ const nameFrom = (html: string, url: URL) => {
 /** `null` = no se reconoció una plataforma (o el tablero no responde). Entre varios candidatos gana el que más vacantes del sector tiene. */
 export async function detectBoard(raw: string, opts: Opts = {}): Promise<Detected | null> {
   const address = /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`
-  const direct = companyFromLink(address)
+  const direct = companyFromLink(address) ?? workdayBoard(address)
   let boards = direct ? [direct] : []
   let name: string | undefined
   if (!direct) {
@@ -93,11 +117,13 @@ export async function detectBoard(raw: string, opts: Opts = {}): Promise<Detecte
   for (const b of boards.slice(0, 4)) {
     const fetcher = FETCHERS[b.ats]
     if (!fetcher) continue
-    const result = await fetcher(b.token, name, { fetchImpl: opts.fetchImpl }).catch(() => null)
+    const result = await fetcher(b.token, name, { fetchImpl: opts.fetchImpl, ...(b.ats === "workday" ? SAMPLE : {}) }).catch(() => null)
     if (!result?.jobs.length) continue
     const sector = result.jobs.map((j) => externalToDraft(j)?.draft).filter((d) => !!d && isTechFamily(d.roleFamily))
     const found: Detected = { ...b, name: name ?? result.jobs[0].company ?? b.token, total: result.jobs.length, sector: sector.length, samples: [...new Set(sector.map((d) => d!.title))].slice(0, 3) }
     if (!best || found.sector > best.sector) best = found
   }
+  // Un tablero de Workday que se reconoció pero no responde: casi siempre es una protección contra lectura automática (p. ej. un desafío de Cloudflare). Se dice claro y no se intenta saltar.
+  if (!best && direct?.ats === "workday") throw new OfferError("unreachable", "Reconocimos que es un tablero de Workday, pero no deja que la app lo lea (tiene una protección contra lectura automática o no respondió). Pega el enlace de cada oferta para agregarlas una a una.")
   return best
 }

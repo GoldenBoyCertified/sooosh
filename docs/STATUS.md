@@ -2605,3 +2605,6 @@ Tarjeta de seis filas (quién y fecha · título · lugar · nivel y contrato ·
 
 ## Barra lateral +10 % (21-dic-2026)
 De 14 rem a 15,4 rem; la lista conserva su proporción (3/11) y el detalle cede el espacio. **Para revisar por Juan:** a 1280 px, que el detalle no quede apretado.
+
+## Agregar un tablero de Workday (21-dic-2026)
+Pegar un enlace `*.myworkdayjobs.com` decía «no se reconoce»: el detector no conocía Workday aunque el adaptador existe. Ahora `detectBoard` lo reconoce (`workdayBoard`, solo al agregar a mano; no se aprende solo de enlaces de postulación) y lee una muestra pequeña (15 detalles). El tablero de Porch (`porch.wd1`) responde con un desafío de Cloudflare (`cf-mitigated: challenge`, HTTP 429): la app no lo salta; ahora lo dice con un mensaje claro. Rappi (`rappi.wd12`) sí responde 200. Verificado: lint, tsc y pruebas.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { boardsInHtml, detectBoard } from "@/lib/sources/detect"
+import { boardsInHtml, detectBoard, workdayBoard } from "@/lib/sources/detect"
 
 const lookup = async () => ["93.184.216.34"]
 const page = `<meta property="og:site_name" content="Acme"><script>window.whr_embed(237337, {})</script>`
@@ -22,5 +22,20 @@ describe("detector de plataforma de empleo", () => {
   it("no lee direcciones de la red local ni lo que el sitio prohíbe", async () => {
     await expect(detectBoard("acme.com", { fetchImpl: fakeFetch, lookup: async () => ["127.0.0.1"] })).rejects.toThrow(/seguridad/)
     await expect(detectBoard("acme.com/privado", { fetchImpl: fakeFetch, lookup })).rejects.toThrow(/no permite/)
+  })
+})
+
+describe("Workday (myworkdayjobs.com)", () => {
+  it("reconoce el tablero desde el enlace, con o sin idioma y con su API", () => {
+    const want = { ats: "workday", token: "porch.wd1.careers" }
+    expect(workdayBoard("https://porch.wd1.myworkdayjobs.com/careers?locationCountry=e8106cd6a3534f2dba6fdee2d41db89d")).toEqual(want)
+    expect(workdayBoard("https://porch.wd1.myworkdayjobs.com/en-US/careers/job/Remote/Designer_R1")).toEqual(want)
+    expect(workdayBoard("https://porch.wd1.myworkdayjobs.com/wday/cxs/porch/careers/jobs")).toEqual(want)
+    expect(workdayBoard("https://wd1.myworkdayjobs.com/careers")).toBeNull()
+    expect(workdayBoard("https://acme.com/careers")).toBeNull()
+  })
+  it("si el tablero bloquea la lectura automática, lo dice en vez de «no se reconoce»", async () => {
+    const blocked = (async () => new Response("challenge", { status: 429 })) as unknown as typeof fetch
+    await expect(detectBoard("https://porch.wd1.myworkdayjobs.com/careers", { fetchImpl: blocked, lookup })).rejects.toThrow(/Workday.*protección/)
   })
 })
