@@ -2581,3 +2581,7 @@ Con el servidor de Playwright reconectado con `--browser webkit` (build 2395 des
 ## Barra lateral con grupos y selector de cuenta (21-dic-2026)
 Referente ElevenLabs (pedido de Juan). Grupos Explorar / Tu espacio / Perfil / Tus categorías con título pequeño y medidas de la escala; selector de cuenta arriba (nombre, correo, flecha) que abre el menú de la cuenta; filas de 32 px; se quitó el pie con las iniciales. Verificado: lint, tsc y 2184 pruebas en verde.
 **Para revisar por Juan:** buscador a 1280 y 1440 px: espacios entre grupos, selector de cuenta y su menú, insignias (total de ofertas y notificaciones).
+
+## Próxima actualización de ofertas en la barra lateral (21-dic-2026)
+`NextSync` muestra cuánto falta para la siguiente corrida (cada 3 h, minuto 17 UTC, el cron de `pg_cron`) y «Actualizando ofertas» mientras corre (~10 min, medido 593 s). Se calcula en el navegador: no consulta al servidor. Verificado: lint, tsc, 2187 pruebas.
+**Para revisar por Juan:** pie de la barra lateral a 1280 px: la tarjeta sobre el selector de cuenta; que la hora coincida con la última sincronización de `/admin/ofertas`.

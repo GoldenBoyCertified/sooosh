@@ -1,5 +1,6 @@
 "use client"
 
+import { NextSync } from "@/components/jobs/next-sync"
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { BellIcon, BellRingIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, SettingsIcon, UserRoundPenIcon } from "lucide-react"
@@ -131,7 +132,8 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-2">
+      <SidebarFooter className="gap-2 p-2">
+        <NextSync />
         <AccountMenu wide />
       </SidebarFooter>
     </Sidebar>
