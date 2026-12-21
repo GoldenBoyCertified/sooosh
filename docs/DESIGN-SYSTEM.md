@@ -20,7 +20,19 @@ Creado el 20-dic-2026 a pedido de Juan: «no tienes criterios claros de diseño;
 | `8` | 32 | solo entre columnas de una página de lectura (`OfferPage`) |
 No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras flotantes salen de una constante (ver §6), no de números sueltos (`pb-24`, `pb-28`, `pb-72`).
 
-**Radios:** contenedores (`Tile`, paneles, cápsulas, diálogos) `rounded-2xl`; controles (botones, campos, chips) los de su componente de shadcn (`rounded-full` en campo de búsqueda y botones de texto; `rounded-lg` en botones de solo ícono). No se mezclan otros.
+**Radios de los controles (Juan, 21-dic-2026: «semiredondos, calculando con gran precisión»):** botones, campos, desplegables y pestañas son SIEMPRE semiredondos (ninguno `rounded-full`). El radio sale de la ALTURA con una sola regla: radio ≈ 1/3 de la altura (0,28–0,40), escogido de la escala existente (`--radius` = 14 px: `sm` 8,4 · `md` 11,2 · `lg` 14 · `xl` 19,6 · `2xl` 25,2), sin valores arbitrarios:
+
+| Altura | Se usa en | Radio | Proporción |
+|---|---|---|---|
+| 24 px | `xs`, `icon-xs` | `rounded-sm` (8,4) | 0,35 |
+| 28 px | `sm`, `icon-sm`, desplegable `sm` | `rounded-sm` (8,4) | 0,30 |
+| 32 px | campos densos, `NativeSelect`, `Select`, `InputGroup` | `rounded-md` (11,2) | 0,35 |
+| 36 px | botón y campo por defecto, `icon`, pestañas, buscador de la barra lateral | `rounded-md` (11,2) | 0,31 |
+| 40 px | `icon-lg` | `rounded-lg` (14) | 0,35 |
+| 44 px | `xl`, buscador y filtros flotantes, selector de cuenta | `rounded-lg` (14) | 0,32 |
+| multilínea | `Textarea` | `rounded-lg` (14) | — |
+
+**Anidados (concéntricos):** el radio de lo de adentro = radio de lo de afuera − el relleno entre ambos (p. ej. contenedor de opciones `rounded-lg` con relleno de 4 px → opciones `rounded-md`; `Tile` 25 px con relleno de 12 px → controles dentro `rounded-md`/`lg`). Contenedores (`Tile`, paneles, cápsulas, diálogos): `rounded-2xl`. Un control nuevo escoge su fila de esta tabla por su altura; no se inventan radios.
 
 **Alturas de control:** 32 px (`h-8`, denso), 36 px (`h-9`, por defecto), **44 px (`h-11`)**: campo de búsqueda y su botón de filtros, en **todos** los anchos (el campo y el botón miden lo mismo, `size-11`). Objetivo táctil mínimo 44 px (ampliando el área, no el texto).
 

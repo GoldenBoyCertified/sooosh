@@ -11,7 +11,7 @@ export function PillTabsTrigger({ className, ...props }: ComponentProps<typeof T
   return (
     <TabsTrigger
       className={cn(
-        "h-9 flex-none rounded-full border-0 px-4 data-active:bg-muted group-data-[variant=default]/tabs-list:data-active:shadow-none dark:data-active:border-transparent dark:data-active:bg-muted pointer-coarse:h-11",
+        "h-9 flex-none rounded-md border-0 px-4 data-active:bg-muted group-data-[variant=default]/tabs-list:data-active:shadow-none dark:data-active:border-transparent dark:data-active:bg-muted pointer-coarse:h-11",
         className,
       )}
       {...props}

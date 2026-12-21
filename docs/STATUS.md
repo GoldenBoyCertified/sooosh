@@ -2627,3 +2627,6 @@ Todas las marcas (nueva, encaje, agregada por ti, curada, cerrada, con fallos…
 
 ## Barra lateral: aire entre logo y buscador (21-dic-2026)
 El buscador queda a la misma distancia del logo que de «Explorar» (`gap-4` en la cabecera). **Para revisar por Juan:** a 1280 px, logo → buscador → «Explorar» con el mismo aire.
+
+## Radios semiredondos por altura (21-dic-2026)
+Botones, campos, desplegables, pestañas, el selector de cuenta, la píldora de próxima actualización y el selector deslizante dejan `rounded-full`; el radio sale de la altura (tabla en `docs/DESIGN-SYSTEM.md`). **Para revisar por Juan:** botones de texto y de ícono, campos, el buscador (barra lateral y flotante), «Filtros» y las pestañas en 1280 y 375 px.

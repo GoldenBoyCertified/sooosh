@@ -27,7 +27,7 @@ export function SearchBar({
   label: string
   /** el botón de filtros (solo en «Ofertas»): cuántos hay activos y cómo se abre el panel */
   filters?: { active: number; onOpen: () => void }
-  /** `bar`: el buscador flotante (44 px, cristal). `sidebar`: el de la barra lateral (36 px, fondo y borde apenas distintos del de la app, esquinas `rounded-xl`) */
+  /** `bar`: el buscador flotante (44 px, cristal). `sidebar`: el de la barra lateral (36 px, fondo y borde apenas distintos del de la app) */
   variant?: "bar" | "sidebar"
 }) {
   return (
@@ -38,7 +38,7 @@ export function SearchBar({
           id={id}
           type="search"
           aria-label={label}
-          className={variant === "sidebar" ? "h-9 rounded-xl border-border/60 bg-muted/40 pl-9 text-sm dark:bg-muted/40" : cn("h-11 pl-10", GLASS)}
+          className={variant === "sidebar" ? "h-9 border-border/60 bg-muted/40 pl-9 text-sm dark:bg-muted/40" : cn("h-11 rounded-lg pl-10", GLASS)}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -47,7 +47,7 @@ export function SearchBar({
         />
       </div>
       {filters && (
-        <Button variant="secondary" size="icon-lg" aria-label={filters.active > 0 ? `Filtros (${filters.active} activos)` : "Filtros"} className={cn("relative size-11 shrink-0 rounded-full hover:bg-accent/60", GLASS)} onClick={filters.onOpen}>
+        <Button variant="secondary" size="icon-lg" aria-label={filters.active > 0 ? `Filtros (${filters.active} activos)` : "Filtros"} className={cn("relative size-11 shrink-0 rounded-lg hover:bg-accent/60", GLASS)} onClick={filters.onOpen}>
           <SlidersHorizontalIcon aria-hidden />
           {filters.active > 0 && (
             <Badge className="absolute -top-1 -right-1 size-4 justify-center px-0 text-xs" aria-hidden>

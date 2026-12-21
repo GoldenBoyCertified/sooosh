@@ -52,7 +52,7 @@ export function NextSync() {
   const clock = syncClock(now)
   const run = watching ? lastRun : null
   return (
-    <div role="status" className="flex h-9 items-center gap-2 rounded-full bg-muted px-3 text-sm">
+    <div role="status" className="flex h-9 items-center gap-2 rounded-md bg-muted px-3 text-sm">
       {run ? <Spinner aria-hidden /> : <Ring progress={clock.progress} />}
       <span className="min-w-0 flex-1 truncate">{run ? run.label : "Próxima actualización"}</span>
       <span className="shrink-0 text-xs text-muted-foreground">{run ? `${run.percent} %` : untilText(clock.msLeft).replace("en ", "")}</span>

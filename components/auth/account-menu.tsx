@@ -72,7 +72,7 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
       void linkedAccounts().then(setAccounts).catch(() => {})
     }}>
       {wide ? (
-        <DropdownMenuTrigger render={<Button variant="secondary" aria-label="Mi cuenta" className="h-11 w-full justify-start gap-2 rounded-xl px-2" />}>
+        <DropdownMenuTrigger render={<Button variant="secondary" aria-label="Mi cuenta" className="h-11 w-full justify-start gap-2 rounded-lg px-2" />}>
           <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-medium">{initials(name)}</span>
           <span className="flex min-w-0 flex-1 flex-col items-start gap-0 text-left leading-tight">
             <span className="w-full truncate text-sm font-medium">{name || "Mi cuenta"}</span>

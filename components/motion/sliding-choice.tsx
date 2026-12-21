@@ -71,11 +71,11 @@ export function SlidingChoice({ value, onValueChange, options, label, className 
   }
 
   return (
-    <div ref={rootRef} role="radiogroup" aria-label={label} className={cn("relative flex w-full items-center gap-1 rounded-full bg-muted p-1", className)}>
+    <div ref={rootRef} role="radiogroup" aria-label={label} className={cn("relative flex w-full items-center gap-1 rounded-lg bg-muted p-1", className)}>
       <span
         ref={pillRef}
         aria-hidden
-        className={cn("pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-border/40 bg-background will-change-transform", ready ? "opacity-100" : "opacity-0")}
+        className={cn("pointer-events-none absolute top-0 left-0 z-0 rounded-md border border-border/40 bg-background will-change-transform", ready ? "opacity-100" : "opacity-0")}
         style={{ transitionProperty: "transform, width, height", transitionDuration: reduce ? "0ms" : `${DURATION_MS}ms`, transitionTimingFunction: `cubic-bezier(${MOTION.ease.join(",")})` }}
       />
       {options.map((o, i) => (
@@ -91,7 +91,7 @@ export function SlidingChoice({ value, onValueChange, options, label, className 
           tabIndex={i === selected ? 0 : -1}
           onClick={() => onValueChange(o.value)}
           onKeyDown={(e) => onKeyDown(e, i)}
-          className="relative z-10 flex h-8 min-w-0 flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-muted-foreground transition-colors duration-250 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset aria-checked:text-foreground pointer-coarse:h-11"
+          className="relative z-10 flex h-8 min-w-0 flex-1 items-center justify-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors duration-250 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset aria-checked:text-foreground pointer-coarse:h-11"
         >
           <span className="truncate">{o.label}</span>
         </button>
