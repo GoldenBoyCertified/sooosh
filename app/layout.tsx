@@ -9,6 +9,9 @@ import { geistMono, geistSans } from "./fonts";
 export const metadata: Metadata = {
   title: "Sooosh",
   description: "Adapta tu CV a cada oferta de trabajo.",
+  // iPhone: al añadirla a la pantalla de inicio se abre sin la barra de Safari, con su nombre y barra de estado oscura.
+  appleWebApp: { capable: true, title: "Sooosh", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "dark" };

@@ -9,6 +9,7 @@ import { AdaptDrawer, AdaptPanel, CvChoice, useOfferAdapt } from "@/components/o
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { CuratedBadge } from "@/components/magic/curated-badge"
+import { GhostNote } from "@/components/jobs/ghost-note"
 import { NewBadge } from "@/components/jobs/new-badge"
 import { Rise } from "@/components/motion/rise"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
@@ -156,6 +157,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
 
         <Rise step={1} className="flex flex-col gap-6">
           <OfferFacts facts={facts} />
+          <GhostNote ghost={job.ghost} />
 
           <section className="flex items-start gap-3" aria-label="C√≥mo se postula">
             <ApplyIcon method={apply?.method} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

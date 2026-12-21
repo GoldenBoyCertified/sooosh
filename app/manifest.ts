@@ -2,7 +2,17 @@ import type { MetadataRoute } from "next"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Sooosh",
+    description: "Encuentra ofertas de tecnología y diseño y adapta tu CV a cada una.",
+    lang: "es",
+    scope: "/",
+    orientation: "portrait",
+    categories: ["productivity", "business"],
+    shortcuts: [
+      { name: "Guardados", short_name: "Guardados", url: "/ofertas?tab=guardados", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Avisos", short_name: "Avisos", url: "/ofertas?tab=avisos", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+    ],
     short_name: "Sooosh",
     start_url: "/",
     display: "standalone",

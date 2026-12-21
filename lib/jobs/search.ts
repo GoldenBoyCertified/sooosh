@@ -1,3 +1,4 @@
+import { assessGhost, type GhostAssessment } from "@/lib/jobs/ghost"
 import { descriptionOf } from "@/lib/offer/description"
 import { and, desc, eq, gt, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
 import type { Db } from "@/lib/db"
@@ -34,6 +35,8 @@ export type JobCard = {
   /** `manual` = la revisó y cargó una persona de Sooosh desde el panel; `feed` = la trajo una fuente automática */
   origin: string
   isNew: boolean
+  /** posible oferta fantasma (`lib/jobs/ghost.ts`); `none` si no hay señales */
+  ghost?: GhostAssessment
   roleFamily: string | null
   isTech: boolean
   offer: Offer
@@ -77,6 +80,10 @@ export const jobCols = {
   roleFamily: jobs.roleFamily,
   isTech: jobs.isTech,
   offer: jobs.offer,
+  /** días desde que se publicó (o entró a Sooosh): insumo del detector de ofertas fantasma */
+  ageDays: sql<number | null>`extract(day from now() - coalesce(${jobs.postedAt}, ${jobs.createdAt}))::int`,
+  /** copias CERRADAS del mismo cargo, empresa y país (misma `dedupe_key`): señal de que la empresa lo republica */
+  closedCopies: sql<number>`(select count(*)::int from jobs as copies where copies.dedupe_key = "jobs"."dedupe_key" and copies.status = 'cerrada' and copies.id <> "jobs"."id")`  // calificado a mano: drizzle quita el prefijo de tabla en consultas de una sola tabla,
 }
 
 /**
@@ -114,8 +121,8 @@ const SEARCH = sql.raw("jobs.search")
 
 const unaccent = (v: SQL | string) => sql`public.f_unaccent(${v})`
 
-type Row = Omit<JobCard, "workMode" | "offer" | "apply" | "salary" | "description"> & { workMode: string | null; offer: unknown; apply: unknown; salary: unknown }
-export const toCard = (r: Row): JobCard => ({ ...r, description: descriptionOf(r.offer), workMode: r.workMode as WorkMode | null, offer: r.offer as Offer, apply: (r.apply as Apply | null) ?? null, salary: (r.salary as Salary | null) ?? null })
+type Row = Omit<JobCard, "workMode" | "offer" | "apply" | "salary" | "description" | "ghost"> & { workMode: string | null; offer: unknown; apply: unknown; salary: unknown; ageDays?: number | null; closedCopies?: number }
+export const toCard = ({ ageDays, closedCopies, ...r }: Row): JobCard => ({ ...r, ghost: assessGhost({ ageDays: ageDays ?? null, closedCopies: closedCopies ?? 0, company: r.company ?? null }), description: descriptionOf(r.offer), workMode: r.workMode as WorkMode | null, offer: r.offer as Offer, apply: (r.apply as Apply | null) ?? null, salary: (r.salary as Salary | null) ?? null })
 
 /**
  * Una sola tarjeta por vacante repetida: mismo cargo, empresa, país, regiones y CIUDAD (p. ej. 11 «Vendedores Terreno» de la misma empresa en la misma ciudad, o 9 «Picker» de

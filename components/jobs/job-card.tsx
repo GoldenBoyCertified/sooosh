@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { BookmarkIcon } from "lucide-react"
-import { curatedMark, fitMark, newMark } from "@/components/jobs/tile-marks"
+import { curatedMark, fitMark, ghostMark, newMark } from "@/components/jobs/tile-marks"
 import type { TileBadge } from "@/components/magic/tile-badges"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { ago, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
@@ -15,7 +15,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
   const where = [job.locationText, mode && !job.locationText?.toLowerCase().includes(mode.toLowerCase()) ? mode : null].filter(Boolean).join(" · ")
-  const badges = [job.fit && fitMark(job.fit), job.origin === "manual" && curatedMark, job.isNew && newMark].filter((b): b is TileBadge => !!b)
+  const badges = [job.fit && fitMark(job.fit), job.origin === "manual" && curatedMark, job.isNew && newMark, job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level)].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">
       <Link href={`/ofertas/${job.id}`} aria-current={active || undefined}
