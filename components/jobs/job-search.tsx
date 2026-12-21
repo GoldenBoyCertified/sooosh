@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
 import { ArrowUpIcon, CheckIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
@@ -43,6 +43,17 @@ type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
 const TABS = ["ofertas", "guardados", "fuentes"] as const
 type Tab = (typeof TABS)[number]
+
+/** Escritorio, «Guardados» y «Fuentes»: la misma cápsula que los paneles de «Ofertas», con el buscador arriba. En móvil y tableta solo deja pasar el contenido. */
+function Capsule({ search, children }: { search: ReactNode; children: ReactNode }) {
+  if (!search) return <>{children}</>
+  return (
+    <div className="flex min-h-full flex-col gap-2 rounded-2xl bg-card p-2">
+      {search}
+      {children}
+    </div>
+  )
+}
 
 const DESKTOP = "(min-width: 80rem)"
 /** Escritorio (≥ 1280 px): lista a la izquierda y detalle a la derecha. En el servidor y en pantallas menores es falso (la tarjeta abre otra pantalla). */
@@ -274,43 +285,16 @@ export function JobSearch() {
   const summary = [regionName, mode ? MODE_LABEL[mode] : null, onlySaved ? "Guardadas" : null, onlyCurated ? "Seleccionadas por Sooosh" : null, cv && onlyMatches ? "Solo match" : null].filter(Boolean).join(" · ")
   const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0)
 
-  return (
-    <div className="relative flex min-h-dvh w-full flex-col xl:h-dvh">
-      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
-      {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-background p-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium">
-            <Logo className="size-5" />
-            <span className="sr-only md:not-sr-only">Sooosh</span>
-          </Link>
-          {shown !== null && (
-            <p role="status" className="truncate text-xs text-muted-foreground">
-              {shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center justify-end gap-1">
-          <AddLink onChange={(kind) => { setSettled(""); setAttempt((n) => n + 1); setSavedVersion((n) => n + 1); if (kind === "offer") changeTab("ofertas") }} />
-          <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
-            {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
-          </Button>
-          <NotificationsBell />
-          <AccountMenu />
-        </div>
-      </header>
-
-      <main id="contenido" className="flex flex-1 flex-col xl:min-h-0">
-        <h1 className="sr-only">Buscar ofertas</h1>
-        {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
-        <div className="flex flex-col items-center gap-2 px-2 pt-8 pb-6 xl:pt-2 xl:pb-3">
-          <div className="relative w-full max-w-2xl">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+  // El buscador con su línea de resumen: centrado arriba en móvil y tableta; en escritorio va en la cabecera del panel izquierdo.
+  const searchBox = (
+    <>
+          <div className={desktop ? "relative w-full" : "relative w-full max-w-2xl"}>
+            <SearchIcon className={desktop ? "pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" : "pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"} aria-hidden />
             <Input
               id="buscar"
               type="search"
               aria-label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
-              className="h-13 pr-16 pl-12 text-base"
+              className={desktop ? "h-11 pr-14 pl-11 text-sm" : "h-13 pr-16 pl-12 text-base"}
               placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : "Empresa, portal o país"}
               value={tab === "ofertas" ? typed : find}
               onChange={(e) => {
@@ -335,7 +319,7 @@ export function JobSearch() {
           <button type="button" onClick={() => setFiltersOpen(true)} disabled={tab !== "ofertas"} className="text-xs text-muted-foreground transition-colors hover:text-foreground disabled:invisible">
             {region === null ? "…" : summary}
           </button>
-          {tab === "ofertas" && trending.length > 0 && (
+          {!desktop && tab === "ofertas" && trending.length > 0 && (
             <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
               {trending.map((t) => (
                 <Button key={t.q} variant="secondary" size="sm" onClick={() => setTyped(t.q)}>
@@ -344,22 +328,71 @@ export function JobSearch() {
               ))}
             </div>
           )}
-          <PillTabsList className="mt-4">
+    </>
+  )
+
+  return (
+    <div className="relative flex min-h-dvh w-full flex-col xl:h-dvh">
+      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
+      {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-background p-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium">
+            <Logo className="size-5" />
+            <span className="sr-only md:not-sr-only">Sooosh</span>
+          </Link>
+          {shown !== null && (
+            <p role="status" className="truncate text-xs text-muted-foreground">
+              {shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}
+            </p>
+          )}
+        </div>
+        {desktop && (
+          <PillTabsList>
             <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
             <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
             <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
           </PillTabsList>
+        )}
+        <div className="flex items-center justify-end gap-1">
+          <AddLink onChange={(kind) => { setSettled(""); setAttempt((n) => n + 1); setSavedVersion((n) => n + 1); if (kind === "offer") changeTab("ofertas") }} />
+          <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
+            {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
+          </Button>
+          <NotificationsBell />
+          <AccountMenu />
         </div>
-          <TabsContent value="guardados" className="w-full px-2 pb-16 xl:min-h-0 xl:overflow-y-auto">
-            <SavedTab key={savedVersion} query={find} />
+      </header>
+
+      <main id="contenido" className="flex flex-1 flex-col xl:min-h-0">
+        <h1 className="sr-only">Buscar ofertas</h1>
+        {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
+        {!desktop && (
+          <div className="flex flex-col items-center gap-2 px-2 pt-8 pb-6">
+            {searchBox}
+            <PillTabsList className="mt-4">
+              <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
+              <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
+              <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
+            </PillTabsList>
+          </div>
+        )}
+          <TabsContent value="guardados" className="w-full px-2 pb-16 xl:min-h-0 xl:overflow-y-auto xl:pb-2">
+            <Capsule search={desktop ? searchBox : null}>
+              <SavedTab key={savedVersion} query={find} />
+            </Capsule>
           </TabsContent>
-          <TabsContent value="fuentes" className="w-full px-2 pb-16 xl:min-h-0 xl:overflow-y-auto">
-            <SourcesTab key={savedVersion} query={find} />
+          <TabsContent value="fuentes" className="w-full px-2 pb-16 xl:min-h-0 xl:overflow-y-auto xl:pb-2">
+            <Capsule search={desktop ? searchBox : null}>
+              <SourcesTab key={savedVersion} query={find} />
+            </Capsule>
           </TabsContent>
           <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
         <div className={desktop ? "grid min-h-0 flex-1 grid-cols-10 gap-2 px-2 pb-2" : `flex w-full flex-col gap-6 px-2 pb-16 ${shouldAsk(consent) ? "pb-72" : ""}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
-        <div className={desktop ? "col-span-3 flex min-h-0 flex-col gap-6 overflow-y-auto rounded-2xl bg-card p-2" : "contents"}>
+        <div className={desktop ? "col-span-3 flex min-h-0 flex-col rounded-2xl bg-card" : "contents"}>
+        {desktop && <div className="flex flex-col gap-2 p-2 pb-0">{searchBox}</div>}
+        <div className={desktop ? "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-2" : "contents"}>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive">
             <p>{error}</p>
@@ -409,6 +442,7 @@ export function JobSearch() {
         <BlurReveal show={jobs !== null} className="flex justify-center pt-2">
           <PrivacyLink />
         </BlurReveal>
+        </div>
         </div>
         {desktop && (
           <section aria-label="Detalle de la oferta" className="col-span-7 min-h-0 overflow-y-auto rounded-2xl bg-card">

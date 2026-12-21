@@ -6,6 +6,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 `GlassPanel`, `Card`, `Item outline` y las cajas con borde de CV, oferta, análisis y paneles de estudio pasan a `bg-muted` sin borde ni blur; las cajas anidadas usan `bg-background`. **Quedan con borde** los menús, diálogos y desplegables flotantes (necesitan separarse de lo que tapan) y los campos. **Para revisar por Juan:** «Mi CV», validación del CV, «Optimizar para ATS», oferta y los estudios de diseño, en 375 y 1280 px.
 
+## Escritorio, opción C: el buscador dentro del panel izquierdo (20-dic-2026)
+
+La barra superior de escritorio queda con la marca, las pestañas y las acciones (una fila). El buscador, el resumen («Colombia») y los filtros van arriba del panel izquierdo; en «Guardados» y «Fuentes», arriba de su propio panel. Las búsquedas populares no se muestran en escritorio. Móvil y tableta, sin cambios. **Para revisar por Juan** (1280 px o más): las tres pestañas, buscar con el panel izquierdo, abrir filtros.
+
 ## Escritorio: lista a la izquierda y detalle a la derecha (20-dic-2026)
 
 Desde 1280 px, «Ofertas» deja la cuadrícula: una columna de tarjetas (30 %, scroll propio, «Ver más ofertas» por tandas de 30) y el detalle de la oferta elegida en el 70 % (sin cambiar de pantalla; siempre hay una oferta a la vista: por defecto la primera de la lista). Sirve igual para las ofertas del buscador (`/api/oferta/[id]`) y las agregadas por enlace (`/api/saved?id=`). Cada panel va encapsulado en `bg-card` sobre el fondo de la página (Juan, 20-dic-2026). Móvil y tableta no cambian (cuadrícula y tarjeta que abre otra pantalla). «Guardados» y «Fuentes» siguen en cuadrícula. **Para revisar por Juan** (1280 px y más): elegir tarjetas de las dos clases, guardar, compartir, cerrar con Esc, «Ver más ofertas», buscar con una oferta abierta. No lo he visto en el navegador.
