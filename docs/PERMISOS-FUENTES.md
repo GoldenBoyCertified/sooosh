@@ -1,13 +1,15 @@
 # Permisos de fuentes de empleo
 
-Una sola ficha por fuente. **Regla:** tener permiso no cambia cómo se comporta el lector: se identifica como `SoooshBot`, respeta `robots.txt` y no salta bloqueos técnicos ni desafíos anti-bots.
+Una sola ficha por fuente. **Sin datos personales:** aquí no se anotan nombres, correos ni contactos de quien autorizó; cualquier respaldo del permiso queda en poder de Juan, fuera del repositorio.
+
+**Regla:** tener permiso no cambia cómo se comporta el lector: se identifica como `SoooshBot`, respeta `robots.txt` y no salta bloqueos técnicos ni desafíos anti-bots.
 
 ## Estado
 
 | Fuente | Permiso | Estado técnico | Falta |
 |---|---|---|---|
-| Magneto365 | Juan informa que ya lo tenía (21-dic-2026) | Conectada | Guardar aquí quién lo confirmó, cuándo y por qué medio |
-| Computrabajo | Juan informa que ya lo tenía (21-dic-2026) | **No se puede leer:** su `robots.txt` responde 403 a `SoooshBot` | Que habiliten el identificador o entreguen un feed (borrador 1) y guardar la prueba del permiso |
+| Magneto365 | Juan informa que ya lo tenía (21-dic-2026) | Conectada | Nada en el repositorio: el respaldo lo conserva Juan |
+| Computrabajo | Juan informa que ya lo tenía (21-dic-2026) | **No se puede leer:** su `robots.txt` responde 403 a `SoooshBot` | Que habiliten el identificador o entreguen un feed (borrador 1) (el respaldo del permiso lo conserva Juan) |
 | elempleo | No | Sus términos lo prohíben | Pedir permiso (borrador 2) |
 | Servicio Público de Empleo | No | Sin API ni datos abiertos hallados | Pedir feed (borrador 3) |
 | Buk | No (conectados solo los tableros que Buk permitió) | `robots.txt` cerrado en los tableros | Pedir que habiliten `SoooshBot` (borrador 4) |
