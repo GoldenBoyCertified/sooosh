@@ -139,12 +139,12 @@ describe("tarjeta de oferta", () => {
     for (const t of ["Product Designer", "Acme", "Bogotá, Colombia", 'href="/ofertas/11111111-1111-4111-8111-111111111111"']) expect(html).toContain(t)
     for (const t of ["Se aplica en LinkedIn", "No indica", "encaje"]) expect(html).not.toContain(t)
   })
-  it("con más datos: UN dato (el salario antes que la experiencia), la modalidad y UNA marca", () => {
+  it("con más datos: UN dato (el salario antes que la experiencia), la modalidad y las marcas en la esquina (encaje y «Nueva»)", () => {
     const html = renderToStaticMarkup(
       <JobCard job={{ ...job({ workMode: "remoto", skills: ["Figma"], isNew: true, salary: { min: 3000, currency: "USD", period: "mes" }, offer: offer({ yearsExperience: { min: 4 } }) }), fit: { score: 78, match: true, covered: 3, missing: [] } }} />,
     )
-    for (const t of ["USD 3.000 al mes", "Remoto", "Match 78 %"]) expect(html).toContain(t)
-    for (const t of ["4+ años", "Figma", "Nueva"]) expect(html).not.toContain(t)
+    for (const t of ["USD 3.000 al mes", "Remoto", "78 %", "top-2 right-2"]) expect(html).toContain(t)
+    for (const t of ["4+ años", "Figma"]) expect(html).not.toContain(t)
   })
 })
 

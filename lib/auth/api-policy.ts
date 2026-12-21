@@ -20,6 +20,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/companies", access: "sesion", pesada: true },
   { route: "/api/link", access: "sesion", pesada: true },
   { route: "/api/saved", access: "sesion" },
+  { route: "/api/avisos", access: "sesion" },
   { route: "/api/sync-status", access: "sesion" },
   { route: "/api/registros", access: "sesion" },
   { route: "/api/collections", access: "sesion" },

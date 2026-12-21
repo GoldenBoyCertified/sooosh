@@ -1,0 +1,13 @@
+import { CheckIcon, CircleXIcon, FlameIcon, HandHeartIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "lucide-react"
+import type { TileBadge } from "@/components/magic/tile-badges"
+
+/** Las marcas que puede llevar una tarjeta, definidas UNA vez (qué ícono, qué color y qué dice cada una en el detalle). Orden de importancia: lo que pasa con la oferta primero. */
+export const mineMark = (what: "oferta" | "empresa" = "oferta"): TileBadge => ({ key: "mine", label: "Agregada por ti", detail: what === "oferta" ? "La agregaste tú, a mano, con su enlace." : "La agregaste tú a mano.", icon: HandHeartIcon, tone: "pink" })
+export const curatedMark: TileBadge = { key: "curated", label: "Curated by Sooosh", detail: "Una persona de Sooosh la revisó y la cargó a mano.", icon: HandshakeIcon, tone: "pink" }
+export const newMark: TileBadge = { key: "new", label: "Nueva", detail: "Entró a Sooosh hace menos de 48 horas.", icon: FlameIcon, tone: "accent" }
+export const closedMark: TileBadge = { key: "closed", label: "Cerrada", detail: "El enlace de la oferta ya no está abierto.", icon: CircleXIcon, tone: "danger" }
+export const problemMark: TileBadge = { key: "problem", label: "Con fallos", detail: "La última lectura de esta empresa falló.", icon: TriangleAlertIcon, tone: "danger" }
+export const fitMark = (fit: { score: number; match: boolean }): TileBadge =>
+  fit.match
+    ? { key: "fit", label: "Match con tu CV", detail: "Tu CV encaja con lo que pide la oferta.", icon: CheckIcon, tone: "strong", text: `${fit.score} %` }
+    : { key: "fit", label: "Encaje con tu CV", detail: "Qué tanto coincide tu CV con la oferta.", icon: PercentIcon, tone: "neutral", text: `${fit.score}` }

@@ -49,8 +49,8 @@ function Toggles<T extends string>({ label, options, value, onChange }: { label:
   )
 }
 
-/** Crear o editar una alerta: qué buscas (todas las condiciones a la vez; dentro de cada una, cualquiera de sus opciones) y cada cuánto avisarte. */
-export function AlertSheet({ open, onOpenChange, initial }: { open: boolean; onOpenChange: (o: boolean) => void; initial: Alert | null }) {
+/** El formulario de una alerta: qué buscas (todas las condiciones a la vez; dentro de cada una, cualquiera de sus opciones) y cada cuánto avisarte. Lo usan la ventana (móvil) y el detalle de «Avisos» (escritorio). */
+export function AlertForm({ initial, onDone, onCancel }: { initial: Alert | null; onDone: () => void; onCancel: () => void }) {
   const [name, setName] = useState(initial?.name ?? "")
   const [filters, setFilters] = useState<AlertFilters>(initial?.filters ?? EMPTY)
   const [frequency, setFrequency] = useState<Frequency>(initial?.frequency ?? "cada_pasada")
@@ -65,12 +65,64 @@ export function AlertSheet({ open, onOpenChange, initial }: { open: boolean; onO
       const r = await saveAlert(initial?.id ?? null, { name, filters, frequency })
       if (r.ok) {
         toast.success(initial ? "Alerta actualizada" : "Alerta creada: te avisaremos en la próxima pasada")
-        return void onOpenChange(false)
+        return void onDone()
       }
       setError(r.reason === "limit" ? "Llegaste al máximo de 10 alertas." : (r.message ?? "No pudimos guardar la alerta. Inténtalo de nuevo."))
     })
   }
 
+  return (
+    <>
+  <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto py-1">
+    <FieldGroup className="gap-6">
+      <Field data-invalid={!!error && !name.trim()}>
+        <FieldLabel htmlFor="alert-name">Nombre</FieldLabel>
+        <Input id="alert-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Ej.: Datos en Colombia" autoComplete="off" />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="alert-keywords">Palabras del cargo</FieldLabel>
+        <ChipsInput id="alert-keywords" value={filters.keywords} onChange={set("keywords")} max={MAX_KEYWORDS} placeholder="Ej.: Analista de datos" addLabel="Añadir palabra" listLabel="Palabras elegidas" />
+        <FieldDescription>Busca en el título de la oferta. Escribe un cargo y pulsa Enter.</FieldDescription>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="alert-regions">País o región</FieldLabel>
+        <PickMany id="alert-regions" label="País o región" placeholder="Añadir un país o región" options={REGION_OPTIONS.map((r) => ({ value: r.code, label: r.name }))} value={filters.regions} onChange={set("regions")} />
+      </Field>
+      <Field>
+        <FieldLabel>Modalidad</FieldLabel>
+        <Toggles label="Modalidad" options={WORK_MODES.map((m) => ({ value: m, label: WORK_MODE_LABEL[m] }))} value={filters.workModes} onChange={set("workModes")} />
+      </Field>
+      <Field>
+        <FieldLabel>Tipo de contrato</FieldLabel>
+        <Toggles label="Tipo de contrato" options={EMPLOYMENT_TYPES.map((t) => ({ value: t, label: t }))} value={filters.employmentTypes} onChange={set("employmentTypes")} />
+      </Field>
+      <Field>
+        <FieldLabel>Nivel</FieldLabel>
+        <Toggles label="Nivel" options={ALERT_SENIORITY.map((s) => ({ value: s, label: SENIORITY_LABEL[s] }))} value={filters.seniority} onChange={set("seniority")} />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="alert-families">Tipo de posición</FieldLabel>
+        <PickMany id="alert-families" label="Tipo de posición" placeholder="Añadir un tipo de posición" options={Object.entries(FAMILIES).filter(([k]) => isTechFamily(k as Family)).map(([value, label]) => ({ value, label }))} value={filters.families} onChange={(v) => set("families")(v as AlertFilters["families"])} />
+      </Field>
+    </FieldGroup>
+    <SettingSelect label="Cada cuánto avisarte" options={FREQUENCIES} value={frequency} onValueChange={(v) => setFrequency(v as Frequency)} />
+    {error && <FieldError>{error}</FieldError>}
+  </div>
+  <div className="flex justify-end gap-2 pt-2">
+    <Button variant="outline" onClick={onCancel}>
+      Cancelar
+    </Button>
+    <Button disabled={pending} onClick={submit}>
+      {pending && <Spinner />}
+      {initial ? "Guardar cambios" : "Crear alerta"}
+    </Button>
+  </div>
+    </>
+  )
+}
+
+/** Crear o editar una alerta en una ventana (móvil y tableta). */
+export function AlertSheet({ open, onOpenChange, initial }: { open: boolean; onOpenChange: (o: boolean) => void; initial: Alert | null }) {
   return (
     <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
       {({ Header, Title, Description }) => (
@@ -79,50 +131,7 @@ export function AlertSheet({ open, onOpenChange, initial }: { open: boolean; onO
             <Title>{initial ? "Editar alerta" : "Nueva alerta"}</Title>
             <Description>Te avisamos dentro de la app cuando aparezcan ofertas nuevas que cumplan TODAS las condiciones que elijas; dentro de cada una vale cualquiera de sus opciones.</Description>
           </Header>
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto py-1">
-            <FieldGroup className="gap-6">
-              <Field data-invalid={!!error && !name.trim()}>
-                <FieldLabel htmlFor="alert-name">Nombre</FieldLabel>
-                <Input id="alert-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Ej.: Datos en Colombia" autoComplete="off" />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="alert-keywords">Palabras del cargo</FieldLabel>
-                <ChipsInput id="alert-keywords" value={filters.keywords} onChange={set("keywords")} max={MAX_KEYWORDS} placeholder="Ej.: Analista de datos" addLabel="Añadir palabra" listLabel="Palabras elegidas" />
-                <FieldDescription>Busca en el título de la oferta. Escribe un cargo y pulsa Enter.</FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="alert-regions">País o región</FieldLabel>
-                <PickMany id="alert-regions" label="País o región" placeholder="Añadir un país o región" options={REGION_OPTIONS.map((r) => ({ value: r.code, label: r.name }))} value={filters.regions} onChange={set("regions")} />
-              </Field>
-              <Field>
-                <FieldLabel>Modalidad</FieldLabel>
-                <Toggles label="Modalidad" options={WORK_MODES.map((m) => ({ value: m, label: WORK_MODE_LABEL[m] }))} value={filters.workModes} onChange={set("workModes")} />
-              </Field>
-              <Field>
-                <FieldLabel>Tipo de contrato</FieldLabel>
-                <Toggles label="Tipo de contrato" options={EMPLOYMENT_TYPES.map((t) => ({ value: t, label: t }))} value={filters.employmentTypes} onChange={set("employmentTypes")} />
-              </Field>
-              <Field>
-                <FieldLabel>Nivel</FieldLabel>
-                <Toggles label="Nivel" options={ALERT_SENIORITY.map((s) => ({ value: s, label: SENIORITY_LABEL[s] }))} value={filters.seniority} onChange={set("seniority")} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="alert-families">Tipo de posición</FieldLabel>
-                <PickMany id="alert-families" label="Tipo de posición" placeholder="Añadir un tipo de posición" options={Object.entries(FAMILIES).filter(([k]) => isTechFamily(k as Family)).map(([value, label]) => ({ value, label }))} value={filters.families} onChange={(v) => set("families")(v as AlertFilters["families"])} />
-              </Field>
-            </FieldGroup>
-            <SettingSelect label="Cada cuánto avisarte" options={FREQUENCIES} value={frequency} onValueChange={(v) => setFrequency(v as Frequency)} />
-            {error && <FieldError>{error}</FieldError>}
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
-            </Button>
-            <Button disabled={pending} onClick={submit}>
-              {pending && <Spinner />}
-              {initial ? "Guardar cambios" : "Crear alerta"}
-            </Button>
-          </div>
+          <AlertForm initial={initial} onDone={() => onOpenChange(false)} onCancel={() => onOpenChange(false)} />
         </>
       )}
     </ResponsiveSheet>

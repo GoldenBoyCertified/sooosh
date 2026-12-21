@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button"
 import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { AddLink } from "@/components/jobs/link-box"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
+import type { Collection } from "@/lib/tracking/collections-shared"
+import { NoticesTab } from "@/components/notifications/notices-tab"
 import { SavedTab } from "@/components/jobs/saved-tab"
 import { SourcesTab } from "@/components/sources/sources-tab"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
@@ -44,7 +46,7 @@ import { atsBadgeLabel } from "@/lib/ats/badge"
 const REGION_KEY = "sooosh:region"
 type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
-const TABS = ["ofertas", "guardados", "fuentes", "registros"] as const
+const TABS = ["ofertas", "guardados", "avisos", "fuentes", "registros"] as const
 type Tab = (typeof TABS)[number]
 
 /** Separador de la lista («Últimos 7 días»): ocupa todo el ancho de la cuadrícula o de la columna. */
@@ -94,6 +96,26 @@ export function JobSearch() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [tab, setTab] = useState<Tab>("ofertas")
   const [savedVersion, setSavedVersion] = useState(0)
+  // Las categorías con que la persona organiza lo guardado: las usan la barra lateral y «Guardados».
+  const [categories, setCategories] = useState<Collection[]>([])
+  const [category, setCategory] = useState<string | null>(null)
+  const [categoriesVersion, setCategoriesVersion] = useState(0)
+  const [unreadNow, setUnreadNow] = useState<number | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetch("/api/collections")
+      .then((r) => r.json())
+      .then((d: { collections?: Collection[] }) => {
+        if (!alive) return
+        const list = d.collections ?? []
+        setCategories(list)
+        setCategory((c) => (c && !list.some((x) => x.id === c) ? null : c))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [categoriesVersion])
   // Las ofertas que la persona agregó por enlace: van de primeras en la cuadrícula y el buscador también las encuentra.
   const [added, setAdded] = useState<SavedOffer[]>([])
   // En «Guardados» y «Fuentes» el mismo buscador filtra lo que hay en esa vista.
@@ -269,6 +291,7 @@ export function JobSearch() {
 
   const changeTab = (v: Tab) => {
     setTab(v)
+    setCategory(null)
     setFind("")
     window.history.replaceState(null, "", v === "ofertas" ? "/ofertas" : `/ofertas?tab=${v}`)
   }
@@ -302,7 +325,7 @@ export function JobSearch() {
   // El buscador va ANCLADO al pie en todos los anchos (Juan, 21-dic-2026); las búsquedas populares quedan arriba, bajo las vistas.
   const searchProps = {
     label: tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista",
-    placeholder: tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : tab === "registros" ? "Buscar por fuente" : "Empresa, portal o país",
+    placeholder: tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : tab === "avisos" ? "Buscar en tus avisos" : tab === "registros" ? "Buscar por fuente" : "Empresa, portal o país",
     value: tab === "ofertas" ? typed : find,
     onChange: tab === "ofertas" ? setTyped : setFind,
     onEnter: commit,
@@ -361,6 +384,7 @@ export function JobSearch() {
             <PillTabsList>
               <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
               <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
+              <PillTabsTrigger value="avisos">Avisos</PillTabsTrigger>
               <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
               <PillTabsTrigger value="registros">Registros</PillTabsTrigger>
             </PillTabsList>
@@ -369,8 +393,11 @@ export function JobSearch() {
         )}
           <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
             <>
-              <SavedTab key={savedVersion} query={find} desktop={desktop} />
+              <SavedTab key={savedVersion} query={find} desktop={desktop} category={category} categories={categories} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} />
             </>
+          </TabsContent>
+          <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
+            <NoticesTab query={find} desktop={desktop} onUnread={setUnreadNow} />
           </TabsContent>
           <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
             <RunsTab query={find} desktop={desktop} />
@@ -504,7 +531,7 @@ export function JobSearch() {
   // Escritorio: barra lateral | lista | detalle (docs/DESIGN-SYSTEM.md §4).
   if (!desktop) return view
   return (
-    <DesktopShell tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} search={searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}>
+    <DesktopShell tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} unreadNow={unreadNow} search={searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}>
       {view}
     </DesktopShell>
   )

@@ -7,13 +7,19 @@ import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
 import { MasterDetail } from "@/components/layout/master-detail"
 import { CompanyDetail, CompanyDialog, CompanyTile } from "@/components/sources/company-tile"
 import { TILE_GRID } from "@/components/tile"
+import { MoveMenu, NoteButton, SectionHeader } from "@/components/tracking/tracked-offers"
+import { removeOffer } from "@/app/mis-ofertas/actions"
+import { Button } from "@/components/ui/button"
+import { Trash2Icon } from "lucide-react"
+import { toast } from "sonner"
+import type { Collection } from "@/lib/tracking/collections-shared"
 import { fold } from "@/lib/keywords/normalize"
 import { useMarks } from "@/lib/profile/job-marks"
 import type { RankedJob } from "@/lib/jobs/rank"
 import type { CompanyCard } from "@/lib/sources/directory"
 
 /** Pestaña «Guardados»: tus ofertas (las de enlaces primero, la más nueva arriba, y las marcadas en el buscador) y las empresas que sigues. */
-export function SavedTab({ query, desktop = false }: { query: string; /** escritorio: lista a la izquierda y detalle a la derecha */ desktop?: boolean }) {
+export function SavedTab({ query, desktop = false, category = null, categories = [], onCategoriesChanged }: { query: string; /** escritorio: lista a la izquierda y detalle a la derecha */ desktop?: boolean; /** la categoría elegida en la barra lateral: muestra solo sus ofertas (de cualquier origen) */ category?: string | null; categories?: Collection[]; onCategoriesChanged?: () => void }) {
   const marks = useMarks()
   const [companies, setCompanies] = useState<CompanyCard[] | null>(null)
   const [fetched, setFetched] = useState<{ key: string; jobs: RankedJob[] } | null>(null)
@@ -21,6 +27,7 @@ export function SavedTab({ query, desktop = false }: { query: string; /** escrit
   const [error, setError] = useState("")
   const [sel, setSel] = useState<(Selected | { kind: "company"; id: string }) | null>(null)
   const [links, setLinks] = useState<SavedOffer[] | null>(null)
+  const [reload, setReload] = useState(0)
   const savedKey = marks.saved.slice(-100).join(",")
 
   useEffect(() => {
@@ -49,7 +56,7 @@ export function SavedTab({ query, desktop = false }: { query: string; /** escrit
     return () => {
       alive = false
     }
-  }, [])
+  }, [reload])
 
   useEffect(() => {
     if (!savedKey) return
@@ -68,9 +75,11 @@ export function SavedTab({ query, desktop = false }: { query: string; /** escrit
 
   const needle = fold(query.trim())
   const all = !savedKey ? [] : fetched?.key === savedKey ? fetched.jobs : null
-  const jobs = all?.filter((j) => fold(`${j.title} ${j.company ?? ""} ${j.locationText ?? ""}`).includes(needle)) ?? null
-  const followed = companies?.filter((c) => fold(`${c.name} ${c.countries.map((x) => x.name).join(" ")}`).includes(needle)) ?? null
-  const added = links?.filter((o) => fold(`${o.title} ${o.company ?? ""}`).includes(needle)) ?? null
+  const jobs = category ? [] : all?.filter((j) => fold(`${j.title} ${j.company ?? ""} ${j.locationText ?? ""}`).includes(needle)) ?? null
+  const followed = category ? [] : companies?.filter((c) => fold(`${c.name} ${c.countries.map((x) => x.name).join(" ")}`).includes(needle)) ?? null
+  // Sin categoría elegida: las de enlace y texto (las del buscador salen como tarjetas de oferta). Con categoría: todas las de ella.
+  const added = links?.filter((o) => (category ? o.collectionId === category : o.origin !== "buscador") && fold(`${o.title} ${o.company ?? ""}`).includes(needle)) ?? null
+  const chosen = category ? (categories.find((c) => c.id === category) ?? null) : null
   const offers = (jobs?.length ?? 0) + (added?.length ?? 0)
   const empty = jobs?.length === 0 && added?.length === 0 && followed?.length === 0
 
@@ -81,8 +90,9 @@ export function SavedTab({ query, desktop = false }: { query: string; /** escrit
   const onFollow = (c: CompanyCard, follow: boolean) => setCompanies((list) => (follow ? [...(list ?? []), c] : (list?.filter((x) => x.id !== c.id) ?? null)))
   const list = (
     <div className="flex flex-col gap-6">
+      {chosen && <SectionHeader collection={chosen} count={added?.length ?? 0} onChanged={onCategoriesChanged} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {empty && <p className="py-8 text-center text-sm text-muted-foreground">{needle ? "Nada coincide." : "Guarda una oferta o usa «Agregar» para seguir una empresa."}</p>}
+      {empty && <p className="py-8 text-center text-sm text-muted-foreground">{needle ? "Nada coincide." : category ? "Aún no hay ofertas aquí. Muévelas con «Mover» desde su detalle." : "Guarda una oferta o usa «Agregar» para seguir una empresa."}</p>}
       {offers > 0 && (
         <section className="flex flex-col gap-2" aria-label="Ofertas guardadas">
           <h2 className="text-sm font-medium">Ofertas</h2>
@@ -113,12 +123,40 @@ export function SavedTab({ query, desktop = false }: { query: string; /** escrit
     </div>
   )
   if (desktop) {
+    const tracked = current?.kind === "saved" ? links?.find((o) => o.id === current.id) : undefined
     const company = current?.kind === "company" ? followed?.find((c) => c.id === current.id) : undefined
     return (
       <MasterDetail
         label="Detalle de lo guardado"
         list={list}
-        detail={company ? <CompanyDetail company={company} followed onFollow={onFollow} /> : <DetailPanel selected={current && current.kind !== "company" ? current : null} onClose={() => setSel(null)} />}
+        detail={
+          company ? (
+            <CompanyDetail company={company} followed onFollow={onFollow} />
+          ) : (
+            <div className="flex flex-col gap-2">
+              {tracked && (
+                <div className="flex flex-wrap items-center gap-2 px-4 pt-3" role="toolbar" aria-label="Organizar esta oferta">
+                  <MoveMenu offer={tracked} collections={categories} onMoved={() => (setReload((n) => n + 1), onCategoriesChanged?.())} />
+                  <NoteButton offer={tracked} onSaved={() => setReload((n) => n + 1)} />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground"
+                    onClick={async () => {
+                      if (await removeOffer(tracked.id)) (setReload((n) => n + 1), setSel(null))
+                      else toast.error("No pudimos quitar la oferta. Inténtalo de nuevo.")
+                    }}
+                  >
+                    <Trash2Icon aria-hidden />
+                    Quitar
+                  </Button>
+                  {tracked.note && <p className="w-full text-xs text-muted-foreground">Nota: {tracked.note}</p>}
+                </div>
+              )}
+              <DetailPanel selected={current && current.kind !== "company" ? current : null} onClose={() => setSel(null)} />
+            </div>
+          )
+        }
       />
     )
   }

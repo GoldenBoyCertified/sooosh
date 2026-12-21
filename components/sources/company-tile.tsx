@@ -2,7 +2,7 @@
 
 import { ExternalLinkIcon } from "lucide-react"
 import { toast } from "sonner"
-import { MineBadge } from "@/components/jobs/mine-badge"
+import { mineMark, problemMark } from "@/components/jobs/tile-marks"
 import { ago } from "@/lib/jobs/facts"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Badge } from "@/components/ui/badge"
@@ -24,12 +24,7 @@ export function CompanyTile({ c, mine, onOpen, active }: { c: CompanyCard; /** l
         title={c.name}
         detail={c.countries.map((x) => x.name).join(" · ") || "Sin ofertas activas"}
         datum={offersLabel(c.offers)}
-        mark={
-          <span className="flex items-center gap-1">
-            {c.problem && <Badge variant="destructive">Con fallos</Badge>}
-            {mine && <MineBadge />}
-          </span>
-        }
+        badges={[...(c.problem ? [problemMark] : []), ...(mine ? [mineMark("empresa")] : [])]}
       />
     </button>
   )

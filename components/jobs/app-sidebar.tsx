@@ -4,7 +4,10 @@ import { SearchBar } from "@/components/jobs/search-bar"
 import { NextSync } from "@/components/jobs/next-sync"
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
-import { BellIcon, BellRingIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, ScrollTextIcon, SettingsIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "lucide-react"
+import { BellIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, ScrollTextIcon, SettingsIcon, PlusIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "lucide-react"
+import { addCollection } from "@/app/mis-ofertas/actions"
+import { CollectionDialog } from "@/components/tracking/tracked-offers"
+import type { Collection } from "@/lib/tracking/collections-shared"
 import { getBell } from "@/app/notificaciones/actions"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { Logo } from "@/components/brand/logo"
@@ -21,13 +24,17 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 
-export type SidebarTab = "ofertas" | "guardados" | "fuentes" | "registros"
+export type SidebarTab = "ofertas" | "guardados" | "avisos" | "fuentes" | "registros"
 
 const VIEWS: { id: SidebarTab; label: string; icon: typeof BriefcaseBusinessIcon }[] = [
   { id: "ofertas", label: "Ofertas", icon: BriefcaseBusinessIcon },
   { id: "guardados", label: "Guardados", icon: BookmarkIcon },
+  { id: "avisos", label: "Avisos", icon: BellIcon },
   { id: "fuentes", label: "Fuentes", icon: Building2Icon },
   { id: "registros", label: "Registros", icon: ScrollTextIcon },
 ]
@@ -36,17 +43,13 @@ const VIEWS: { id: SidebarTab; label: string; icon: typeof BriefcaseBusinessIcon
  * Navegación de escritorio (desde 1280 px): sustituye a la barra superior. Orden de izquierda a derecha: esta barra, la lista de ofertas y el detalle. Siempre abierta y sin fondo
  * (Juan, 20-dic-2026).
  */
-export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded, search, filters }: { /** el campo de búsqueda: cambia de texto y de alcance según la vista (Ofertas, Guardados, Fuentes, Registros) */ search: Omit<ComponentProps<typeof SearchBar>, "id" | "variant" | "filters">; /** solo en «Ofertas»: filtros activos y cómo se abre su panel */ filters?: { active: number; onOpen: () => void }; tab: SidebarTab; onTab: (t: SidebarTab) => void; total: number | null; hasCv: boolean; onOpenCv: () => void; onAdded: (kind: "offer" | "company") => void }) {
+export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded, search, filters, categories, category, onCategory, onCategoriesChanged, unreadNow }: { /** el conteo de sin leer que ya conoce la vista «Avisos» (más fresco que el de la campana) */ unreadNow?: number | null; /** las categorías de la persona (se leen en `JobSearch`, que también las usa «Guardados») */ categories: Collection[]; category: string | null; onCategory: (id: string) => void; onCategoriesChanged: () => void; /** el campo de búsqueda: cambia de texto y de alcance según la vista (Ofertas, Guardados, Fuentes, Registros) */ search: Omit<ComponentProps<typeof SearchBar>, "id" | "variant" | "filters">; /** solo en «Ofertas»: filtros activos y cómo se abre su panel */ filters?: { active: number; onOpen: () => void }; tab: SidebarTab; onTab: (t: SidebarTab) => void; total: number | null; hasCv: boolean; onOpenCv: () => void; onAdded: (kind: "offer" | "company") => void }) {
   const [unread, setUnread] = useState(0)
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
+  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     let alive = true
     void getBell().then((d) => alive && d && setUnread(d.unread)).catch(() => {})
-    fetch("/api/collections")
-      .then((r) => r.json())
-      .then((d: { collections?: { id: string; name: string }[] }) => alive && setCategories(d.collections ?? []))
-      .catch(() => {})
     return () => {
       alive = false
     }
@@ -74,39 +77,21 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded, search
                 <span>{v.label}</span>
               </SidebarMenuButton>
               {v.id === "ofertas" && total !== null && <SidebarMenuBadge>{total.toLocaleString("es-CO")}</SidebarMenuBadge>}
+              {v.id === "avisos" && (unreadNow ?? unread) > 0 && <SidebarMenuBadge>{unreadNow ?? unread}</SidebarMenuBadge>}
+              {/* Las opciones propias de una vista cuelgan de ella, con sangría, y solo existen mientras estás en ella: aparecen con movimiento y desenfoque (Juan, 21-dic-2026). */}
+              {v.id === "ofertas" && filters && (
+                <SidebarMenuSub className="motion-safe:transition-all motion-safe:duration-300 motion-safe:starting:-translate-y-1 motion-safe:starting:opacity-0 motion-safe:starting:blur-sm">
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton render={<button type="button" onClick={filters.onOpen} />}>
+                      <SlidersHorizontalIcon aria-hidden />
+                      <span>Filtros</span>
+                      {filters.active > 0 && <span className="ml-auto text-xs text-muted-foreground">{filters.active}</span>}
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              )}
             </SidebarMenuItem>
           ))}
-          {filters && (
-            <SidebarMenuItem>
-              <SidebarMenuButton onClick={filters.onOpen}>
-                <SlidersHorizontalIcon aria-hidden />
-                <span>Filtros</span>
-              </SidebarMenuButton>
-              {filters.active > 0 && <SidebarMenuBadge>{filters.active}</SidebarMenuBadge>}
-            </SidebarMenuItem>
-          )}
-        </NavGroup>
-
-        <NavGroup label="Tu espacio">
-          <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/mis-ofertas" />}>
-              <FolderIcon aria-hidden />
-              <span>Mis ofertas</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/alertas" />}>
-              <BellRingIcon aria-hidden />
-              <span>Alertas</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/notificaciones" />}>
-              <BellIcon aria-hidden />
-              <span>Notificaciones</span>
-            </SidebarMenuButton>
-            {unread > 0 && <SidebarMenuBadge>{unread}</SidebarMenuBadge>}
-          </SidebarMenuItem>
         </NavGroup>
 
         <NavGroup label="Perfil">
@@ -130,18 +115,23 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded, search
           </SidebarMenuItem>
         </NavGroup>
 
-        {categories.length > 0 && (
-          <NavGroup label="Tus categorías">
-            {categories.slice(0, 8).map((c) => (
-              <SidebarMenuItem key={c.id}>
-                <SidebarMenuButton render={<Link href="/mis-ofertas" />}>
-                  <FolderIcon aria-hidden />
-                  <span className="truncate">{c.name}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </NavGroup>
-        )}
+        <NavGroup label="Tus categorías">
+          {categories.slice(0, 8).map((c) => (
+            <SidebarMenuItem key={c.id}>
+              <SidebarMenuButton isActive={tab === "guardados" && category === c.id} onClick={() => onCategory(c.id)}>
+                <FolderIcon aria-hidden />
+                <span className="truncate">{c.name}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={() => setCreating(true)}>
+              <PlusIcon aria-hidden />
+              <span>Nueva categoría</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </NavGroup>
+        <CollectionDialog open={creating} onOpenChange={setCreating} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) onCategoriesChanged(); return r }} />
       </SidebarContent>
 
       <SidebarFooter className="gap-2 p-2">

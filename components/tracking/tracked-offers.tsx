@@ -37,7 +37,7 @@ const REASONS: Record<string, string> = {
 }
 
 /** Crear o renombrar una categoría: un campo y listo. */
-function CollectionDialog({ open, onOpenChange, initial, onSubmit }: { open: boolean; onOpenChange: (o: boolean) => void; initial?: string; onSubmit: (name: string) => Promise<CollectionActionResult> }) {
+export function CollectionDialog({ open, onOpenChange, initial, onSubmit }: { open: boolean; onOpenChange: (o: boolean) => void; initial?: string; onSubmit: (name: string) => Promise<CollectionActionResult> }) {
   const [name, setName] = useState(initial ?? "")
   const [error, setError] = useState("")
   const [pending, start] = useTransition()
@@ -82,13 +82,13 @@ function CollectionDialog({ open, onOpenChange, initial, onSubmit }: { open: boo
 }
 
 /** Nota de la oferta: un texto libre que solo ve la persona. */
-function NoteButton({ offer }: { offer: TrackedOffer }) {
+export function NoteButton({ offer, onSaved }: { offer: Pick<TrackedOffer, "id" | "note">; onSaved?: () => void }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState(offer.note ?? "")
   const [pending, start] = useTransition()
   const save = () =>
     start(async () => {
-      if (await saveNote(offer.id, text)) setOpen(false)
+      if (await saveNote(offer.id, text)) (setOpen(false), onSaved?.())
       else toast.error("No pudimos guardar la nota. Inténtalo de nuevo.")
     })
   return (
@@ -117,11 +117,12 @@ function NoteButton({ offer }: { offer: TrackedOffer }) {
   )
 }
 
-function MoveMenu({ offer, collections }: { offer: TrackedOffer; collections: Collection[] }) {
+export function MoveMenu({ offer, collections, onMoved }: { offer: Pick<TrackedOffer, "id" | "collectionId">; collections: Collection[]; onMoved?: () => void }) {
   const [pending, start] = useTransition()
   const move = (value: string) =>
     start(async () => {
-      if (!(await moveOfferTo(offer.id, value || null))) toast.error("No pudimos mover la oferta. Inténtalo de nuevo.")
+      if (await moveOfferTo(offer.id, value || null)) onMoved?.()
+      else toast.error("No pudimos mover la oferta. Inténtalo de nuevo.")
     })
   return (
     <DropdownMenu>
@@ -200,7 +201,7 @@ function Row({ o, collections }: { o: TrackedOffer; collections: Collection[] })
   )
 }
 
-function SectionHeader({ collection, count }: { collection: Collection | null; count: number }) {
+export function SectionHeader({ collection, count, onChanged }: { collection: Collection | null; count: number; onChanged?: () => void }) {
   const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [pending, start] = useTransition()
@@ -226,7 +227,7 @@ function SectionHeader({ collection, count }: { collection: Collection | null; c
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <CollectionDialog open={renaming} onOpenChange={setRenaming} initial={collection.name} onSubmit={(n) => editCollection(collection.id, n)} />
+          <CollectionDialog open={renaming} onOpenChange={setRenaming} initial={collection.name} onSubmit={async (n) => { const r = await editCollection(collection.id, n); if (r.ok) onChanged?.(); return r }} />
           <AlertDialog open={deleting} onOpenChange={setDeleting}>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -239,7 +240,8 @@ function SectionHeader({ collection, count }: { collection: Collection | null; c
                   disabled={pending}
                   onClick={() =>
                     start(async () => {
-                      if (!(await removeCollection(collection.id))) toast.error("No pudimos eliminar la categoría. Inténtalo de nuevo.")
+                      if (await removeCollection(collection.id)) onChanged?.()
+                      else toast.error("No pudimos eliminar la categoría. Inténtalo de nuevo.")
                     })
                   }
                 >

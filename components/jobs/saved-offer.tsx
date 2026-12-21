@@ -1,11 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import { MineBadge } from "@/components/jobs/mine-badge"
+import { closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
-import { Badge } from "@/components/ui/badge"
 
-export type SavedOffer = { id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; text: string }
+export type SavedOffer = { origin: "enlace" | "buscador" | "texto"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; text: string }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" })
 const site = (url: string) => {
@@ -37,12 +36,7 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
         detail={`Enlace de ${site(o.url)}`}
         datum={`Guardada el ${day(o.savedAt)}`}
         active={active}
-        mark={
-          <span className="flex items-center gap-1">
-            {o.status === "finalizada" && <Badge variant="destructive">Cerrada</Badge>}
-            <MineBadge />
-          </span>
-        }
+        badges={[...(o.status === "finalizada" ? [closedMark] : []), mineMark()]}
       />
     </Link>
   )

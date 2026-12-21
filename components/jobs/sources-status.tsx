@@ -210,7 +210,7 @@ export function PortalTile({ s, onOpen, active }: { s: SourceStatus; onOpen: () 
         title={s.name}
         detail={s.stats.countries.map((c) => c.name).join(" · ") || "Sin ofertas activas"}
         datum={`${s.activeOffers.toLocaleString("es-CO")} ${s.activeOffers === 1 ? "oferta" : "ofertas"}`}
-        mark={s.state === "ok" ? null : <StateBadge state={s.state} />}
+        badges={s.state === "ok" ? [] : [{ key: "state", label: STATE[s.state].label, detail: "Cómo va la lectura de este portal.", icon: STATE[s.state].icon, tone: s.state === "late" ? "danger" : "neutral" }]}
       />
     </button>
   )

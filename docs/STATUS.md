@@ -2616,3 +2616,11 @@ En escritorio el campo de búsqueda pasó a la barra lateral (debajo del logo; s
 ## Catálogo de plataformas y lector de Gem (21-dic-2026)
 Tabla única de plataformas reconocidas (`platforms.ts`) con mensajes claros para las que no se pueden leer, y lector nuevo de Gem (tablero público `jobs.gem.com/{tablero}`); migración `0046` aplicada en Supabase. Verificado: lint, tsc y pruebas.
 **Para revisar por Juan:** «Agregar» una empresa con un enlace de `jobs.gem.com/...` (debe detectarla) y con uno de iCIMS o Rippling (debe decir qué sistema es y por qué no se lee).
+
+## Guardados con categorías, vista «Avisos» y «Filtros» bajo «Ofertas» (21-dic-2026)
+«Filtros» cuelga de «Ofertas» con sangría y entra con movimiento y desenfoque solo en esa vista. «Mis ofertas» se fundió en «Guardados» (categorías, mover, nota, quitar). «Alertas» y «Notificaciones» son la vista «Avisos» (lista y detalle, editor de alerta en el detalle; `/api/avisos`). Verificado: lint, tsc, build y pruebas (ver el commit).
+**Para revisar por Juan:** a 1280 px, entrar a «Ofertas» y ver «Filtros» aparecer con sangría; «Guardados» → una categoría de la barra → elegir una oferta → «Mover», nota y «Quitar»; «Avisos» → una notificación, una alerta (editar, pausar, ver sus ofertas) y «Nueva». A 375 px, la pestaña «Avisos».
+
+## Marcas de las tarjetas (21-dic-2026)
+Todas las marcas (nueva, encaje, agregada por ti, curada, cerrada, con fallos…) van en la esquina superior derecha: hasta 3 y un «+N», con el detalle completo al pasar el cursor; fondo de color sin borde; lo agregado a mano en rosa pálido y con ícono de mano con corazón. La fecha pasó abajo a la derecha. Verificado: lint, tsc, build y 2206 pruebas.
+**Para revisar por Juan:** tarjetas de Ofertas, Guardados (una agregada por enlace), Fuentes y Registros: marcas arriba a la derecha, la ventana al pasar el cursor, y que el título no choque con ellas.

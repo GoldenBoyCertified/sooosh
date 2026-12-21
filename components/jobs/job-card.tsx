@@ -1,9 +1,8 @@
 import Link from "next/link"
-import { BookmarkIcon, CheckIcon } from "lucide-react"
-import { CuratedBadge } from "@/components/magic/curated-badge"
-import { NewBadge } from "@/components/jobs/new-badge"
+import { BookmarkIcon } from "lucide-react"
+import { curatedMark, fitMark, newMark } from "@/components/jobs/tile-marks"
+import type { TileBadge } from "@/components/magic/tile-badges"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
-import { Badge } from "@/components/ui/badge"
 import { ago, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
 import type { RankedJob } from "@/lib/jobs/rank"
 
@@ -16,16 +15,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
   const where = [job.locationText, mode && !job.locationText?.toLowerCase().includes(mode.toLowerCase()) ? mode : null].filter(Boolean).join(" · ")
-  const mark = job.fit ? (
-    <Badge variant={job.fit.match ? "default" : "secondary"}>
-      {job.fit.match && <CheckIcon data-icon="inline-start" aria-hidden />}
-      {job.fit.match ? `Match ${job.fit.score} %` : `${job.fit.score} % encaje`}
-    </Badge>
-  ) : job.origin === "manual" ? (
-    <CuratedBadge />
-  ) : job.isNew ? (
-    <NewBadge />
-  ) : null
+  const badges = [job.fit && fitMark(job.fit), job.origin === "manual" && curatedMark, job.isNew && newMark].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">
       <Link href={`/ofertas/${job.id}`} aria-current={active || undefined}
@@ -58,7 +48,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
           detail={where}
           datum={value("salario") ?? value("exp")}
           active={active}
-          mark={mark}
+          badges={badges}
         />
       </Link>
     </li>

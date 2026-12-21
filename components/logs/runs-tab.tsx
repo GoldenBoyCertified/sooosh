@@ -1,5 +1,6 @@
 "use client"
 
+import { TriangleAlertIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { LoadingState } from "@/components/ai/loading-state"
 import { RunBody, RunLog } from "@/components/logs/run-log"
@@ -65,7 +66,7 @@ export function RunsTab({ query, desktop }: { query: string; desktop: boolean })
                     detail={`${r.steps.length} ${r.steps.length === 1 ? "fuente" : "fuentes"}`}
                     meta={`${n(r.fetched)} leídas`}
                     datum={`${n(r.created)} nuevas`}
-                    mark={r.failed > 0 ? <Badge variant="destructive">{r.failed} con error</Badge> : null}
+                    badges={r.failed > 0 ? [{ key: "failed", label: `${r.failed} con error`, detail: "Fuentes que fallaron en esta pasada.", icon: TriangleAlertIcon, tone: "danger", text: String(r.failed) }] : []}
                     active={current?.startedAt === r.startedAt}
                   />
                 </button>

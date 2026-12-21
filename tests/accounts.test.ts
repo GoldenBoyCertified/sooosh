@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest"
 import { MAX_ACCOUNTS, accountViews, openAccounts, removeAccount, sameOrigin, sealAccounts, upsertAccount, type LinkedAccount } from "@/lib/auth/accounts"
 
-const acc = (n: number): LinkedAccount => ({ id: `u${n}`, name: `Persona ${n}`, email: `p${n}@ejemplo.com`, device: `d${n}.u${n}.1.1.firma`, refresh: `r${n}` })
+const acc = (n: number): LinkedAccount => ({ id: `u${n}`, name: `Persona ${n}`, email: `p${n}@ejemplo.com`, device: `d${n}.u${n}.1.1.firma`, refresh: `refresh-secreto-${n}-unico` })
 
 beforeAll(() => {
   process.env.AUTH_DEVICE_SECRET = "x".repeat(40)
@@ -11,7 +11,7 @@ describe("cuentas vinculadas (cookie cifrada)", () => {
   it("ida y vuelta, y el valor no deja ver ni el correo ni el token", async () => {
     const sealed = await sealAccounts([acc(1), acc(2)])
     expect(sealed).not.toContain("ejemplo")
-    expect(sealed).not.toContain("r1")
+    expect(sealed).not.toContain("refresh-secreto-1-unico")
     expect((await openAccounts(sealed)).map((a) => a.id)).toEqual(["u1", "u2"])
   })
   it("una cookie manipulada, vacía o con otra clave no abre nada", async () => {
