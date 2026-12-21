@@ -203,12 +203,17 @@ function Manual({ error, onRun }: { error: string; onRun: (text: string, url: st
   )
 }
 
-function Ready({ r, source }: { r: Result; source: Source }) {
+/** La vista de una oferta ya guardada (se abre desde «Guardados»): la de una oferta leída, marcada como guardada. */
+export function SavedOfferView({ r, url }: { r: Result; url: string }) {
+  return <Ready r={r} source={{ url }} alreadySaved />
+}
+
+function Ready({ r, source, alreadySaved = false }: { r: Result; source: Source; alreadySaved?: boolean }) {
   const profile = useSearchProfile()
   const profileCv = profile?.cv ?? null
   const { offer, card } = r
   const [fit, setFit] = useState<FitSummary | null>(null)
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState(alreadySaved)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {

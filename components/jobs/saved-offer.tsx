@@ -1,14 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { ExternalLinkIcon } from "lucide-react"
-import { toast } from "sonner"
-import { removeOffer } from "@/app/mis-ofertas/actions"
 import { MineBadge } from "@/components/jobs/mine-badge"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 export type SavedOffer = { id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; text: string }
 
@@ -21,9 +16,10 @@ const site = (url: string) => {
   }
 }
 
-export function SavedOfferTile({ o, onOpen }: { o: SavedOffer; onOpen: () => void }) {
+/** Abre la vista completa de la oferta (`/mis-ofertas/[id]`). */
+export function SavedOfferTile({ o }: { o: SavedOffer }) {
   return (
-    <button type="button" onClick={onOpen} className={TILE_TRIGGER}>
+    <Link href={`/mis-ofertas/${o.id}`} className={TILE_TRIGGER}>
       <Tile
         eyebrow={o.company ?? site(o.url)}
         title={o.title}
@@ -36,7 +32,7 @@ export function SavedOfferTile({ o, onOpen }: { o: SavedOffer; onOpen: () => voi
           </span>
         }
       />
-    </button>
+    </Link>
   )
 }
 
@@ -51,39 +47,4 @@ export function mineFor(offers: SavedOffer[], query: string, now = Date.now()): 
   const needle = plain(query.trim())
   if (needle) return offers.filter((o) => plain(`${o.title} ${o.company ?? ""} ${o.text}`).includes(needle))
   return offers.filter((o) => now - Date.parse(o.savedAt) < RECENT_MS)
-}
-
-/** Lo guardado de una oferta de enlace: su texto, el original y quitarla. */
-export function SavedOfferDialog({ offer: o, onClose, onRemoved }: { offer: SavedOffer | null; onClose: () => void; onRemoved: (id: string) => void }) {
-  async function remove(id: string) {
-    if (!(await removeOffer(id))) return void toast.error("No pudimos quitarla. Inténtalo de nuevo.")
-    onRemoved(id)
-    onClose()
-  }
-  return (
-    <Dialog open={!!o} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-4/5 flex-col gap-6">
-        <DialogHeader>
-          <DialogTitle>{o?.title}</DialogTitle>
-        </DialogHeader>
-        {o && (
-          <>
-            <p className="min-h-0 overflow-y-auto text-sm whitespace-pre-line break-words text-muted-foreground">{o.text}</p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="ghost" className="pointer-coarse:h-11" onClick={() => void remove(o.id)}>
-                Quitar
-              </Button>
-              <Link href="/mis-ofertas" className={buttonVariants({ variant: "secondary", className: "pointer-coarse:h-11" })}>
-                <span className="truncate">Organizar</span>
-              </Link>
-              <a href={o.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "pointer-coarse:h-11" })}>
-                <ExternalLinkIcon data-icon="inline-start" aria-hidden />
-                <span className="truncate">Abrir original</span>
-              </a>
-            </div>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
 }

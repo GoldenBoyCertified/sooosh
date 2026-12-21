@@ -20,7 +20,7 @@ import { SourcesTab } from "@/components/sources/sources-tab"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { JobCard } from "@/components/jobs/job-card"
-import { mineFor, SavedOfferDialog, SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
+import { mineFor, SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
 import { TILE_GRID } from "@/components/tile"
 import { MODE_LABEL, SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
@@ -68,7 +68,6 @@ export function JobSearch() {
   const [savedVersion, setSavedVersion] = useState(0)
   // Las ofertas que la persona agregó por enlace: van de primeras en la cuadrícula y el buscador también las encuentra.
   const [added, setAdded] = useState<SavedOffer[]>([])
-  const [openAdded, setOpenAdded] = useState<SavedOffer | null>(null)
   // En «Guardados» y «Fuentes» el mismo buscador filtra lo que hay en esa vista.
   const [find, setFind] = useState("")
   // Total de ofertas que cumplen los filtros y el texto (el número del distintivo inferior).
@@ -348,7 +347,7 @@ export function JobSearch() {
               <ul ref={listRef} className={TILE_GRID}>
                 {mine.map((o) => (
                   <li key={o.id} className="min-w-0">
-                    <SavedOfferTile o={o} onOpen={() => setOpenAdded(o)} />
+                    <SavedOfferTile o={o} />
                   </li>
                 ))}
                 {jobs
@@ -398,7 +397,6 @@ export function JobSearch() {
         />
       )}
 
-      <SavedOfferDialog offer={openAdded} onClose={() => setOpenAdded(null)} onRemoved={(id) => { setAdded((list) => list.filter((o) => o.id !== id)); setSavedVersion((n) => n + 1) }} />
       <SearchProfileDrawer open={cvOpen} onOpenChange={setCvOpen} />
       <ConsentBanner />
     </div>

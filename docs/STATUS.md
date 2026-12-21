@@ -6,6 +6,10 @@ Bitácora por fase (la más reciente arriba). Desde el 16-nov-2026 Juan pidió: 
 
 `GlassPanel`, `Card`, `Item outline` y las cajas con borde de CV, oferta, análisis y paneles de estudio pasan a `bg-muted` sin borde ni blur; las cajas anidadas usan `bg-background`. **Quedan con borde** los menús, diálogos y desplegables flotantes (necesitan separarse de lo que tapan) y los campos. **Para revisar por Juan:** «Mi CV», validación del CV, «Optimizar para ATS», oferta y los estudios de diseño, en 375 y 1280 px.
 
+## Tarjeta de una oferta agregada por enlace abre la vista completa (20-dic-2026)
+
+Antes abría un modal con texto plano. Ahora abre `/mis-ofertas/[id]`: la misma vista de una oferta leída (datos, requisitos, cómo postular, encaje con tu CV, adaptar el CV), armada con lo ya guardado, sin IA ni nueva lectura. **Para revisar por Juan:** tocar una oferta agregada en «Guardados»; una de LinkedIn sin ubicación ni salario saldrá con menos datos.
+
 ## Lo agregado por enlace se ve en «Guardados» (20-dic-2026)
 
 **Problema (Juan):** guardó tres ofertas y no sabía dónde quedaron: estaban en «Mis ofertas», fuera del buscador. **Hecho:** «Guardados» las muestra primero (la más nueva arriba), con su ficha (texto, original, organizar, quitar), y **además** van de primeras en la cuadrícula de «Ofertas» (las de 14 días) y el buscador las encuentra por cargo, empresa o texto (antes solo buscaba en las fuentes). Lo que agregaste lleva un distintivo con icono (`MineBadge`).

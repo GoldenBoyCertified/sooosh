@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { JobCard } from "@/components/jobs/job-card"
-import { SavedOfferDialog, SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
+import { SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
 import { CompanyDialog, CompanyTile } from "@/components/sources/company-tile"
 import { TILE_GRID } from "@/components/tile"
 import { fold } from "@/lib/keywords/normalize"
@@ -18,7 +18,6 @@ export function SavedTab({ query }: { query: string }) {
   const [open, setOpen] = useState<CompanyCard | null>(null)
   const [error, setError] = useState("")
   const [links, setLinks] = useState<SavedOffer[] | null>(null)
-  const [link, setLink] = useState<SavedOffer | null>(null)
   const savedKey = marks.saved.slice(-100).join(",")
 
   useEffect(() => {
@@ -82,7 +81,7 @@ export function SavedTab({ query }: { query: string }) {
           <ul className={TILE_GRID}>
             {added?.map((o) => (
               <li key={o.id} className="min-w-0">
-                <SavedOfferTile o={o} onOpen={() => setLink(o)} />
+                <SavedOfferTile o={o} />
               </li>
             ))}
             {jobs?.map((j) => (
@@ -103,7 +102,6 @@ export function SavedTab({ query }: { query: string }) {
           </ul>
         </section>
       )}
-      <SavedOfferDialog offer={link} onClose={() => setLink(null)} onRemoved={(id) => setLinks((list) => list?.filter((x) => x.id !== id) ?? null)} />
       <CompanyDialog
         company={open}
         followed={!!open && !!companies?.some((c) => c.id === open.id)}
