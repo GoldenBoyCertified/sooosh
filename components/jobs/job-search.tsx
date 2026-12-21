@@ -300,17 +300,14 @@ export function JobSearch() {
   const activeFilters = (mode ? 1 : 0) + (onlySaved ? 1 : 0) + (onlyCurated ? 1 : 0) + (cv && onlyMatches ? 1 : 0) + (sort !== "relevancia" ? 1 : 0) + (withSalary ? 1 : 0) + types.length + levels.length + skills.length
 
   // El buscador va ANCLADO al pie en todos los anchos (Juan, 21-dic-2026); las búsquedas populares quedan arriba, bajo las vistas.
-  const renderSearch = () => (
-    <SearchBar
-      id="buscar"
-      label={tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista"}
-      placeholder={tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : tab === "registros" ? "Buscar por fuente" : "Empresa, portal o país"}
-      value={tab === "ofertas" ? typed : find}
-      onChange={tab === "ofertas" ? setTyped : setFind}
-      onEnter={commit}
-      filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}
-    />
-  )
+  const searchProps = {
+    label: tab === "ofertas" ? "Buscar ofertas" : "Buscar en esta vista",
+    placeholder: tab === "ofertas" ? "Cargo, empresa o habilidad" : tab === "guardados" ? "Buscar en guardados" : tab === "registros" ? "Buscar por fuente" : "Empresa, portal o país",
+    value: tab === "ofertas" ? typed : find,
+    onChange: tab === "ofertas" ? setTyped : setFind,
+    onEnter: commit,
+  }
+  const renderSearch = () => <SearchBar id="buscar" {...searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined} />
   const popular = !desktop && tab === "ofertas" && trending.length > 0 && (
     <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
       {trending.map((t) => (
@@ -448,12 +445,14 @@ export function JobSearch() {
         )}
         </div>
           </TabsContent>
-        {/* El buscador: en escritorio va ANCLADO al pie de la columna de la lista (entra con movimiento al llegar o al cambiar de vista, Juan 21-dic-2026); en móvil y tableta reaparece al subir el scroll; en móvil y tableta, fijo al pie de la pantalla. */}
-        <div className={desktop ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2" : "pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2"}>
-          <FloatingSearch intent={intent} always resetKey={`${tab}-${desktop ? "d" : "m"}`} keep={(tab === "ofertas" ? typed : find).trim() !== ""} className="pointer-events-auto flex w-full max-w-2xl items-center gap-2">
-            {renderSearch()}
-          </FloatingSearch>
-        </div>
+        {/* Móvil y tableta: el buscador anclado al pie, con cristal. En escritorio vive en la barra lateral (Juan, 21-dic-2026). */}
+        {!desktop && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2">
+            <FloatingSearch intent={intent} always resetKey={tab} keep={false} className="pointer-events-auto flex w-full max-w-2xl items-center gap-2">
+              {renderSearch()}
+            </FloatingSearch>
+          </div>
+        )}
       </main>
       </Tabs>
 
@@ -505,7 +504,7 @@ export function JobSearch() {
   // Escritorio: barra lateral | lista | detalle (docs/DESIGN-SYSTEM.md §4).
   if (!desktop) return view
   return (
-    <DesktopShell tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded}>
+    <DesktopShell tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} search={searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}>
       {view}
     </DesktopShell>
   )

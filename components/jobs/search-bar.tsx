@@ -17,6 +17,7 @@ export function SearchBar({
   placeholder,
   label,
   filters,
+  variant = "bar",
 }: {
   id: string
   value: string
@@ -26,16 +27,18 @@ export function SearchBar({
   label: string
   /** el botón de filtros (solo en «Ofertas»): cuántos hay activos y cómo se abre el panel */
   filters?: { active: number; onOpen: () => void }
+  /** `bar`: el buscador flotante (44 px, cristal). `sidebar`: el de la barra lateral (36 px, fondo y borde apenas distintos del de la app, esquinas `rounded-xl`) */
+  variant?: "bar" | "sidebar"
 }) {
   return (
-    <div className="flex w-full max-w-2xl items-center gap-2">
+    <div className={cn("flex w-full items-center gap-2", variant === "bar" && "max-w-2xl")}>
       <div className="relative min-w-0 flex-1">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <SearchIcon className={cn("pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted-foreground", variant === "sidebar" ? "left-3" : "left-3.5")} aria-hidden />
         <Input
           id={id}
           type="search"
           aria-label={label}
-          className={cn("h-11 pl-10", GLASS)}
+          className={variant === "sidebar" ? "h-9 rounded-xl border-border/60 bg-muted/40 pl-9 text-sm dark:bg-muted/40" : cn("h-11 pl-10", GLASS)}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}

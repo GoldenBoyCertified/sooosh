@@ -1,9 +1,10 @@
 "use client"
 
+import { SearchBar } from "@/components/jobs/search-bar"
 import { NextSync } from "@/components/jobs/next-sync"
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
-import { BellIcon, BellRingIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, ScrollTextIcon, SettingsIcon, UserRoundPenIcon } from "lucide-react"
+import { BellIcon, BellRingIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, ScrollTextIcon, SettingsIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "lucide-react"
 import { getBell } from "@/app/notificaciones/actions"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { Logo } from "@/components/brand/logo"
@@ -35,7 +36,7 @@ const VIEWS: { id: SidebarTab; label: string; icon: typeof BriefcaseBusinessIcon
  * Navegación de escritorio (desde 1280 px): sustituye a la barra superior. Orden de izquierda a derecha: esta barra, la lista de ofertas y el detalle. Siempre abierta y sin fondo
  * (Juan, 20-dic-2026).
  */
-export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { tab: SidebarTab; onTab: (t: SidebarTab) => void; total: number | null; hasCv: boolean; onOpenCv: () => void; onAdded: (kind: "offer" | "company") => void }) {
+export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded, search, filters }: { /** el campo de búsqueda: cambia de texto y de alcance según la vista (Ofertas, Guardados, Fuentes, Registros) */ search: Omit<ComponentProps<typeof SearchBar>, "id" | "variant" | "filters">; /** solo en «Ofertas»: filtros activos y cómo se abre su panel */ filters?: { active: number; onOpen: () => void }; tab: SidebarTab; onTab: (t: SidebarTab) => void; total: number | null; hasCv: boolean; onOpenCv: () => void; onAdded: (kind: "offer" | "company") => void }) {
   const [unread, setUnread] = useState(0)
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
 
@@ -58,6 +59,7 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
           <Logo className="size-5 shrink-0" />
           <span className="truncate">Sooosh</span>
         </Link>
+        <SearchBar id="buscar" variant="sidebar" {...search} />
       </SidebarHeader>
 
       <SidebarContent className="gap-4 p-2">
@@ -74,6 +76,15 @@ export function AppSidebar({ tab, onTab, total, hasCv, onOpenCv, onAdded }: { ta
               {v.id === "ofertas" && total !== null && <SidebarMenuBadge>{total.toLocaleString("es-CO")}</SidebarMenuBadge>}
             </SidebarMenuItem>
           ))}
+          {filters && (
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={filters.onOpen}>
+                <SlidersHorizontalIcon aria-hidden />
+                <span>Filtros</span>
+              </SidebarMenuButton>
+              {filters.active > 0 && <SidebarMenuBadge>{filters.active}</SidebarMenuBadge>}
+            </SidebarMenuItem>
+          )}
         </NavGroup>
 
         <NavGroup label="Tu espacio">

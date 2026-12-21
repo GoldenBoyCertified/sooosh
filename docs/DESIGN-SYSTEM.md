@@ -33,7 +33,7 @@ No se usan 5, 7, 9, 10, 28… en layout de pantallas. Los «aires» para barras 
 - Los menús y diálogos flotantes sí conservan su borde tenue (necesitan separarse de lo que tapan).
 
 ### Cristal (decidido con Juan el 21-dic-2026)
-Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón de filtros— usa `GLASS` (`lib/layout.ts`): fondo del tema al 60 % + `backdrop-blur-xl` + `backdrop-saturate-150`, para que se lea sobre cualquier tarjeta. Investigado: el desenfoque con saturación funciona en Safari y Chrome; el «liquid glass» con refracción (filtros SVG dentro de `backdrop-filter`) no lo soporta Safari, así que no se usa. Nada más flota con cristal sin una decisión nueva aquí.
+Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón de filtros en móvil y tableta— usa `GLASS` (`lib/layout.ts`): fondo del tema al 60 % + `backdrop-blur-xl` + `backdrop-saturate-150`, para que se lea sobre cualquier tarjeta. Investigado: el desenfoque con saturación funciona en Safari y Chrome; el «liquid glass» con refracción (filtros SVG dentro de `backdrop-filter`) no lo soporta Safari, así que no se usa. Nada más flota con cristal sin una decisión nueva aquí.
 
 ## 4. Estructura de la app en escritorio (≥ 1280 px)
 ```
@@ -42,11 +42,11 @@ Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón
 - Margen exterior y separación entre columnas: **8 px** (`gap-2`/`p-2`) — arriba, abajo y a los lados, igual.
 - La barra lateral es siempre abierta (no se colapsa), transparente y sin borde.
 - Cada columna hace su propio scroll **sin barra visible** (`no-scrollbar`). El scroll llega hasta el borde de la pantalla: el aire de 8 px de arriba y de abajo es relleno DENTRO de lo que se desplaza (`pt-2` y `FLOATING_CLEARANCE`), no margen del contenedor; así, al hacer scroll, las tarjetas pasan hasta el borde y en reposo se ve el aire (Juan, 21-dic-2026). El panel de detalle no se desplaza como lista: lleva su propio margen `my-2`.
-- **El buscador y el botón de filtros van JUNTOS, anclados al pie de la PANTALLA y centrados** (no al pie de la lista; Juan, 21-dic-2026), con la misma medida en todos los anchos (`max-w-2xl`). Entran con movimiento al llegar a la pantalla o al cambiar de vista (`FloatingSearch always resetKey`) y quedan fijos. Lo mismo en móvil y tableta (Juan, 21-dic-2026: mismo comportamiento en todos los anchos); arriba solo quedan las vistas y las búsquedas populares.
+- **Escritorio: el buscador vive en la barra lateral** (debajo del logo, `SearchBar variant="sidebar"`: 36 px, fondo y borde apenas distintos del de la app, `rounded-xl`) y cambia de texto y de alcance según la vista (Ofertas, Guardados, Fuentes, Registros). «Filtros» es una fila de «Explorar» (con el número de filtros activos) y solo aparece en Ofertas. **Móvil y tableta:** no hay barra lateral, así que el buscador va anclado al pie con cristal (`GLASS`), con la misma medida en todos los anchos. Decidido con Juan el 21-dic-2026.
 - Móvil y tableta: una columna; la tarjeta abre otra pantalla (`/ofertas/[id]`, `/mis-ofertas/[id]`).
 
 ### Barra lateral (decidido con Juan el 21-dic-2026, referente ElevenLabs)
-- Orden: marca → grupos → **selector de cuenta en el extremo inferior** (`AccountMenu wide`: iniciales, nombre, correo y flecha ⇅; el menú se abre hacia arriba). «Agregar» es la primera fila de Explorar (como «New chat» del referente), no un botón aparte.
+- Orden: marca → **buscador** → grupos → **selector de cuenta en el extremo inferior** (`AccountMenu wide`: iniciales, nombre, correo y flecha ⇅; el menú se abre hacia arriba). «Agregar» es la primera fila de Explorar (como «New chat» del referente), no un botón aparte.
 - Grupos con título `text-xs` (24 px de alto): **Explorar** (Ofertas, Guardados, Fuentes), **Tu espacio** (Mis ofertas, Alertas, Notificaciones), **Perfil** (Your resume, CV, Ajustes), **Tus categorías**.
 - Medidas: filas `h-8` (32 px) separadas 4 px; título y su primera fila 4 px; entre grupos 16 px; relleno de la barra 8 px. Todo con el componente `NavGroup`.
 - Arriba del selector de cuenta, `NextSync` (`components/jobs/next-sync.tsx`): una sola fila en píldora (`h-9`, `rounded-full`, `bg-muted`, como «Getting started · 1 of 5» del referente): anillo de avance, «Próxima actualización» y a la derecha «1 h 12 min»; durante los ~10 min de la corrida, «Actualizando ofertas» con `Spinner`. El horario sale de `lib/sync-clock.ts` (cada 3 h, minuto 17 UTC, el cron de Supabase).

@@ -2608,3 +2608,7 @@ De 14 rem a 15,4 rem; la lista conserva su proporción (3/11) y el detalle cede 
 
 ## Agregar un tablero de Workday (21-dic-2026)
 Pegar un enlace `*.myworkdayjobs.com` decía «no se reconoce»: el detector no conocía Workday aunque el adaptador existe. Ahora `detectBoard` lo reconoce (`workdayBoard`, solo al agregar a mano; no se aprende solo de enlaces de postulación) y lee una muestra pequeña (15 detalles). El tablero de Porch (`porch.wd1`) responde con un desafío de Cloudflare (`cf-mitigated: challenge`, HTTP 429): la app no lo salta; ahora lo dice con un mensaje claro. Rappi (`rappi.wd12`) sí responde 200. Verificado: lint, tsc y pruebas.
+
+## Buscador en la barra lateral (21-dic-2026)
+En escritorio el campo de búsqueda pasó a la barra lateral (debajo del logo; semiredondo, fondo y borde de bajo contraste), cambia de texto y alcance con la vista, y «Filtros» es una fila de «Explorar» con contador. Se quitó el buscador flotante en escritorio; en móvil y tableta sigue al pie con cristal. Verificado: lint, tsc y pruebas.
+**Para revisar por Juan:** barra lateral a 1280 px (campo, «Filtros», contador), cambiar de vista y ver que el placeholder y lo que filtra cambian; a 375 px, el buscador al pie.
