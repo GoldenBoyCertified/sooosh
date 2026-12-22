@@ -68,11 +68,18 @@ export type Health = { id: string; label: string; everyHours: number; active: bo
 export async function syncHealth(db: Db, now = new Date(), catalog?: CatalogRow[]): Promise<Health[]> {
   const out: Health[] = []
   const cat = new Map((catalog ?? (await listCatalog(db))).map((r) => [r.key, r]))
+  // Una sola consulta con el registro (se guardan solo ~15 días: unos cientos de filas) en vez de dos viajes a la base por fuente (eran ~13 s en total con decenas de fuentes).
+  const rows = await db.select({ target: syncRuns.target, ok: syncRuns.ok, at: syncRuns.finishedAt, error: syncRuns.error }).from(syncRuns).orderBy(desc(syncRuns.finishedAt))
+  const byTarget = new Map<string, { ok: boolean; at: Date; error: string | null }[]>()
+  for (const r of rows) if (r.at) byTarget.set(r.target, [...(byTarget.get(r.target) ?? []), { ok: r.ok, at: new Date(r.at as string), error: r.error }])
   for (const t of TARGETS) {
     const eff = effective(cat.get(t.id), t.everyHours)
-    const recent = await recentRuns(db, t.id)
+    const all = byTarget.get(t.id) ?? []
+    const recent = all.slice(0, FAILURES_BEFORE_BACKOFF)
     const lastOk = recent.find((r) => r.ok)
-    const lastBad = (await db.select({ e: syncRuns.error }).from(syncRuns).where(and(eq(syncRuns.target, t.id), eq(syncRuns.ok, false))).orderBy(desc(syncRuns.finishedAt)).limit(1))[0]
+    const lastBad = all.find((r) => !r.ok)
+      ? { e: all.find((r) => !r.ok)?.error ?? null }
+      : undefined
     out.push({
       id: t.id,
       label: t.label,

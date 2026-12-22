@@ -4,6 +4,10 @@ import { getDb } from "@/lib/db"
 import { companyDirectory } from "@/lib/sources/directory"
 import { followedIds } from "@/lib/sources/follows"
 import { sourceStatuses } from "@/lib/sources/status"
+import { createMemo } from "@/lib/util/memo"
+
+/** Lo compartido (estado de las fuentes y fichas de empresas) son ~6 agregaciones sobre todas las ofertas activas (~200 ms cada una) y solo cambia con la sincronización de cada 3 h: 2 minutos en memoria. Lo de cada persona (qué sigue) no se guarda. */
+const shared = createMemo<{ sources: Awaited<ReturnType<typeof sourceStatuses>>; companies: Awaited<ReturnType<typeof companyDirectory>> }>({ ttlMs: 120_000, max: 1 })
 
 /** Todo lo de la pestaña «Fuentes»: portales y plataformas con su estado, una ficha por empresa y cuáles sigue la persona. Sin errores técnicos. */
 export async function GET() {
@@ -11,7 +15,13 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Necesitas iniciar sesión." }, { status: 401 })
   try {
     const db = getDb()
-    const [sources, companies, followed] = await Promise.all([sourceStatuses(db), companyDirectory(db), followedIds(db, user.id)])
+    const [{ sources, companies }, followed] = await Promise.all([
+      shared("directory", async () => {
+        const [sources, companies] = await Promise.all([sourceStatuses(db), companyDirectory(db)])
+        return { sources, companies }
+      }),
+      followedIds(db, user.id),
+    ])
     return NextResponse.json({ sources: sources.filter((s) => s.id !== "companies"), companies, followed: [...followed] }, { headers: { "Cache-Control": "no-store" } })
   } catch (e) {
     console.error("[sources directory]", e)

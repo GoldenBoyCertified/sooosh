@@ -2663,3 +2663,7 @@ Web Push (`web-push` 4.0.0, versión fija): **Ajustes → Notificaciones** activ
 
 ## Alertas de LinkedIn por correo (21-dic-2026)
 Script de Google Apps Script (`public/alertas-linkedin.txt`, se copia en **Ajustes → Alertas de LinkedIn**) que cada hora busca en Gmail las alertas y manda solo los enlaces a `POST /api/share/batch` (clave del Atajo, máximo 8 por pasada, con pausas). Entra solo lo del sector; las que LinkedIn frena se reintentan. Límite: 200 ofertas guardadas por persona. **No probado con un correo real ni en Apps Script.**
+
+## Móvil como app instalable, gestos y rendimiento de «Fuentes» (21-dic-2026)
+Detalle, verificación y plan de pruebas completo en `docs/SESION-2026-12-21.md` («Móvil como app instalable» y «Cierre de la sesión»); reglas en `docs/DESIGN-SYSTEM.md` («App instalable en el móvil (PWA)», «Gestos y movimiento en móvil»); mediciones en `docs/BENCHMARKS.md`.
+**Para revisar por Juan:** instalar en el iPhone y recorrer las 5 vistas y «Más»; deslizar una tarjeta a la izquierda; filtros en 375 px; modo avión con la app instalada; «Fuentes» a 375 px (¿carga en pocos segundos?).

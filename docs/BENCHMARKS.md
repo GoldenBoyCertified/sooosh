@@ -724,3 +724,9 @@ Pedido de Juan: énfasis en Product Designer, UX/UI, Design Engineer y afines, y
 - **Conjunto `fixtures/diseno2` (7 formularios):** Clara (5 vacantes de diseño abiertas en Bogotá y México, con la misma plantilla de Greenhouse; piden expectativa salarial mensual y moneda), Jeeves y Jobgether (Lever). De 12 avisos que dio una búsqueda abierta, **8 ya estaban cerrados** al abrirlos (los buscadores conservan avisos viejos): no entran.
 - **Primera medición, sin ajustar:** 67 campos a llenar → cobertura **92,5 %**, precisión 100 %, **0 errores críticos**, sensibles 11 de 11. Único hueco, repetido en las 5 vacantes de Clara: «Github profile **(Always recommended)**»: el aviso entre paréntesis impedía reconocer la etiqueta. Se corrigió quitando los avisos entre paréntesis («recommended», «recomendado», «optional», «required»…) antes de comparar; ahora 100 %.
 - **Variantes de portafolio añadidas sin ver un formulario que las use** (pruebas unitarias, no medición): «Portfólio», «Link do seu portfólio», «Behance / Dribbble link», «work samples», «case studies», «muestras de trabajo»; con guardas para no llenar preguntas («Describe your case studies», «Do you have work samples?»).
+
+## Pestaña «Fuentes» — consultas (21-dic-2026)
+Medido con una prueba temporal contra la base real (5.816 ofertas activas, 452 registros de sincronización), desde el Mac de Juan.
+- **Antes:** `sourceStatuses` **13,5 s** (y 12,7 s en la segunda pasada). Causa: `syncHealth` hacía 2 consultas por cada fuente (decenas de fuentes, ~150 ms de viaje cada una). `companyDirectory`: 0,45 s.
+- **Después** (una sola consulta al registro y el cálculo en memoria): **2,4 s** la primera y **1,7 s** la segunda (el resto son las agregaciones sobre las ofertas activas, ~210 ms cada una). Además `/api/sources/directory` guarda la parte compartida 2 min en memoria del servidor.
+- No medido: tiempos desde Vercel (otra región y otro pooler).
