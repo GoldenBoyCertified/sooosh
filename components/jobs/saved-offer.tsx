@@ -3,8 +3,9 @@
 import Link from "next/link"
 import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
+import { ago } from "@/lib/jobs/facts"
 
-export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string }
+export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** cuándo se publicó (la dice la página o, en LinkedIn, el número del enlace) */ postedAt?: string | null; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" })
 const site = (url: string) => {
@@ -34,7 +35,8 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
         source={site(o.url)}
         title={o.title}
         detail={`Enlace de ${site(o.url)}`}
-        datum={`Guardada el ${day(o.savedAt)}`}
+        when={ago(o.postedAt) ?? undefined}
+        datum={o.postedAt ? `Publicada el ${day(o.postedAt)}` : `Guardada el ${day(o.savedAt)}`}
         active={active}
         badges={[...(o.status === "finalizada" ? [closedMark] : []), o.origin === "alerta" ? alertMark : mineMark()]}
       />

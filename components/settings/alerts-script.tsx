@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
 const STEPS = [
-  "En LinkedIn, crea alertas de empleo con envío por correo.",
+  "En LinkedIn, crea alertas de empleo con envío por correo (frecuencia diaria).",
+  "Opcional: pulsa la campana en el perfil de reclutadores y empresas para recibir sus publicaciones por correo.",
   "Entra a script.google.com, crea un proyecto y pega el script.",
   "Pon tu clave del Atajo en la primera línea y guarda.",
-  "Elige la función «instalar», pulsa «Ejecutar» y da permiso.",
+  "Elige la función «instalar», pulsa «Ejecutar» y da permiso: revisa tu correo cada 15 minutos.",
 ]
 
 /** Las alertas de LinkedIn que llegan a Gmail entran solas, con un script que corre en la cuenta de Google de la persona. */

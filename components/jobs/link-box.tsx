@@ -3,13 +3,13 @@
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { LinkIcon, PlusIcon } from "lucide-react"
+import { ClipboardPasteIcon, LinkIcon, PlusIcon } from "lucide-react"
 import { toast } from "sonner"
 import { PostPicker } from "@/components/offers/post-picker"
 import type { PostItem } from "@/lib/offer/post"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
 
 type Board = { name: string; total: number; sector: number; samples: string[]; url: string }
@@ -54,12 +54,28 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!url.trim() || busy) return
+    await read(url)
+  }
+
+  /** Un toque: lee el portapapeles y, si hay un enlace, lo guarda (en iPhone aparece el aviso «Pegar» de iOS). */
+  async function paste() {
+    try {
+      const link = (await navigator.clipboard.readText()).match(/https?:\/\/[^\s<>"']+/i)?.[0]?.replace(/[).,;]+$/, "")
+      if (!link) return void toast.error("No hay ningún enlace copiado.")
+      setUrl(link)
+      await read(link)
+    } catch {
+      toast.error("No pude leer lo copiado. Pega el enlace en el campo.")
+    }
+  }
+
+  async function read(link: string) {
+    if (!link.trim() || busy) return
     setBusy("read")
     setError("")
     setAnswer(null)
     try {
-      const a = await post<Answer>("/api/link", { url: url.trim() })
+      const a = await post<Answer>("/api/link", { url: link.trim() })
       setAnswer(a)
       setUrl("")
       if (a.kind === "offer") onChange?.("offer")
@@ -92,6 +108,11 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
             <LinkIcon aria-hidden />
           </InputGroupAddon>
           <InputGroupInput aria-label="Pega el enlace de una oferta o de una empresa" placeholder="Pega cualquier enlace" inputMode="url" autoComplete="off" value={url} onChange={(e) => { setUrl(e.target.value); setError("") }} />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton size="icon-xs" aria-label="Pegar lo copiado y guardar" disabled={!!busy} onClick={() => void paste()}>
+              <ClipboardPasteIcon aria-hidden />
+            </InputGroupButton>
+          </InputGroupAddon>
         </InputGroup>
         <Button type="submit" variant="outline" className="h-11 shrink-0" disabled={!url.trim() || !!busy}>
           {busy === "read" && <Spinner />}

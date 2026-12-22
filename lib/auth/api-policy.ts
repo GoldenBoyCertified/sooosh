@@ -26,6 +26,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/link", access: "sesion", pesada: true },
   { route: "/api/share-key", access: "sesion" },
   { route: "/api/api-key", access: "sesion" },
+  { route: "/api/linkedin-import", access: "sesion", pesada: true },
   { route: "/api/push", access: "sesion" },
   { route: "/api/saved", access: "sesion" },
   { route: "/api/avisos", access: "sesion" },

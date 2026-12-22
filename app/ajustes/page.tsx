@@ -10,6 +10,7 @@ import { DataControls } from "@/components/auth/data-controls"
 import { DevicesList } from "@/components/auth/devices-list"
 import { RememberSwitch } from "@/components/auth/remember-switch"
 import { LogoutButton } from "@/components/auth/logout-button"
+import { LinkedinImport } from "@/components/settings/linkedin-import"
 import { AlertsScript } from "@/components/settings/alerts-script"
 import { SalarySettings } from "@/components/settings/salary-settings"
 import { ExtensionSettings } from "@/components/settings/extension-settings"
@@ -57,8 +58,9 @@ async function Settings() {
       <SettingsSection id="asistente" title="Conecta tu asistente de IA" description="Claude y otros asistentes podrán buscar y guardar ofertas por ti.">
         <AssistantSettings />
       </SettingsSection>
-      <SettingsSection id="alertas-linkedin" title="Alertas de LinkedIn" description="Las ofertas de tus correos de alerta entran solas.">
+      <SettingsSection id="alertas-linkedin" title="Alertas de LinkedIn" description="Alertas y publicaciones de LinkedIn entran solas.">
         <AlertsScript />
+        <LinkedinImport />
       </SettingsSection>
       <SettingsSection id="notificaciones" title="Notificaciones" description="Avisos de Sooosh en este dispositivo.">
         <PushSettings />

@@ -1,9 +1,9 @@
-// Sooosh: manda las ofertas de tus alertas de LinkedIn. Solo envía los enlaces de las vacantes, no tus correos.
+// Sooosh: manda las ofertas de tus alertas de LinkedIn y las publicaciones de quienes sigues con la campana. Solo envía enlaces, no tus correos.
 var CLAVE = "PEGA_AQUI_TU_CLAVE";
 
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger("revisar").timeBased().everyHours(1).create();
+  ScriptApp.newTrigger("revisar").timeBased().everyMinutes(15).create();
   revisar();
 }
 
@@ -11,11 +11,17 @@ function revisar() {
   var store = PropertiesService.getUserProperties();
   var hechas = JSON.parse(store.getProperty("hechas") || "[]");
   var nuevas = [];
-  var hilos = GmailApp.search("from:(jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com) newer_than:7d", 0, 30);
+  var hilos = GmailApp.search("from:(jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com OR notifications-noreply@linkedin.com OR updates-noreply@linkedin.com) newer_than:3d", 0, 30);
   hilos.forEach(function (h) {
     h.getMessages().forEach(function (m) {
-      (m.getBody().match(/jobs\/view\/\d{6,}/g) || []).forEach(function (x) {
+      var cuerpo = m.getBody();
+      (cuerpo.match(/jobs\/view\/\d{6,}/g) || []).forEach(function (x) {
         var url = "https://www.linkedin.com/" + x + "/";
+        if (hechas.indexOf(url) < 0 && nuevas.indexOf(url) < 0) nuevas.push(url);
+      });
+      // Publicaciones (campana de reclutadores y empresas): el número de actividad identifica la publicación.
+      (cuerpo.match(/(?:activity|share|ugcPost)[-:]\d{18,19}/g) || []).forEach(function (x) {
+        var url = "https://www.linkedin.com/feed/update/urn:li:activity:" + x.replace(/\D/g, "") + "/";
         if (hechas.indexOf(url) < 0 && nuevas.indexOf(url) < 0) nuevas.push(url);
       });
     });

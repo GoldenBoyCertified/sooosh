@@ -1,3 +1,4 @@
+import { linkedinPostDate } from "@/lib/linkedin/post-date"
 import { after } from "next/server"
 import { getDb } from "@/lib/db"
 import { fetchOffer, OfferError, type FetchedOffer } from "@/lib/offer/fetch-url"
@@ -66,7 +67,7 @@ export async function addLink(userId: string, input: AddInput & { preview?: bool
     if (read) {
       // De una publicación se guarda su dirección larga sin parámetros (LinkedIn añade un identificador de quien comparte).
       const link = isLinkedInPost(page?.finalUrl) ? page!.finalUrl!.split("?")[0] : url
-      const saved = await saveTrackedOffer(db, userId, { url: link, ...read, postedAt: page?.ld?.datePosted, validThrough: page?.ld?.validThrough })
+      const saved = await saveTrackedOffer(db, userId, { url: link, ...read, postedAt: page?.ld?.datePosted ?? linkedinPostDate(link)?.toISOString(), validThrough: page?.ld?.validThrough })
       if ("error" in saved) return fail(saved.error === "limit" ? "Llegaste al máximo de ofertas guardadas." : "Ese enlace no es válido.", 422)
       if (saved.created) after(() => checkOne(db, saved.id, (u) => probeOfferLink(u)).catch(() => {}))
       await learnFromLinks(db, [url]).catch(() => [])
@@ -79,7 +80,7 @@ export async function addLink(userId: string, input: AddInput & { preview?: bool
 
     if (fallback) {
       const offer = offerSchema.parse({ title: fallback.title, language: "es", yearsExperience: null, requirements: [], niceToHave: [], responsibilities: [], tools: [] })
-      const saved = await saveTrackedOffer(db, userId, { url, offer, text: fallback.text })
+      const saved = await saveTrackedOffer(db, userId, { url, offer, text: fallback.text, postedAt: linkedinPostDate(url)?.toISOString() })
       if ("error" in saved) return fail(saved.error === "limit" ? "Llegaste al máximo de ofertas guardadas." : "Ese enlace no es válido.", 422)
       return ok({ kind: "offer", created: saved.created, partial: true, title: offer.title, company: null, suggestion: null })
     }
