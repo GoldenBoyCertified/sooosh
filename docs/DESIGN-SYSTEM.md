@@ -155,3 +155,9 @@ Fuentes: guías de Apple (barras de pestañas), Material/Android (objetivos tác
 - Campos: todo `input` de 16 px en móvil (iOS hace zoom al enfocar uno menor); `NativeSelect` lleva `pointer-coarse:text-base`.
 - Sin CSP que bloquee el service worker (`worker-src` no se restringe).
 - **No verificable desde aquí:** el aviso de instalación de Chrome/Edge y la instalación real en iPhone. Falta `screenshots` en el manifiesto a propósito: haría falta capturar la app con datos reales de una cuenta, y no se usan datos de prueba.
+
+### Auditoría de diseño y accesibilidad, 22-dic-2026
+Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm audit:movil` (axe-core dentro de WebKit; nunca Chromium) + objetivos táctiles.
+- Corregido: «Más» con título alineado a la izquierda como sus filas; Avisos vacío con un solo `Empty` y «Crear alerta»; Registros: nombre completo de la fuente (sin «…») y datos en su línea en móvil, flechas alineadas, contraste de la descripción y de la insignia de error, filas de 44 px con dedo; marcador de fecha de la lista como `h2` (orden de encabezados); «Mis ofertas» vuelve a Guardados.
+- Axe en Ajustes, CV, Mis ofertas, Notificaciones: sin violaciones. Quedan 2 avisos «moderados» de regiones (la barra fija «Postular» y el encabezado del diálogo de privacidad fuera de un landmark).
+- Regla: nada de `text-muted-foreground/70` o similares sobre `bg-muted` (no llega a 4,5:1).

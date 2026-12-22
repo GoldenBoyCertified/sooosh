@@ -59,7 +59,7 @@ type Tab = (typeof TABS)[number]
 function DateLabel({ children }: { children: ReactNode }) {
   return (
     <li className="col-span-full pt-2 first:pt-0">
-      <h3 className="text-xs text-muted-foreground">{children}</h3>
+      <h2 className="text-xs text-muted-foreground">{children}</h2>
     </li>
   )
 }

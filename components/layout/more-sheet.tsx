@@ -40,7 +40,7 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-4/5">
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 pt-0">
-          <DrawerHeader className="p-0">
+          <DrawerHeader className="p-0 text-left">
             <DrawerTitle>Más</DrawerTitle>
             <DrawerDescription>Tu perfil, tus categorías y el resto de vistas.</DrawerDescription>
           </DrawerHeader>

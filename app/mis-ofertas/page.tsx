@@ -19,7 +19,7 @@ async function Offers() {
 
 export default function MisOfertasPage() {
   return (
-    <PageShell width="medium" title="Mis ofertas" back={{ href: "/" }} className="gap-6">
+    <PageShell width="medium" title="Mis ofertas" back={{ href: "/ofertas?tab=guardados" }} className="gap-6">
       <p className="text-xs text-muted-foreground">Guardamos cada oferta completa y revisamos su enlace varias veces al día. Si cierra, te lo marcamos para que no pierdas tiempo.</p>
       <Suspense fallback={<ListSkeleton />}>
         <Offers />

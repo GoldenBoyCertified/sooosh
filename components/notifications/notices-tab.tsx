@@ -193,6 +193,7 @@ export function NoticesTab({ query, desktop = false, onUnread }: { query: string
 
   const needle = fold(query.trim())
   const notifications = data?.notifications.filter((n) => fold(`${n.title} ${n.body}`).includes(needle)) ?? []
+  const nothing = !needle && !!data && data.notifications.length === 0 && data.alerts.length === 0
   const alerts = data?.alerts.filter((a) => fold(`${a.name} ${describeFilters(a.filters).join(" ")}`).includes(needle)) ?? []
   const unread = data?.notifications.filter((n) => !n.read).length ?? 0
   const first: Sel | null = notifications[0] ? { kind: "n", id: notifications[0].id } : alerts[0] ? { kind: "a", id: alerts[0].id } : null
@@ -213,7 +214,22 @@ export function NoticesTab({ query, desktop = false, onUnread }: { query: string
           Leyendo tus avisos…
         </p>
       )}
-      {data && (
+      {data && nothing && (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BellIcon aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Aún no tienes avisos</EmptyTitle>
+            <EmptyDescription>Crea una alerta y te avisamos aquí cuando aparezcan ofertas que cumplan lo que buscas.</EmptyDescription>
+          </EmptyHeader>
+          <Button onClick={() => (desktop ? setSel({ kind: "new" }) : setSheet(true))}>
+            <PlusIcon data-icon="inline-start" aria-hidden />
+            <span>Crear alerta</span>
+          </Button>
+        </Empty>
+      )}
+      {data && !nothing && (
         <section className="flex flex-col gap-2" aria-label="Notificaciones">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-medium">Notificaciones{unread > 0 ? ` (${unread})` : ""}</h2>
@@ -247,7 +263,7 @@ export function NoticesTab({ query, desktop = false, onUnread }: { query: string
           )}
         </section>
       )}
-      {data && (
+      {data && !nothing && (
         <section className="flex flex-col gap-2" aria-label="Alertas">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-medium">

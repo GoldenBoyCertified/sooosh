@@ -31,7 +31,10 @@ export function RunBody({ run }: { run: RunGroup }) {
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h2 className="text-base font-medium">{when.format(new Date(run.startedAt))}</h2>
-          <Badge variant={run.ok ? "secondary" : "destructive"}>{run.ok ? "Completa" : `${run.failed} con error`}</Badge>
+          <Badge variant="secondary">
+            {!run.ok && <AlertCircleIcon className="text-destructive" aria-hidden />}
+            {run.ok ? "Completa" : `${run.failed} con error`}
+          </Badge>
         </div>
         <p className="text-sm text-muted-foreground">
           {durationText(run.ms)} · {n(run.fetched)} leídas · {n(run.created)} nuevas · {n(run.updated)} actualizadas · {n(run.closed)} cerradas · {run.steps.length} {run.steps.length === 1 ? "fuente" : "fuentes"}
@@ -40,11 +43,12 @@ export function RunBody({ run }: { run: RunGroup }) {
       <Trace>
         {run.steps.map((s) => (
           <TraceCollapsible key={s.id}>
-            <TraceCollapsibleTrigger>
-              <TraceLine status={s.ok ? undefined : "error"}>
+            <TraceCollapsibleTrigger className="pointer-coarse:min-h-11 max-sm:w-full max-sm:items-start">
+              {/* En móvil el nombre completo (sin «…») y los datos en su propia línea. */}
+              <TraceLine status={s.ok ? undefined : "error"} className="max-sm:min-w-0 max-sm:flex-1 max-sm:flex-wrap">
                 <TraceIcon>{s.ok ? <CheckIcon /> : <AlertCircleIcon />}</TraceIcon>
-                <TraceTitle>{s.name}</TraceTitle>
-                <TraceDescription>
+                <TraceTitle className="max-sm:flex-1 max-sm:overflow-visible max-sm:break-words max-sm:whitespace-normal">{s.name}</TraceTitle>
+                <TraceDescription className="text-muted-foreground max-sm:basis-full max-sm:pl-6 max-sm:text-xs">
                   {n(s.fetched)} leídas · {durationText(s.ms)}
                 </TraceDescription>
               </TraceLine>

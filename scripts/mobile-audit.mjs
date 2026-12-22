@@ -3,7 +3,7 @@
 import { createClient } from "@supabase/supabase-js"
 import { createServerClient } from "@supabase/ssr"
 import { createHmac, randomUUID } from "node:crypto"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs"
 import postgres from "postgres"
 import { webkit } from "playwright"
 
@@ -66,7 +66,7 @@ try {
         // PRESS="Control+k" TYPE="guard": se teclea tras cargar (p. ej. la paleta de órdenes).
         if (process.env.PRESS) { await page.keyboard.press(process.env.PRESS); await page.waitForTimeout(800); if (process.env.TYPE) await page.keyboard.type(process.env.TYPE); await page.waitForTimeout(3500) }
         // CLICK="Nombre del botón": se pulsa tras cargar (p. ej. abrir Filtros).
-        if (process.env.CLICK) { await page.getByRole("button", { name: process.env.CLICK }).first().click().catch(() => console.log("sin botón", process.env.CLICK)); await page.waitForTimeout(Number(process.env.AFTER ?? 1500)) }
+        if (process.env.CLICK) { await page.getByRole("button", process.env.CLICK.startsWith("=") ? { name: process.env.CLICK.slice(1), exact: true } : { name: process.env.CLICK }).first().click().catch(() => console.log("sin botón", process.env.CLICK)); await page.waitForTimeout(Number(process.env.AFTER ?? 1500)) }
         if (process.env.DEBUG) console.log(path, resp?.status(), page.url(), (await page.content()).slice(0, 600).replace(/\s+/g, " "))
         const m = await page.evaluate(() => {
           const de = document.documentElement
@@ -82,6 +82,13 @@ try {
           }
           return { url: location.pathname, scrollW: de.scrollWidth, vw, hOverflow: de.scrollWidth > vw + 1, small: small.slice(0, 15), smallCount: small.length, outside: cut.slice(0, 10), text: document.body.innerText.length, h1: document.querySelector("h1,h2")?.textContent?.trim().slice(0, 60) }
         })
+        // AXE=1: accesibilidad con axe-core dentro de WebKit (nunca Chromium): contraste, etiquetas, landmarks, objetivos táctiles.
+        if (process.env.AXE) {
+          const dir = readdirSync("node_modules/.pnpm").find((d) => d.startsWith("axe-core@"))
+          await page.addScriptTag({ path: `node_modules/.pnpm/${dir}/node_modules/axe-core/axe.min.js` })
+          const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"] } })).violations.map((x) => `${x.impact} ${x.id}: ${x.nodes.length}× ${x.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`))
+          console.log("AXE", tag, v.length ? "\n  " + v.join("\n  ") : "sin violaciones")
+        }
         await page.screenshot({ path: `${out}/${tag}.png`, fullPage: false })
         report.push({ tag, ...m, errs: errs.splice(0).slice(0, 4) })
       } catch (e) { report.push({ tag, error: String(e).slice(0, 160) }) }
