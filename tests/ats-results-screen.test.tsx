@@ -138,7 +138,7 @@ describe("6 · el botón de arriba dice «Volver al inicio»", () => {
 
 describe("CompactSelect sigue siendo el desplegable de los ajustes", () => {
   it("lo usa la fila de ajustes (la tarjeta del CV ya no lleva ningún desplegable)", () => {
-    expect(read("components/compact-select.tsx")).toContain('className={cn("w-36 shrink-0 pointer-coarse:h-11", className)}')
+    expect(read("components/compact-select.tsx")).toContain('className={cn("w-36 shrink-0 pointer-coarse:h-11!", className)}')
     expect(read("components/setting-select.tsx")).toContain("<CompactSelect")
     expect(read("components/cv/cv-file-card.tsx")).not.toMatch(/Select/)
   })

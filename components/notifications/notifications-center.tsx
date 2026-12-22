@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Switch } from "@/components/ui/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import type { Alert } from "@/lib/alerts/engine"
 import { FREQUENCIES, MAX_ALERTS, describeFilters } from "@/lib/alerts/filters"
 import type { Notification } from "@/lib/alerts/notifications"
@@ -133,10 +134,10 @@ export function NotificationsCenter({ notifications, alerts, initialTab = "notif
   const unread = notifications.filter((n) => !n.read).length
   return (
     <Tabs defaultValue={initialTab} className="gap-6">
-      <TabsList>
-        <TabsTrigger value="notificaciones">Notificaciones{unread > 0 ? ` (${unread})` : ""}</TabsTrigger>
-        <TabsTrigger value="alertas">Mis alertas</TabsTrigger>
-      </TabsList>
+      <PillTabsList>
+        <PillTabsTrigger value="notificaciones">Notificaciones{unread > 0 ? ` (${unread})` : ""}</PillTabsTrigger>
+        <PillTabsTrigger value="alertas">Mis alertas</PillTabsTrigger>
+      </PillTabsList>
       <TabsContent value="notificaciones">
         <NotificationsList items={notifications} />
       </TabsContent>

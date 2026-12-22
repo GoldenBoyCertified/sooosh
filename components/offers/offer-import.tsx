@@ -14,7 +14,8 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { applyCta, applyHint, applyLabel } from "@/lib/jobs/apply"
 import type { FitSummary } from "@/lib/jobs/fit-summary"
@@ -167,10 +168,10 @@ function Manual({ error, onRun }: { error: string; onRun: (text: string, url: st
         </p>
       )}
       <Tabs value={tab} onValueChange={(v) => setTab(v as "text" | "url")}>
-        <TabsList className="w-full">
-          <TabsTrigger value="text">Pegar texto</TabsTrigger>
-          <TabsTrigger value="url">Desde URL</TabsTrigger>
-        </TabsList>
+        <PillTabsList className="w-full">
+          <PillTabsTrigger value="text">Pegar texto</PillTabsTrigger>
+          <PillTabsTrigger value="url">Desde URL</PillTabsTrigger>
+        </PillTabsList>
       </Tabs>
       {tab === "text" ? (
         <FieldGroup>

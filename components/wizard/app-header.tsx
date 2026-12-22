@@ -18,7 +18,7 @@ export function AppHeader({ actions }: { actions: HeaderActions }) {
   const [play, setPlay] = useState(0)
   return (
     <header className="flex items-center justify-between px-4 py-3 sm:px-6">
-      <button type="button" aria-label="Ir al inicio" className="-ml-1 flex items-center gap-2 rounded-lg px-1 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onPointerEnter={() => setPlay((n) => n + 1)} onClick={actions.onHome}>
+      <button type="button" aria-label="Ir al inicio" className="relative -ml-1 flex items-center gap-2 rounded-lg px-1 text-sm font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onPointerEnter={() => setPlay((n) => n + 1)} onClick={actions.onHome}>
         <Logo className="size-5" playTrigger={play} />
         Sooosh
       </button>

@@ -15,7 +15,7 @@ export function Chips({ items, onRemove, name, label }: { items: { value: string
         <li key={it.value}>
           <Badge variant="secondary" className="gap-1 pr-1">
             {it.label}
-            <button type="button" className="rounded-full p-0.5 hover:bg-muted" onClick={() => onRemove(it.value)} aria-label={`Quitar ${it.label}`}>
+            <button type="button" className="relative rounded-full p-0.5 hover:bg-muted pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5" onClick={() => onRemove(it.value)} aria-label={`Quitar ${it.label}`}>
               <XIcon className="size-3" />
             </button>
             {name && <input type="hidden" name={name} value={it.value} />}

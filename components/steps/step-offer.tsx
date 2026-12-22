@@ -11,7 +11,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { OfferSummary } from "@/components/offers/offer-summary"
 import type { OfferCard } from "@/lib/jobs/offer-card"
@@ -157,10 +158,10 @@ export function StepOffer({ value, onChange }: { value: OfferState; onChange: (v
       <StepHeader title="Pega la oferta" description="Pega el texto o trae el enlace. Todo se lee en tu equipo." />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as "text" | "url")}>
-        <TabsList className="w-full">
-          <TabsTrigger value="text">Pegar texto</TabsTrigger>
-          <TabsTrigger value="url">Desde URL</TabsTrigger>
-        </TabsList>
+        <PillTabsList className="w-full">
+          <PillTabsTrigger value="text">Pegar texto</PillTabsTrigger>
+          <PillTabsTrigger value="url">Desde URL</PillTabsTrigger>
+        </PillTabsList>
       </Tabs>
 
       {error && (

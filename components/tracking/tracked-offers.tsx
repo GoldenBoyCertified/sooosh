@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -131,7 +131,9 @@ export function MoveMenu({ offer, collections, onMoved }: { offer: Pick<TrackedO
         Mover
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-67">
-        <DropdownMenuLabel>Mover a</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Mover a</DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuRadioGroup value={offer.collectionId ?? ""} onValueChange={move}>
           <DropdownMenuRadioItem value="">Sin categoría</DropdownMenuRadioItem>
           {collections.length > 0 && <DropdownMenuSeparator />}

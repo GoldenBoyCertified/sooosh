@@ -27,7 +27,7 @@ export function OfferHeader({ backHref, saved, onSave, saveLabel, saveDisabled, 
                 <ArrowLeftIcon aria-hidden />
               </Link>
             )}
-            <Link href="/" className={cn("flex items-center gap-2 text-sm font-medium", backHref ? "px-1" : "-ml-1 px-1")}>
+            <Link href="/" className={cn("relative flex items-center gap-2 text-sm font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-3", backHref ? "px-1" : "-ml-1 px-1")}>
               <Logo className="size-5" />
               Sooosh
             </Link>

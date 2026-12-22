@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { StepHeader } from "@/components/wizard/step-header"
 import { Spinner } from "@/components/ui/spinner"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { FORMATS, FORMAT_HINT, FORMAT_LABEL, toMarkdown, toText, type ExportFormat } from "@/lib/export/formats"
 import { cvFileName } from "@/lib/pdf/filename"
 import { downloadCv } from "@/lib/pdf/download"
@@ -81,13 +82,13 @@ export function StepExport({ cv, offer, accepted, report, onExported, ats }: { c
         <CollapsibleContent className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <Tabs value={format} onValueChange={(v) => { setFormat(v as ExportFormat); setPages(null) }}>
-          <TabsList className="w-full" aria-label="Formato de descarga">
+          <PillTabsList className="w-full" aria-label="Formato de descarga">
             {FORMATS.map((f) => (
-              <TabsTrigger key={f} value={f}>
+              <PillTabsTrigger key={f} value={f}>
                 {FORMAT_LABEL[f]}
-              </TabsTrigger>
+              </PillTabsTrigger>
             ))}
-          </TabsList>
+          </PillTabsList>
         </Tabs>
         <p className="text-xs text-muted-foreground">{FORMAT_HINT[format]}</p>
       </div>
@@ -101,10 +102,10 @@ export function StepExport({ cv, offer, accepted, report, onExported, ats }: { c
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">Idioma de los títulos de sección</span>
         <Tabs value={lang} onValueChange={(v) => setLang(v as PdfLang)}>
-          <TabsList className="w-full">
-            <TabsTrigger value="es">Español</TabsTrigger>
-            <TabsTrigger value="en">English</TabsTrigger>
-          </TabsList>
+          <PillTabsList className="w-full">
+            <PillTabsTrigger value="es">Español</PillTabsTrigger>
+            <PillTabsTrigger value="en">English</PillTabsTrigger>
+          </PillTabsList>
         </Tabs>
       </div>
 

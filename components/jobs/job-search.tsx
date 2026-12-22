@@ -373,7 +373,7 @@ export function JobSearch() {
       <header className="sticky top-0 z-10 flex flex-col gap-2 bg-background p-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium" aria-label="Sooosh">
+            <Link href="/" className="relative flex shrink-0 items-center gap-2 text-sm font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-3" aria-label="Sooosh">
               <Logo className="size-5" />
             </Link>
             <p role="status" className="truncate text-sm font-medium">

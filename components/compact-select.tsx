@@ -12,7 +12,7 @@ export type CompactOption = { value: string; label: string }
 export function CompactSelect({ label, options, value, onValueChange, className }: { label: string; options: readonly CompactOption[]; value: string; onValueChange: (value: string) => void; className?: string }) {
   return (
     <Select items={options} value={value} onValueChange={(v) => v && v !== value && onValueChange(v)}>
-      <SelectTrigger aria-label={label} className={cn("w-36 shrink-0 pointer-coarse:h-11", className)}>
+      <SelectTrigger aria-label={label} className={cn("w-36 shrink-0 pointer-coarse:h-11!", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false} align="end" className="w-auto max-w-80 min-w-(--anchor-width)">

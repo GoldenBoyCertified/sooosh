@@ -10,7 +10,8 @@ import { SheetsViewer } from "@/components/settings/sheets-viewer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs } from "@/components/ui/tabs"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { RewritesList } from "@/components/ats/rewrites-list"
 import { AdjustmentsList } from "@/components/ats/adjustments-list"
 import { adjustmentsClient, renderDocClient, renderSavedAtsClient, renderSavedPreviewClient, saveBlob, type AdjustmentView, type AtsBundle, type DesignPreview } from "@/lib/ats/client"
@@ -208,10 +209,10 @@ export function AtsResultStudio({ cv, sourceText, fresh, view, meta, validatedBa
       </div>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center gap-3">
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-          <TabsList>
-            <TabsTrigger value="optimized">CV optimizado (ATS)</TabsTrigger>
-            <TabsTrigger value="original">CV original</TabsTrigger>
-          </TabsList>
+          <PillTabsList>
+            <PillTabsTrigger value="optimized">CV optimizado (ATS)</PillTabsTrigger>
+            <PillTabsTrigger value="original">CV original</PillTabsTrigger>
+          </PillTabsList>
         </Tabs>
         <div className="flex min-h-0 w-full flex-1">
           <SheetsViewer preview={current?.preview ?? null} pending={!!current && current.key !== key && !error} error={error} loadingText={tab === "original" ? "Preparando tu CV original…" : "Preparando tu CV optimizado…"} />

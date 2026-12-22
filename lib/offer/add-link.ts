@@ -27,6 +27,13 @@ const fail = (error: string, status: number): AddResult => ({ status, body: { er
 export async function addLink(userId: string, input: AddInput & { preview?: boolean; /** texto de la página que la persona está viendo */ pageText?: string; /** quien llama puede mandarlo si hace falta */ canSendPage?: boolean }, signal?: AbortSignal): Promise<AddResult> {
   let url = normalizeLink(input.url)
   const { fallback, preview } = input
+  // Un enlace que no se puede ni interpretar (p. ej. «javascript:…» o con un puerto roto) es un error de la persona, no del servidor.
+  try {
+    const u = new URL(url)
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".")) throw new Error("no http")
+  } catch {
+    return fail("Ese enlace no es válido.", 422)
+  }
   try {
     const db = getDb()
     const isFollowed = async (ats: string, token: string) => {

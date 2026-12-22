@@ -52,3 +52,7 @@ docs/referencias/
 /extension/safari/
 /extension/store/
 /extension/dist-test/
+
+# QA: salidas generadas por scripts/qa (informes y capturas)
+docs/QA/crawl/
+docs/QA/design-scan/
