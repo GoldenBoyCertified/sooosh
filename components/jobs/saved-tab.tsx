@@ -10,7 +10,8 @@ import { TILE_GRID } from "@/components/tile"
 import { MoveMenu, NoteButton, SectionHeader } from "@/components/tracking/tracked-offers"
 import { removeOffer } from "@/app/mis-ofertas/actions"
 import { Button } from "@/components/ui/button"
-import { Trash2Icon } from "lucide-react"
+import { BookmarkIcon, Trash2Icon } from "lucide-react"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { toast } from "sonner"
 import type { Collection } from "@/lib/tracking/collections-shared"
 import { fold } from "@/lib/keywords/normalize"
@@ -94,7 +95,19 @@ export function SavedTab({ query, desktop = false, category = null, categories =
       {!category && !needle && links && <WeekCard offers={links.filter((o) => o.origin !== "alerta")} onSelect={desktop ? (id) => setSel({ kind: "saved", id }) : undefined} />}
       {chosen && <SectionHeader collection={chosen} count={added?.length ?? 0} onChanged={onCategoriesChanged} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {empty && <p className="py-8 text-center text-sm text-muted-foreground">{needle ? "Nada coincide." : category ? "Aún no hay ofertas aquí. Muévelas con «Mover» desde su detalle." : "Guarda una oferta o usa «Agregar» para seguir una empresa."}</p>}
+      {empty && (needle || category ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">{needle ? "Nada coincide." : "Aún no hay ofertas aquí. Muévelas con «Mover» desde su detalle."}</p>
+      ) : (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BookmarkIcon aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Aún no guardas nada</EmptyTitle>
+            <EmptyDescription>Marca una oferta con el marcador o usa «Agregar» (+) para pegar un enlace o seguir una empresa.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ))}
       {offers > 0 && (
         <section className="flex flex-col gap-2" aria-label="Ofertas guardadas">
           <h2 className="text-sm font-medium">Ofertas</h2>

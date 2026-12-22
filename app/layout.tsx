@@ -3,6 +3,7 @@ import "./globals.css";
 import { DesignSync } from "@/components/settings/design-sync";
 import { ResumeSync } from "@/components/settings/resume-sync";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SPLASH } from "@/lib/pwa-splash";
 import { RegisterSw } from "@/components/pwa/register-sw";
 import { Toaster } from "@/components/ui/sonner";
 import { geistMono, geistSans } from "./fonts";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: "Sooosh",
   description: "Adapta tu CV a cada oferta de trabajo.",
   // iPhone: al añadirla a la pantalla de inicio se abre sin la barra de Safari, con su nombre y barra de estado oscura.
-  appleWebApp: { capable: true, title: "Sooosh", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "Sooosh", statusBarStyle: "black", startupImage: SPLASH },
   formatDetection: { telephone: false },
 };
 

@@ -18,10 +18,10 @@ export function Tile({ eyebrow, when, title, detail, meta, datum, badges, source
       <div className={cn("flex h-5 items-center text-xs text-muted-foreground", badges?.length && "pr-20")}>
         <span className="min-w-0 truncate">{eyebrow}</span>
       </div>
-      <h3 className="line-clamp-2 min-h-10 text-sm leading-snug font-medium break-words">{title}</h3>
-      <p className="h-4 truncate text-xs text-muted-foreground">{detail}</p>
-      <p className="h-4 truncate text-xs text-muted-foreground">{meta}</p>
-      <p className="mt-2 h-7 truncate text-sm leading-7">{datum}</p>
+      <h3 className="line-clamp-2 min-h-10 max-sm:min-h-0 text-sm leading-snug font-medium break-words">{title}</h3>
+      <p className="h-4 truncate text-xs text-muted-foreground max-sm:h-auto max-sm:empty:hidden">{detail}</p>
+      <p className="h-4 truncate text-xs text-muted-foreground max-sm:h-auto max-sm:empty:hidden">{meta}</p>
+      <p className="mt-2 h-7 truncate text-sm leading-7 max-sm:mt-1 max-sm:h-auto max-sm:empty:hidden">{datum}</p>
       <div className="flex h-4 items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="min-w-0 truncate">{source}</span>
         {when && <span className="shrink-0">{when}</span>}

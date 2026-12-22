@@ -33,12 +33,12 @@ export function ConsentBanner() {
   return (
     <>
       {visible && (
-        <div role="region" aria-label="Permiso de medición" className="fixed inset-x-0 bottom-14 z-40 xl:bottom-0 border-t border-border/40 bg-background px-4 py-4 sm:px-6">
+        <div role="region" aria-label="Permiso de medición" className="fixed inset-x-0 bottom-14 z-40 xl:bottom-0 border-t border-border/40 bg-background px-4 py-3 sm:px-6 sm:py-4">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium">Mejora tus recomendaciones</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground sm:text-sm">
                   <span className="sm:hidden">Recordamos qué buscas y abres para ordenar mejor tus ofertas. Sin tu CV ni tu nombre.</span>
                   <span className="max-sm:hidden">Podemos recordar qué buscas, qué abres y a qué postulas para mostrarte primero lo que más te sirve. No guardamos tu CV ni tu nombre.</span>
                 </p>

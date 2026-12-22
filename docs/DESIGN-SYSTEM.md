@@ -129,3 +129,14 @@ Juan pidió una app que se sienta igual en escritorio y en móvil. Reglas:
 - **Sin conexión**: el service worker sirve `/offline.html` (en español, con «Reintentar») cuando una navegación falla; no guarda datos de personas en caché.
 - **Zonas seguras**: la app no usa `viewport-fit=cover`, así que iOS ya deja el contenido dentro de la zona segura (barra de estado y barra de inicio). Si algún día se cambia, hay que añadir los márgenes.
 - Probado con `pnpm audit:movil` (320, 375, 768, 1280 px): sin desborde horizontal.
+
+### Lo que aprendimos de la investigación (21-dic-2026)
+Fuentes: guías de Apple (barras de pestañas), Material/Android (objetivos táctiles y navegación compacta), web.dev y guías de PWA en iOS. Los resultados sobre apps de empleo fueron escasos y genéricos: no se copió ninguna app concreta.
+- **Barra de pestañas**: lo mínimo necesario, hasta 5 en iPhone; lo que sobra va en «Más». Solo navegación, nunca acciones. (Hoy: 4 + «Más».)
+- **Objetivos táctiles**: 44 pt en iOS, 48 dp en Android, con 8 de separación como mínimo. Se mantiene 44 px con `pointer-coarse:` y `gap-2`.
+- **Pantallas de arranque**: iOS no las toma del manifiesto; sin ellas hay un destello blanco. Se generan con `scripts/make-splash.mjs` (fondo del tema + logo) en `public/splash/` y `lib/pwa-splash.ts`. Una por tamaño de iPhone; si sale un modelo nuevo, se agrega a la lista del script.
+- **iOS instalada**: no hay «tirar para actualizar» ni botón atrás del navegador, y el gesto de volver desde el borde no se puede apagar. Por eso no se diseña ningún gesto horizontal desde el borde, y toda pantalla interna lleva su flecha de volver.
+- **Zonas seguras**: sin `viewport-fit=cover` el contenido ya queda dentro de la zona segura (barra de estado y barra de inicio). Si se cambia, hay que añadir `env(safe-area-inset-*)`.
+- **Tarjeta de lista en una columna** (`< sm`): las filas vacías (descripción, dato) no se reservan: la tarjeta mide lo que tiene. Desde `sm`, con cuadrícula, siguen las seis filas fijas para alinear. Pendiente de la revisión de Juan: si prefiere la altura fija también en móvil.
+- **Franja de privacidad**: en móvil, texto `text-xs` y menos relleno (no tapa más de una sexta parte de la pantalla).
+- **Estados vacíos**: siempre con `Empty` (ícono, título, una línea con la acción), nunca un párrafo suelto ni una pantalla en blanco.
