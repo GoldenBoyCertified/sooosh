@@ -1,5 +1,6 @@
 "use client"
 
+import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
@@ -109,11 +110,10 @@ export function JobSearch() {
   const [unreadNow, setUnreadNow] = useState<number | null>(null)
   useEffect(() => {
     let alive = true
-    fetch("/api/collections")
-      .then((r) => r.json())
-      .then((d: { collections?: Collection[] }) => {
+    sharedGet<{ collections?: Collection[] }>("/api/collections", { fresh: categoriesVersion > 0 })
+      .then(({ data: d }) => {
         if (!alive) return
-        const list = d.collections ?? []
+        const list = d?.collections ?? []
         setCategories(list)
         setCategory((c) => (c && !list.some((x) => x.id === c) ? null : c))
       })
@@ -215,9 +215,8 @@ export function JobSearch() {
 
   useEffect(() => {
     let alive = true
-    fetch("/api/jobs/count")
-      .then((r) => r.json())
-      .then((d: { total?: number }) => alive && setPlatformTotal(typeof d.total === "number" ? d.total : "error"))
+    sharedGet<{ total?: number }>("/api/jobs/count", { ttlMs: 60_000 })
+      .then(({ data: d }) => alive && setPlatformTotal(typeof d?.total === "number" ? d.total : "error"))
       .catch(() => alive && setPlatformTotal("error"))
     return () => {
       alive = false
@@ -226,9 +225,8 @@ export function JobSearch() {
 
   useEffect(() => {
     let alive = true
-    fetch("/api/saved")
-      .then((r) => r.json())
-      .then((d: { offers?: SavedOffer[] }) => alive && setAdded(d.offers ?? []))
+    sharedGet<{ offers?: SavedOffer[] }>("/api/saved", { fresh: savedVersion > 0 })
+      .then(({ data: d }) => alive && setAdded(d?.offers ?? []))
       .catch(() => {})
     return () => {
       alive = false
@@ -287,9 +285,8 @@ export function JobSearch() {
   useEffect(() => {
     if (!region || region === ALL_REGIONS) return
     let alive = true
-    fetch(`/api/trending?region=${encodeURIComponent(region)}`)
-      .then((r) => r.json())
-      .then((d: { searches?: { q: string; users: number }[] }) => alive && setTrending(d.searches ?? []))
+    sharedGet<{ searches?: { q: string; users: number }[] }>(`/api/trending?region=${encodeURIComponent(region)}`, { ttlMs: 60_000 })
+      .then(({ data: d }) => alive && setTrending(d?.searches ?? []))
       .catch(() => {})
     return () => {
       alive = false
@@ -361,6 +358,7 @@ export function JobSearch() {
   const onAdded = (kind: "offer" | "company") => {
     setSettled("")
     setAttempt((n) => n + 1)
+    forgetShared("/api/saved")
     setSavedVersion((n) => n + 1)
     if (kind === "offer") changeTab("ofertas")
   }
@@ -397,7 +395,7 @@ export function JobSearch() {
         {!desktop && popular && <div className="px-2 pb-4">{popular}</div>}
           <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <>
-              <SavedTab key={savedVersion} query={find} desktop={desktop} category={category} categories={categories} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} />
+              <SavedTab key={savedVersion} query={find} desktop={desktop} category={category} categories={categories} onCategoriesChanged={() => (forgetShared("/api/collections"), setCategoriesVersion((n) => n + 1))} />
             </>
           </TabsContent>
           <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
@@ -483,7 +481,7 @@ export function JobSearch() {
         <>
           <BottomNav tab={tab} onTab={changeTab} unread={unreadNow ?? bellCount} moreActive={!NAV_VIEWS.some((v) => v.primary && v.id === tab)} onMore={() => setMoreOpen(true)} />
           <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} />
-          <CollectionDialog open={newCategory} onOpenChange={setNewCategory} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) setCategoriesVersion((v) => v + 1); return r }} />
+          <CollectionDialog open={newCategory} onOpenChange={setNewCategory} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) (forgetShared("/api/collections"), setCategoriesVersion((v) => v + 1)); return r }} />
         </>
       )}
 

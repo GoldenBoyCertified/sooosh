@@ -1,5 +1,6 @@
 "use client"
 
+import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect } from "react"
 import type { AccountResume } from "@/lib/profile/resume-shape"
 import { applyRemoteResume, getResume, setResumeChangeListener } from "@/lib/profile/resume-store"
@@ -14,14 +15,15 @@ export function ResumeSync() {
     let timer: ReturnType<typeof setTimeout> | undefined
     const push = () => {
       const local = getResume()
+      forgetShared("/api/resume")
       if (local) void fetch("/api/resume", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(local), keepalive: JSON.stringify(local).length < 60_000 }).catch(() => {})
     }
     setResumeChangeListener(() => {
       clearTimeout(timer)
       timer = setTimeout(push, 600)
     })
-    void fetch("/api/resume", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+    void sharedGet<{ account?: AccountResume | null }>("/api/resume", { ttlMs: 10_000 })
+      .then((r) => (r.ok ? r.data : null))
       .then((j: { account?: AccountResume | null } | null) => {
         if (!alive || !j) return
         const local = getResume()

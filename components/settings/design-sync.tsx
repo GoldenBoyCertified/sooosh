@@ -1,5 +1,6 @@
 "use client"
 
+import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect } from "react"
 import { DEFAULT_DESIGN, type AtsDesign } from "@/lib/ats/design"
 import { applyRemoteDesign, readStoredDesign, setDesignChangeListener } from "@/lib/ats/design-store"
@@ -18,6 +19,7 @@ export function DesignSync() {
     let alive = true
     const save = () => {
       const s = readStoredDesign()
+      forgetShared("/api/design")
       void fetch("/api/design", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(s) }).catch(() => {})
     }
     setDesignChangeListener(() => {
@@ -25,8 +27,8 @@ export function DesignSync() {
       clearTimeout(timer)
       timer = setTimeout(save, 600)
     })
-    void fetch("/api/design", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+    void sharedGet<{ account?: { design: AtsDesign; paperAuto: boolean } | null }>("/api/design", { ttlMs: 10_000 })
+      .then((r) => (r.ok ? r.data : null))
       .then((j: { account?: { design: AtsDesign; paperAuto: boolean } | null } | null) => {
         if (!alive || !j || dirty) return
         if (j.account) applyRemoteDesign(j.account.design, j.account.paperAuto)

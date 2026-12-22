@@ -1,5 +1,6 @@
 "use client"
 
+import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
 import { LoadingState } from "@/components/ai/loading-state"
 import { PortalDetail, PortalSheet, PortalTile } from "@/components/jobs/sources-status"
@@ -27,10 +28,9 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
 
   useEffect(() => {
     let alive = true
-    fetch("/api/sources/directory")
-      .then(async (r) => {
-        if (!r.ok) throw new Error()
-        const d = (await r.json()) as Omit<Data, "at">
+    sharedGet<Omit<Data, "at">>("/api/sources/directory", { ttlMs: 10_000 })
+      .then(({ ok, data: d }) => {
+        if (!ok || !d) throw new Error()
         if (alive) setData({ ...d, at: Date.now() })
       })
       .catch(() => alive && setFailed(true))

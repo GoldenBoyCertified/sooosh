@@ -1,5 +1,6 @@
 "use client"
 
+import { forgetShared } from "@/lib/client/shared-get"
 import { ExternalLinkIcon } from "lucide-react"
 import { toast } from "sonner"
 import { mineMark, problemMark } from "@/components/jobs/tile-marks"
@@ -43,6 +44,7 @@ export function CompanyInfo({ company: c, followed, onFollow }: { company: Compa
   ]
   async function toggle() {
     const res = await fetch(`/api/companies?id=${c.id}`, { method: followed ? "DELETE" : "PUT" }).catch(() => null)
+    forgetShared("/api/companies")
     if (!res?.ok) return void toast.error("No pudimos guardar el cambio. Inténtalo de nuevo.")
     onFollow(c, !followed)
   }

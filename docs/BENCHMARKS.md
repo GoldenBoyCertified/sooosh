@@ -730,3 +730,6 @@ Medido con una prueba temporal contra la base real (5.816 ofertas activas, 452 r
 - **Antes:** `sourceStatuses` **13,5 s** (y 12,7 s en la segunda pasada). Causa: `syncHealth` hacía 2 consultas por cada fuente (decenas de fuentes, ~150 ms de viaje cada una). `companyDirectory`: 0,45 s.
 - **Después** (una sola consulta al registro y el cálculo en memoria): **2,4 s** la primera y **1,7 s** la segunda (el resto son las agregaciones sobre las ofertas activas, ~210 ms cada una). Además `/api/sources/directory` guarda la parte compartida 2 min en memoria del servidor.
 - No medido: tiempos desde Vercel (otra región y otro pooler).
+
+## Peticiones a `/api` por pantalla (22-dic-2026)
+Medido con `scripts/qa/load-count.mjs` (WebKit, usuario de prueba, servidor de desarrollo, que monta cada efecto dos veces): antes → después de `lib/client/shared-get.ts` (lecturas repetidas comparten una petición): `/ofertas` 12–15 → 7–9; Guardados 16 → 8; Fuentes 14 → 8; Your resume 6 → 3; Notificaciones 4 → 2; Ajustes 8 → 6. El límite es 300 por minuto.

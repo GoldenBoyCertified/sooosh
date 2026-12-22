@@ -1,5 +1,6 @@
 "use client"
 
+import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
 import { JobCard } from "@/components/jobs/job-card"
 import { SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
@@ -34,10 +35,9 @@ export function SavedTab({ query, desktop = false, category = null, categories =
 
   useEffect(() => {
     let alive = true
-    fetch("/api/companies")
-      .then(async (r) => {
-        const d = (await r.json()) as { companies?: CompanyCard[] }
-        if (!r.ok || !d.companies) throw new Error()
+    sharedGet<{ companies?: CompanyCard[] }>("/api/companies")
+      .then(({ ok, data: d }) => {
+        if (!ok || !d?.companies) throw new Error()
         if (alive) setCompanies(d.companies)
       })
       .catch(() => alive && setError("No se pudieron leer tus empresas."))
@@ -48,10 +48,9 @@ export function SavedTab({ query, desktop = false, category = null, categories =
 
   useEffect(() => {
     let alive = true
-    fetch("/api/saved")
-      .then(async (r) => {
-        const d = (await r.json()) as { offers?: SavedOffer[] }
-        if (!r.ok || !d.offers) throw new Error()
+    sharedGet<{ offers?: SavedOffer[] }>("/api/saved", { fresh: reload > 0 })
+      .then(({ ok, data: d }) => {
+        if (!ok || !d?.offers) throw new Error()
         if (alive) setLinks(d.offers)
       })
       .catch(() => alive && setError("No se pudieron leer tus ofertas guardadas."))

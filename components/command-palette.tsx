@@ -1,5 +1,6 @@
 "use client"
 
+import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { BookmarkIcon, CornerDownLeftIcon } from "lucide-react"
@@ -35,8 +36,8 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open) return
     let alive = true
-    fetch("/api/saved")
-      .then(async (r) => (r.ok ? ((await r.json()) as { offers?: Saved[] }).offers ?? [] : []))
+    sharedGet<{ offers?: Saved[] }>("/api/saved")
+      .then(({ ok, data }) => (ok ? data?.offers ?? [] : []))
       .then((o) => alive && setSaved(o.slice(0, 50)))
       .catch(() => {})
     return () => {

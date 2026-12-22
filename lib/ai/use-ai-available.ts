@@ -1,5 +1,6 @@
 "use client"
 
+import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
 
 /**
@@ -9,12 +10,13 @@ import { useEffect, useState } from "react"
 export function useAiAvailable(): boolean | null {
   const [available, setAvailable] = useState<boolean | null>(null)
   useEffect(() => {
-    const ctl = new AbortController()
-    fetch("/api/ai/status", { signal: ctl.signal, cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((s: { available?: unknown } | null) => setAvailable(typeof s?.available === "boolean" ? s.available : null))
+    let alive = true
+    sharedGet<{ available?: unknown }>("/api/ai/status", { ttlMs: 30_000 })
+      .then(({ ok, data: s }) => alive && setAvailable(ok && typeof s?.available === "boolean" ? s.available : null))
       .catch(() => {})
-    return () => ctl.abort()
+    return () => {
+      alive = false
+    }
   }, [])
   return available
 }
