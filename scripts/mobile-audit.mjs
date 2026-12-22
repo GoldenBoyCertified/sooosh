@@ -66,7 +66,7 @@ try {
         // PRESS="Control+k" TYPE="guard": se teclea tras cargar (p. ej. la paleta de órdenes).
         if (process.env.PRESS) { await page.keyboard.press(process.env.PRESS); await page.waitForTimeout(800); if (process.env.TYPE) await page.keyboard.type(process.env.TYPE); await page.waitForTimeout(3500) }
         // CLICK="Nombre del botón": se pulsa tras cargar (p. ej. abrir Filtros).
-        if (process.env.CLICK) { await page.getByRole("button", { name: process.env.CLICK }).first().click().catch(() => console.log("sin botón", process.env.CLICK)); await page.waitForTimeout(1500) }
+        if (process.env.CLICK) { await page.getByRole("button", { name: process.env.CLICK }).first().click().catch(() => console.log("sin botón", process.env.CLICK)); await page.waitForTimeout(Number(process.env.AFTER ?? 1500)) }
         if (process.env.DEBUG) console.log(path, resp?.status(), page.url(), (await page.content()).slice(0, 600).replace(/\s+/g, " "))
         const m = await page.evaluate(() => {
           const de = document.documentElement

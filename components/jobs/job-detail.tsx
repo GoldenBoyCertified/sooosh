@@ -20,8 +20,9 @@ import { buildFacts, companyLine, curatedDates } from "@/lib/jobs/facts"
 import { eligibility, languageIssues, languageMessage } from "@/lib/jobs/gates"
 import { offerToText } from "@/lib/jobs/prefill"
 import { track } from "@/lib/events/consent"
-import { saveJobOffer, unsaveJobOffer } from "@/app/mis-ofertas/actions"
-import { dismissJob, toggleSaved, useMarks } from "@/lib/profile/job-marks"
+import { unsaveJobOffer } from "@/app/mis-ofertas/actions"
+import { dismissJob, useMarks } from "@/lib/profile/job-marks"
+import { saveAction } from "@/lib/profile/job-actions"
 import type { JobCard } from "@/lib/jobs/search"
 import { useSearchProfile } from "@/lib/profile/search-profile"
 
@@ -79,15 +80,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa�
     setMailOpen(true)
   }
 
-  const save = () => {
-    const now = toggleSaved(job.id)
-    track("save", { jobId: job.id, saved: now })
-    toast.success(now ? "Guardada en «Mis ofertas»: vigilamos si sigue abierta" : "Quitada de tus guardadas")
-    // También en la cuenta: copia completa de la oferta, con seguimiento. Si falla, la marca local queda y se reintenta al volver a entrar.
-    void (now ? saveJobOffer(job.id) : unsaveJobOffer(job.id)).then((r) => {
-      if (typeof r === "object" && !r.ok && r.reason === "limit") toast.error("Llegaste al máximo de ofertas guardadas. Quita alguna en «Mis ofertas».")
-    })
-  }
+  const save = () => void saveAction(job.id)
 
   const notInterested = () => {
     dismissJob(job.id)

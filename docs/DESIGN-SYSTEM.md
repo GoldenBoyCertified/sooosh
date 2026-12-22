@@ -140,3 +140,8 @@ Fuentes: guías de Apple (barras de pestañas), Material/Android (objetivos tác
 - **Tarjeta de lista en una columna** (`< sm`): las filas vacías (descripción, dato) no se reservan: la tarjeta mide lo que tiene. Desde `sm`, con cuadrícula, siguen las seis filas fijas para alinear. Pendiente de la revisión de Juan: si prefiere la altura fija también en móvil.
 - **Franja de privacidad**: en móvil, texto `text-xs` y menos relleno (no tapa más de una sexta parte de la pantalla).
 - **Estados vacíos**: siempre con `Empty` (ícono, título, una línea con la acción), nunca un párrafo suelto ni una pantalla en blanco.
+
+### Gestos y movimiento en móvil (21-dic-2026)
+- **Deslizar la tarjeta de oferta a la izquierda** = guardar o quitar de guardadas (`components/motion/swipe-to-save.tsx`). Solo con dedo (`pointer: coarse`), umbral 80 px, aviso con «Deshacer». Solo a la izquierda porque desde el borde izquierdo iOS usa «volver». Hace lo mismo que el botón del detalle (ambos usan `saveAction`, `lib/profile/job-actions.ts`). Con «reducir movimiento» no hay gesto.
+- **Cambio de vista** (móvil y tableta): el contenido entra con fundido y 4 px de subida en 200 ms (`ENTER` en `job-search.tsx`). En escritorio no.
+- **Paneles laterales de filtros y asistentes**: en móvil (`< sm`) son sólidos y sin blur; el cristal solo desde `sm`, donde no cubren casi toda la pantalla.

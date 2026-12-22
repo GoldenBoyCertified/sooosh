@@ -46,6 +46,9 @@ import { atsBadgeLabel } from "@/lib/ats/badge"
 
 // Frases del cargador de resultados: cuentan, sin tecnicismos, lo que hace la plataforma mientras llegan las ofertas.
 
+/** Al cambiar de vista en móvil y tableta el contenido entra con un fundido corto (200 ms); en escritorio no. Respeta «reducir movimiento». */
+const ENTER = "max-xl:motion-safe:animate-in max-xl:motion-safe:fade-in-0 max-xl:motion-safe:slide-in-from-bottom-1 max-xl:motion-safe:duration-200"
+
 const REGION_KEY = "sooosh:region"
 type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
@@ -392,23 +395,23 @@ export function JobSearch() {
         <h1 className="sr-only">Buscar ofertas</h1>
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
         {!desktop && popular && <div className="px-2 pb-4">{popular}</div>}
-          <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
+          <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <>
               <SavedTab key={savedVersion} query={find} desktop={desktop} category={category} categories={categories} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} />
             </>
           </TabsContent>
-          <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
+          <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <NoticesTab query={find} desktop={desktop} onUnread={setUnreadNow} />
           </TabsContent>
-          <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
+          <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <RunsTab query={find} desktop={desktop} />
           </TabsContent>
-          <TabsContent value="fuentes" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
+          <TabsContent value="fuentes" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <>
               <SourcesTab key={savedVersion} query={find} desktop={desktop} />
             </>
           </TabsContent>
-          <TabsContent value="ofertas" className="flex flex-col xl:min-h-0 xl:flex-1">
+          <TabsContent value="ofertas" className={`flex flex-col xl:min-h-0 xl:flex-1 ${ENTER}`}>
         <div className={desktop ? MASTER_GRID : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
         <div ref={desktop ? setScroller : undefined} className={desktop ? MASTER_LIST : "contents"}>

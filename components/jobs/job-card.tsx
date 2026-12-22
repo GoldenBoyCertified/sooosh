@@ -1,7 +1,11 @@
+"use client"
+
 import Link from "next/link"
 import { BookmarkIcon } from "lucide-react"
 import { curatedMark, fitMark, ghostMark, newMark } from "@/components/jobs/tile-marks"
 import type { TileBadge } from "@/components/magic/tile-badges"
+import { SwipeToSave } from "@/components/motion/swipe-to-save"
+import { saveAction } from "@/lib/profile/job-actions"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { ago, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
 import type { RankedJob } from "@/lib/jobs/rank"
@@ -18,6 +22,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
   const badges = [job.fit && fitMark(job.fit), job.origin === "manual" && curatedMark, job.isNew && newMark, job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level)].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">
+      <SwipeToSave saved={!!saved} onToggle={() => saveAction(job.id, { undo: true })}>
       <Link href={`/ofertas/${job.id}`} aria-current={active || undefined}
         onClick={(e) => {
           onOpen?.()
@@ -51,6 +56,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
           badges={badges}
         />
       </Link>
+      </SwipeToSave>
     </li>
   )
 }
