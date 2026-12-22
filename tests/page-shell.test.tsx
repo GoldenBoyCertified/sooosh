@@ -53,8 +53,8 @@ describe("PageShell: la barra superior y el contenido salen del mismo ancho, por
     expect(btn).toMatch(/<button[^>]*aria-label="Volver"/)
     expect(btn).toContain("-ml-2.5")
   })
-  it("las 5 pantallas con barra de volver usan PageShell y ya no repiten el ancho a mano", () => {
-    const uses: Record<string, string> = { "app/ajustes/page.tsx": "wide", "app/notificaciones/page.tsx": "medium", "app/alertas/[id]/page.tsx": "medium", "app/mis-ofertas/page.tsx": "medium", "components/ats/ats-screen.tsx": "narrow" }
+  it("las 4 pantallas con barra de volver usan PageShell y ya no repiten el ancho a mano", () => {
+    const uses: Record<string, string> = { "app/ajustes/page.tsx": "wide", "app/notificaciones/page.tsx": "medium", "app/alertas/[id]/page.tsx": "medium", "components/ats/ats-screen.tsx": "narrow" }
     for (const [f, w] of Object.entries(uses)) {
       const s = read(f)
       expect(s, f).toContain(`<PageShell width="${w}"`)

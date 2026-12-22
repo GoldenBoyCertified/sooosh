@@ -121,9 +121,9 @@ export function AccountMenu({ wide = false }: { /** selector de cuenta de la bar
           <UserRoundPenIcon aria-hidden />
           Your resume
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/mis-ofertas" />}>
+        <DropdownMenuItem render={<Link href="/ofertas?tab=guardados" />}>
           <BookmarkIcon aria-hidden />
-          Mis ofertas
+          Guardados
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/ajustes" />}>
           <SettingsIcon aria-hidden />

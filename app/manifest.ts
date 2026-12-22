@@ -13,7 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Avisos", short_name: "Avisos", url: "/ofertas?tab=avisos", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
     short_name: "Sooosh",
-    start_url: "/",
+    // La app instalada abre en Ofertas (con la barra inferior), no en la pantalla de subir el CV (Juan, 22-dic-2026). `id` sigue siendo "/" para no cambiar la identidad de la app ya instalada.
+    start_url: "/ofertas",
     display: "standalone",
     // Android: la app aparece en el menú «Compartir» y recibe el enlace (iOS no lo permite; allí se usa el Atajo). `/guardar` ya lee `url`, `texto` y `text`.
     share_target: { action: "/guardar", method: "GET", params: { title: "titulo", text: "texto", url: "url" } },

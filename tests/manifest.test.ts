@@ -7,7 +7,8 @@ describe("manifiesto de la app instalable", () => {
   it("es una app independiente, en español y con íconos de 192 y 512", () => {
     expect(m.display).toBe("standalone")
     expect(m.lang).toBe("es")
-    expect(m.start_url).toBe("/")
+    expect(m.start_url).toBe("/ofertas")
+    expect(m.id).toBe("/")
     expect(m.icons?.map((i) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]))
   })
   it("sus atajos apuntan a rutas internas de este mismo origen", () => {
