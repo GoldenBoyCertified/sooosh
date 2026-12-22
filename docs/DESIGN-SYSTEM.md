@@ -54,7 +54,7 @@ Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón
 - Margen exterior y separación entre columnas: **8 px** (`gap-2`/`p-2`) — arriba, abajo y a los lados, igual.
 - La barra lateral es siempre abierta (no se colapsa), transparente y sin borde.
 - Cada columna hace su propio scroll **sin barra visible** (`no-scrollbar`). El scroll llega hasta el borde de la pantalla: el aire de 8 px de arriba y de abajo es relleno DENTRO de lo que se desplaza (`pt-2` y `FLOATING_CLEARANCE`), no margen del contenedor; así, al hacer scroll, las tarjetas pasan hasta el borde y en reposo se ve el aire (Juan, 21-dic-2026). El panel de detalle no se desplaza como lista: lleva su propio margen `my-2`.
-- **Escritorio: el buscador vive en la barra lateral** (debajo del logo, `SearchBar variant="sidebar"`: 36 px, fondo y borde apenas distintos del de la app, `rounded-xl`) y cambia de texto y de alcance según la vista (Ofertas, Guardados, Fuentes, Registros). «Filtros» es una fila de «Explorar» (con el número de filtros activos) y solo aparece en Ofertas. **Móvil y tableta:** no hay barra lateral, así que el buscador va anclado al pie con cristal (`GLASS`), con la misma medida en todos los anchos. Decidido con Juan el 21-dic-2026.
+- **Escritorio: el buscador vive en la barra lateral** (debajo del logo, `SearchBar variant="sidebar"`: 36 px, fondo y borde apenas distintos del de la app, `rounded-xl`) y cambia de texto y de alcance según la vista (Ofertas, Guardados, Fuentes, Registros). «Filtros» es una fila de «Explorar» (con el número de filtros activos) y solo aparece en Ofertas. **Móvil y tableta (decisión del 21-dic-2026, sustituye a la del buscador flotante):** misma estructura que el escritorio, adaptada al pulgar. Arriba: marca, «Agregar» y la cuenta; debajo, el buscador pegado arriba (con «Filtros» en Ofertas). Abajo: barra de navegación con las mismas vistas que la barra lateral (`NAV_VIEWS`, una sola lista) y «Más», que abre las filas de «Perfil», «Registros» y las categorías. Detalle en §«App instalable en el móvil (PWA)».
 - Móvil y tableta: una columna; la tarjeta abre otra pantalla (`/ofertas/[id]`, `/mis-ofertas/[id]`).
 
 ### Barra lateral (decidido con Juan el 21-dic-2026, referente ElevenLabs)
@@ -116,3 +116,16 @@ En escritorio las tres vistas son lista vertical a la izquierda y detalle a la d
 - Las tarjetas fijas en móvil ocupan lo mínimo: la tarjeta de avance de «Your resume» no muestra la barra de progreso por debajo de `sm`.
 - Fechas que se pintan en el servidor llevan zona fija (`America/Bogota`); si no, servidor (UTC) y navegador no coinciden y React falla al hidratar.
 - Medición: `node --env-file=.env.local scripts/mobile-audit.mjs <carpeta>` (WebKit, usuario de prueba temporal que siempre se borra; `PAGES=/ofertas,/cv`). Mide desborde horizontal, objetivos pequeños y elementos fuera de pantalla a 375, 768 y 1280 px.
+
+
+## App instalable en el móvil (PWA) — decisión del 21-dic-2026
+Juan pidió una app que se sienta igual en escritorio y en móvil. Reglas:
+- **Una sola lista de vistas.** `components/layout/nav-views.ts` (`NAV_VIEWS`) la usan la barra lateral (escritorio) y la barra inferior (móvil). Una vista nueva se agrega ahí y aparece en las dos.
+- **Barra inferior** (`components/layout/bottom-nav.tsx`): Ofertas, Guardados, Avisos (con el número de sin leer), Fuentes y «Más». 56 px de alto, ícono + texto `text-xs`, la vista activa en `text-foreground` y el resto en `text-muted-foreground`; fondo del tema con línea superior. Va fija; el contenido deja `pb-24` para no quedar tapado.
+- **«Más»** (`components/layout/more-sheet.tsx`, panel inferior de shadcn): Registros, Your resume, Mi CV, Ajustes, categorías, «Buscar en Sooosh» y la cuenta. Mismas filas y mismo orden que la barra lateral.
+- **Arriba**: fila de marca (logo, título de la vista, «Agregar» y cuenta) que se va al desplazar, y el buscador **pegado** arriba (44 px) con el botón de «Filtros» solo en Ofertas. Ya no hay buscador flotante ni la fila de pestañas.
+- **Sin botón «atrás» en el sistema**: en una app instalada (iPhone) no existe el botón de volver del navegador. Toda pantalla que no sea una vista principal lleva su flecha de volver dentro (`PageShell`, detalle de oferta).
+- **Avisos fijos** (franja de privacidad, toasts) se levantan sobre la barra inferior; un solo aviso a la vez.
+- **Sin conexión**: el service worker sirve `/offline.html` (en español, con «Reintentar») cuando una navegación falla; no guarda datos de personas en caché.
+- **Zonas seguras**: la app no usa `viewport-fit=cover`, así que iOS ya deja el contenido dentro de la zona segura (barra de estado y barra de inicio). Si algún día se cambia, hay que añadir los márgenes.
+- Probado con `pnpm audit:movil` (320, 375, 768, 1280 px): sin desborde horizontal.

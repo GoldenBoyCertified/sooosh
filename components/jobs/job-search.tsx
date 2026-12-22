@@ -2,14 +2,17 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowUpIcon, CheckIcon } from "lucide-react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
-import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
+import { BottomNav } from "@/components/layout/bottom-nav"
+import { MoreSheet } from "@/components/layout/more-sheet"
+import { addCollection } from "@/app/mis-ofertas/actions"
+import { CollectionDialog } from "@/components/tracking/tracked-offers"
+import { getBell } from "@/app/notificaciones/actions"
 import { AddLink } from "@/components/jobs/link-box"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import type { Collection } from "@/lib/tracking/collections-shared"
@@ -21,13 +24,13 @@ import { JobCard } from "@/components/jobs/job-card"
 import { mineFor, SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
 import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
-import { FloatingSearch, useScrollIntent } from "@/components/jobs/floating-search"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { RunsTab } from "@/components/logs/runs-tab"
 import { SearchBar } from "@/components/jobs/search-bar"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
 import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
+import { NAV_VIEWS } from "@/components/layout/nav-views"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
 import { useAccountCountry } from "@/components/auth/account-context"
 import { SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
@@ -152,8 +155,18 @@ export function JobSearch() {
   // Altas, bajas y cambios de orden de la lista (búsqueda en vivo, descartar una oferta) se animan solos; respeta «reducir movimiento».
   const desktop = useDesktop()
   // El elemento que hace scroll en escritorio (la columna de la lista o la vista de «Guardados»/«Fuentes»); en móvil y tableta es la ventana.
-  const [scroller, setScroller] = useState<HTMLElement | null>(null)
-  const intent = useScrollIntent(desktop ? scroller : "window")
+  const [, setScroller] = useState<HTMLElement | null>(null)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [newCategory, setNewCategory] = useState(false)
+  const [bellCount, setBellCount] = useState(0)
+  useEffect(() => {
+    if (desktop) return
+    let alive = true
+    void getBell().then((d) => alive && d && setBellCount(d.unread)).catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [desktop])
   const country = useAccountCountry()
   // Escritorio: la oferta que se ve en el panel derecho.
   const [selected, setSelected] = useState<Selected | null>(null)
@@ -289,10 +302,6 @@ export function JobSearch() {
     }
   }
 
-  // En el móvil la fila de vistas se desliza: la activa se centra sola (también al abrir con `?tab=`).
-  useEffect(() => {
-    document.querySelector<HTMLElement>('[data-slot="tabs-list"] [role="tab"][data-active]')?.scrollIntoView({ block: "nearest", inline: "center" })
-  }, [tab])
 
   const changeTab = (v: Tab) => {
     setTab(v)
@@ -358,45 +367,31 @@ export function JobSearch() {
       <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
       {!desktop && (
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-background p-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium">
-            <Logo className="size-5" />
-            <span className="sr-only md:not-sr-only">Sooosh</span>
-          </Link>
-          {shown !== null && (
-            <p role="status" className="truncate text-xs text-muted-foreground">
-              {shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}
+      <header className="sticky top-0 z-10 flex flex-col gap-2 bg-background p-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-medium" aria-label="Sooosh">
+              <Logo className="size-5" />
+            </Link>
+            <p role="status" className="truncate text-sm font-medium">
+              {NAV_VIEWS.find((v) => v.id === tab)?.label}
+              {tab === "ofertas" && shown !== null && <span className="ml-2 text-xs font-normal text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</span>}
             </p>
-          )}
+          </div>
+          <div className="flex items-center justify-end gap-1">
+            <AddLink onChange={onAdded} />
+            <NotificationsBell />
+            <AccountMenu />
+          </div>
         </div>
-        <div className="flex items-center justify-end gap-1">
-          <AddLink onChange={onAdded} />
-          <Button variant="ghost" size="icon" aria-label={cv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={() => setCvOpen(true)}>
-            {cv ? <CheckIcon aria-hidden /> : <ArrowUpIcon aria-hidden />}
-          </Button>
-          <NotificationsBell />
-          <AccountMenu />
-        </div>
+        {renderSearch()}
       </header>
       )}
 
       <main id="contenido" className="relative flex flex-1 flex-col xl:min-h-0">
         <h1 className="sr-only">Buscar ofertas</h1>
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
-        {!desktop && (
-          <div className="flex flex-col gap-2 px-2 pt-4 pb-4">
-            {/* Cinco vistas no caben en 375 px: la fila se desliza (sin barra, con difuminado en los bordes) y la activa se centra sola. */}
-            <PillTabsList className="w-full justify-start overflow-x-auto no-scrollbar scroll-fade-x">
-              <PillTabsTrigger value="ofertas">Ofertas</PillTabsTrigger>
-              <PillTabsTrigger value="guardados">Guardados</PillTabsTrigger>
-              <PillTabsTrigger value="avisos">Avisos</PillTabsTrigger>
-              <PillTabsTrigger value="fuentes">Fuentes</PillTabsTrigger>
-              <PillTabsTrigger value="registros">Registros</PillTabsTrigger>
-            </PillTabsList>
-            {popular}
-          </div>
-        )}
+        {!desktop && popular && <div className="px-2 pb-4">{popular}</div>}
           <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE}`}>
             <>
               <SavedTab key={savedVersion} query={find} desktop={desktop} category={category} categories={categories} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} />
@@ -478,16 +473,16 @@ export function JobSearch() {
         )}
         </div>
           </TabsContent>
-        {/* Móvil y tableta: el buscador anclado al pie, con cristal. En escritorio vive en la barra lateral (Juan, 21-dic-2026). */}
-        {!desktop && (
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2">
-            <FloatingSearch intent={intent} always resetKey={tab} keep={false} className="pointer-events-auto flex w-full max-w-2xl items-center gap-2">
-              {renderSearch()}
-            </FloatingSearch>
-          </div>
-        )}
       </main>
       </Tabs>
+
+      {!desktop && (
+        <>
+          <BottomNav tab={tab} onTab={changeTab} unread={unreadNow ?? bellCount} moreActive={!NAV_VIEWS.some((v) => v.primary && v.id === tab)} onMore={() => setMoreOpen(true)} />
+          <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} />
+          <CollectionDialog open={newCategory} onOpenChange={setNewCategory} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) setCategoriesVersion((v) => v + 1); return r }} />
+        </>
+      )}
 
       {region !== null && (
         <SearchFiltersSheet

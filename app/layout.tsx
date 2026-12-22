@@ -3,6 +3,7 @@ import "./globals.css";
 import { DesignSync } from "@/components/settings/design-sync";
 import { ResumeSync } from "@/components/settings/resume-sync";
 import { ThemeProvider } from "@/components/theme-provider";
+import { RegisterSw } from "@/components/pwa/register-sw";
 import { Toaster } from "@/components/ui/sonner";
 import { geistMono, geistSans } from "./fonts";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "dark" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "dark", themeColor: "#0a0a0a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -23,12 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full font-sans">
+      <body className="min-h-full touch-manipulation font-sans">
         <ThemeProvider>
           {children}
           <DesignSync />
           <ResumeSync />
-          <Toaster position="bottom-center" />
+          <RegisterSw />
+          <Toaster position="bottom-center" offset={{ bottom: 72 }} mobileOffset={{ bottom: 72 }} />
         </ThemeProvider>
       </body>
     </html>

@@ -1,10 +1,11 @@
 "use client"
 
+import { NAV_VIEWS, type NavView } from "@/components/layout/nav-views"
 import { SearchBar } from "@/components/jobs/search-bar"
 import { NextSync } from "@/components/jobs/next-sync"
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
-import { BellIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, CheckIcon, FolderIcon, ArrowUpIcon, ScrollTextIcon, SettingsIcon, PlusIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "lucide-react"
+import { CheckIcon, FolderIcon, ArrowUpIcon, SettingsIcon, PlusIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "lucide-react"
 import { addCollection } from "@/app/mis-ofertas/actions"
 import { CollectionDialog } from "@/components/tracking/tracked-offers"
 import type { Collection } from "@/lib/tracking/collections-shared"
@@ -29,15 +30,9 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 
-export type SidebarTab = "ofertas" | "guardados" | "avisos" | "fuentes" | "registros"
+export type SidebarTab = NavView
 
-const VIEWS: { id: SidebarTab; label: string; icon: typeof BriefcaseBusinessIcon }[] = [
-  { id: "ofertas", label: "Ofertas", icon: BriefcaseBusinessIcon },
-  { id: "guardados", label: "Guardados", icon: BookmarkIcon },
-  { id: "avisos", label: "Avisos", icon: BellIcon },
-  { id: "fuentes", label: "Fuentes", icon: Building2Icon },
-  { id: "registros", label: "Registros", icon: ScrollTextIcon },
-]
+const VIEWS = NAV_VIEWS
 
 /**
  * Navegación de escritorio (desde 1280 px): sustituye a la barra superior. Orden de izquierda a derecha: esta barra, la lista de ofertas y el detalle. Siempre abierta y sin fondo

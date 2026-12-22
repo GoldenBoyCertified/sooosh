@@ -1,4 +1,16 @@
-// Solo notificaciones: no guarda nada en caché ni intercepta peticiones.
+// Notificaciones y página «Sin conexión». No guarda ofertas ni datos de personas en caché: solo la página estática /offline.html, que se muestra si una navegación falla por falta de internet.
+const OFFLINE = "/offline.html"
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open("sooosh-offline-v1").then((c) => c.add(OFFLINE)).then(() => self.skipWaiting()))
+})
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim())
+})
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return
+  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE).then((r) => r || Response.error())))
+})
+
 self.addEventListener("push", (event) => {
   let n = {}
   try { n = event.data.json() } catch {}

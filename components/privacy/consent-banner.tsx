@@ -33,7 +33,7 @@ export function ConsentBanner() {
   return (
     <>
       {visible && (
-        <div role="region" aria-label="Permiso de medición" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/40 bg-background px-4 py-4 sm:px-6">
+        <div role="region" aria-label="Permiso de medición" className="fixed inset-x-0 bottom-14 z-40 xl:bottom-0 border-t border-border/40 bg-background px-4 py-4 sm:px-6">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
