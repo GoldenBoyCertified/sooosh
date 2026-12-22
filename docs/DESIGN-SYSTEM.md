@@ -145,3 +145,13 @@ Fuentes: guías de Apple (barras de pestañas), Material/Android (objetivos tác
 - **Deslizar la tarjeta de oferta a la izquierda** = guardar o quitar de guardadas (`components/motion/swipe-to-save.tsx`). Solo con dedo (`pointer: coarse`), umbral 80 px, aviso con «Deshacer». Solo a la izquierda porque desde el borde izquierdo iOS usa «volver». Hace lo mismo que el botón del detalle (ambos usan `saveAction`, `lib/profile/job-actions.ts`). Con «reducir movimiento» no hay gesto.
 - **Cambio de vista** (móvil y tableta): el contenido entra con fundido y 4 px de subida en 200 ms (`ENTER` en `job-search.tsx`). En escritorio no.
 - **Paneles laterales de filtros y asistentes**: en móvil (`< sm`) son sólidos y sin blur; el cristal solo desde `sm`, donde no cubren casi toda la pantalla.
+
+### Lista de instalabilidad (PWA), verificada en producción el 22-dic-2026
+- HTTPS y manifiesto servido sin sesión (`/manifest.webmanifest`, `application/manifest+json`), con `id`, `name`, `short_name`, `start_url`, `scope`, `display: standalone`, colores y `lang: es`.
+- Íconos: 192 y 512 (`any`), 512 `maskable` (`scripts/make-maskable.mjs`, logo dentro del 68 % central) y `apple-touch-icon` 180.
+- Service worker (`/sw.js`, 200, sin caché larga) registrado al abrir; página `/offline.html` para navegaciones sin internet; nada de datos de personas en caché.
+- Android/Chrome: «Compartir» → Sooosh mediante `share_target` (GET a `/guardar`); accesos directos a Guardados y Avisos. Sin bloqueo de orientación.
+- iOS: `apple-mobile-web-app-capable`, título, barra de estado, 11 pantallas de arranque, color de tema.
+- Campos: todo `input` de 16 px en móvil (iOS hace zoom al enfocar uno menor); `NativeSelect` lleva `pointer-coarse:text-base`.
+- Sin CSP que bloquee el service worker (`worker-src` no se restringe).
+- **No verificable desde aquí:** el aviso de instalación de Chrome/Edge y la instalación real en iPhone. Falta `screenshots` en el manifiesto a propósito: haría falta capturar la app con datos reales de una cuenta, y no se usan datos de prueba.
