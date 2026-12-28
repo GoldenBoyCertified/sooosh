@@ -7,7 +7,6 @@ import { badgeDate } from "@/lib/jobs/facts"
 
 export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** cuándo se publicó (la dice la página o, en LinkedIn, el número del enlace) */ postedAt?: string | null; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string }
 
-const ORIGIN = { enlace: "Desde un enlace", buscador: "Del buscador", texto: "Pegada como texto", alerta: "De una alerta" } as const
 const site = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, "")
@@ -33,7 +32,7 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
       <Tile
         eyebrow={o.company ?? site(o.url)}
         title={o.title}
-        chips={[o.status === "finalizada" ? "Cerrada" : o.status === "vigente" ? "Vigente" : "Sin verificar", ORIGIN[o.origin], o.note ? "Con nota" : ""]}
+        chips={[o.status === "sin_verificar" ? "Sin verificar" : "", o.note ? "Con nota" : ""]}
         detail={o.company ? site(o.url) : undefined}
         when={badgeDate(o.postedAt ?? o.savedAt)}
         active={active}

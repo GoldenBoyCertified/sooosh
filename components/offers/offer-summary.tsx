@@ -49,10 +49,10 @@ export function OfferSkills({ skills, covered, as: Heading = "h2" }: { skills: s
         {skills.map((s) => {
           const has = !!covered && covered.has(s.toLowerCase())
           return (
-            <li key={s}>
-              <Badge variant={has ? "default" : "secondary"}>
+            <li key={s} className="max-w-full min-w-0">
+              <Badge variant={has ? "default" : "secondary"} className="max-w-full">
                 {has && <CheckIcon data-icon="inline-start" aria-hidden />}
-                {s}
+                <span className="truncate">{s}</span>
                 {has && <span className="sr-only"> (tu CV lo muestra)</span>}
               </Badge>
             </li>

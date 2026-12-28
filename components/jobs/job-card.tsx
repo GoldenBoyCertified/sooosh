@@ -35,7 +35,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
         <Tile
           eyebrow={companyLine(job) || sourceLabel(job.sourceName)}
           when={badgeDate(job.postedAt)}
-          chips={[mode, value("nivel"), value("contrato"), ...job.skills.slice(0, 3)].filter((x): x is string => !!x)}
+          chips={[mode, value("nivel"), value("contrato") === "Tiempo completo" ? undefined : value("contrato"), ...job.skills.slice(0, 2)].filter((x): x is string => !!x)}
           title={
             <>
               {job.title}

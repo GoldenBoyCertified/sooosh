@@ -66,10 +66,10 @@ Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón
 
 ### La tarjeta de lista (anatomía «C», decidida con Juan el 28-dic-2026)
 Antes eran seis filas de 188 px; la primera «C» (76 px, con recuadro de ícono) se sintió corta (Juan, 28-dic-2026). Ahora **todo va a la izquierda y sin recuadro**; el relleno es `p-3` y la tarjeta `rounded-xl`. De arriba abajo:
-1. **Insignias** (`Badge`, `h-5`): primero las marcas de estado con nombre (cerrada, fantasma, tuya, selección, nueva; las dos más importantes, y «+N» con el detalle al pasar el cursor) y después la **fecha** («02 Oct, 2026»; «Hoy» y «Ayer» si es reciente; `badgeDate` en `lib/jobs/facts.ts`). En tarjetas sin marca de estado (directorio) sale el tipo («Directorio») con su ícono.
+1. **Insignias** (`Badge`, `h-5`): primero las marcas de estado con nombre (cerrada, fantasma, tuya, selección, nueva; las dos más importantes, y «+N» con el detalle al pasar el cursor) y después la **fecha** (no sale si ya hay «Nueva», que implica «últimas 48 horas»; formato «02 Oct, 2026»; «Hoy» y «Ayer» si es reciente; `badgeDate` en `lib/jobs/facts.ts`). En tarjetas sin marca de estado (directorio) sale el tipo («Directorio») con su ícono.
 2. Título (hasta 2 líneas; el completo está en el detalle).
 3. Quién · dónde (`text-xs`, gris).
-4. Etiquetas de una línea: modalidad, nivel, contrato y hasta 3 habilidades; en guardadas, estado, cómo se agregó y «Con nota». Las que no caben se esconden (no se parten).
+4. Etiquetas de una línea, **solo las que distinguen una oferta de otra** (Juan, 28-dic-2026, carga cognitiva): modalidad, nivel, contrato si no es «Tiempo completo» y hasta 2 habilidades; en guardadas, solo «Sin verificar» y «Con nota» (nunca «Vigente» ni «Desde un enlace», que eran iguales en todas). Las que no caben se esconden (no se parten).
 5. Pie (solo si hay datos): dato clave (salario, en blanco) · encaje.
 
 **Huecos y reemplazos** (nunca texto de relleno; un hueco vacío se omite y la línea sigue):

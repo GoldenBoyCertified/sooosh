@@ -43,8 +43,8 @@ export function RememberPrompt({ remembered }: { remembered: boolean }) {
       write("session", REMEMBER_SHOWN_KEY)
       const state = { id: "" as string | number, retired: false }
       const answer = () => { if (!state.retired) write("local", REMEMBER_ANSWERED_KEY) }
-      state.id = toast("¿Es tu equipo personal?", {
-        description: "Mantén la sesión iniciada y no tendrás que entrar de nuevo al cerrar el navegador. Lo cambias cuando quieras en Ajustes.",
+      state.id = toast("¿Mantener la sesión iniciada?", {
+        description: "No tendrás que entrar de nuevo. Lo cambias en Ajustes.",
         duration: Infinity,
         action: {
           label: "Mantener",

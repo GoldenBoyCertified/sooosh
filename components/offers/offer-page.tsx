@@ -43,9 +43,12 @@ export function OfferHeader({ backHref, saved, onSave, saveLabel, saveDisabled, 
                 <LinkIcon aria-hidden />
               </Button>
             )}
-            <CvRepository />
-            <NotificationsBell />
-            <AccountMenu />
+            {/* Móvil: solo volver, guardar y compartir (Juan, 28-dic-2026: menos carga). Los CV por oferta, los avisos y la cuenta se alcanzan desde la barra inferior de las vistas principales. */}
+            <div className="hidden items-center md:flex">
+              <CvRepository />
+              <NotificationsBell />
+              <AccountMenu />
+            </div>
           </div>
         </div>
       </div>

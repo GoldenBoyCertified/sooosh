@@ -156,7 +156,7 @@ export function AddLink({ onChange, sidebar = false }: { onChange?: (kind: "offe
           <span>Agregar</span>
         </DialogTrigger>
       ) : (
-        <DialogTrigger render={<Button aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>
+        <DialogTrigger render={<Button variant="secondary" aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>
           <PlusIcon data-icon="inline-start" aria-hidden />
           <span className="hidden truncate sm:inline">Agregar</span>
         </DialogTrigger>

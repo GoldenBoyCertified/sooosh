@@ -25,7 +25,6 @@ import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { RunsTab } from "@/components/logs/runs-tab"
-import { QuickFilters } from "@/components/jobs/quick-filters"
 import { SearchBar } from "@/components/jobs/search-bar"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
@@ -444,7 +443,6 @@ export function JobSearch() {
         )}
 
         <section aria-label="Resultados" aria-live="polite" aria-busy={loading} className={`flex flex-col transition-opacity duration-150 ${loading && jobs ? "opacity-60" : "opacity-100"}`}>
-          {!desktop && !onlySaved && <QuickFilters mode={mode} withSalary={withSalary} onMode={setMode} onSalary={setWithSalary} />}
           {jobs === null && !error ? (
             <SearchLoading />
           ) : jobs && jobs.length === 0 && mine.length === 0 ? (

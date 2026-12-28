@@ -41,16 +41,18 @@ export function Tile({ glyph, kind, eyebrow, when, title, detail, chips, meta, d
   const who = [eyebrow, detail].filter(Boolean).join(" · ")
   const list = badges ?? []
   const tags = [...(chips ?? []), meta].filter((t): t is string => !!t)
-  const hasTop = list.some((b) => !b.text) || !!kind || !!when
+  // «Nueva» ya dice que es de las últimas 48 horas: repetir «Hoy» al lado es ruido.
+  const dateBadge = list.some((b) => b.key === "new") ? null : when
+  const hasTop = list.some((b) => !b.text) || !!kind || !!dateBadge
   return (
     <div className={cn("relative flex h-full min-w-0 flex-col gap-1 rounded-xl bg-muted p-3 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>
       {hasTop && (
         <div className={cn("flex flex-wrap items-center gap-1", reserveCorner && "pr-8")}>
           <TileLead badges={list} kind={kind} glyph={glyph} />
-          {when && (
+          {dateBadge && (
             <Badge variant="secondary" className="h-5 gap-1 bg-background px-1.5 text-muted-foreground">
               <CalendarIcon aria-hidden className="size-3" />
-              {when}
+              {dateBadge}
             </Badge>
           )}
         </div>
