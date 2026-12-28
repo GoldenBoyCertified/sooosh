@@ -733,3 +733,7 @@ Medido con una prueba temporal contra la base real (5.816 ofertas activas, 452 r
 
 ## Peticiones a `/api` por pantalla (22-dic-2026)
 Medido con `scripts/qa/load-count.mjs` (WebKit, usuario de prueba, servidor de desarrollo, que monta cada efecto dos veces): antes → después de `lib/client/shared-get.ts` (lecturas repetidas comparten una petición): `/ofertas` 12–15 → 7–9; Guardados 16 → 8; Fuentes 14 → 8; Your resume 6 → 3; Notificaciones 4 → 2; Ajustes 8 → 6. El límite es 300 por minuto.
+
+## 28-dic-2026 · efecto de las fuentes nuevas (medido en la base real)
+Antes (27-dic, 20:00): 5.560 activas · CO 933 · ES 492 · Magneto 576 · tableros del sondeo 0.
+Después de la lectura de las 12:18 UTC del 28-dic (14 tableros del sondeo, 46 de remote-es, 14 candidatas pasadas a activa, portales recordando lo que no es del sector): **5.527 activas · CO 920 · ES 506 · tableros del sondeo 11 ofertas**. El total bajó por vencimientos normales; España subió 14; el sondeo aportó pocas porque el filtro de región y sector descarta casi todo (p. ej. Stone: 209 leídas, casi ninguna de tecnología en LatAm). Conclusión: sumar tableros globales rinde poco; lo que rinde es cobertura de portales locales y empresas locales.
