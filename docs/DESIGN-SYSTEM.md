@@ -65,10 +65,11 @@ Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón
 - Varias cuentas: ver «Pendiente» (requiere decisión de producto; Supabase no mantiene dos sesiones a la vez).
 
 ### La tarjeta de lista (anatomía «C», decidida con Juan el 28-dic-2026)
-Antes eran seis filas de 188 px. Ahora **76 px**: a la izquierda un recuadro de 40 px con el ícono de la marca más importante y a la derecha tres líneas fijas:
-1. Título (una línea, truncado; el completo está en el detalle).
+Antes eran seis filas de 188 px; la primera «C» medía 76 px y se sintió corta (Juan, 28-dic-2026: «les hace falta algo… algo más altas… alinear todo a la izquierda»). Ahora **todo va a la izquierda**: un recuadro de 40 px arriba con el ícono de la marca más importante y a la derecha, en columna:
+1. Título (hasta 2 líneas; el completo está en el detalle).
 2. Quién · dónde (`text-xs`, gris).
-3. Dato clave a la izquierda (salario en blanco, luego nivel · contrato); a la derecha el encaje (`87 %`) y la fecha.
+3. Etiquetas de una línea (`Badge` sobre `bg-background`): modalidad, nivel, contrato y hasta 3 habilidades; en guardadas, estado, cómo se agregó y «Con nota». Las que no caben se esconden (no se parten).
+4. Pie: dato clave (salario, en blanco) · fecha · encaje. Nada va pegado a la derecha.
 
 **Huecos y reemplazos** (nunca texto de relleno; un hueco vacío se omite y la línea sigue):
 - Quién: empresa → sitio del enlace → fuente. Dónde: ciudad · modalidad → modalidad → nada.

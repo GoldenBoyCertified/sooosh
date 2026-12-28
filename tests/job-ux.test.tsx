@@ -144,7 +144,8 @@ describe("tarjeta de oferta", () => {
       <JobCard job={{ ...job({ workMode: "remoto", skills: ["Figma"], isNew: true, salary: { min: 3000, currency: "USD", period: "mes" }, offer: offer({ yearsExperience: { min: 4 } }) }), fit: { score: 78, match: true, covered: 3, missing: [] } }} />,
     )
     for (const t of ["USD 3.000 al mes", "Remoto", "78 %", 'data-glyph="FlameIcon"']) expect(html).toContain(t)
-    for (const t of ["4+ años", "Figma"]) expect(html).not.toContain(t)
+    expect(html).toContain("Figma")
+    expect(html).not.toContain("4+ años")
   })
 })
 
@@ -206,7 +207,9 @@ describe("tarjeta de oferta · huecos y reemplazos (anatomía C)", () => {
     const html = card({})
     for (const t of ["Sin salario", "Sin país", "N/D"]) expect(html).not.toContain(t)
   })
-  it("mide lo mismo siempre: título, quién y dato clave en filas de alto fijo", () => {
-    for (const html of [card({}), card({ isNew: true, workMode: "remoto" })]) for (const c of ["h-5", "h-4"]) expect(html).toContain(c)
+  it("todo a la izquierda: título hasta 2 líneas, etiquetas de una línea y pie con la fecha junto al dato", () => {
+    const html = card({ workMode: "remoto" })
+    for (const c of ["line-clamp-2", "h-5 flex-wrap", "Remoto"]) expect(html).toContain(c)
+    expect(html).not.toContain("justify-between")
   })
 })

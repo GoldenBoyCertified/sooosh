@@ -18,7 +18,6 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
   const facts = buildFacts(job)
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
-  const where = [job.locationText, mode && !job.locationText?.toLowerCase().includes(mode.toLowerCase()) ? mode : null].filter(Boolean).join(" · ")
   const badges = [job.fit && fitMark(job.fit), job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level), job.origin === "manual" && curatedMark, job.isNew && newMark].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">
@@ -37,7 +36,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
           glyph={BriefcaseBusinessIcon}
           eyebrow={companyLine(job) || sourceLabel(job.sourceName)}
           when={ago(job.postedAt)}
-          meta={[value("nivel"), value("contrato")].filter(Boolean).join(" · ") || undefined}
+          chips={[mode, value("nivel"), value("contrato"), ...job.skills.slice(0, 3)].filter((x): x is string => !!x)}
           title={
             <>
               {job.title}
@@ -50,8 +49,8 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
               )}
             </>
           }
-          detail={where}
-          datum={value("salario") ?? (value("nivel") || value("contrato") ? undefined : value("exp"))}
+          detail={job.locationText ?? undefined}
+          datum={value("salario") ?? value("exp")}
           active={active}
           badges={badges}
         />
