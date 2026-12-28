@@ -1,7 +1,7 @@
-// Genera los íconos de la app (Juan, 28-dic-2026: debe verse IGUAL que el logo de dentro de la app, sin zoom ni recortes, llenando todo el ícono).
+// Genera los íconos de la app (Juan, 28-dic-2026: usa su diseño de Figma, ver `tile` más abajo).
 //   node scripts/make-icons.mjs
 // Salen: public/icons/icon-192.png, icon-512.png (cualquier uso), icon-maskable-512.png (Android lo recorta) y app/apple-icon.png
-// (iOS lo redondea solo: cuadrado completo, sin transparencia). Logo exacto de la app, de borde a borde. También exporta el logo suelto para las pantallas de arranque.
+// (iOS lo redondea solo: cuadrado completo, sin transparencia). Diseño de Figma de borde a borde. También exporta el logo suelto para las pantallas de arranque.
 import { createRequire } from "node:module"
 import { readFileSync, readdirSync } from "node:fs"
 const req = createRequire(import.meta.url)
@@ -22,13 +22,11 @@ export const logoSvg = (px, color) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${px}" height="${px}"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="white"/><path d="${BURST}" fill="black" fill-rule="evenodd"/></mask></defs><path d="${SILHOUETTE}" fill="${color}" mask="url(#m)"/></svg>`
 
 /**
- * El logo EXACTO de la app (components/brand/logo.tsx): cuadrado redondeado blanco con el sol de rayos recortado en el oscuro de la app, a tamaño completo y sin zoom ni recortes,
- * llenando todo el ícono (Juan, 28-dic-2026: el acercamiento del sol «se ve desproporcionado»; debe verse igual que el logo de dentro de la app). Las esquinas las redondea iOS/Android,
- * por eso el fondo de las cuatro esquinas también es blanco.
+ * El ícono de la app sale del diseño de Juan en Figma (28-dic-2026, «0bby», cuadro 542:1664: rojo con «Sooosh» en negro, las letras se salen del cuadro a propósito), guardado
+ * a 1024 px en `scripts/assets/app-icon-1024.png`. Se reduce a cada tamaño, sin transparencia y sin márgenes extra (iOS y Android ponen las esquinas).
  */
 export async function tile(size) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}"><rect width="40" height="40" fill="#fafafa"/><path d="${BURST}" fill="#0a0a0a" fill-rule="evenodd"/></svg>`
-  return sharp(Buffer.from(svg), { density: 300 }).resize(size, size).removeAlpha().png({ compressionLevel: 9 })
+  return sharp("scripts/assets/app-icon-1024.png").resize(size, size, { kernel: "lanczos3" }).removeAlpha().png({ compressionLevel: 9 })
 }
 
 if (process.argv[1].endsWith("make-icons.mjs")) {
