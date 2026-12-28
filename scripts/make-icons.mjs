@@ -1,7 +1,7 @@
-// Genera los íconos de la app (Juan, 28-dic-2026, aclarado después: TODO el ícono oscuro, color del fondo de la app, y el logo —el cuadrado redondeado con los rayos— en blanco).
+// Genera los íconos de la app (Juan, 28-dic-2026, aclarado dos veces: el logo —el cuadrado redondeado con los rayos— en blanco ocupa TODO el ícono, sin margen; los rayos van en el oscuro de la app).
 //   node scripts/make-icons.mjs
-// Salen: public/icons/icon-192.png, icon-512.png (cualquier uso), icon-maskable-512.png (Android recorta: el logo cabe en la zona segura central del 60 %) y app/apple-icon.png
-// (iOS lo redondea solo: cuadrado completo, sin transparencia). Fondo #0a0a0a y logo blanco (#fafafa). También exporta el logo suelto para las pantallas de arranque.
+// Salen: public/icons/icon-192.png, icon-512.png (cualquier uso), icon-maskable-512.png (Android lo recorta) y app/apple-icon.png
+// (iOS lo redondea solo: cuadrado completo, sin transparencia). Logo blanco (#fafafa) de borde a borde y rayos en #0a0a0a. También exporta el logo suelto para las pantallas de arranque.
 import { createRequire } from "node:module"
 import { readFileSync, readdirSync } from "node:fs"
 const req = createRequire(import.meta.url)
@@ -21,16 +21,16 @@ const BURST = [SILHOUETTE, ...PIECES].join("")
 export const logoSvg = (px, color) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${px}" height="${px}"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="white"/><path d="${BURST}" fill="black" fill-rule="evenodd"/></mask></defs><path d="${SILHOUETTE}" fill="${color}" mask="url(#m)"/></svg>`
 
-export async function tile(size, share) {
-  const logo = Math.round(size * share)
-  const buf = await sharp(Buffer.from(logoSvg(logo * 2, "#fafafa"))).resize(logo).png().toBuffer()
-  return sharp({ create: { width: size, height: size, channels: 3, background: "#0a0a0a" } }).composite([{ input: buf, gravity: "centre" }]).removeAlpha().png({ compressionLevel: 9 })
+/** El logo llena TODO el ícono (sin margen, Juan, 28-dic-2026): cuadrado blanco de borde a borde con los rayos recortados en el oscuro de la app. iOS y Android ponen las esquinas. */
+export async function tile(size) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}"><rect width="40" height="40" fill="#fafafa"/><path d="${BURST}" fill="#0a0a0a" fill-rule="evenodd"/></svg>`
+  return sharp(Buffer.from(svg), { density: 300 }).resize(size, size).removeAlpha().png({ compressionLevel: 9 })
 }
 
 if (process.argv[1].endsWith("make-icons.mjs")) {
-  await (await tile(192, 0.6)).toFile("public/icons/icon-192.png")
-  await (await tile(512, 0.6)).toFile("public/icons/icon-512.png")
-  await (await tile(512, 0.5)).toFile("public/icons/icon-maskable-512.png")
-  await (await tile(180, 0.6)).toFile("app/apple-icon.png")
+  await (await tile(192)).toFile("public/icons/icon-192.png")
+  await (await tile(512)).toFile("public/icons/icon-512.png")
+  await (await tile(512)).toFile("public/icons/icon-maskable-512.png")
+  await (await tile(180)).toFile("app/apple-icon.png")
   console.log("íconos listos")
 }
