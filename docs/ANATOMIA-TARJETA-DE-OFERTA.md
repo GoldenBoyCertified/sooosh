@@ -25,13 +25,13 @@ Pedido de Juan: ¿por qué siempre salen primero las que agregamos a mano?, ¿c�
 | Empresa / Portal / Directorio (fuentes) | otra semántica en las mismas 6 filas | obligan a una anatomía común |
 
 ## 4. Propuestas de anatomía
-**A. «Compacta» (3 filas, ≈ 96 px escritorio / ≈ 88 px móvil)**
-1. Título (1 línea, `text-sm font-medium`, truncado; 2 líneas solo en escritorio) + marca a la derecha.
-2. `empresa · lugar · modalidad` (`text-xs`, gris).
-3. `salario o nivel · contrato` a la izquierda, fecha a la derecha. La fuente pasa al detalle.
-Ganancia: ≈ 50 % de altura; caben ~7 en escritorio y ~6 en móvil. Pierde: fuente visible (queda en el detalle y como `title`).
+**A. «Compacta» (3 filas, 80 px)**
+1. Título (1 línea, `text-sm font-medium`, truncado, a todo el ancho).
+2. `quién · dónde` (`text-xs`, gris).
+3. Dato clave a la izquierda; marca y fecha a la derecha. La fuente pasa al detalle.
+Ganancia: −57 % de altura; caben 7 en 640 px (móvil) y 8 en 760 px (escritorio), contra 3 y 4 hoy. Pierde: fuente visible (queda en el detalle y como `title`).
 
-**B. «Densa» (2 filas, ≈ 64 px)**
+**B. «Densa» (2 filas, 62 px)**
 1. Título + fecha. 2. `empresa · lugar · salario`. Marcas como un puntito de color a la izquierda del título (nueva = acento, fantasma = rojo, selección = rosa). Caben ~12 en móvil. Pierde: nivel/contrato (viven en el filtro y el detalle) y legibilidad de las marcas.
 
 **C. «Con avatar» (≈ 88 px)**
@@ -56,3 +56,12 @@ Tamaños de texto: título `text-sm` (14 px) se mantiene (lectura); líneas secu
 1. Arreglar el orden (§5.1) YA: es un fallo de lógica, no de gusto.
 2. Construir D con A como defecto en móvil y «Cómoda» en escritorio hasta que Juan decida.
 3. Medir: altura real por tarjeta con una aserción de DOM en WebKit y guardarla en `docs/BENCHMARKS.md`; la revisión visual es de Juan.
+
+## 8. Huecos y reemplazos (decidido a pedido de Juan: «no tener 1000 anatomías»)
+Una sola tarjeta de huecos fijos; cada hueco toma el primer dato que exista y nunca muestra relleno:
+- Quién: empresa → sitio del enlace → fuente.
+- Dónde: ciudad · modalidad → modalidad → país → nada.
+- Dato clave: salario → nivel · contrato → experiencia → nada.
+- Fecha: publicada hace… → «guardada hace…» → nada.
+- Marca (una): cerrada → fantasma → encaje → selección → tuya → nueva.
+Vista previa interactiva con los 6 casos: artefacto «Sooosh · Anatomías de la tarjeta de oferta».
