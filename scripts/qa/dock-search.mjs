@@ -49,6 +49,10 @@ try {
   await page.locator('input[type="search"]').fill(""); await page.waitForTimeout(800)
   await up(); await expect("sin texto, arriba y con el teclado abierto (sigue el foco: no se mueve)", "bottom")
   await page.locator('input[type="search"]').blur(); await expect("al soltar el foco, vuelve arriba", "top")
+  // campo con foco que se reemplaza (iOS no avisa del blur): nunca debe quedar el hueco
+  await page.locator('input[type="search"]').focus(); await down(); await page.waitForTimeout(600)
+  await page.evaluate(() => document.activeElement?.blur()); await page.waitForTimeout(300); await down(); await expect("con foco al bajar y soltar", "bottom")
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300); await page.evaluate(() => window.scrollBy(0, -5)); await expect("y volver al inicio", "top")
   // giro del teléfono
   await down(); await page.setViewportSize({ width: 852, height: 393 }); await page.waitForTimeout(800); await page.evaluate(() => window.scrollTo(0, 0)); await expect("girar y volver al inicio", "top")
   await page.setViewportSize({ width: 393, height: 852 })

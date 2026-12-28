@@ -58,7 +58,6 @@ const UNDOCK = 24
 export function DockedSearch({ children, keep, resetKey, bottomClass = "bottom-4" }: { children: (where: "top" | "bottom") => ReactNode; /** hay texto escrito: no se devuelve arriba */ keep: boolean; /** cambia al cambiar de vista */ resetKey: string; bottomClass?: string }) {
   const reduce = useReducedMotion()
   const slot = useRef<HTMLDivElement>(null)
-  const focused = useRef(false)
   const [where, setWhere] = useState<"top" | "bottom">("top")
   const hold = useRef(false)
   const recheck = useRef<() => void>(() => {})
@@ -68,8 +67,10 @@ export function DockedSearch({ children, keep, resetKey, bottomClass = "bottom-4
       const bottom = slot.current?.getBoundingClientRect().bottom
       if (bottom === undefined) return
       setWhere((w) => {
-        if (w === "top") return bottom < -DOCK ? "bottom" : "top"
-        if (focused.current || hold.current) return "bottom"
+        // El foco se LEE en el momento (no se guarda): si el campo que lo tenía se desmontó, iOS no avisa del blur y un estado guardado quedaba «con foco» para siempre (hueco arriba).
+        const typing = document.activeElement instanceof HTMLInputElement && !!document.activeElement.closest("[data-docked-search]")
+        if (w === "top") return bottom < -DOCK && !typing ? "bottom" : "top"
+        if (typing || hold.current) return "bottom"
         return bottom > UNDOCK ? "top" : "bottom"
       })
     }
@@ -79,7 +80,11 @@ export function DockedSearch({ children, keep, resetKey, bottomClass = "bottom-4
     ro.observe(document.documentElement)
     window.addEventListener("scroll", read, { passive: true })
     window.addEventListener("resize", read)
+    // Red de seguridad: iOS (sobre todo instalada como app) a veces se salta eventos de scroll o de foco. Mientras el buscador está abajo se revisa su posición cada 400 ms (una lectura barata)
+    // para que, pase lo que pase, converja: llegar arriba SIEMPRE lo devuelve a su sitio.
+    const poll = window.setInterval(read, 400)
     return () => {
+      window.clearInterval(poll)
       ro.disconnect()
       window.removeEventListener("scroll", read)
       window.removeEventListener("resize", read)
@@ -100,7 +105,7 @@ export function DockedSearch({ children, keep, resetKey, bottomClass = "bottom-4
   // Al terminar se quita el filtro por completo: un `filter` en el contenedor (aunque sea blur(0)) anula el `backdrop-filter` del cristal del buscador.
   const shown = reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }
   const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 420, damping: 34, mass: 0.8 }
-  const track = { onFocusCapture: () => { focused.current = true }, onBlurCapture: () => { focused.current = false; recheck.current() } }
+  const track = { "data-docked-search": "", onBlurCapture: () => { setTimeout(() => recheck.current(), 0) } }
   return (
     <>
       <div ref={slot} className={cn("relative", SLOT)}>
