@@ -5,12 +5,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { EllipsisIcon, SearchIcon } from "@/components/icons"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { MOTION } from "@/lib/motion"
+import { cn } from "cn"
 
 /**
  * El «súper buscador» del móvil (Juan, 28-dic-2026): campo sin borde, de un gris sólido neutral (`bg-accent`), que filtra mientras se escribe, con tres puntos al extremo derecho
- * que abren el panel de opciones (agregar un enlace, filtros, perfil, ajustes…). Es el `InputGroup` de shadcn tal cual, solo con clases.
+ * que abren el menú (vistas, agregar un enlace, filtros, perfil…). Es el `InputGroup` de shadcn tal cual, solo con clases. Acoplado al pie lleva fondo translúcido con desenfoque.
  */
-export function SuperSearch({ id, value, onChange, onEnter, placeholder, label, onMore, moreBadge = 0 }: {
+export function SuperSearch({ id, value, onChange, onEnter, placeholder, label, onMore, moreBadge = 0, glass = false }: {
   id: string
   value: string
   onChange: (value: string) => void
@@ -18,69 +19,102 @@ export function SuperSearch({ id, value, onChange, onEnter, placeholder, label, 
   placeholder: string
   label: string
   onMore: () => void
-  /** cuántos filtros hay activos (se avisa en el nombre del botón, no solo con color) */
+  /** cuántas cosas piden atención en el menú (filtros activos, avisos): se dice en el nombre del botón, sin marca de color */
   moreBadge?: number
+  /** acoplado al pie: fondo translúcido y desenfoque del contenido que pasa por detrás */
+  glass?: boolean
 }) {
   return (
-    <InputGroup className="h-12 rounded-2xl border-0 bg-accent pointer-coarse:h-12 dark:bg-accent">
+    <InputGroup className={cn("h-14 rounded-2xl border-0 pointer-coarse:h-14", glass ? "bg-accent/80 backdrop-blur-xl dark:bg-accent/80" : "bg-accent dark:bg-accent")}>
       <InputGroupAddon>
-        <SearchIcon aria-hidden className="size-4" />
+        <SearchIcon aria-hidden className="size-5" />
       </InputGroupAddon>
       <InputGroupInput id={id} type="search" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === "Enter" && onEnter?.()} enterKeyHint="search" />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton size="icon-sm" aria-label={moreBadge > 0 ? `Más opciones (${moreBadge} filtros activos)` : "Más opciones"} aria-haspopup="dialog" className="relative size-9 rounded-lg pointer-coarse:after:absolute pointer-coarse:after:size-11" onClick={onMore}>
+        <InputGroupButton size="icon-sm" aria-label={moreBadge > 0 ? `Menú (${moreBadge} pendientes)` : "Menú"} aria-haspopup="dialog" className="relative size-10 rounded-xl pointer-coarse:after:absolute pointer-coarse:after:size-11" onClick={onMore}>
           <EllipsisIcon aria-hidden className="size-5" />
-          {moreBadge > 0 && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />}
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   )
 }
 
-/** Lo que mide el buscador (el hueco que deja arriba para que el contenido no salte cuando baja): `h-12`. */
-const SLOT = "h-12"
-/** Hasta dónde se baja el scroll antes de pasar el buscador al pie, y hasta dónde se sube para devolverlo (con holgura para que no parpadee). */
-const LEAVE = 8
-const BACK = 24
+/** Alto del buscador (`h-14`): el hueco que deja arriba para que el contenido no salte cuando baja. */
+const SLOT = "h-14"
+/** Histéresis (en px) sobre el borde inferior del hueco: baja cuando pasa de -DOCK, vuelve cuando supera +UNDOCK; entre los dos no cambia, así no parpadea. */
+const DOCK = 8
+const UNDOCK = 24
 
 /**
- * Lleva el buscador de arriba al pie al desplazarse (Juan, 28-dic-2026: «lo único sticky abajo es el buscador»). Arriba vive en su sitio, bajo el título. Cuando su hueco sale de
- * la pantalla, el buscador aparece fijo sobre la barra inferior: entra desde abajo con un resorte corto y con desenfoque que se aclara (sin escalar: la regla de movimiento de la app); arriba queda su hueco vacío
- * (el contenido no salta). Al volver al principio, regresa. Si la persona está escribiendo (foco o texto) se queda abajo: cambiarlo de sitio le quitaría el teclado. Con «reducir
- * movimiento» cambia de sitio sin animar.
+ * Lleva el buscador de arriba al pie al desplazarse (Juan, 28-dic-2026: «lo único sticky abajo es el buscador»).
+ *
+ * La decisión depende SOLO de dónde está el hueco de arriba en la pantalla (no de un estado que se arrastra): se recalcula con el scroll, al cambiar el tamaño de la página
+ * (`ResizeObserver`: cambiar de vista, filtrar, cerrar un panel), al girar el teléfono y cuando cambia `resetKey` (otra vista: vuelve arriba y se recalcula). Así nunca queda el
+ * hueco vacío con el buscador abajo, el fallo que se vio al cambiar de vista desde el menú estando abajo. Mientras la persona escribe (foco) o hay texto (`keep`) no se mueve
+ * de abajo a arriba, porque cambiarlo de sitio le cerraría el teclado.
+ *
+ * Movimiento: al cambiar de sitio sale con opacidad, desenfoque y un pequeño desplazamiento, y entra igual desde el otro lado (sin escalar). Con «reducir movimiento», solo opacidad.
  */
-export function DockedSearch({ children, keep, bottomClass = "bottom-4" }: { children: (where: "top" | "bottom") => ReactNode; /** hay texto escrito: no se devuelve arriba */ keep: boolean; bottomClass?: string }) {
+export function DockedSearch({ children, keep, resetKey, bottomClass = "bottom-4" }: { children: (where: "top" | "bottom") => ReactNode; /** hay texto escrito: no se devuelve arriba */ keep: boolean; /** cambia al cambiar de vista */ resetKey: string; bottomClass?: string }) {
   const reduce = useReducedMotion()
   const slot = useRef<HTMLDivElement>(null)
+  const focused = useRef(false)
   const [where, setWhere] = useState<"top" | "bottom">("top")
-  const [focused, setFocused] = useState(false)
+  const hold = useRef(false)
+  const recheck = useRef<() => void>(() => {})
+
   useEffect(() => {
     const read = () => {
-      const bottom = slot.current?.getBoundingClientRect().bottom ?? 1
-      setWhere((w) => (w === "top" ? (bottom < -LEAVE ? "bottom" : "top") : window.scrollY < BACK && !focused && !keep ? "top" : "bottom"))
+      const bottom = slot.current?.getBoundingClientRect().bottom
+      if (bottom === undefined) return
+      setWhere((w) => {
+        if (w === "top") return bottom < -DOCK ? "bottom" : "top"
+        if (focused.current || hold.current) return "bottom"
+        return bottom > UNDOCK ? "top" : "bottom"
+      })
     }
+    recheck.current = read
     read()
+    const ro = new ResizeObserver(read)
+    ro.observe(document.documentElement)
     window.addEventListener("scroll", read, { passive: true })
-    return () => window.removeEventListener("scroll", read)
-  }, [focused, keep])
-  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: MOTION.offset * 4, filter: `blur(${MOTION.blur * 2}px)` }
+    window.addEventListener("resize", read)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener("scroll", read)
+      window.removeEventListener("resize", read)
+    }
+  }, [resetKey, keep])
+
+  useEffect(() => {
+    hold.current = keep
+    recheck.current()
+  }, [keep])
+
+  // Otra vista: la página vuelve al inicio, así que el buscador también (salvo que haya texto escrito).
+  useEffect(() => {
+    if (!hold.current) setWhere("top")
+  }, [resetKey])
+
+  const hidden = reduce ? { opacity: 0 } : { opacity: 0, y: MOTION.offset * 2, filter: `blur(${MOTION.blur * 2}px)` }
+  // Al terminar se quita el filtro por completo: un `filter` en el contenedor (aunque sea blur(0)) anula el `backdrop-filter` del cristal del buscador.
+  const shown = reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 420, damping: 34, mass: 0.8 }
+  const track = { onFocusCapture: () => { focused.current = true }, onBlurCapture: () => { focused.current = false; recheck.current() } }
   return (
     <>
-      <div ref={slot} className={SLOT} onFocusCapture={() => setFocused(true)} onBlurCapture={() => setFocused(false)}>
-        {where === "top" && children("top")}
+      <div ref={slot} className={cn("relative", SLOT)}>
+        <AnimatePresence initial={false}>
+          {where === "top" && (
+            <motion.div key="top" className="absolute inset-0" initial={hidden} animate={shown} exit={hidden} transition={spring} {...track}>
+              {children("top")}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {where === "bottom" && (
-          <motion.div
-            key="docked-search"
-            className={`fixed inset-x-2 z-20 ${bottomClass}`}
-            initial={enter}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={enter}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-            onFocusCapture={() => setFocused(true)}
-            onBlurCapture={() => setFocused(false)}
-          >
+          <motion.div key="docked-search" className={cn("fixed inset-x-4 z-20", bottomClass)} initial={hidden} animate={shown} exit={hidden} transition={spring} {...track}>
             {children("bottom")}
           </motion.div>
         )}

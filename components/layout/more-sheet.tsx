@@ -19,9 +19,9 @@ import type { Collection } from "@/lib/tracking/collections-shared"
  */
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2" aria-label={label}>
+    <section className="flex flex-col gap-2">
       <h3 className="px-3 text-xs font-normal text-muted-foreground">{label}</h3>
-      <ItemGroup className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>
+      <ItemGroup role="group" aria-label={label} className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>
     </section>
   )
 }
@@ -41,9 +41,9 @@ function Row({ icon, label, onClick, href, current, end }: { icon: ReactNode; la
   )
   const cls = "min-h-12 w-full cursor-pointer flex-nowrap rounded-lg text-left hover:bg-muted focus-visible:ring-inset"
   return href ? (
-    <Item size="default" render={<Link href={href} role="listitem" />} className={cls}>{body}</Item>
+    <Item size="default" render={<Link href={href} />} className={cls}>{body}</Item>
   ) : (
-    <Item size="default" render={<button type="button" role="listitem" aria-current={current ? "page" : undefined} onClick={onClick} />} className={cls}>{body}</Item>
+    <Item size="default" render={<button type="button" aria-current={current ? "page" : undefined} onClick={onClick} />} className={cls}>{body}</Item>
   )
 }
 

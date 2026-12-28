@@ -389,8 +389,8 @@ export function JobSearch() {
         <div className="flex items-baseline justify-between gap-2 px-2">
           <h1 role="status" className="min-w-0 truncate text-3xl font-semibold tracking-tight sm:text-4xl">{NAV_VIEWS.find((v) => v.id === tab)?.label}</h1>
         </div>
-        <DockedSearch keep={!!searchProps.value.trim()}>
-          {(where) => <SuperSearch id={`buscar-${where}`} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
+        <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
+          {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
         </DockedSearch>
       </header>
       )}
