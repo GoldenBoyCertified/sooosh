@@ -32,3 +32,11 @@ Comprobado y correcto: crear, duplicar (sin importar mayúsculas), vaciar, nombr
 | D7 | baja | «Ver publicación original» (enlace suelto de 16 px) y los pasos de 20×20 de la portada `/` no son objetivos de 44 px | ◐ |
 
 Falsos positivos descartados (no son fallos): los `h1` y enlaces «Saltar al contenido» con `sr-only`; el `-ml-2`/`-ml-2.5` de la flecha de volver (es a propósito); los `input` ocultos de Base UI (`aria-hidden`).
+
+## 28-dic-2026 · cierre de la auditoría general
+- **807 ofertas activas sin país**: no es un fallo. 559 son remotas del mundo (remoteok/himalayas/jobicy), 91 de Get on Board y ~150 de tableros de empresas que no declaran lugar; se muestran como «remoto / sin país».
+- **S3 (crear dos veces la misma categoría)**: corregido. `createCollection`/`renameCollection` tratan el choque con el índice único (23505) como «ya existe». Prueba en `tests/collections.test.ts`.
+- **«Ver publicación original»** ya mide 44 px en pantallas táctiles.
+- **S2 (CSP sin `script-src`)**: se deja abierto a propósito. Un `script-src` con nonces exige cambiar `proxy.ts` y el render de todas las páginas; sin poder probarlo en producción (no se arranca otro servidor) un error dejaría la app en blanco. Se hace en una tarea aparte con prueba en WebKit.
+- **Pegar con un toque**: el botón ahora dice «Pegar» (antes solo un ícono de 24 px). Se descartó leer el portapapeles al abrir la app: iOS muestra el aviso «Pegar» cada vez y es invasivo.
+- **Directorio**: la búsqueda entiende el nombre del país («Colombia»), no solo su código.

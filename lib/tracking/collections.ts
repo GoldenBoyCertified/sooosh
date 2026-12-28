@@ -12,6 +12,12 @@ import { MAX_COLLECTIONS, MAX_NAME, MAX_NOTE, type Collection } from "./collecti
 export { MAX_COLLECTIONS, MAX_NAME, MAX_NOTE, type Collection }
 export type CollectionResult = { id: string } | { error: "limit" | "duplicate" | "invalid" }
 
+/** El error de «ya existe» de Postgres (23505), venga directo o dentro de `cause` (drizzle lo envuelve). */
+export const isUniqueViolation = (e: unknown): boolean => {
+  for (let x: unknown = e, i = 0; x && typeof x === "object" && i < 4; x = (x as { cause?: unknown }).cause, i++) if ((x as { code?: unknown }).code === "23505") return true
+  return false
+}
+
 const cleanName = (n: string) => n.trim().replace(/\s+/g, " ").slice(0, MAX_NAME)
 
 export async function listCollections(db: Db, userId: string): Promise<Collection[]> {
@@ -24,8 +30,14 @@ export async function createCollection(db: Db, userId: string, name: string): Pr
   const existing = await listCollections(db, userId)
   if (existing.length >= MAX_COLLECTIONS) return { error: "limit" }
   if (existing.some((c) => c.name.toLowerCase() === clean.toLowerCase())) return { error: "duplicate" }
-  const [row] = await db.insert(collections).values({ userId, name: clean }).returning({ id: collections.id })
-  return { id: row.id }
+  // Dos toques seguidos: la segunda inserción choca con el índice único (nombre sin importar mayúsculas) y debe contarse como «ya existe», no como fallo.
+  try {
+    const [row] = await db.insert(collections).values({ userId, name: clean }).returning({ id: collections.id })
+    return { id: row.id }
+  } catch (e) {
+    if (isUniqueViolation(e)) return { error: "duplicate" }
+    throw e
+  }
 }
 
 export async function renameCollection(db: Db, userId: string, id: string, name: string): Promise<CollectionResult> {
@@ -34,7 +46,12 @@ export async function renameCollection(db: Db, userId: string, id: string, name:
   const existing = await listCollections(db, userId)
   if (!existing.some((c) => c.id === id)) return { error: "invalid" }
   if (existing.some((c) => c.id !== id && c.name.toLowerCase() === clean.toLowerCase())) return { error: "duplicate" }
-  await db.update(collections).set({ name: clean }).where(and(eq(collections.id, id), eq(collections.userId, userId)))
+  try {
+    await db.update(collections).set({ name: clean }).where(and(eq(collections.id, id), eq(collections.userId, userId)))
+  } catch (e) {
+    if (isUniqueViolation(e)) return { error: "duplicate" }
+    throw e
+  }
   return { id }
 }
 

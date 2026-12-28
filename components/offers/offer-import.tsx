@@ -316,7 +316,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
             {r.dropped.length > 0 ? `Se descartaron ${r.dropped.length} datos que el modelo propuso y no estaban escritos en la oferta. ` : ""}
             {r.cleaning.warning ?? ""}
             {source.url && (
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
                 Ver publicación original
               </a>
             )}

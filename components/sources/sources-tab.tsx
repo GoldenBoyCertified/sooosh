@@ -8,6 +8,7 @@ import { MasterDetail } from "@/components/layout/master-detail"
 import { CompanyDetail, CompanyDialog, CompanyTile } from "@/components/sources/company-tile"
 import { TILE_GRID } from "@/components/tile"
 import { Button } from "@/components/ui/button"
+import { COUNTRIES } from "@/lib/jobs/geo"
 import { fold } from "@/lib/keywords/normalize"
 import { DirectoryTile } from "@/components/sources/directory-tile"
 import type { CompanyCard } from "@/lib/sources/directory"
@@ -48,7 +49,7 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
   const match = (...parts: string[]) => fold(parts.join(" ")).includes(needle)
   const portals = data.sources.filter((s) => match(s.name, s.kind, ...s.stats.countries.map((c) => c.name)))
   const companies = data.companies.filter((c) => match(c.name, c.platform, ...c.countries.map((x) => x.name)))
-  const directory = (data.directory ?? []).filter((e) => match(e.name, e.country ?? ""))
+  const directory = (data.directory ?? []).filter((e) => match(e.name, COUNTRIES.find((c) => c.code === e.country)?.name ?? ""))
   const total = portals.length + companies.length + directory.length
   const shown = more.query === query ? more.n : PAGE
 

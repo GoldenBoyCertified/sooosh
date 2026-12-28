@@ -109,8 +109,9 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
           </InputGroupAddon>
           <InputGroupInput aria-label="Pega el enlace de una oferta o de una empresa" placeholder="Pega cualquier enlace" inputMode="url" autoComplete="off" value={url} onChange={(e) => { setUrl(e.target.value); setError("") }} />
           <InputGroupAddon align="inline-end">
-            <InputGroupButton size="icon-xs" aria-label="Pegar lo copiado y guardar" disabled={!!busy} onClick={() => void paste()}>
+            <InputGroupButton size="xs" aria-label="Pegar lo copiado y guardar" className="pointer-coarse:min-h-11" disabled={!!busy} onClick={() => void paste()}>
               <ClipboardPasteIcon aria-hidden />
+              Pegar
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

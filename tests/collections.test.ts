@@ -103,4 +103,10 @@ describe("categorías, notas y ofertas del buscador", () => {
     expect(list[0].jobId).toBe(JOB)
     expect(list[0].text).toBe("texto del enlace") // conserva el texto original
   })
+
+  it("dos toques a la vez: una se crea y la otra dice «ya existe» (no un error genérico)", async () => {
+    const r = await Promise.all([createCollection(db, ana, "Carrera"), createCollection(db, ana, "carrera")])
+    expect(r.filter((x) => "id" in x)).toHaveLength(1)
+    expect(r.filter((x) => "error" in x)).toEqual([{ error: "duplicate" }])
+  })
 })
