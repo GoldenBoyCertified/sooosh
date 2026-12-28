@@ -19,6 +19,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/discord", access: "publica" },
 
   { route: "/api/ai/status", access: "sesion" },
+  { route: "/api/version", access: "sesion" },
   { route: "/api/ats", access: "sesion", pesada: true },
   { route: "/api/bullet", access: "sesion", pesada: true },
   { route: "/api/changes", access: "sesion" },

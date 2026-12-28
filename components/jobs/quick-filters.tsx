@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 
 /**
- * Atajos de filtro del móvil y la tableta (Juan, 28-dic-2026: «mobile sigue siendo terrible»): los tres filtros que más se usan al buscar trabajo, a un toque y a la vista, sin abrir
+ * Atajos de filtro del móvil y la tableta (Juan, 28-dic-2026: «mobile sigue siendo terrible»): los dos filtros que más se usan al buscar trabajo (Remoto y Con salario; el resto está en el panel de filtros: menos botones, menos carga), a un toque y a la vista, sin abrir
  * el panel de filtros (que sigue siendo el sitio de todos). Van dentro de la lista (se van con el scroll: no gastan altura fija). Cada uno es un interruptor (`aria-pressed`).
  */
 export type QuickFiltersProps = {
@@ -13,10 +13,7 @@ export type QuickFiltersProps = {
   onSalary: (on: boolean) => void
 }
 
-const MODES = [
-  { value: "remoto", label: "Remoto" },
-  { value: "hibrido", label: "Híbrido" },
-]
+const MODES = [{ value: "remoto", label: "Remoto" }]
 
 export function QuickFilters({ mode, withSalary, onMode, onSalary }: QuickFiltersProps) {
   return (

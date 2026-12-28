@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Versión de esta construcción (el commit del despliegue): la app abierta la compara con la publicada y avisa si hay una nueva (`components/pwa/update-toast.tsx`).
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? "dev" },
   // Sin el indicador circular "N" de `next dev` (los errores de compilación y de ejecución se siguen mostrando).
   devIndicators: false,
   // Librerías con workers/WASM/fuentes propias: que Node las cargue tal cual, sin empaquetarlas.

@@ -4,8 +4,6 @@ import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
-import { AccountMenu } from "@/components/auth/account-menu"
-import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
@@ -402,10 +400,9 @@ export function JobSearch() {
               {tab === "ofertas" && shown !== null && <span className="ml-2 text-xs font-normal text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</span>}
             </p>
           </div>
+          {/* Móvil: una sola acción arriba. Los avisos son la pestaña «Avisos» (con su contador) y la cuenta vive en «Más»: no se repiten (Juan, 28-dic-2026: menos carga cognitiva). */}
           <div className="flex items-center justify-end gap-1">
             <AddLink onChange={onAdded} />
-            <NotificationsBell />
-            <AccountMenu />
           </div>
         </div>
         {renderSearch()}

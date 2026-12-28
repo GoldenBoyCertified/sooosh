@@ -5,6 +5,7 @@ import { ResumeSync } from "@/components/settings/resume-sync";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SPLASH } from "@/lib/pwa-splash";
 import { RegisterSw } from "@/components/pwa/register-sw";
+import { UpdateToast } from "@/components/pwa/update-toast";
 import { Toaster } from "@/components/ui/sonner";
 import { geistMono, geistSans } from "./fonts";
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <DesignSync />
           <ResumeSync />
           <RegisterSw />
+          <UpdateToast />
           <Toaster position="bottom-center" offset={{ bottom: 72 }} mobileOffset={{ bottom: 72 }} />
         </ThemeProvider>
       </body>
