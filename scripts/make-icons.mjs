@@ -1,7 +1,7 @@
-// Genera los íconos de la app (Juan, 28-dic-2026: «el ícono debe ser nuestro logo en versión cromática: fondo blanco y lo de adentro del color del fondo de la app»).
+// Genera los íconos de la app (Juan, 28-dic-2026, aclarado después: TODO el ícono oscuro, color del fondo de la app, y el logo —el cuadrado redondeado con los rayos— en blanco).
 //   node scripts/make-icons.mjs
 // Salen: public/icons/icon-192.png, icon-512.png (cualquier uso), icon-maskable-512.png (Android recorta: el logo cabe en la zona segura central del 60 %) y app/apple-icon.png
-// (iOS lo redondea solo: cuadrado completo, sin transparencia). Fondo blanco y logo en el fondo de la app (#0a0a0a). También exporta el logo suelto para las pantallas de arranque.
+// (iOS lo redondea solo: cuadrado completo, sin transparencia). Fondo #0a0a0a y logo blanco (#fafafa). También exporta el logo suelto para las pantallas de arranque.
 import { createRequire } from "node:module"
 import { readFileSync, readdirSync } from "node:fs"
 const req = createRequire(import.meta.url)
@@ -23,8 +23,8 @@ export const logoSvg = (px, color) =>
 
 export async function tile(size, share) {
   const logo = Math.round(size * share)
-  const buf = await sharp(Buffer.from(logoSvg(logo * 2, "#0a0a0a"))).resize(logo).png().toBuffer()
-  return sharp({ create: { width: size, height: size, channels: 3, background: "#ffffff" } }).composite([{ input: buf, gravity: "centre" }]).removeAlpha().png({ compressionLevel: 9 })
+  const buf = await sharp(Buffer.from(logoSvg(logo * 2, "#fafafa"))).resize(logo).png().toBuffer()
+  return sharp({ create: { width: size, height: size, channels: 3, background: "#0a0a0a" } }).composite([{ input: buf, gravity: "centre" }]).removeAlpha().png({ compressionLevel: 9 })
 }
 
 if (process.argv[1].endsWith("make-icons.mjs")) {

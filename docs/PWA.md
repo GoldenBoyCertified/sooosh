@@ -1,6 +1,6 @@
 # La app instalada (PWA)
 
-Pedido de Juan, 28-dic-2026: que la versión móvil se guarde en la pantalla de inicio y funcione «perfecta»; ícono = el logo en versión cromática (fondo blanco, logo del color del fondo de la app); aviso arriba cuando hay versión nueva.
+Pedido de Juan, 28-dic-2026: que la versión móvil se guarde en la pantalla de inicio y funcione «perfecta»; ícono = TODO oscuro (`#0a0a0a`, el fondo de la app) con el logo —el cuadrado redondeado con los rayos— en blanco (la primera lectura, fondo blanco, fue un malentendido); aviso arriba cuando hay versión nueva.
 
 ## Qué exigen los navegadores (investigado el 28-dic-2026)
 - **Chrome / Android** ([web.dev](https://web.dev/articles/install-criteria.md), [MDN](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable)): manifiesto con `name` o `short_name`, `icons` (uno de 192 px y uno de 512 px), `start_url` y `display`; sin `prefer_related_applications`. El service worker no es obligatorio para instalar.
@@ -11,7 +11,7 @@ Pedido de Juan, 28-dic-2026: que la versión móvil se guarde en la pantalla de 
 | Pieza | Dónde | Estado |
 |---|---|---|
 | Manifiesto | `app/manifest.ts` | `standalone`, `scope /`, `start_url /ofertas`, `id /`, colores `#0a0a0a`, atajos (Guardados, Avisos), `share_target` (Android) |
-| Íconos | `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Fondo **blanco**, logo `#0a0a0a`, **sin canal alfa**; maskable con el logo al 50 % (cabe en la zona segura) |
+| Íconos | `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Fondo **`#0a0a0a`**, logo **blanco** `#fafafa`, **sin canal alfa**; maskable con el logo al 50 % (cabe en la zona segura) |
 | Ícono de iOS | `app/apple-icon.png` (180 px) | Cuadrado completo y opaco: iOS pone las esquinas |
 | Pantallas de arranque | `public/splash/*`, `lib/pwa-splash.ts` | Fondo oscuro + logo claro, 11 tamaños de iPhone |
 | Nombre y barra de estado | `app/layout.tsx` (`appleWebApp`) | «Sooosh», barra de estado negra |

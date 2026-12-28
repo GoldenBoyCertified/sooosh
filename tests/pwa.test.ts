@@ -19,7 +19,7 @@ describe("la app instalable (PWA)", () => {
     const sizes = (m.icons ?? []).map((i) => `${i.sizes}:${i.purpose ?? "any"}`)
     expect(sizes).toEqual(expect.arrayContaining(["192x192:any", "512x512:any", "512x512:maskable"]))
   })
-  it("cada ícono del manifiesto existe, mide lo que dice y NO es transparente (fondo blanco)", () => {
+  it("cada ícono del manifiesto existe, mide lo que dice y NO es transparente", () => {
     for (const i of m.icons ?? []) {
       const file = `public${i.src}`
       expect(existsSync(path.join(root, file)), file).toBe(true)
