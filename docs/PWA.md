@@ -1,6 +1,6 @@
 # La app instalada (PWA)
 
-Pedido de Juan, 28-dic-2026: que la versión móvil se guarde en la pantalla de inicio y funcione «perfecta»; ícono = el logo —el cuadrado redondeado con los rayos— en blanco **ocupando todo el ícono, sin margen**, con los rayos recortados en el oscuro de la app `#0a0a0a` (dos malentendidos antes: primero fondo blanco, luego logo pequeño sobre fondo oscuro); aviso arriba cuando hay versión nueva.
+Pedido de Juan, 28-dic-2026: que la versión móvil se guarde en la pantalla de inicio y funcione «perfecta»; ícono = el logo EXACTO de la app (cuadrado blanco con el sol de rayos en el oscuro `#0a0a0a`), a tamaño completo, sin zoom ni recortes, llenando todo el ícono. Lección: acercar el sol para que «llegue a los bordes» lo deforma (se probó y Juan lo rechazó); aviso arriba cuando hay versión nueva.
 
 ## Qué exigen los navegadores (investigado el 28-dic-2026)
 - **Chrome / Android** ([web.dev](https://web.dev/articles/install-criteria.md), [MDN](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable)): manifiesto con `name` o `short_name`, `icons` (uno de 192 px y uno de 512 px), `start_url` y `display`; sin `prefer_related_applications`. El service worker no es obligatorio para instalar.
@@ -11,7 +11,7 @@ Pedido de Juan, 28-dic-2026: que la versión móvil se guarde en la pantalla de 
 | Pieza | Dónde | Estado |
 |---|---|---|
 | Manifiesto | `app/manifest.ts` | `standalone`, `scope /`, `start_url /ofertas`, `id /`, colores `#0a0a0a`, atajos (Guardados, Avisos), `share_target` (Android) |
-| Íconos | `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Logo **blanco** `#fafafa` de borde a borde, rayos en `#0a0a0a`, **sin canal alfa**; el maskable es igual (Android lo recorta) |
+| Íconos | `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Logo exacto de la app de borde a borde, **sin canal alfa**; el maskable es igual (Android lo recorta) |
 | Ícono de iOS | `app/apple-icon.png` (180 px) | Cuadrado completo y opaco: iOS pone las esquinas |
 | Pantallas de arranque | `public/splash/*`, `lib/pwa-splash.ts` | Fondo oscuro + logo claro, 11 tamaños de iPhone |
 | Nombre y barra de estado | `app/layout.tsx` (`appleWebApp`) | «Sooosh», barra de estado negra |
