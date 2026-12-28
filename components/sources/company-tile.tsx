@@ -20,7 +20,7 @@ export function CompanyTile({ c, mine, onOpen, active }: { c: CompanyCard; /** l
       <Tile
         glyph={Building2Icon}
         eyebrow="Empresa"
-        when={ago(c.lastReadAt)}
+        when={ago(c.lastReadAt) ? `Leída ${ago(c.lastReadAt)}` : null}
         meta={`Plataforma ${c.platform}`}
         active={active}
         title={c.name}

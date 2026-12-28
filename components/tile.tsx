@@ -42,7 +42,7 @@ export function Tile({ glyph, kind, eyebrow, when, title, detail, chips, meta, d
   const list = badges ?? []
   const tags = [...(chips ?? []), meta].filter((t): t is string => !!t)
   // «Nueva» ya dice que es de las últimas 48 horas: repetir «Hoy» al lado es ruido.
-  const dateBadge = list.some((b) => b.key === "new") ? null : when
+  const dateBadge = list.some((b) => b.key === "new") || !when ? null : when.charAt(0).toUpperCase() + when.slice(1)
   const hasTop = list.some((b) => !b.text) || !!kind || !!dateBadge
   return (
     <div className={cn("relative flex h-full min-w-0 flex-col gap-1 rounded-xl bg-muted p-3 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>

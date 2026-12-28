@@ -205,7 +205,7 @@ export function PortalTile({ s, onOpen, active }: { s: SourceStatus; onOpen: () 
       <Tile
         glyph={GlobeIcon}
         eyebrow={s.kind}
-        when={s.lastOkAt ? agoDays(s.lastOkAt) : undefined}
+        when={s.lastOkAt ? `Leída ${agoDays(s.lastOkAt)}` : undefined}
         meta={`Se lee cada ${s.everyHours} h`}
         active={active}
         title={s.name}

@@ -62,7 +62,7 @@ export function RunsTab({ query, desktop }: { query: string; desktop: boolean })
                   <Tile
                     glyph={RefreshCwIcon}
                     eyebrow={r.ok ? "Completa" : "Con errores"}
-                    when={durationText(r.ms)}
+                    chips={[durationText(r.ms)]}
                     title={day.format(new Date(r.startedAt))}
                     detail={`${r.steps.length} ${r.steps.length === 1 ? "fuente" : "fuentes"}`}
                     meta={`${n(r.fetched)} leídas`}

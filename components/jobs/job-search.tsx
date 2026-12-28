@@ -401,7 +401,8 @@ export function JobSearch() {
           </div>
           {/* Móvil: una sola acción arriba. Los avisos son la pestaña «Avisos» (con su contador) y la cuenta vive en «Más»: no se repiten (Juan, 28-dic-2026: menos carga cognitiva). */}
           <div className="flex items-center justify-end gap-1">
-            <AddLink onChange={onAdded} />
+            {/* «Agregar enlace» solo donde las ofertas viven (Ofertas y Guardados): en Avisos y Fuentes un «+» más se confundía con «Crear alerta» (Juan, 28-dic-2026). */}
+            {(tab === "ofertas" || tab === "guardados") && <AddLink onChange={onAdded} />}
           </div>
         </div>
         {renderSearch()}
