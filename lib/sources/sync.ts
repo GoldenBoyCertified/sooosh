@@ -30,10 +30,10 @@ import { externalToDraft } from "./normalize"
 import { isRateLimited, sleep, type FetchResult, type SyncReport } from "./types"
 
 /**
- * Buk y los sitios de empresas solo dicen de qué es la oferta al abrirla. Para no volver a pedirle al sitio, en cada corrida, las que no son del sector, se deja una marca mínima
+ * Buk, los sitios de empresas y los portales (cuyo título en la dirección a veces parece de tecnología y no lo es) solo dicen de qué es la oferta al abrirla. Para no volver a pedirle al sitio, en cada corrida, las que no son del sector, se deja una marca mínima
  * ya cerrada (no sale en ninguna búsqueda y se borra sola a los 14 días, así que se vuelve a mirar como mucho cada dos semanas).
  */
-const REMEMBER_SKIPPED = new Set(["portal:buk", "portal:empresas"])
+const REMEMBER_SKIPPED = new Set(["portal:buk", "portal:empresas", ...PORTALS.map((p) => `portal:${p.key}`)])
 async function rememberSkipped(db: Db, sourceKey: string, items: IngestItem[]) {
   if (!items.length) return
   const now = new Date().toISOString()

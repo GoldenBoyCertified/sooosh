@@ -31,3 +31,6 @@ Pedido de Juan: poblar la app con muchas más ofertas, mapear empresas (bancos, 
 6. **Portales con JSON-LD abierto**: Laborum Perú (≥ 49.999), Trabajando.cl y Gallito ya medidos; falta leer sus términos antes de activarlos.
 7. **Aviso «publicada hace N días»** para ordenar por frescura (lo que pidió Juan: llegar a tiempo).
 8. **Tarjeta de empresa con «Cómo postular»**: correo, formulario o LinkedIn Easy Apply.
+
+## Hallazgo del 28-dic-2026: los portales releían siempre las mismas páginas
+Medido con `scripts/discovery/magneto-gap.mjs`: el sitemap de Magneto tiene 33.522 avisos, 937 con título de tecnología y **391 sin guardar**. Cada corrida leía solo 100 y las que resultaban fuera del sector (el título engaña: «técnico hidráulico») no se recordaban, así que las mismas ~100 páginas más recientes se pedían una y otra vez y las demás nunca llegaban (la corrida del 26-dic: 100 leídas, 3 nuevas). Arreglo: `REMEMBER_SKIPPED` ahora incluye todos los portales (marca mínima cerrada que se borra a los 14 días, igual que Buk). Resultado esperado: en pocas corridas se leen los 391 pendientes. Verificar con el mismo script.
