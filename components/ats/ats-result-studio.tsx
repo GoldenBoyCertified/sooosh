@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, type ReactNode } from "react"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { TopicRow } from "@/components/ats/topic-row"
 import { DownloadButton } from "@/components/ats/download-button"

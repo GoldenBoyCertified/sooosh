@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDownIcon, EllipsisIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { ChevronDownIcon, EllipsisIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from "@/components/icons"
 import { Reorder, useDragControls } from "motion/react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form"

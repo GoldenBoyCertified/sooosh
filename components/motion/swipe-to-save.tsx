@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useSyncExternalStore, type ReactNode } from "react"
-import { BookmarkIcon } from "lucide-react"
+import { BookmarkIcon } from "@/components/icons"
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react"
 import { cn } from "cn"
 
@@ -27,8 +27,8 @@ export function SwipeToSave({ saved, onToggle, children, className }: { saved: b
   const dragging = useRef(false)
   if (!touch) return <>{children}</>
   return (
-    <div className={cn("relative min-w-0 rounded-2xl", className)}>
-      <div aria-hidden className="absolute inset-0 flex items-center justify-end rounded-2xl bg-secondary pr-6 text-secondary-foreground">
+    <div className={cn("relative min-w-0 rounded-xl", className)}>
+      <div aria-hidden className="absolute inset-0 flex items-center justify-end rounded-xl bg-secondary pr-6 text-secondary-foreground">
         <motion.span style={{ opacity: hint }} className="flex items-center gap-2 text-sm">
           <BookmarkIcon className={cn("size-4", saved && "fill-current")} />
           {saved ? "Quitar" : "Guardar"}

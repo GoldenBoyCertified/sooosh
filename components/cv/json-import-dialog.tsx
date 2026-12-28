@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon, MinusIcon } from "lucide-react"
+import { CheckIcon, MinusIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 

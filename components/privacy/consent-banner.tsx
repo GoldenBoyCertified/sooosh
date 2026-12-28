@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { XIcon } from "lucide-react"
+import { XIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { PrivacyDialog } from "@/components/privacy/privacy-dialog"
 import { Button } from "@/components/ui/button"

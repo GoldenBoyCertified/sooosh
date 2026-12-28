@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, UserRoundPenIcon } from "lucide-react"
+import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, UserRoundPenIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NAV_VIEWS, type NavView } from "@/components/layout/nav-views"
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"

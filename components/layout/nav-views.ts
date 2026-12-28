@@ -1,4 +1,4 @@
-import { BellIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, ScrollTextIcon } from "lucide-react"
+import { BellIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, ScrollTextIcon } from "@/components/icons"
 
 export type NavView = "ofertas" | "guardados" | "avisos" | "fuentes" | "registros"
 

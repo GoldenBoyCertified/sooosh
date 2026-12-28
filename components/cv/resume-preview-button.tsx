@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { EyeIcon } from "lucide-react"
+import { EyeIcon } from "@/components/icons"
 import { useFormContext, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"

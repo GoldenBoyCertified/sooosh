@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "@/components/icons"
 import { useAiWork } from "@/components/ai/ai-work"
 import { StatusLine } from "@/components/ai/status-line"
 import { GlassPanel } from "@/components/glass-panel"

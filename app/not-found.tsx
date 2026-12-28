@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { SearchXIcon } from "lucide-react"
+import { SearchXIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 

@@ -1,4 +1,4 @@
-import { BellIcon, CheckIcon, GhostIcon, CircleXIcon, FlameIcon, HandHelpingIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "lucide-react"
+import { BellIcon, CheckIcon, GhostIcon, CircleXIcon, FlameIcon, HandHelpingIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "@/components/icons"
 import type { TileBadge } from "@/components/magic/tile-badges"
 
 /** Las marcas que puede llevar una tarjeta, definidas UNA vez (qué ícono, qué color y qué dice cada una en el detalle). Orden de importancia: lo que pasa con la oferta primero. */

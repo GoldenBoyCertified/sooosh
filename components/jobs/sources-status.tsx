@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon } from "lucide-react"
+import { AlertTriangleIcon, ArrowLeftIcon, CheckIcon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon, GlobeIcon } from "@/components/icons"
 import { ago as agoDays } from "@/lib/jobs/facts"
 import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
@@ -203,6 +203,7 @@ export function PortalTile({ s, onOpen, active }: { s: SourceStatus; onOpen: () 
   return (
     <button type="button" onClick={onOpen} className={TILE_TRIGGER}>
       <Tile
+        glyph={GlobeIcon}
         eyebrow={s.kind}
         when={s.lastOkAt ? agoDays(s.lastOkAt) : undefined}
         meta={`Se lee cada ${s.everyHours} h`}

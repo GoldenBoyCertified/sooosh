@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { BellIcon, ChevronRightIcon } from "lucide-react"
+import { BellIcon, ChevronRightIcon } from "@/components/icons"
 import { getBell, readAllNotifications, readNotification } from "@/app/notificaciones/actions"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronDownIcon, LinkIcon } from "lucide-react"
+import { ChevronDownIcon, LinkIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { trackOffer } from "@/app/mis-ofertas/actions"
 import { useAiWork } from "@/components/ai/ai-work"

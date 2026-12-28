@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import Link from "next/link"
-import { BellIcon, PlusIcon } from "lucide-react"
+import { BellIcon, PlusIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { readAllNotifications, readNotification, removeAlert, toggleAlert } from "@/app/notificaciones/actions"
 import { AlertSheet } from "@/components/notifications/alert-sheet"

@@ -1,6 +1,6 @@
 "use client"
 
-import { EllipsisIcon } from "lucide-react"
+import { EllipsisIcon } from "@/components/icons"
 import { useState } from "react"
 import { CompactSelect } from "@/components/compact-select"
 import { Button } from "@/components/ui/button"

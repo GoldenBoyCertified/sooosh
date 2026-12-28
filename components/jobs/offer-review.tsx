@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon, CircleHelpIcon, MinusIcon } from "lucide-react"
+import { CheckIcon, CircleHelpIcon, MinusIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import type { JobDraft } from "@/lib/jobs/draft"
 import type { FieldEvidence } from "@/lib/jobs/evidence"

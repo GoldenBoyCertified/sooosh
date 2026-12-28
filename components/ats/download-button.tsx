@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDownIcon, DownloadIcon } from "lucide-react"
+import { ChevronDownIcon, DownloadIcon } from "@/components/icons"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"

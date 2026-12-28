@@ -1,6 +1,6 @@
 "use client"
 
-import { TriangleAlertIcon } from "lucide-react"
+import { RefreshCwIcon, TriangleAlertIcon } from "@/components/icons"
 import { useEffect, useState } from "react"
 import { LoadingState } from "@/components/ai/loading-state"
 import { RunBody, RunLog } from "@/components/logs/run-log"
@@ -60,6 +60,7 @@ export function RunsTab({ query, desktop }: { query: string; desktop: boolean })
               <li key={r.startedAt} className="min-w-0">
                 <button type="button" aria-current={current?.startedAt === r.startedAt || undefined} onClick={() => setSel(r.startedAt)} className={TILE_TRIGGER}>
                   <Tile
+                    glyph={RefreshCwIcon}
                     eyebrow={r.ok ? "Completa" : "Con errores"}
                     when={durationText(r.ms)}
                     title={day.format(new Date(r.startedAt))}

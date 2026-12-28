@@ -1,6 +1,6 @@
 "use client"
 
-import { EllipsisIcon } from "lucide-react"
+import { EllipsisIcon } from "@/components/icons"
 import { NAV_VIEWS, type NavView } from "@/components/layout/nav-views"
 import { cn } from "cn"
 

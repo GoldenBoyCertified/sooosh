@@ -3,7 +3,7 @@
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ClipboardPasteIcon, LinkIcon, PlusIcon } from "lucide-react"
+import { ClipboardPasteIcon, LinkIcon, PlusIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { PostPicker } from "@/components/offers/post-picker"
 import type { PostItem } from "@/lib/offer/post"

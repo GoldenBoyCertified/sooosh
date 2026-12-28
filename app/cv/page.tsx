@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon } from "@/components/icons"
 import { ProfileGate } from "@/components/auth/profile-gate"
 import { StickyHeader } from "@/components/common/sticky-header"
 import { YourResume } from "@/components/cv/your-resume"

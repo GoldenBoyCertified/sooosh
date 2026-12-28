@@ -9,7 +9,7 @@ import {
   type ArrayPath,
   type Path,
 } from "react-hook-form"
-import { ChevronDownIcon, GripVerticalIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
+import { ChevronDownIcon, GripVerticalIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons"
 import { Reorder, useDragControls } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

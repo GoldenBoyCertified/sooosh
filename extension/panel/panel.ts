@@ -7,7 +7,7 @@
  */
 import { norm } from "../core/dictionary"
 import { readiness, sectionsOf, type ReviewItem } from "../core/review"
-import { Check, ChevronDown, ChevronRight, createElement, Download, FileText, ListChecks, Maximize2, Minimize2, Pencil, RefreshCw, Upload, X, type IconNode } from "lucide"
+import { ArrowDown01Icon, ArrowRight01Icon, Cancel01Icon, Download02Icon, Edit02Icon, File02Icon, FullScreenIcon, MinusSignIcon, RefreshIcon, TaskDone01Icon, Tick02Icon, Upload02Icon } from "@hugeicons/core-free-icons"
 import { enter, fold, play, reduced, snapshot } from "./fx"
 import { logoSvg } from "./logo"
 import { PANEL_TOKENS_CSS } from "./tokens.generated"
@@ -171,11 +171,21 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e
 }
 
-/** Íconos de Lucide, la librería de shadcn (`iconLibrary: "lucide"`), con el paquete `lucide` (sin React): los mismos dibujos que la app. Se arman con el DOM, nunca con HTML. */
-const ICONS: Record<string, IconNode> = { "✓": Check, "✎": Pencil, "×": X, "▾": ChevronDown, "›": ChevronRight, "⇪": Upload, "▤": FileText, "⟳": RefreshCw, "⤓": Download, "▁": Minimize2, "⤢": Maximize2, "≡": ListChecks }
+/** Íconos de Hugeicons (versión gratuita, MIT), los mismos dibujos que la app (`components/icons.tsx`). Los datos del ícono se vuelven un `<svg>` con el DOM, nunca con HTML. */
+type Glyph = readonly (readonly [string, { readonly [key: string]: string | number }])[]
+const ICONS: Record<string, Glyph> = { "✓": Tick02Icon, "✎": Edit02Icon, "×": Cancel01Icon, "▾": ArrowDown01Icon, "›": ArrowRight01Icon, "⇪": Upload02Icon, "▤": File02Icon, "⟳": RefreshIcon, "⤓": Download02Icon, "▁": MinusSignIcon, "⤢": FullScreenIcon, "≡": TaskDone01Icon }
 function icon(glyph: string): SVGElement | null {
   const node = ICONS[glyph]
-  return node ? createElement(node, { width: 16, height: 16, "stroke-width": 2, "aria-hidden": "true" }) : null
+  if (!node) return null
+  const NS = "http://www.w3.org/2000/svg"
+  const svg = document.createElementNS(NS, "svg")
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", "aria-hidden": "true" })) svg.setAttribute(k, String(v))
+  for (const [tag, attrs] of node) {
+    const el = document.createElementNS(NS, tag)
+    for (const [k, v] of Object.entries(attrs)) if (k !== "key") el.setAttribute(k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(v))
+    svg.append(el)
+  }
+  return svg
 }
 
 function btn(text: string, opts: { action: string; id?: string; primary?: boolean; icon?: boolean; label?: string; disabled?: boolean }, onClick: (ev: MouseEvent) => void): HTMLButtonElement {

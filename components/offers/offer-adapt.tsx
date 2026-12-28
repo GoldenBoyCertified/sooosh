@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { SparklesIcon } from "lucide-react"
+import { SparklesIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { DownloadButton } from "@/components/ats/download-button"
 import { StagesTrace } from "@/components/ats/ats-stages"

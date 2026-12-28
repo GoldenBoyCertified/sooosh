@@ -122,8 +122,8 @@ describe("pantalla «¿Qué quieres hacer con tu CV?»", () => {
 
   it("la tarjeta del CV cambia con una «x» (no una papelera) y la afinidad lleva un ícono de llama", () => {
     const html = renderToStaticMarkup(<CvHub file={{ ...file, ats: { percent: 69, labelText: "Mejorable", good: false } }} validated={false} ats={undefined} onChangeFile={noop} onChoose={noop} />)
-    expect(html).toMatch(/aria-label="Cambiar CV"[^>]*>\s*<svg[^>]*lucide-x/)
-    expect(html).not.toContain("lucide-trash")
-    expect(html).toMatch(/lucide-flame[^>]*>.*?<\/svg>69 %/)
+    expect(html).toMatch(/aria-label="Cambiar CV"[^>]*>\s*<svg[^>]*data-glyph="XIcon"/)
+    expect(html).not.toContain("Trash2Icon")
+    expect(html).toMatch(/data-glyph="FlameIcon"[^>]*>.*?<\/svg>69 %/)
   })
 })

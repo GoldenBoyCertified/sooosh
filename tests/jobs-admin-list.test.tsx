@@ -76,7 +76,7 @@ describe("insignia rosa «Curated by Sooosh»", () => {
     expect(html).toContain("padding:0.1875rem")
     expect(html).not.toMatch(/padding-(left|right|top|bottom)/)
     // icono de manos que se estrechan (curado «a mano»)
-    expect(html).toContain("lucide-handshake")
+    expect(html).toContain('data-glyph="HandshakeIcon"')
   })
 })
 

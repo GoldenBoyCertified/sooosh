@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { CheckIcon, ChevronDownIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon } from "@/components/icons"
 import { HUB_BADGE } from "@/components/cv/cv-hub"
 import { PopNumber } from "@/components/magic/pop-number"
 import { SwapText } from "@/components/motion/swap-text"

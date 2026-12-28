@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { CalendarClockIcon, CircleXIcon, HourglassIcon } from "lucide-react"
+import { CalendarClockIcon, CircleXIcon, HourglassIcon } from "@/components/icons"
 import type { ComponentType } from "react"
 import { buildWeek, weekIsEmpty, type WeekItem, type WeekOffer } from "@/lib/week/summary"
 

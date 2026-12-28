@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { BrainIcon, SearchIcon } from "lucide-react"
+import { BrainIcon, SearchIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { Logo } from "@/components/brand/logo"

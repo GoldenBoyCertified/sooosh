@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon } from "@/components/icons"
 import { StickyHeader } from "@/components/common/sticky-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "cn"

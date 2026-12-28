@@ -3,7 +3,7 @@
 import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { BookmarkIcon, CornerDownLeftIcon } from "lucide-react"
+import { BookmarkIcon, CornerDownLeftIcon } from "@/components/icons"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "@/components/ui/command"
 import { fold } from "@/lib/keywords/normalize"
 import { COMMANDS, PALETTE_EVENT, needsReload } from "@/lib/palette/commands"

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BookmarkIcon, ExternalLinkIcon, FolderIcon, MoreHorizontalIcon, PencilLineIcon, PlusIcon, StickyNoteIcon } from "lucide-react"
+import { BookmarkIcon, ExternalLinkIcon, FolderIcon, MoreHorizontalIcon, PencilLineIcon, PlusIcon, StickyNoteIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { addCollection, editCollection, moveOfferTo, removeCollection, removeOffer, saveNote, type CollectionActionResult } from "@/app/mis-ofertas/actions"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"

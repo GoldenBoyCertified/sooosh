@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
+import { RotateCcwIcon, SlidersHorizontalIcon } from "@/components/icons"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
 import { DesignPreviewLayer } from "@/components/settings/design-preview-layer"
 import { Button } from "@/components/ui/button"

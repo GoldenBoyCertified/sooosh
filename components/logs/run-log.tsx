@@ -1,7 +1,7 @@
 "use client"
 
 import { stampDayTime, stampTime } from "@/lib/format/stamp"
-import { AlertCircleIcon, CheckIcon } from "lucide-react"
+import { AlertCircleIcon, CheckIcon } from "@/components/icons"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace"
 import { Badge } from "@/components/ui/badge"

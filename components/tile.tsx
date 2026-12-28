@@ -1,30 +1,57 @@
 import type { ReactNode } from "react"
-import { TileBadges, type TileBadge } from "@/components/magic/tile-badges"
+import { BriefcaseBusinessIcon, type AppIcon } from "@/components/icons"
+import { TileMetrics, TileStatus, type TileBadge } from "@/components/magic/tile-badges"
 import { cn } from "cn"
 
 /**
- * LA tarjeta de las tres vistas del buscador (ofertas, guardados y fuentes). Fondo sólido gris y sin borde. Siempre las mismas seis filas y la misma altura
- * (docs/DESIGN-SYSTEM.md, «La tarjeta de lista»; Juan, 21-dic-2026): quién y fecha · título (dos líneas) · dónde · nivel y contrato · un dato y UNA marca · fuente.
+ * LA tarjeta de las tres vistas del buscador (ofertas, guardados y fuentes), anatomía «C» (Juan, 28-dic-2026; docs/DESIGN-SYSTEM.md, «La tarjeta de lista»).
+ * Tres líneas de 76 px: título · quién y dónde · dato clave a la izquierda y, a la derecha, el encaje y la fecha. A la izquierda, un recuadro con el ícono de la marca más
+ * importante (cerrada, fantasma, tuya, selección, nueva) o, si no hay ninguna, el del tipo de tarjeta. Cada hueco toma el primer dato que exista y nunca muestra relleno.
  * Lo que no cabe aquí va en el detalle.
  */
 export const TILE_GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-/** Para el enlace o botón que envuelve la tarjeta. */
-export const TILE_TRIGGER = "group block h-full w-full cursor-pointer rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+/** Para el enlace o botón que envuelve la tarjeta (mismo radio que la tarjeta: `rounded-xl`). */
+export const TILE_TRIGGER = "group block h-full w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
-export function Tile({ eyebrow, when, title, detail, meta, datum, badges, source, active }: { eyebrow?: string; /** fecha, corta («hace 2 días»): abajo a la derecha, para dejar la esquina superior derecha a las marcas */ when?: string | null; title: ReactNode; detail?: string; /** nivel y contrato */ meta?: string; datum?: string; /** las marcas, siempre en la esquina superior derecha (hasta 3 y un «+N»; ver `TileBadges`) */ badges?: TileBadge[]; /** de dónde viene */ source?: string; /** la que se ve en el panel de detalle (escritorio) */ active?: boolean }) {
+export function Tile({ glyph = BriefcaseBusinessIcon, eyebrow, when, title, detail, meta, datum, badges, active, reserveCorner }: {
+  /** ícono del tipo de tarjeta (se usa si no hay ninguna marca) */
+  glyph?: AppIcon
+  /** quién (empresa, portal…) */
+  eyebrow?: string
+  /** fecha, corta («hace 2 días»): abajo a la derecha */
+  when?: string | null
+  title: ReactNode
+  /** dónde: sigue a «quién» en la misma línea */
+  detail?: string
+  /** dato secundario (nivel · contrato): sigue al dato clave */
+  meta?: string
+  /** el dato clave (salario…) */
+  datum?: string
+  badges?: TileBadge[]
+  /** la que se ve en el detalle (escritorio) */
+  active?: boolean
+  /** deja libre la esquina de arriba a la derecha para un botón propio de la tarjeta (va fuera del enlace, encima) */
+  reserveCorner?: boolean
+}) {
+  const who = [eyebrow, detail].filter(Boolean).join(" · ")
+  const list = badges ?? []
   return (
-    <div className={cn("relative flex h-full min-w-0 flex-col gap-1 rounded-2xl bg-muted p-3 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>
-      <TileBadges badges={badges ?? []} />
-      <div className={cn("flex h-5 items-center text-xs text-muted-foreground", badges?.length && "pr-20")}>
-        <span className="min-w-0 truncate">{eyebrow}</span>
-      </div>
-      <h3 className="line-clamp-2 min-h-10 max-sm:min-h-0 text-sm leading-snug font-medium break-words">{title}</h3>
-      <p className="h-4 truncate text-xs text-muted-foreground max-sm:h-auto max-sm:empty:hidden">{detail}</p>
-      <p className="h-4 truncate text-xs text-muted-foreground max-sm:h-auto max-sm:empty:hidden">{meta}</p>
-      <p className="mt-2 h-7 truncate text-sm leading-7 max-sm:mt-1 max-sm:h-auto max-sm:empty:hidden">{datum}</p>
-      <div className="flex h-4 items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="min-w-0 truncate">{source}</span>
-        {when && <span className="shrink-0">{when}</span>}
+    <div className={cn("relative flex h-full min-w-0 items-center gap-2 rounded-xl bg-muted p-2 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>
+      <TileStatus glyph={glyph} badges={list} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h3 className={cn("h-5 truncate text-sm leading-5 font-medium", reserveCorner && "pr-8")}>{title}</h3>
+        <p className="h-4 truncate text-xs leading-4 text-muted-foreground">{who}</p>
+        <div className="flex h-5 items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="min-w-0 truncate">
+            {datum && <span className="text-foreground">{datum}</span>}
+            {datum && meta && " · "}
+            {meta}
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            <TileMetrics badges={list} />
+            {when && <span>{when}</span>}
+          </span>
+        </div>
       </div>
     </div>
   )

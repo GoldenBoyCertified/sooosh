@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { BriefcaseBusinessIcon } from "@/components/icons"
 import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { ago } from "@/lib/jobs/facts"
@@ -31,12 +32,11 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
       className={TILE_TRIGGER}
     >
       <Tile
+        glyph={BriefcaseBusinessIcon}
         eyebrow={o.company ?? site(o.url)}
-        source={site(o.url)}
         title={o.title}
-        detail={`Enlace de ${site(o.url)}`}
-        when={ago(o.postedAt) ?? undefined}
-        datum={o.postedAt ? `Publicada el ${day(o.postedAt)}` : `Guardada el ${day(o.savedAt)}`}
+        detail={o.company ? site(o.url) : undefined}
+        when={ago(o.postedAt) ?? `guardada ${ago(o.savedAt) ?? `el ${day(o.savedAt)}`}`}
         active={active}
         badges={[...(o.status === "finalizada" ? [closedMark] : []), o.origin === "alerta" ? alertMark : mineMark()]}
       />

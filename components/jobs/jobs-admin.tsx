@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { ExternalLinkIcon, InfoIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react"
+import { ExternalLinkIcon, InfoIcon, SearchIcon, Trash2Icon, XIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { Logo } from "@/components/brand/logo"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"

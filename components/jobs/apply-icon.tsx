@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, FileTextIcon, GlobeIcon, LinkIcon, MailIcon } from "lucide-react"
+import { ExternalLinkIcon, FileTextIcon, GlobeIcon, LinkIcon, MailIcon } from "@/components/icons"
 import type { Apply } from "@/lib/jobs/apply"
 
 /** Ícono del camino de postulación (decorativo: el texto lo dice). */

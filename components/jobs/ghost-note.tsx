@@ -1,4 +1,4 @@
-import { GhostIcon } from "lucide-react"
+import { GhostIcon } from "@/components/icons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import type { GhostAssessment } from "@/lib/jobs/ghost"
 

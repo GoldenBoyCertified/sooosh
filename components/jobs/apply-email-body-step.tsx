@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronLeftIcon, ChevronRightIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, SlidersHorizontalIcon } from "@/components/icons"
 import { DotLoader } from "@/components/ai/dot-loader"
 import { ApplyEmailSettingsDrawer } from "@/components/jobs/apply-email-settings-drawer"
 import type { useEmailBody } from "@/components/jobs/use-email-body"

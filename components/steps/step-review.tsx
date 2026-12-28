@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon, PencilIcon, RefreshCwIcon, SparklesIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon, PencilIcon, RefreshCwIcon, SparklesIcon, XIcon } from "@/components/icons"
 import { useAiWork } from "@/components/ai/ai-work"
 import { StepHeader } from "@/components/wizard/step-header"
 import { GlassPanel } from "@/components/glass-panel"

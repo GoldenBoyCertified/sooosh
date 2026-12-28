@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeftIcon, BookmarkIcon, LinkIcon } from "lucide-react"
+import { ArrowLeftIcon, BookmarkIcon, LinkIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { Logo } from "@/components/brand/logo"
 import { PAGE_WIDTH } from "@/components/common/page-shell"

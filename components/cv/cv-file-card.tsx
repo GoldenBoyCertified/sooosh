@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { FileTextIcon, XIcon } from "lucide-react"
+import { FileTextIcon, XIcon } from "@/components/icons"
 import { ChangeCvDialog } from "@/components/cv/change-cv-dialog"
 import { Attachment, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment"
 import { Button } from "@/components/ui/button"

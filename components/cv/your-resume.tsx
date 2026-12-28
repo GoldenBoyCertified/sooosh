@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType }
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { useReducedMotion } from "motion/react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/common/list-skeleton"
 import { AvailabilityFields } from "@/components/cv/availability-fields"

@@ -1,6 +1,6 @@
 "use client"
 
-import { BellIcon, BellRingIcon } from "lucide-react"
+import { BellIcon, BellRingIcon, FolderIcon } from "@/components/icons"
 import { useState } from "react"
 import { toast } from "sonner"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
@@ -29,16 +29,24 @@ export function DirectoryTile({ e, bell, onBell }: { e: DirectoryEntry; bell: bo
   return (
     <div className="relative">
       <a href={href} target="_blank" rel="noopener noreferrer" className={TILE_TRIGGER} aria-label={`${e.name}: ${e.careersUrl ? "ver su página de empleo" : "ver sus ofertas en LinkedIn"} (se abre en otra pestaña)`}>
-        <Tile eyebrow="Directorio" title={e.name} detail={country ?? ""} meta={e.careersUrl ? "Página de empleo de la empresa" : "Sin página propia hallada"} datum={e.careersUrl ? "Ver ofertas ↗" : "Buscar en LinkedIn ↗"} />
+        <Tile
+          glyph={FolderIcon}
+          eyebrow="Directorio"
+          title={e.name}
+          detail={country}
+          datum={e.careersUrl ? "Ver ofertas ↗" : "Buscar en LinkedIn ↗"}
+          meta={e.careersUrl ? undefined : "sin página propia"}
+          reserveCorner
+        />
       </a>
       <Button
         type="button"
         variant="ghost"
-        size="icon-sm"
+        size="icon-xs"
         disabled={busy}
         aria-pressed={bell}
         aria-label={bell ? `Dejar de seguir a ${e.name}` : `Avisarme cuando ${e.name} publique ofertas`}
-        className="absolute top-2 right-2 pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
+        className="absolute top-1 right-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
         onClick={() => void toggle()}
       >
         {bell ? <BellRingIcon /> : <BellIcon />}

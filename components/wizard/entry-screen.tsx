@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Undo2Icon } from "lucide-react"
+import { Undo2Icon } from "@/components/icons"
 import { toast } from "sonner"
 import { useAiWork } from "@/components/ai/ai-work"
 import { AuraField } from "@/components/magic/aura-field"

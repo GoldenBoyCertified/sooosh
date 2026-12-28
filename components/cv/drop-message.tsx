@@ -1,4 +1,4 @@
-import { UploadIcon } from "lucide-react"
+import { UploadIcon } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 

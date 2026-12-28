@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeftIcon, CheckIcon, PlusIcon, SparklesIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, CheckIcon, PlusIcon, SparklesIcon, XIcon } from "@/components/icons"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { ProgressRing } from "@/components/cv/progress-ring"
 import { ColdGlow } from "@/components/magic/cold-glow"

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react"
 import Link from "next/link"
-import { BellIcon, CircleDotIcon, PlusIcon } from "lucide-react"
+import { BellIcon, CircleDotIcon, PlusIcon, SlidersHorizontalIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { readAllNotifications, readNotification, removeAlert, toggleAlert } from "@/app/notificaciones/actions"
 import { JobCard } from "@/components/jobs/job-card"
@@ -244,7 +244,7 @@ export function NoticesTab({ query, desktop = false, onUnread }: { query: string
           ) : (
             <ul className="flex flex-col gap-2">
               {notifications.map((n) => {
-                const tile = <Tile eyebrow={KIND[n.kind]} when={ago(n.createdAt)} title={n.title} detail={n.body} datum={n.read ? "Leída" : "Sin leer"} badges={!n.read ? [{ key: "unread", label: "Sin leer", icon: CircleDotIcon, tone: "accent" }] : []} active={desktop && current?.kind === "n" && current.id === n.id} />
+                const tile = <Tile glyph={BellIcon} eyebrow={KIND[n.kind]} when={ago(n.createdAt)} title={n.title} detail={n.body} datum={n.read ? "Leída" : "Sin leer"} badges={!n.read ? [{ key: "unread", label: "Sin leer", icon: CircleDotIcon, tone: "accent" }] : []} active={desktop && current?.kind === "n" && current.id === n.id} />
                 return (
                   <li key={n.id} className="min-w-0">
                     {desktop ? (
@@ -279,7 +279,7 @@ export function NoticesTab({ query, desktop = false, onUnread }: { query: string
           ) : (
             <ul className="flex flex-col gap-2">
               {alerts.map((a) => {
-                const tile = <Tile eyebrow={freqOf(a)} title={a.name} detail={describeFilters(a.filters).join(" · ")} datum={a.enabled ? "Activa" : "Pausada"} active={desktop && current?.kind === "a" && current.id === a.id} />
+                const tile = <Tile glyph={SlidersHorizontalIcon} eyebrow={freqOf(a)} title={a.name} detail={describeFilters(a.filters).join(" · ")} datum={a.enabled ? "Activa" : "Pausada"} active={desktop && current?.kind === "a" && current.id === a.id} />
                 return (
                   <li key={a.id} className="min-w-0">
                     {desktop ? (

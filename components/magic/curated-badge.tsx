@@ -1,4 +1,4 @@
-import { HandshakeIcon } from "lucide-react"
+import { HandshakeIcon } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import { EFFECT_COLORS } from "@/lib/design-tokens"
 

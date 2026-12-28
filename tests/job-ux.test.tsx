@@ -139,11 +139,11 @@ describe("tarjeta de oferta", () => {
     for (const t of ["Product Designer", "Acme", "Bogotá, Colombia", 'href="/ofertas/11111111-1111-4111-8111-111111111111"']) expect(html).toContain(t)
     for (const t of ["Se aplica en LinkedIn", "No indica", "encaje"]) expect(html).not.toContain(t)
   })
-  it("con más datos: UN dato (el salario antes que la experiencia), la modalidad y las marcas en la esquina (encaje y «Nueva»)", () => {
+  it("con más datos: UN dato (el salario antes que la experiencia), la modalidad, el encaje abajo y «Nueva» en el recuadro de la izquierda", () => {
     const html = renderToStaticMarkup(
       <JobCard job={{ ...job({ workMode: "remoto", skills: ["Figma"], isNew: true, salary: { min: 3000, currency: "USD", period: "mes" }, offer: offer({ yearsExperience: { min: 4 } }) }), fit: { score: 78, match: true, covered: 3, missing: [] } }} />,
     )
-    for (const t of ["USD 3.000 al mes", "Remoto", "78 %", "top-2 right-2"]) expect(html).toContain(t)
+    for (const t of ["USD 3.000 al mes", "Remoto", "78 %", 'data-glyph="FlameIcon"']) expect(html).toContain(t)
     for (const t of ["4+ años", "Figma"]) expect(html).not.toContain(t)
   })
 })
@@ -192,5 +192,21 @@ describe("ofertas seleccionadas por Sooosh", () => {
     const feed = renderToStaticMarkup(<JobCard job={job({ origin: "feed" })} />)
     expect(manual).toContain("Curated by Sooosh")
     expect(feed).not.toContain("Curated by Sooosh")
+  })
+})
+
+describe("tarjeta de oferta · huecos y reemplazos (anatomía C)", () => {
+  const card = (over: Parameters<typeof job>[0], extra: object = {}) => renderToStaticMarkup(<JobCard job={{ ...job(over), ...extra } as never} />)
+  it("el ícono del recuadro sigue la prioridad: fantasma antes que «Nueva»; sin marcas, el del tipo", () => {
+    expect(card({ isNew: true }, { ghost: { level: "probable", signals: [] } })).toContain('data-glyph="GhostIcon"')
+    expect(card({ isNew: true })).toContain('data-glyph="FlameIcon"')
+    expect(card({})).toContain('data-glyph="BriefcaseBusinessIcon"')
+  })
+  it("no escribe relleno cuando faltan datos (sin salario, sin lugar)", () => {
+    const html = card({})
+    for (const t of ["Sin salario", "Sin país", "N/D"]) expect(html).not.toContain(t)
+  })
+  it("mide lo mismo siempre: título, quién y dato clave en filas de alto fijo", () => {
+    for (const html of [card({}), card({ isNew: true, workMode: "remoto" })]) for (const c of ["h-5", "h-4"]) expect(html).toContain(c)
   })
 })

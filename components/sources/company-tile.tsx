@@ -1,7 +1,7 @@
 "use client"
 
 import { forgetShared } from "@/lib/client/shared-get"
-import { ExternalLinkIcon } from "lucide-react"
+import { Building2Icon, ExternalLinkIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { mineMark, problemMark } from "@/components/jobs/tile-marks"
 import { ago } from "@/lib/jobs/facts"
@@ -18,6 +18,7 @@ export function CompanyTile({ c, mine, onOpen, active }: { c: CompanyCard; /** l
   return (
     <button type="button" onClick={onOpen} className={TILE_TRIGGER}>
       <Tile
+        glyph={Building2Icon}
         eyebrow="Empresa"
         when={ago(c.lastReadAt)}
         meta={`Plataforma ${c.platform}`}

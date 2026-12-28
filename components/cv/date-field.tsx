@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon } from "@/components/icons"
 import { es } from "date-fns/locale"
 import { useState } from "react"
 import { Controller, useFormContext, type Path } from "react-hook-form"

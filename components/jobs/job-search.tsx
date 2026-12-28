@@ -314,13 +314,35 @@ export function JobSearch() {
 
   const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
   // Escritorio: siempre hay una oferta a la vista. Si la persona no ha elegido (o la elegida ya no está en la lista), se muestra la primera.
-  const first: Selected | null = mine[0] ? { kind: "saved", id: mine[0].id } : shownJobs[0] ? { kind: "job", id: shownJobs[0].id } : null
+  // Una sola lista: con orden por fecha las agregadas por la persona se mezclan con el resto por su fecha de publicación (o de guardado); si no, van primero.
+  type Row = { kind: "saved"; o: SavedOffer; at: string } | { kind: "job"; j: RankedJob; i: number; at: string }
+  const rows: Row[] = [
+    ...mine.map((o): Row => ({ kind: "saved", o, at: o.postedAt ?? o.savedAt })),
+    ...shownJobs.map((j, i): Row => ({ kind: "job", j, i, at: (effectiveSort === "recientes" ? j.createdAt : (j.postedAt ?? j.createdAt)) })),
+  ]
+  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId) rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+  const first: Selected | null = rows[0] ? (rows[0].kind === "saved" ? { kind: "saved", id: rows[0].o.id } : { kind: "job", id: rows[0].j.id }) : null
   const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
   const current = inList ? selected : first
 
   // Separadores por antigüedad solo cuando la lista va de la más nueva a la más vieja (sin texto de búsqueda, sin orden por encaje ni «Para mí»).
   const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
-  const dateOf = (j: RankedJob) => (effectiveSort === "recientes" ? j.createdAt : (j.postedAt ?? j.createdAt))
+
+  // «Desde tu última visita»: la hora en que la persona dejó la pantalla la vez anterior (solo en este navegador). Se lee una vez; la de esta visita se guarda al salir.
+  const [since] = useState<number | null>(() => (typeof window === "undefined" ? null : Number(window.localStorage.getItem("sooosh:lastVisit")) || null))
+  useEffect(() => {
+    const mark = () => window.localStorage.setItem("sooosh:lastVisit", String(Date.now()))
+    const onHide = () => document.visibilityState === "hidden" && mark()
+    document.addEventListener("visibilitychange", onHide)
+    window.addEventListener("pagehide", mark)
+    return () => {
+      document.removeEventListener("visibilitychange", onHide)
+      window.removeEventListener("pagehide", mark)
+      mark()
+    }
+  }, [])
+  const newSince = byDate && since ? rows.filter((r) => r.kind === "job" && Date.parse(r.at) > since).length : 0
+  const seenAt = byDate && since && newSince > 0 ? rows.findIndex((r) => Date.parse(r.at) <= since) : -1
 
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
@@ -431,15 +453,28 @@ export function JobSearch() {
           ) : (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
-                {byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
-                {mine.map((o) => (
-                  <li key={o.id} className="min-w-0">
-                    <SavedOfferTile o={o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={desktop && current?.kind === "saved" && current.id === o.id} />
+                {!byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
+                {newSince > 0 && (
+                  <li className="col-span-full min-w-0">
+                    <Button variant="secondary" className="w-full pointer-coarse:h-11" onClick={() => document.getElementById("visto-hasta-aqui")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
+                      {newSince} {newSince === 1 ? "nueva" : "nuevas"} desde tu última visita · Ver
+                    </Button>
                   </li>
-                ))}
-                {shownJobs.flatMap((j, i) => {
-                  const label = byDate ? ageGroup(dateOf(j)) : ""
-                  const head = label && label !== (i > 0 ? ageGroup(dateOf(shownJobs[i - 1])) : "") ? [<DateLabel key={`d-${label}-${j.id}`}>{label}</DateLabel>] : []
+                )}
+                {rows.flatMap((r, k) => {
+                  const label = byDate ? ageGroup(r.at) : ""
+                  const head = [
+                    ...(k === seenAt ? [<li key="visto" id="visto-hasta-aqui" className="col-span-full flex items-center gap-2 text-xs text-muted-foreground" aria-label="Visto hasta aquí"><span className="h-px flex-1 bg-border" />Visto hasta aquí<span className="h-px flex-1 bg-border" /></li>] : []),
+                    ...(label && label !== (k > 0 ? ageGroup(rows[k - 1].at) : "") ? [<DateLabel key={`d-${label}-${k}`}>{label}</DateLabel>] : []),
+                  ]
+                  if (r.kind === "saved")
+                    return [
+                      ...head,
+                      <li key={r.o.id} className="min-w-0">
+                        <SavedOfferTile o={r.o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={desktop && current?.kind === "saved" && current.id === r.o.id} />
+                      </li>,
+                    ]
+                  const j = r.j
                   return [
                     ...head,
                     <JobCard
@@ -448,7 +483,7 @@ export function JobSearch() {
                       saved={marks.saved.includes(j.id)}
                       onSelect={desktop ? (id) => setSelected({ kind: "job", id }) : undefined}
                       active={desktop && current?.kind === "job" && current.id === j.id}
-                      onOpen={() => track("open", { jobId: j.id, position: i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
+                      onOpen={() => track("open", { jobId: j.id, position: r.i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
                     />,
                   ]
                 })}

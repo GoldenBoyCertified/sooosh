@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { DownloadIcon, Trash2Icon } from "lucide-react"
+import { DownloadIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "sonner"
 import { deleteMyAccount } from "@/app/cuenta/actions"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"

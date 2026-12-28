@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { PencilIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "sonner"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"

@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useReducedMotion } from "motion/react"
 import { useWatch } from "react-hook-form"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon } from "@/components/icons"
 import { GlassPanel } from "@/components/glass-panel"
 import { SwapText } from "@/components/motion/swap-text"
 import { Badge } from "@/components/ui/badge"

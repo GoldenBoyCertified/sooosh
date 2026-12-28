@@ -1,4 +1,4 @@
-import { InfoIcon } from "lucide-react"
+import { InfoIcon } from "@/components/icons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 /** Texto único del aviso (el mismo en la pantalla inicial, en «Mi CV» y en el panel del buscador). */

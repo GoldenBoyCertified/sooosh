@@ -1,6 +1,6 @@
 "use client"
 
-import { XIcon, SparklesIcon } from "lucide-react"
+import { XIcon, SparklesIcon } from "@/components/icons"
 import { DotLoader } from "@/components/ai/dot-loader"
 import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import type { useEmailBody } from "@/components/jobs/use-email-body"

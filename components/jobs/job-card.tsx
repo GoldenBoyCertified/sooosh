@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { BookmarkIcon } from "lucide-react"
+import { BookmarkIcon, BriefcaseBusinessIcon } from "@/components/icons"
 import { curatedMark, fitMark, ghostMark, newMark } from "@/components/jobs/tile-marks"
 import type { TileBadge } from "@/components/magic/tile-badges"
 import { SwipeToSave } from "@/components/motion/swipe-to-save"
@@ -19,7 +19,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
   const where = [job.locationText, mode && !job.locationText?.toLowerCase().includes(mode.toLowerCase()) ? mode : null].filter(Boolean).join(" · ")
-  const badges = [job.fit && fitMark(job.fit), job.origin === "manual" && curatedMark, job.isNew && newMark, job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level)].filter((b): b is TileBadge => !!b)
+  const badges = [job.fit && fitMark(job.fit), job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level), job.origin === "manual" && curatedMark, job.isNew && newMark].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">
       <SwipeToSave saved={!!saved} onToggle={() => saveAction(job.id, { undo: true })}>
@@ -34,10 +34,10 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
         className={TILE_TRIGGER}
       >
         <Tile
-          eyebrow={companyLine(job)}
+          glyph={BriefcaseBusinessIcon}
+          eyebrow={companyLine(job) || sourceLabel(job.sourceName)}
           when={ago(job.postedAt)}
-          meta={[value("nivel"), value("contrato")].filter(Boolean).join(" · ")}
-          source={sourceLabel(job.sourceName)}
+          meta={[value("nivel"), value("contrato")].filter(Boolean).join(" · ") || undefined}
           title={
             <>
               {job.title}
@@ -51,7 +51,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
             </>
           }
           detail={where}
-          datum={value("salario") ?? value("exp")}
+          datum={value("salario") ?? (value("nivel") || value("contrato") ? undefined : value("exp"))}
           active={active}
           badges={badges}
         />

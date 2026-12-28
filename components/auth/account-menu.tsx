@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useEffect } from "react"
-import { BookmarkIcon, ChevronsUpDownIcon, PlusIcon, UsersIcon, UserRoundPenIcon, LogOutIcon, SearchIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react"
+import { BookmarkIcon, ChevronsUpDownIcon, PlusIcon, UsersIcon, UserRoundPenIcon, LogOutIcon, SearchIcon, SettingsIcon, ShieldCheckIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { linkedAccounts, whoAmI } from "@/app/cuenta/actions"
 import { MAX_ACCOUNTS, type AccountView } from "@/lib/auth/accounts"

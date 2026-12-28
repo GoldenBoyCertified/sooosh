@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckIcon, CircleIcon } from "lucide-react"
+import { CheckIcon, CircleIcon } from "@/components/icons"
 import { Spinner } from "@/components/ui/spinner"
 import { Trace, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace"
 import { nextProgress } from "@/lib/cv/progress"

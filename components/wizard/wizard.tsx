@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { AiStage } from "@/components/ai/ai-stage"
 import { AiWorkProvider, useAiWork } from "@/components/ai/ai-work"

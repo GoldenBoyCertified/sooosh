@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import { buildFacts, type Fact } from "@/lib/jobs/facts"
 import type { OfferCard } from "@/lib/jobs/offer-card"

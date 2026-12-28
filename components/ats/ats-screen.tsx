@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 import { LayoutGroup } from "motion/react"
 import { toast } from "sonner"
 import { AtsContext, AtsHero } from "@/components/ats/ats-context"

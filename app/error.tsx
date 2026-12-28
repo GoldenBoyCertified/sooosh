@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { TriangleAlertIcon } from "lucide-react"
+import { TriangleAlertIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { BookmarkIcon, CheckIcon } from "lucide-react"
+import { BookmarkIcon, CheckIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/motion/motion-switch"

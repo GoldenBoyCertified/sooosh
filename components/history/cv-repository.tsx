@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { DownloadIcon, FileStackIcon, PlusIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { DownloadIcon, FileStackIcon, PlusIcon, RotateCcwIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "sonner"
 import { useHistory } from "@/components/history/use-history"
 import { Badge } from "@/components/ui/badge"

@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRightIcon, FlameIcon } from "lucide-react"
+import { ChevronRightIcon, FlameIcon } from "@/components/icons"
 import { CvFileCard } from "@/components/cv/cv-file-card"
 import type { FileFacts } from "@/components/cv/validation-flow"
 import { VerifyIcon } from "@/components/cv/verify-icon"
