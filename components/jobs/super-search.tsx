@@ -49,7 +49,7 @@ const BACK = 24
  * (el contenido no salta). Al volver al principio, regresa. Si la persona está escribiendo (foco o texto) se queda abajo: cambiarlo de sitio le quitaría el teclado. Con «reducir
  * movimiento» cambia de sitio sin animar.
  */
-export function DockedSearch({ children, keep, bottomClass = "bottom-16" }: { children: (where: "top" | "bottom") => ReactNode; /** hay texto escrito: no se devuelve arriba */ keep: boolean; bottomClass?: string }) {
+export function DockedSearch({ children, keep, bottomClass = "bottom-4" }: { children: (where: "top" | "bottom") => ReactNode; /** hay texto escrito: no se devuelve arriba */ keep: boolean; bottomClass?: string }) {
   const reduce = useReducedMotion()
   const slot = useRef<HTMLDivElement>(null)
   const [where, setWhere] = useState<"top" | "bottom">("top")

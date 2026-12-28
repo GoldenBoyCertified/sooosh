@@ -5,29 +5,56 @@ import Link from "next/link"
 import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NAV_VIEWS, type NavView } from "@/components/layout/nav-views"
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
-import { Separator } from "@/components/ui/separator"
+import { Badge } from "@/components/ui/badge"
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import { PALETTE_EVENT } from "@/lib/palette/commands"
 import type { Collection } from "@/lib/tracking/collections-shared"
-import { cn } from "cn"
 
-const ROW = "flex min-h-11 w-full min-w-0 items-center gap-3 rounded-lg px-2 text-left text-sm hover:bg-muted"
-
-function Row({ children, onClick, href, active }: { children: ReactNode; onClick?: () => void; href?: string; active?: boolean }) {
-  const cls = cn(ROW, active && "bg-muted font-medium")
-  return href ? (
-    <Link href={href} className={cls}>{children}</Link>
-  ) : (
-    <button type="button" className={cls} aria-current={active ? "page" : undefined} onClick={onClick}>{children}</button>
+/**
+ * El menú del móvil (Juan, 28-dic-2026): ya no hay barra inferior; TODO vive aquí, tras los tres puntos del buscador. Es una hoja de listas agrupadas al estilo de Ajustes de iOS:
+ * un asa para arrastrar, grupos con un rótulo corto, cada grupo en una pastilla de fondo sólido y filas de 48 px con ícono, nombre y, a la derecha, un dato (contador o marca).
+ * Espacios: 24 px entre grupos, 8 px entre el rótulo y su pastilla; radios concéntricos (pastilla `rounded-xl` con 4 px de relleno, fila `rounded-lg`).
+ * Hecho con `Item` y `Drawer` de shadcn, sin CSS propio.
+ */
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2" aria-label={label}>
+      <h3 className="px-3 text-xs font-normal text-muted-foreground">{label}</h3>
+      <ItemGroup className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>
+    </section>
   )
 }
 
-/** «Más» del móvil: lo que en el escritorio vive en la barra lateral y no cabe en la barra inferior (mismas filas, mismo orden). */
-export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, categories, category, onCategory, onNewCategory, onAdd, onFilters, filtersActive = 0 }: {
-  /** acciones de la pantalla (las que antes eran botones sueltos arriba): agregar un enlace y abrir los filtros */
-  onAdd?: () => void
-  onFilters?: () => void
-  filtersActive?: number
+/** Una fila: botón o enlace con la misma anatomía (ícono · nombre · dato a la derecha). */
+function Row({ icon, label, onClick, href, current, end }: { icon: ReactNode; label: string; onClick?: () => void; href?: string; current?: boolean; end?: ReactNode }) {
+  const body = (
+    <>
+      <ItemMedia variant="icon" className="text-muted-foreground">{icon}</ItemMedia>
+      <ItemContent>
+        <ItemTitle className="w-full">
+          <span className="min-w-0 truncate">{label}</span>
+        </ItemTitle>
+      </ItemContent>
+      {(end || current) && <ItemActions>{end}{current && <CheckIcon aria-hidden className="size-4 text-muted-foreground" />}</ItemActions>}
+    </>
+  )
+  const cls = "min-h-12 w-full cursor-pointer flex-nowrap rounded-lg text-left hover:bg-muted focus-visible:ring-inset"
+  return href ? (
+    <Item size="default" render={<Link href={href} role="listitem" />} className={cls}>{body}</Item>
+  ) : (
+    <Item size="default" render={<button type="button" role="listitem" aria-current={current ? "page" : undefined} onClick={onClick} />} className={cls}>{body}</Item>
+  )
+}
+
+const Sep = () => (
+  <div className="px-3" role="presentation">
+    <ItemSeparator className="my-0 bg-border/60" />
+  </div>
+)
+const ICON = "size-5"
+
+export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, categories, category, onCategory, onNewCategory, onAdd, onFilters, filtersActive = 0, unread = 0 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   tab: NavView
@@ -38,76 +65,67 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
   category: string | null
   onCategory: (id: string) => void
   onNewCategory: () => void
+  /** acciones de la pantalla: agregar un enlace y abrir los filtros */
+  onAdd?: () => void
+  onFilters?: () => void
+  filtersActive?: number
+  /** avisos sin leer (contador junto a «Avisos») */
+  unread?: number
 }) {
   const close = (fn: () => void) => () => (onOpenChange(false), fn())
+  const actions = [
+    onAdd && <Row key="add" icon={<PlusIcon className={ICON} aria-hidden />} label="Agregar enlace" onClick={close(onAdd)} />,
+    onFilters && (
+      <Row key="filters" icon={<SlidersHorizontalIcon className={ICON} aria-hidden />} label="Filtros" onClick={close(onFilters)} end={filtersActive > 0 ? <Badge variant="secondary">{filtersActive}</Badge> : undefined} />
+    ),
+    <Row key="search" icon={<SearchIcon className={ICON} aria-hidden />} label="Buscar en Sooosh" onClick={close(() => window.dispatchEvent(new Event(PALETTE_EVENT)))} />,
+  ].filter(Boolean)
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-4/5">
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 pt-0">
-          <DrawerHeader className="p-0 text-left">
-            <DrawerTitle>Opciones</DrawerTitle>
-            <DrawerDescription>Acciones, tu perfil y el resto de vistas.</DrawerDescription>
-          </DrawerHeader>
-          {(onAdd || onFilters) && (
-            <>
-              <div className="flex flex-col gap-1" aria-label="Acciones" role="group">
-                {onAdd && (
-                  <Row onClick={close(onAdd)}>
-                    <PlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <span className="min-w-0 truncate">Agregar enlace</span>
-                  </Row>
-                )}
-                {onFilters && (
-                  <Row onClick={close(onFilters)}>
-                    <SlidersHorizontalIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <span className="min-w-0 truncate">Filtros{filtersActive > 0 ? ` (${filtersActive})` : ""}</span>
-                  </Row>
-                )}
+      <DrawerContent>
+        {/* Asa de arrastre: el único adorno; el título existe para lectores de pantalla. */}
+        <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
+        <DrawerTitle className="sr-only">Menú</DrawerTitle>
+        <DrawerDescription className="sr-only">Vistas, acciones, tu perfil y tus categorías.</DrawerDescription>
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 pt-6 pb-6">
+          <Group label="Ir a">
+            {NAV_VIEWS.map((v, i) => (
+              <div key={v.id} className="contents">
+                {i > 0 && <Sep />}
+                <Row
+                  icon={<v.icon className={ICON} aria-hidden />}
+                  label={v.label}
+                  current={tab === v.id}
+                  onClick={close(() => onTab(v.id))}
+                  end={v.id === "avisos" && unread > 0 ? <Badge aria-label={`${unread} sin leer`}>{unread > 9 ? "9+" : unread}</Badge> : undefined}
+                />
               </div>
-              <Separator />
-            </>
-          )}
-          <div className="flex flex-col gap-1">
-            {NAV_VIEWS.filter((v) => !v.primary).map((v) => (
-              <Row key={v.id} active={tab === v.id} onClick={close(() => onTab(v.id))}>
-                <v.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="min-w-0 truncate">{v.label}</span>
-              </Row>
             ))}
-            <Row onClick={close(() => window.dispatchEvent(new Event(PALETTE_EVENT)))}>
-              <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 truncate">Buscar en Sooosh</span>
-            </Row>
-          </div>
-          <Separator />
-          <div className="flex flex-col gap-1" aria-label="Perfil" role="group">
-            <Row href="/cv">
-              <UserRoundPenIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 truncate">Your resume</span>
-            </Row>
-            <Row onClick={close(onOpenCv)}>
-              {hasCv ? <CheckIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden /> : <ArrowUpIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-              <span className="min-w-0 truncate">{hasCv ? "Mi CV (cargado)" : "Subir mi CV"}</span>
-            </Row>
-            <Row href="/ajustes">
-              <SettingsIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 truncate">Ajustes</span>
-            </Row>
-          </div>
-          <Separator />
-          <div className="flex flex-col gap-1" aria-label="Tus categorías" role="group">
+          </Group>
+          <Group label="Acciones">
+            {actions.map((a, i) => (
+              <div key={i} className="contents">
+                {i > 0 && <Sep />}
+                {a}
+              </div>
+            ))}
+          </Group>
+          <Group label="Tu perfil">
+            <Row href="/cv" icon={<UserRoundPenIcon className={ICON} aria-hidden />} label="Your resume" />
+            <Sep />
+            <Row icon={hasCv ? <CheckIcon className={ICON} aria-hidden /> : <ArrowUpIcon className={ICON} aria-hidden />} label={hasCv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={close(onOpenCv)} />
+            <Sep />
+            <Row href="/ajustes" icon={<SettingsIcon className={ICON} aria-hidden />} label="Ajustes" />
+          </Group>
+          <Group label="Categorías">
             {categories.slice(0, 8).map((c) => (
-              <Row key={c.id} active={tab === "guardados" && category === c.id} onClick={close(() => onCategory(c.id))}>
-                <FolderIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="min-w-0 truncate">{c.name}</span>
-              </Row>
+              <div key={c.id} className="contents">
+                <Row icon={<FolderIcon className={ICON} aria-hidden />} label={c.name} current={tab === "guardados" && category === c.id} onClick={close(() => onCategory(c.id))} />
+                <Sep />
+              </div>
             ))}
-            <Row onClick={close(onNewCategory)}>
-              <PlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 truncate">Nueva categoría</span>
-            </Row>
-          </div>
-          <Separator />
+            <Row icon={<PlusIcon className={ICON} aria-hidden />} label="Nueva categoría" onClick={close(onNewCategory)} />
+          </Group>
           <AccountMenu wide />
         </div>
       </DrawerContent>

@@ -5,7 +5,6 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
-import { BottomNav } from "@/components/layout/bottom-nav"
 import { MoreSheet } from "@/components/layout/more-sheet"
 import { addCollection } from "@/app/mis-ofertas/actions"
 import { CollectionDialog } from "@/components/tracking/tracked-offers"
@@ -24,7 +23,6 @@ import { ageGroup } from "@/lib/jobs/age-groups"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { RunsTab } from "@/components/logs/runs-tab"
 import { DockedSearch, SuperSearch } from "@/components/jobs/super-search"
-import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
 import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
@@ -139,8 +137,6 @@ export function JobSearch() {
   const [levels, setLevels] = useState<string[]>([])
   const [skills, setSkills] = useState<string[]>([])
   const [withSalary, setWithSalary] = useState(false)
-  // «Nuevas ofertas» (últimas 48 horas) o «Todo». Al buscar con texto se busca en todo: la pestaña no se aplica ni se muestra.
-  const [scope, setScope] = useState<"nuevas" | "todo">("nuevas")
   const [addOpen, setAddOpen] = useState(false)
   // Paginación real (sin texto): cuántas filas se han recorrido y si cada tanda se suma a la lista.
   const [pager, setPager] = useState<{ paged: boolean; consumed: number }>({ paged: false, consumed: 0 })
@@ -237,8 +233,7 @@ export function JobSearch() {
   const commit = () => setSearch({ q: typed.trim(), fast: false })
 
   const effectiveSort: Sort = sort === "encaje" && !cv ? "relevancia" : sort
-  const fresh = scope === "nuevas" && !q && !typed.trim() && !onlySaved
-  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, fresh, types.join(","), levels.join(","), skills.join(","), marks.saved.join(",")].join("|")
+  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, types.join(","), levels.join(","), skills.join(","), marks.saved.join(",")].join("|")
   // «Ver más» pide la tanda siguiente; cualquier cambio de búsqueda o filtro vuelve a la primera.
   const page = paging.key === baseKey ? paging.n : 1
   const requestKey = `${baseKey}|${page}`
@@ -250,7 +245,7 @@ export function JobSearch() {
     fetch("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, fresh: fresh || undefined, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
+      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
       // Si el servidor no responde en 20 s se avisa (con «Reintentar») en vez de dejar el cargador para siempre.
       signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
     })
@@ -280,7 +275,7 @@ export function JobSearch() {
         }
       })
     return () => ctrl.abort()
-  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, fresh, types, levels, skills, marks.saved, requestKey, attempt, page])
+  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, types, levels, skills, marks.saved, requestKey, attempt, page])
 
   // Búsquedas populares de la región (solo las que hicieron 5 o más personas distintas que aceptaron «Para todos»; casi siempre vacío al inicio).
   useEffect(() => {
@@ -393,19 +388,10 @@ export function JobSearch() {
       <header className="flex flex-col gap-4 px-2 pt-6 pb-4">
         <div className="flex items-baseline justify-between gap-2 px-2">
           <h1 role="status" className="min-w-0 truncate text-3xl font-semibold tracking-tight sm:text-4xl">{NAV_VIEWS.find((v) => v.id === tab)?.label}</h1>
-          {tab === "ofertas" && shown !== null && <span className="shrink-0 text-sm text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</span>}
         </div>
         <DockedSearch keep={!!searchProps.value.trim()}>
-          {(where) => <SuperSearch id={`buscar-${where}`} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={tab === "ofertas" ? activeFilters : 0} />}
+          {(where) => <SuperSearch id={`buscar-${where}`} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
         </DockedSearch>
-        {tab === "ofertas" && !typed.trim() && (
-          <Tabs value={scope} onValueChange={(v) => setScope(v as "nuevas" | "todo")} className="gap-0">
-            <PillTabsList aria-label="Qué ofertas ver">
-              <PillTabsTrigger value="nuevas">Nuevas ofertas</PillTabsTrigger>
-              <PillTabsTrigger value="todo">Todo</PillTabsTrigger>
-            </PillTabsList>
-          </Tabs>
-        )}
       </header>
       )}
 
@@ -451,6 +437,7 @@ export function JobSearch() {
           ) : (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
+                {!desktop && shown !== null && <li role="status" className="col-span-full px-3 text-sm text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</li>}
                 {!byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
                 {newSince > 0 && (
                   <li className="col-span-full min-w-0">
@@ -460,7 +447,7 @@ export function JobSearch() {
                   </li>
                 )}
                 {rows.flatMap((r, k) => {
-                  const label = byDate ? ageGroup(r.at) : ""
+                  const label = byDate && desktop ? ageGroup(r.at) : ""
                   const head = [
                     ...(k === seenAt ? [<li key="visto" id="visto-hasta-aqui" className="col-span-full flex items-center gap-2 text-xs text-muted-foreground" aria-label="Visto hasta aquí"><span className="h-px flex-1 bg-border" />Visto hasta aquí<span className="h-px flex-1 bg-border" /></li>] : []),
                     ...(label && label !== (k > 0 ? ageGroup(rows[k - 1].at) : "") ? [<DateLabel key={`d-${label}-${k}`}>{label}</DateLabel>] : []),
@@ -512,9 +499,8 @@ export function JobSearch() {
 
       {!desktop && (
         <>
-          <BottomNav tab={tab} onTab={changeTab} unread={unreadNow ?? bellCount} moreActive={!NAV_VIEWS.some((v) => v.primary && v.id === tab)} onMore={() => setMoreOpen(true)} />
           <AddLink hideTrigger open={addOpen} onOpenChange={setAddOpen} onChange={onAdded} />
-          <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} onAdd={tab === "ofertas" || tab === "guardados" ? () => setAddOpen(true) : undefined} onFilters={tab === "ofertas" ? () => setFiltersOpen(true) : undefined} filtersActive={tab === "ofertas" ? activeFilters : 0} />
+          <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} onAdd={tab === "ofertas" || tab === "guardados" ? () => setAddOpen(true) : undefined} onFilters={tab === "ofertas" ? () => setFiltersOpen(true) : undefined} filtersActive={tab === "ofertas" ? activeFilters : 0} unread={unreadNow ?? bellCount} />
           <CollectionDialog open={newCategory} onOpenChange={setNewCategory} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) (forgetShared("/api/collections"), setCategoriesVersion((v) => v + 1)); return r }} />
         </>
       )}

@@ -3,7 +3,7 @@
  */
 
 /** Aire al final de una lista con el buscador flotante encima: alto del campo (44) + margen (12) + respiro (8) ≈ 64, redondeado a la escala (96 px). */
-export const FLOATING_CLEARANCE = "pb-36"
+export const FLOATING_CLEARANCE = "pb-28"
 
 /** Aire extra mientras el aviso de privacidad (consentimiento) ocupa el pie de la pantalla. */
 export const CONSENT_CLEARANCE = "pb-72"
