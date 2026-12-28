@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
-import { jobs } from "@/lib/db/schema"
+import { companyCandidates, jobs } from "@/lib/db/schema"
 import { COUNTRIES } from "@/lib/jobs/geo"
+import type { DirectoryEntry } from "./directory-shared"
 import { ATS_NAME, listCompanies, type Ats } from "./companies"
 import { friendlyError } from "./status"
 
@@ -90,4 +91,30 @@ export async function companyDirectory(db: Db): Promise<CompanyCard[]> {
       }
     })
     .sort((a, b) => b.offers - a.offers || a.name.localeCompare(b.name, "es"))
+}
+
+/**
+ * Directorio de empresas: las que conocemos pero cuyo tablero NO leemos (banco, retail, startup…). Sirven de atajo: un botón lleva a su página de empleo
+ * (si la hallamos) o a las ofertas de LinkedIn de esa empresa. Las que ya leemos salen como fichas de «Empresas»; las descartadas no salen.
+ */
+const safeHttp = (u: string | null): string | null => {
+  if (!u) return null
+  try {
+    const x = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`)
+    return /^https?:$/.test(x.protocol) && x.hostname.includes(".") ? x.href : null
+  } catch {
+    return null
+  }
+}
+
+/** Tope de lo que viaja al navegador (cada fila pesa ~120 B): primero las que tienen página de empleo. */
+export const DIRECTORY_MAX = 800
+
+export async function candidateDirectory(db: Db): Promise<DirectoryEntry[]> {
+  const rows = await db.select({ id: companyCandidates.id, name: companyCandidates.name, country: companyCandidates.country, careersUrl: companyCandidates.careersUrl, domain: companyCandidates.domain, status: companyCandidates.status }).from(companyCandidates)
+  return rows
+    .filter((r) => r.status !== "descartada" && r.status !== "activa")
+    .map((r) => ({ id: r.id, name: r.name, country: r.country, careersUrl: safeHttp(r.careersUrl) ?? safeHttp(r.domain) }))
+    .sort((a, b) => Number(!!b.careersUrl) - Number(!!a.careersUrl) || a.name.localeCompare(b.name, "es"))
+    .slice(0, DIRECTORY_MAX)
 }

@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner"
 const STEPS = [
   "En LinkedIn, crea alertas de empleo con envío por correo (frecuencia diaria).",
   "Opcional: pulsa la campana en el perfil de reclutadores y empresas para recibir sus publicaciones por correo.",
+  "Sin Atajo: en LinkedIn, Compartir → Correo, envíatelo y ponle la etiqueta «Sooosh» en Gmail.",
   "Entra a script.google.com, crea un proyecto y pega el script.",
   "Pon tu clave del Atajo en la primera línea y guarda.",
   "Elige la función «instalar», pulsa «Ejecutar» y da permiso: revisa tu correo cada 15 minutos.",

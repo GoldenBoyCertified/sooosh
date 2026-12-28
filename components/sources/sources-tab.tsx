@@ -9,10 +9,12 @@ import { CompanyDetail, CompanyDialog, CompanyTile } from "@/components/sources/
 import { TILE_GRID } from "@/components/tile"
 import { Button } from "@/components/ui/button"
 import { fold } from "@/lib/keywords/normalize"
+import { DirectoryTile } from "@/components/sources/directory-tile"
 import type { CompanyCard } from "@/lib/sources/directory"
+import type { DirectoryEntry } from "@/lib/sources/directory-shared"
 import type { SourceStatus } from "@/lib/sources/status"
 
-type Data = { sources: SourceStatus[]; companies: CompanyCard[]; followed: string[]; at: number }
+type Data = { sources: SourceStatus[]; companies: CompanyCard[]; directory?: DirectoryEntry[]; followed: string[]; at: number }
 const MESSAGES = ["Revisando el estado de cada fuente…", "Contando las ofertas activas…", "Mirando el historial de lecturas…"]
 const PAGE = 40
 
@@ -46,7 +48,8 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
   const match = (...parts: string[]) => fold(parts.join(" ")).includes(needle)
   const portals = data.sources.filter((s) => match(s.name, s.kind, ...s.stats.countries.map((c) => c.name)))
   const companies = data.companies.filter((c) => match(c.name, c.platform, ...c.countries.map((x) => x.name)))
-  const total = portals.length + companies.length
+  const directory = (data.directory ?? []).filter((e) => match(e.name, e.country ?? ""))
+  const total = portals.length + companies.length + directory.length
   const shown = more.query === query ? more.n : PAGE
 
   const onFollow = (c: CompanyCard, follow: boolean) => setData({ ...data, followed: follow ? [...data.followed, c.id] : data.followed.filter((id) => id !== c.id) })
@@ -99,6 +102,23 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
                 )}
               </section>
             )}
+            {directory.length > 0 && (
+              <section className="flex flex-col gap-2" aria-label="Directorio de empresas">
+                <h2 className="text-sm font-medium">Directorio de empresas</h2>
+                <ul className="flex flex-col gap-2">
+                  {directory.slice(0, shown).map((e) => (
+                    <li key={e.id} className="min-w-0">
+                      <DirectoryTile e={e} />
+                    </li>
+                  ))}
+                </ul>
+                {directory.length > shown && (
+                  <Button variant="secondary" className="w-fit self-center" onClick={() => setMore({ query, n: shown + PAGE })}>
+                    Ver más
+                  </Button>
+                )}
+              </section>
+            )}
           </>
         }
         detail={cPortal ? <PortalDetail key={cPortal.id} s={cPortal} at={data.at} /> : cCompany ? <CompanyDetail key={cCompany.id} company={cCompany} followed={data.followed.includes(cCompany.id)} onFollow={onFollow} /> : null}
@@ -118,6 +138,11 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
         {companies.slice(0, Math.max(0, shown - portals.length)).map((c) => (
           <li key={c.id} className="min-w-0">
             <CompanyTile c={c} mine={data.followed.includes(c.id)} onOpen={() => setCompany(c)} />
+          </li>
+        ))}
+        {directory.slice(0, Math.max(0, shown - portals.length - companies.length)).map((e) => (
+          <li key={e.id} className="min-w-0">
+            <DirectoryTile e={e} />
           </li>
         ))}
       </ul>

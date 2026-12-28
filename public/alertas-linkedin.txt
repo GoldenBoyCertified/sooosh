@@ -1,4 +1,4 @@
-// Sooosh: manda las ofertas de tus alertas de LinkedIn y las publicaciones de quienes sigues con la campana. Solo envía enlaces, no tus correos.
+// Sooosh: manda las ofertas de tus alertas de LinkedIn, las publicaciones de quienes sigues con la campana y lo que te compartas por correo con la etiqueta «Sooosh». Solo envía enlaces, no tus correos.
 var CLAVE = "PEGA_AQUI_TU_CLAVE";
 
 function instalar() {
@@ -23,6 +23,15 @@ function revisar() {
       (cuerpo.match(/(?:activity|share|ugcPost)[-:]\d{18,19}/g) || []).forEach(function (x) {
         var url = "https://www.linkedin.com/feed/update/urn:li:activity:" + x.replace(/\D/g, "") + "/";
         if (hechas.indexOf(url) < 0 && nuevas.indexOf(url) < 0) nuevas.push(url);
+      });
+    });
+  });
+  // Compartir por correo, sin Atajo: en LinkedIn toca Compartir → Correo, envíatelo a ti y ponle la etiqueta «Sooosh» (o crea un filtro que lo haga). Solo se leen los enlaces de LinkedIn.
+  GmailApp.search("label:sooosh newer_than:7d", 0, 30).forEach(function (h) {
+    h.getMessages().forEach(function (m) {
+      (m.getBody().match(/https:\/\/(?:www\.)?linkedin\.com\/(?:posts|feed\/update|jobs\/view|comm\/jobs\/view)\/[^"'<>\s&]+/g) || []).forEach(function (u) {
+        u = u.split("?")[0];
+        if (hechas.indexOf(u) < 0 && nuevas.indexOf(u) < 0) nuevas.push(u);
       });
     });
   });
