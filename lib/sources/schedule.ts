@@ -15,6 +15,7 @@ import { purgeMatches, runAlerts, type AlertRunSummary } from "@/lib/alerts/engi
 import { runRadar } from "@/lib/alerts/radar"
 import { purgeNotifications } from "@/lib/alerts/notifications"
 import { probeOfferLink } from "@/lib/tracking/liveness"
+import { verifyJobs, type VerifySummary } from "@/lib/sources/verify"
 import { checkDueOffers, type CheckSummary } from "@/lib/tracking/store"
 import { snapshotSourceStats } from "./snapshots"
 import { PORTALS, REMOTE_SOURCES, syncAllCompanies, syncBuk, syncEmpresas, syncGetOnBoard, syncPortal, syncRemote } from "./sync"
@@ -25,8 +26,8 @@ import type { SyncReport } from "./types"
  * Cada fuente tiene su propia cadencia —respetuosa con ella— y se omite si se leyó con éxito hace menos de ese tiempo; así el cron puede
  * pasar cada 3 h sin que ninguna fuente se lea de más (Remotive pide ≤ 4 lecturas al día; Jobicy responde 429 si se abusa).
  */
-export type Phase = "fetch" | "vectors" | "enrich" | "track" | "alerts"
-export const ALL_PHASES: Phase[] = ["fetch", "track", "alerts", "vectors", "enrich"]
+export type Phase = "fetch" | "vectors" | "enrich" | "track" | "verify" | "alerts"
+export const ALL_PHASES: Phase[] = ["fetch", "track", "verify", "alerts", "vectors", "enrich"]
 /** Un cron nunca cae exacto: una fuente «toca» si pasaron su cadencia menos esta tolerancia. */
 export const SLACK_MINUTES = 20
 /** Minutos para calcular vectores en la fase propia: lo que falte se calcula en la siguiente corrida (la tarea de GitHub se corta a los 45). */
@@ -104,7 +105,7 @@ export async function pendingVectors(db: Db): Promise<number> {
 }
 
 export type DailyOptions = { runner?: Runner; force?: boolean; only?: string[]; phases?: Phase[]; holder?: string; enrichMinutes?: number; log?: (line: string) => void; now?: () => Date }
-export type DailySummary = { locked?: boolean;  targets: { id: string; skipped?: boolean; ok?: boolean; created?: number; updated?: number; closed?: number; error?: string }[]; expired: Awaited<ReturnType<typeof expireStale>>; enriched: number; embedded: number; purgedEvents: number; tracked?: CheckSummary; alerts?: AlertRunSummary; ms: number }
+export type DailySummary = { locked?: boolean;  targets: { id: string; skipped?: boolean; ok?: boolean; created?: number; updated?: number; closed?: number; error?: string }[]; expired: Awaited<ReturnType<typeof expireStale>>; enriched: number; embedded: number; purgedEvents: number; tracked?: CheckSummary; verified?: VerifySummary; alerts?: AlertRunSummary; ms: number }
 
 export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySummary> {
   const t0 = Date.now()
@@ -189,6 +190,15 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       return undefined
     })
     if (summary.tracked) log(`Ofertas guardadas: ${summary.tracked.urls} enlaces revisados (${summary.tracked.alive} abiertas, ${summary.tracked.dead} con señal de cierre, ${summary.tracked.unknown} sin poder verificar); ${summary.tracked.newlyClosed} pasaron a finalizada`)
+  }
+
+  // Verificación de ofertas sospechosas (viejas o con copias cerradas): abre su enlace público y cierra las que ya no existen (dos revisiones seguidas). Sin IA.
+  if (phases.includes("verify")) {
+    summary.verified = await verifyJobs(db, { now: now(), log }).catch((e) => {
+      log(`Verificación: error (${(e as Error).message})`)
+      return undefined
+    })
+    if (summary.verified) log(`Verificación: ${summary.verified.checked} enlaces revisados (${summary.verified.alive} abiertos, ${summary.verified.dead} con señal de cierre, ${summary.verified.unknown} sin poder verificar); ${summary.verified.closed} cerradas`)
   }
 
   // Alertas de las personas: ofertas nuevas del buscador que cumplen sus condiciones → avisos dentro de la app. Va DESPUÉS de leer las fuentes.

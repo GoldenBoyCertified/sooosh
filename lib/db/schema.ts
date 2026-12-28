@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uuid, halfvec, primaryKey } from "drizzle-orm/pg-core"
+import { bigint, boolean, index, integer, jsonb, pgTable, smallint, text, timestamp, unique, uuid, halfvec, primaryKey } from "drizzle-orm/pg-core"
 
 /**
  * Esquema de Supabase (Postgres). La fuente de verdad del DDL son los archivos de `db/migrations/`; esto es su reflejo tipado.
@@ -92,6 +92,9 @@ export const jobs = pgTable("jobs", {
   status: text("status").notNull().default("activa"),
   // media precisión (migración 0042): la mitad de espacio con resultados prácticamente iguales
   embedding: halfvec("embedding", { dimensions: 1024 }),
+  /** última revisión automática del enlace de la oferta (fase `verify`) y cuántas veces seguidas dio señal de cierre */
+  linkCheckedAt: ts("link_checked_at"),
+  linkStrikes: smallint("link_strikes").notNull().default(0),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 })

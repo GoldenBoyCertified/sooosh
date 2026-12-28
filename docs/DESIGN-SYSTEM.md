@@ -142,6 +142,18 @@ Juan pidió una app que se sienta igual en escritorio y en móvil. Reglas:
 - **Zonas seguras**: la app no usa `viewport-fit=cover`, así que iOS ya deja el contenido dentro de la zona segura (barra de estado y barra de inicio). Si algún día se cambia, hay que añadir los márgenes.
 - Probado con `pnpm audit:movil` (320, 375, 768, 1280 px): sin desborde horizontal.
 
+### Móvil: criterios por componente (Juan, 28-dic-2026: «mobile sigue siendo terrible»)
+Fuentes: [WCAG 2.2 criterio 2.5.8](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Proposed_SC_Target_Size) (mínimo AA de 24 px; 44 px es AAA y lo que piden Apple y Material), y [NN/g](https://www.nngroup.com/articles/infinite-scrolling-tips) y [Baymard](https://baymard.com/blog/external-load-more-vs-pagination-vs-infinite-scrolling) (en móvil y en resultados de búsqueda gana el botón «Ver más» sobre el scroll infinito: ya lo usamos). No encontré fuentes fiables sobre «zona del pulgar» ni hojas de filtros; esos criterios salen de lo medido en la app, no de una cita.
+Cada pantalla se juzga con estas preguntas; si una respuesta es «no», se corrige antes de dar la pantalla por buena:
+1. **¿Se ve lo importante sin desplazarse?** Lista: al menos 5 tarjetas completas en 375 × 667 (la tarjeta mide 76 px). Nada fijo arriba ocupa más de ~100 px.
+2. **¿El pulgar llega?** Navegación y acción principal abajo (barra inferior; «Postularme» y «Guardar» en la barra pegada del detalle); lo destructivo, nunca pegado a lo frecuente (8 px de separación como mínimo, 24 px entre bloques).
+3. **¿Se toca bien?** Todo objetivo ≥ 44 px con `pointer-coarse:` (el botón amplía su área con `after:`, sin agrandar el dibujo). Los campos de texto usan 16 px (`text-base`) para que iOS no haga zoom al enfocar.
+4. **¿Se filtra a un toque?** Los filtros que más se usan al buscar trabajo (Remoto, Híbrido, Con salario) van como interruptores visibles sobre la lista (`QuickFilters`); el panel de filtros queda para el resto. Cada interruptor lleva `aria-pressed`.
+5. **¿Se entiende qué cambió?** «N nuevas desde tu última visita · Ver» y la línea «Visto hasta aquí»; las agregadas por la persona se mezclan por fecha, no se clavan arriba.
+6. **¿Sin texto de relleno?** Los huecos se omiten (ver «La tarjeta de lista»). Un estado vacío dice qué hacer, no solo que no hay nada.
+7. **¿Se puede leer sin color y sin movimiento?** Estado con ícono y texto, no solo color; `prefers-reduced-motion` respetado.
+Lo que NO se puede medir sin la mirada de Juan (jerarquía, ritmo, «se siente apretado») queda en la lista «Para revisar» de cada entrega.
+
 ### Lo que aprendimos de la investigación (21-dic-2026)
 Fuentes: guías de Apple (barras de pestañas), Material/Android (objetivos táctiles y navegación compacta), web.dev y guías de PWA en iOS. Los resultados sobre apps de empleo fueron escasos y genéricos: no se copió ninguna app concreta.
 - **Barra de pestañas**: lo mínimo necesario, hasta 5 en iPhone; lo que sobra va en «Más». Solo navegación, nunca acciones. (Hoy: 4 + «Más».)
