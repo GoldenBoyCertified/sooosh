@@ -1,15 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { BriefcaseBusinessIcon } from "@/components/icons"
 import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
-import { ago } from "@/lib/jobs/facts"
+import { badgeDate } from "@/lib/jobs/facts"
 
 export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** cuándo se publicó (la dice la página o, en LinkedIn, el número del enlace) */ postedAt?: string | null; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string }
 
 const ORIGIN = { enlace: "Desde un enlace", buscador: "Del buscador", texto: "Pegada como texto", alerta: "De una alerta" } as const
-const day = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" })
 const site = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, "")
@@ -33,12 +31,11 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
       className={TILE_TRIGGER}
     >
       <Tile
-        glyph={BriefcaseBusinessIcon}
         eyebrow={o.company ?? site(o.url)}
         title={o.title}
         chips={[o.status === "finalizada" ? "Cerrada" : o.status === "vigente" ? "Vigente" : "Sin verificar", ORIGIN[o.origin], o.note ? "Con nota" : ""]}
         detail={o.company ? site(o.url) : undefined}
-        when={ago(o.postedAt) ?? `guardada ${ago(o.savedAt) ?? `el ${day(o.savedAt)}`}`}
+        when={badgeDate(o.postedAt ?? o.savedAt)}
         active={active}
         badges={[...(o.status === "finalizada" ? [closedMark] : []), o.origin === "alerta" ? alertMark : mineMark()]}
       />

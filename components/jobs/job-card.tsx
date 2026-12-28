@@ -1,13 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { BookmarkIcon, BriefcaseBusinessIcon } from "@/components/icons"
+import { BookmarkIcon } from "@/components/icons"
 import { curatedMark, fitMark, ghostMark, newMark } from "@/components/jobs/tile-marks"
 import type { TileBadge } from "@/components/magic/tile-badges"
 import { SwipeToSave } from "@/components/motion/swipe-to-save"
 import { saveAction } from "@/lib/profile/job-actions"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
-import { ago, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
+import { badgeDate, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
 import type { RankedJob } from "@/lib/jobs/rank"
 
 /**
@@ -33,9 +33,8 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
         className={TILE_TRIGGER}
       >
         <Tile
-          glyph={BriefcaseBusinessIcon}
           eyebrow={companyLine(job) || sourceLabel(job.sourceName)}
-          when={ago(job.postedAt)}
+          when={badgeDate(job.postedAt)}
           chips={[mode, value("nivel"), value("contrato"), ...job.skills.slice(0, 3)].filter((x): x is string => !!x)}
           title={
             <>

@@ -1,3 +1,4 @@
+import { badgeDate } from "@/lib/jobs/facts"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { JobCard } from "@/components/jobs/job-card"
@@ -198,10 +199,19 @@ describe("ofertas seleccionadas por Sooosh", () => {
 
 describe("tarjeta de oferta · huecos y reemplazos (anatomía C)", () => {
   const card = (over: Parameters<typeof job>[0], extra: object = {}) => renderToStaticMarkup(<JobCard job={{ ...job(over), ...extra } as never} />)
-  it("el ícono del recuadro sigue la prioridad: fantasma antes que «Nueva»; sin marcas, el del tipo", () => {
-    expect(card({ isNew: true }, { ghost: { level: "probable", signals: [] } })).toContain('data-glyph="GhostIcon"')
-    expect(card({ isNew: true })).toContain('data-glyph="FlameIcon"')
-    expect(card({})).toContain('data-glyph="BriefcaseBusinessIcon"')
+  it("las marcas son insignias con nombre arriba del título (la más importante primero); sin marcas no hay fila de insignias de estado", () => {
+    const both = card({ isNew: true }, { ghost: { level: "probable", signals: [] } })
+    expect(both).toContain("Probable oferta fantasma")
+    expect(both).toContain("Nueva")
+    expect(both.indexOf("Probable oferta fantasma")).toBeLessThan(both.indexOf("Nueva"))
+    expect(both.indexOf("Nueva")).toBeLessThan(both.indexOf("<h3"))
+    expect(card({})).not.toContain("Nueva")
+  })
+  it("la fecha es una insignia con formato «02 Oct, 2026» (Hoy y Ayer, si es reciente)", () => {
+    expect(badgeDate("2026-10-02T12:00:00", new Date("2026-12-28T12:00:00"))).toBe("02 Oct, 2026")
+    expect(badgeDate("2026-12-28T08:00:00", new Date("2026-12-28T12:00:00"))).toBe("Hoy")
+    expect(badgeDate("2026-12-27T08:00:00", new Date("2026-12-28T12:00:00"))).toBe("Ayer")
+    expect(badgeDate(null)).toBeNull()
   })
   it("no escribe relleno cuando faltan datos (sin salario, sin lugar)", () => {
     const html = card({})

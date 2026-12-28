@@ -35,6 +35,18 @@ export function curatedDates(job: { postedAt?: string | null; createdAt: string 
 }
 
 /** «hace 3 días»: solo con la fecha que publicó la fuente (nunca la de carga en Sooosh). */
+const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+/** La fecha de la insignia de una tarjeta: «Hoy», «Ayer» o «02 Oct, 2026» (día de dos cifras, mes corto, año). Sin fecha válida (o en el futuro lejano), null. */
+export function badgeDate(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const days = Math.floor((now.getTime() - d.getTime()) / 86_400_000)
+  if (days === 0) return "Hoy"
+  if (days === 1) return "Ayer"
+  return `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]}, ${d.getFullYear()}`
+}
+
 export function ago(iso: string | null | undefined, now = new Date()): string | null {
   if (!iso) return null
   const d = new Date(iso)

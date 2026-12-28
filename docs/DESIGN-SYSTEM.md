@@ -65,19 +65,19 @@ Lo que flota sobre contenido que se desplaza —hoy solo el buscador y su botón
 - Varias cuentas: ver «Pendiente» (requiere decisión de producto; Supabase no mantiene dos sesiones a la vez).
 
 ### La tarjeta de lista (anatomía «C», decidida con Juan el 28-dic-2026)
-Antes eran seis filas de 188 px; la primera «C» medía 76 px y se sintió corta (Juan, 28-dic-2026: «les hace falta algo… algo más altas… alinear todo a la izquierda»). Ahora **todo va a la izquierda**: un recuadro de 40 px arriba con el ícono de la marca más importante y a la derecha, en columna:
-1. Título (hasta 2 líneas; el completo está en el detalle).
-2. Quién · dónde (`text-xs`, gris).
-3. Etiquetas de una línea (`Badge` sobre `bg-background`): modalidad, nivel, contrato y hasta 3 habilidades; en guardadas, estado, cómo se agregó y «Con nota». Las que no caben se esconden (no se parten).
-4. Pie: dato clave (salario, en blanco) · fecha · encaje. Nada va pegado a la derecha.
+Antes eran seis filas de 188 px; la primera «C» (76 px, con recuadro de ícono) se sintió corta (Juan, 28-dic-2026). Ahora **todo va a la izquierda y sin recuadro**; el relleno es `p-3` y la tarjeta `rounded-xl`. De arriba abajo:
+1. **Insignias** (`Badge`, `h-5`): primero las marcas de estado con nombre (cerrada, fantasma, tuya, selección, nueva; las dos más importantes, y «+N» con el detalle al pasar el cursor) y después la **fecha** («02 Oct, 2026»; «Hoy» y «Ayer» si es reciente; `badgeDate` en `lib/jobs/facts.ts`). En tarjetas sin marca de estado (directorio) sale el tipo («Directorio») con su ícono.
+2. Título (hasta 2 líneas; el completo está en el detalle).
+3. Quién · dónde (`text-xs`, gris).
+4. Etiquetas de una línea: modalidad, nivel, contrato y hasta 3 habilidades; en guardadas, estado, cómo se agregó y «Con nota». Las que no caben se esconden (no se parten).
+5. Pie (solo si hay datos): dato clave (salario, en blanco) · encaje.
 
 **Huecos y reemplazos** (nunca texto de relleno; un hueco vacío se omite y la línea sigue):
 - Quién: empresa → sitio del enlace → fuente. Dónde: ciudad · modalidad → modalidad → nada.
 - Dato clave: salario → nivel · contrato → experiencia → nada. Fecha: publicada hace… → «guardada hace…».
-- Ícono del recuadro (prioridad): cerrada → posible fantasma → agregada por ti / alerta → Selección Sooosh → nueva → el del tipo de tarjeta (maletín en ofertas, edificio en empresas, globo en portales, carpeta en el directorio, campana en avisos).
-Las demás marcas salen al pasar el cursor sobre el recuadro (detalle de todas).
+- Insignias de estado (prioridad): cerrada → posible fantasma → agregada por ti / alerta → Selección Sooosh → nueva; sin ninguna, el tipo de tarjeta si lo tiene.
 
-**Medidas con la fórmula de radios concéntricos** (radio de adentro = radio de afuera − relleno): tarjeta `rounded-xl` (19,6 px) con relleno `p-2` (8 px) → recuadro `rounded-md` (11,2 px; 11,6 exactos, error de 0,4 px). Alternativas descartadas por imprecisas: `2xl` + `p-3` → 13,2 (`lg` 14, error 0,8) y `2xl` + `p-2` → 17,2 (entre `lg` y `xl`). Si se cambia el relleno o el radio de la tarjeta, se recalcula; el enlace que la envuelve (`TILE_TRIGGER`) y el deslizar-para-guardar usan el mismo `rounded-xl`.
+**Radios**: sin recuadro interior ya no hay radio concéntrico que calcular en la tarjeta; si se vuelve a meter un elemento con fondo dentro (p. ej. un recuadro), se aplica radio de adentro = radio de afuera − relleno (`xl` 19,6 − 12 = 7,6 ≈ `sm` 8,4). El enlace que la envuelve (`TILE_TRIGGER`) y el deslizar-para-guardar usan el mismo `rounded-xl`.
 
 ### Guardados y Fuentes (mismo esquema que Ofertas)
 En escritorio las tres vistas son lista vertical a la izquierda y detalle a la derecha (`MasterDetail`, `components/layout/master-detail.tsx`). El primer elemento llega seleccionado. Guardados: ofertas y, debajo, empresas que sigues; el detalle es el de la oferta o la ficha de la empresa. Fuentes: «Portales» y «Empresas» como dos grupos con título; el detalle es la ficha del portal (estado, tendencia, historial) o de la empresa. En móvil y tableta se mantiene la cuadrícula y la ficha en ventana.

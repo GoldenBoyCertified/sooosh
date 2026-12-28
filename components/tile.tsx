@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
-import { BriefcaseBusinessIcon, type AppIcon } from "@/components/icons"
-import { TileMetrics, TileStatus, type TileBadge } from "@/components/magic/tile-badges"
+import { type AppIcon } from "@/components/icons"
+import { TileLead, TileMetrics, type TileBadge } from "@/components/magic/tile-badges"
+import { CalendarIcon } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "cn"
 
@@ -14,12 +15,13 @@ export const TILE_GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-
 /** Para el enlace o botón que envuelve la tarjeta (mismo radio que la tarjeta: `rounded-xl`). */
 export const TILE_TRIGGER = "group block h-full w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
-export function Tile({ glyph = BriefcaseBusinessIcon, eyebrow, when, title, detail, chips, meta, datum, badges, active, reserveCorner }: {
-  /** ícono del tipo de tarjeta (se usa si no hay ninguna marca) */
+export function Tile({ glyph, kind, eyebrow, when, title, detail, chips, meta, datum, badges, active, reserveCorner }: {
+  /** tipo de tarjeta («Directorio», «Empresa»…) con su ícono: sale solo si no hay ninguna marca de estado */
+  kind?: string
   glyph?: AppIcon
   /** quién (empresa, portal…) */
   eyebrow?: string
-  /** fecha, corta («hace 2 días»): abajo, a la izquierda, tras el dato clave */
+  /** fecha ya formateada («02 Oct, 2026», «Hoy»): insignia arriba del título */
   when?: string | null
   title: ReactNode
   /** dónde: sigue a «quién» en la misma línea */
@@ -39,27 +41,37 @@ export function Tile({ glyph = BriefcaseBusinessIcon, eyebrow, when, title, deta
   const who = [eyebrow, detail].filter(Boolean).join(" · ")
   const list = badges ?? []
   const tags = [...(chips ?? []), meta].filter((t): t is string => !!t)
+  const hasTop = list.some((b) => !b.text) || !!kind || !!when
   return (
-    <div className={cn("relative flex h-full min-w-0 items-start gap-2 rounded-xl bg-muted p-2 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>
-      <TileStatus glyph={glyph} badges={list} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className={cn("line-clamp-2 text-sm leading-5 font-medium", reserveCorner && "pr-8")}>{title}</h3>
-        {who && <p className="truncate text-xs leading-4 text-muted-foreground">{who}</p>}
-        {tags.length > 0 && (
-          <div className="flex h-5 flex-wrap gap-1 overflow-hidden">
-            {tags.map((t) => (
-              <Badge key={t} variant="secondary" className="bg-background font-normal text-muted-foreground">
-                {t}
-              </Badge>
-            ))}
-          </div>
-        )}
+    <div className={cn("relative flex h-full min-w-0 flex-col gap-1 rounded-xl bg-muted p-3 transition-colors duration-150 group-hover:bg-accent", active && "bg-accent")}>
+      {hasTop && (
+        <div className={cn("flex flex-wrap items-center gap-1", reserveCorner && "pr-8")}>
+          <TileLead badges={list} kind={kind} glyph={glyph} />
+          {when && (
+            <Badge variant="secondary" className="h-5 gap-1 bg-background px-1.5 text-muted-foreground">
+              <CalendarIcon aria-hidden className="size-3" />
+              {when}
+            </Badge>
+          )}
+        </div>
+      )}
+      <h3 className={cn("line-clamp-2 text-sm leading-5 font-medium", !hasTop && reserveCorner && "pr-8")}>{title}</h3>
+      {who && <p className="truncate text-xs leading-4 text-muted-foreground">{who}</p>}
+      {tags.length > 0 && (
+        <div className="flex h-5 flex-wrap gap-1 overflow-hidden">
+          {tags.map((t) => (
+            <Badge key={t} variant="secondary" className="bg-background font-normal text-muted-foreground">
+              {t}
+            </Badge>
+          ))}
+        </div>
+      )}
+      {(datum || list.some((b) => b.text)) && (
         <div className="flex min-h-4 items-center gap-2 text-xs leading-4 text-muted-foreground">
           {datum && <span className="min-w-0 truncate text-foreground">{datum}</span>}
-          {when && <span className="shrink-0">{when}</span>}
           <TileMetrics badges={list} />
         </div>
-      </div>
+      )}
     </div>
   )
 }

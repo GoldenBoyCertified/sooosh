@@ -31,7 +31,7 @@ export function DirectoryTile({ e, bell, onBell }: { e: DirectoryEntry; bell: bo
       <a href={href} target="_blank" rel="noopener noreferrer" className={TILE_TRIGGER} aria-label={`${e.name}: ${e.careersUrl ? "ver su página de empleo" : "ver sus ofertas en LinkedIn"} (se abre en otra pestaña)`}>
         <Tile
           glyph={FolderIcon}
-          eyebrow="Directorio"
+          kind="Directorio"
           title={e.name}
           detail={country}
           datum={e.careersUrl ? "Ver ofertas ↗" : "Buscar en LinkedIn ↗"}
