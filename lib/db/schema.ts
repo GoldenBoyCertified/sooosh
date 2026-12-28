@@ -147,6 +147,17 @@ export const followedCompanies = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.companyId] })],
 )
 
+/** Empresas del directorio sin tablero que sigue cada persona (campana): al abrir tablero se avisa. Migración 0056. */
+export const followedCandidates = pgTable(
+  "followed_candidates",
+  {
+    userId: uuid("user_id").notNull(),
+    candidateId: uuid("candidate_id").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.candidateId] })],
+)
+
 /** Consentimientos de medición (un registro por decisión; el vigente es el último). Ver docs/CONSENTIMIENTO.md. */
 export const consentLog = pgTable(
   "consent_log",

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth/session"
 import { getDb } from "@/lib/db"
 import { candidateDirectory, companyDirectory } from "@/lib/sources/directory"
-import { followedIds } from "@/lib/sources/follows"
+import { followedCandidateIds, followedIds } from "@/lib/sources/follows"
 import { sourceStatuses } from "@/lib/sources/status"
 import { createMemo } from "@/lib/util/memo"
 
@@ -15,14 +15,15 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Necesitas iniciar sesión." }, { status: 401 })
   try {
     const db = getDb()
-    const [{ sources, companies, directory }, followed] = await Promise.all([
+    const [{ sources, companies, directory }, followed, bells] = await Promise.all([
       shared("directory", async () => {
         const [sources, companies, directory] = await Promise.all([sourceStatuses(db), companyDirectory(db), candidateDirectory(db)])
         return { sources, companies, directory }
       }),
       followedIds(db, user.id),
+      followedCandidateIds(db, user.id),
     ])
-    return NextResponse.json({ sources: sources.filter((s) => s.id !== "companies"), companies, directory, followed: [...followed] }, { headers: { "Cache-Control": "no-store" } })
+    return NextResponse.json({ sources: sources.filter((s) => s.id !== "companies"), companies, directory, followed: [...followed], bells: [...bells] }, { headers: { "Cache-Control": "no-store" } })
   } catch (e) {
     console.error("[sources directory]", e)
     return NextResponse.json({ error: "No se pudieron leer las fuentes." }, { status: 502 })

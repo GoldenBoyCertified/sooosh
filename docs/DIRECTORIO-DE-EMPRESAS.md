@@ -34,3 +34,6 @@ Pedido de Juan: poblar la app con muchas más ofertas, mapear empresas (bancos, 
 
 ## Hallazgo del 28-dic-2026: los portales releían siempre las mismas páginas
 Medido con `scripts/discovery/magneto-gap.mjs`: el sitemap de Magneto tiene 33.522 avisos, 937 con título de tecnología y **391 sin guardar**. Cada corrida leía solo 100 y las que resultaban fuera del sector (el título engaña: «técnico hidráulico») no se recordaban, así que las mismas ~100 páginas más recientes se pedían una y otra vez y las demás nunca llegaban (la corrida del 26-dic: 100 leídas, 3 nuevas). Arreglo: `REMEMBER_SKIPPED` ahora incluye todos los portales (marca mínima cerrada que se borra a los 14 días, igual que Buk). Resultado esperado: en pocas corridas se leen los 391 pendientes. Verificar con el mismo script.
+
+## Campana por empresa del directorio (28-dic-2026)
+Cada tarjeta del directorio lleva una campana (`aria-pressed`). Al activarla se guarda en `followed_candidates` (migración 0056, RLS activo, solo el servidor la toca; `PUT/DELETE /api/companies?id=…&kind=directorio`). La fase de radar de `pnpm sync` (`runCandidateBells`) busca las candidatas que pasaron a «activa»: avisa UNA vez («X ya publica ofertas en Sooosh», campana + push), la suma a «empresas que sigues» si su plataforma tiene ficha y borra la marca. Entra en la exportación y el borrado de cuenta.

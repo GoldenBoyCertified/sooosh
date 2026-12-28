@@ -6,7 +6,7 @@ import { OfferError } from "@/lib/offer/fetch-url"
 import { addCompany, listCompanies } from "@/lib/sources/companies"
 import { detectBoard } from "@/lib/sources/detect"
 import { companyDirectory } from "@/lib/sources/directory"
-import { followCompany, followedIds, unfollowCompany } from "@/lib/sources/follows"
+import { followCandidate, followCompany, followedIds, unfollowCandidate, unfollowCompany } from "@/lib/sources/follows"
 import { MAX_COMPANIES } from "@/lib/sources/learn"
 import { syncCompany } from "@/lib/sources/sync"
 
@@ -38,7 +38,8 @@ export async function PUT(request: Request) {
   const id = z.string().uuid().safeParse(new URL(request.url).searchParams.get("id"))
   if (!id.success) return fail("Solicitud inválida.", 400)
   try {
-    await followCompany(getDb(), user.id, id.data)
+    if (new URL(request.url).searchParams.get("kind") === "directorio") await followCandidate(getDb(), user.id, id.data)
+    else await followCompany(getDb(), user.id, id.data)
     return NextResponse.json({ ok: true })
   } catch (e) {
     console.error("[companies] seguir", e)
@@ -51,7 +52,8 @@ export async function DELETE(request: Request) {
   if (!user) return SIGN_IN()
   const id = z.string().uuid().safeParse(new URL(request.url).searchParams.get("id"))
   if (!id.success) return fail("Solicitud inválida.", 400)
-  await unfollowCompany(getDb(), user.id, id.data)
+  if (new URL(request.url).searchParams.get("kind") === "directorio") await unfollowCandidate(getDb(), user.id, id.data)
+  else await unfollowCompany(getDb(), user.id, id.data)
   return NextResponse.json({ ok: true })
 }
 

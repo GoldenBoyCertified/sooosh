@@ -14,7 +14,7 @@ import type { CompanyCard } from "@/lib/sources/directory"
 import type { DirectoryEntry } from "@/lib/sources/directory-shared"
 import type { SourceStatus } from "@/lib/sources/status"
 
-type Data = { sources: SourceStatus[]; companies: CompanyCard[]; directory?: DirectoryEntry[]; followed: string[]; at: number }
+type Data = { sources: SourceStatus[]; companies: CompanyCard[]; directory?: DirectoryEntry[]; followed: string[]; bells?: string[]; at: number }
 const MESSAGES = ["Revisando el estado de cada fuente…", "Contando las ofertas activas…", "Mirando el historial de lecturas…"]
 const PAGE = 40
 
@@ -53,6 +53,8 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
   const shown = more.query === query ? more.n : PAGE
 
   const onFollow = (c: CompanyCard, follow: boolean) => setData({ ...data, followed: follow ? [...data.followed, c.id] : data.followed.filter((id) => id !== c.id) })
+  const bells = data.bells ?? []
+  const onBell = (id: string, on: boolean) => setData({ ...data, bells: on ? [...bells, id] : bells.filter((x) => x !== id) })
   const shownCompanies = companies.slice(0, Math.max(desktop ? shown : 0, shown - portals.length))
   const more_ = total > shown && (
     <Button variant="secondary" className="w-fit self-center" onClick={() => setMore({ query, n: shown + PAGE })}>
@@ -108,7 +110,7 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
                 <ul className="flex flex-col gap-2">
                   {directory.slice(0, shown).map((e) => (
                     <li key={e.id} className="min-w-0">
-                      <DirectoryTile e={e} />
+                      <DirectoryTile e={e} bell={bells.includes(e.id)} onBell={onBell} />
                     </li>
                   ))}
                 </ul>
@@ -142,7 +144,7 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
         ))}
         {directory.slice(0, Math.max(0, shown - portals.length - companies.length)).map((e) => (
           <li key={e.id} className="min-w-0">
-            <DirectoryTile e={e} />
+            <DirectoryTile e={e} bell={bells.includes(e.id)} onBell={onBell} />
           </li>
         ))}
       </ul>

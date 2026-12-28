@@ -27,7 +27,8 @@ describe("radar de empresas", () => {
     // Dobles mínimos: la tabla real de ofertas usa pgvector y la de empresas depende de ella.
     await client.exec("create table public.jobs (id uuid primary key default gen_random_uuid(), title text not null, source_key text, status text not null default 'activa', created_at timestamptz not null default now())")
     await client.exec("create table public.source_companies (id uuid primary key default gen_random_uuid(), ats text not null, token text not null, name text)")
-    for (const f of ["0016_accounts.sql", "0020_alerts_notifications.sql", "0045_followed_companies.sql", "0052_radar_empresas.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
+    await client.exec("create table public.company_candidates (id uuid primary key default gen_random_uuid(), name text not null, status text not null default 'descubierta', ats text, token text)")
+    for (const f of ["0016_accounts.sql", "0020_alerts_notifications.sql", "0045_followed_companies.sql", "0049_push_subscriptions.sql", "0052_radar_empresas.sql", "0056_followed_candidates.sql"]) await client.exec(readFileSync(path.join(process.cwd(), "db/migrations", f), "utf8"))
     acme = (await client.query<{ id: string }>("insert into public.source_companies (ats, token, name) values ('greenhouse', 'acme', 'Acme') returning id")).rows[0].id
     globex = (await client.query<{ id: string }>("insert into public.source_companies (ats, token, name) values ('lever', 'globex', 'Globex') returning id")).rows[0].id
     // Ana sigue Acme desde hace un día; Luis sigue Globex.
@@ -42,7 +43,7 @@ describe("radar de empresas", () => {
     await addJob("greenhouse:acme", "Vieja", { createdAt: new Date(T0.getTime() - 3 * 86_400_000) })
     await addJob("lever:otra", "De otra empresa")
     const s = await runRadar(db, T0)
-    expect(s).toEqual({ follows: 2, notifications: 1 })
+    expect(s).toEqual({ follows: 2, notifications: 1, opened: 0 })
     const [n] = await listNotifications(db, ana)
     expect(n).toMatchObject({ kind: "empresa_nueva", title: "Acme publicó 2 ofertas nuevas" })
     expect(n.body).toContain("Diseñador/a de producto")
@@ -64,5 +65,19 @@ describe("radar de empresas", () => {
   it("una empresa recién seguida no avisa de lo anterior", async () => {
     await addJob("lever:globex", "Anterior a seguirla", { createdAt: new Date(T0.getTime() - 5 * 86_400_000) })
     expect((await runRadar(db, T0)).notifications).toBe(0)
+  })
+
+  it("campana del directorio: avisa una sola vez cuando la empresa abre tablero y la pasa a las que sigues", async () => {
+    const ca = (await client.query<{ id: string }>("insert into public.company_candidates (name, status) values ('Banco Ejemplo', 'ats_detectado') returning id")).rows[0].id
+    await client.exec(`insert into public.followed_candidates (user_id, candidate_id) values ('${ana}', '${ca}')`)
+    expect((await runRadar(db, T0)).opened).toBe(0) // aún sin tablero: no avisa
+    await client.exec("insert into public.source_companies (ats, token, name) values ('ashby', 'bancoejemplo', 'Banco Ejemplo')")
+    await client.exec(`update public.company_candidates set status = 'activa', ats = 'ashby', token = 'bancoejemplo' where id = '${ca}'`)
+    expect((await runRadar(db, T0)).opened).toBe(1)
+    expect((await runRadar(db, T0)).opened).toBe(0) // la marca se borró: no repite
+    const mine = await listNotifications(db, ana)
+    expect(JSON.stringify(mine)).toContain("Banco Ejemplo ya publica ofertas")
+    const follows = await client.query<{ n: number }>(`select count(*)::int n from public.followed_companies where user_id = '${ana}'`)
+    expect(follows.rows[0].n).toBe(2)
   })
 })
