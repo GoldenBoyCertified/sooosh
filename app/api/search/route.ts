@@ -32,6 +32,8 @@ const bodySchema = z.object({
   levels: z.array(z.enum(LEVEL_IDS)).max(8).default([]),
   skills: z.array(z.enum(SKILL_FILTERS)).max(SKILL_FILTERS.length).default([]),
   withSalary: z.boolean().default(false),
+  /** solo las de las últimas 48 horas (pestaña «Nuevas ofertas») */
+  fresh: z.boolean().default(false),
   /** tanda de resultados (cargar más en escritorio): 1 = 30, 2 = 60… */
   page: z.number().int().min(1).max(5).default(1),
   /** solo las guardadas: ids de las ofertas (ignora región, área y texto) */
@@ -54,7 +56,7 @@ const POOL = 80
 export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Búsqueda inválida." }, { status: 400 })
-  const { region, q, mode, area, sort, onlyMatches, fast, curated, page, types, levels, skills, withSalary } = parsed.data
+  const { region, q, mode, area, sort, onlyMatches, fast, curated, page, types, levels, skills, withSalary, fresh } = parsed.data
   const size = PAGE * page
   const cv = parsed.data.cv ? cvSchema.safeParse(parsed.data.cv) : null
   const profile = cv?.success ? cv.data : null
@@ -69,10 +71,10 @@ export async function POST(request: Request) {
     const profileEmbedding = wide && !q && profile ? await embedProfile(profile, AbortSignal.timeout(8000)).catch(() => null) : null
     // Sin texto y sin ordenar por encaje: paginación real (cada tanda trae solo sus 30 filas). Con texto o por encaje se amplía la ventana (hasta 5 tandas).
     const paged = !q && !wide
-    const params = { region, q, mode, area, curated, types, levels, skills, withSalary, offset: paged ? (page - 1) * PAGE : undefined, limit: paged ? PAGE : wide ? Math.max(POOL, size) : size, embedding: embedding ?? undefined, profileEmbedding: profileEmbedding ?? undefined }
+    const params = { region, q, mode, area, curated, types, levels, skills, withSalary, fresh, offset: paged ? (page - 1) * PAGE : undefined, limit: paged ? PAGE : wide ? Math.max(POOL, size) : size, embedding: embedding ?? undefined, profileEmbedding: profileEmbedding ?? undefined }
     // Lo que depende del CV (el vector del perfil) no se guarda en memoria; lo demás sí.
     const run = () => withDb((db) => searchJobs(db, params))
-    const { jobs, semantic, total, consumed } = profileEmbedding ? await run() : await searchMemo(JSON.stringify([region, q ?? "", mode ?? "", area, curated, types, levels, skills, withSalary, params.offset ?? null, params.limit, !!embedding]), run)
+    const { jobs, semantic, total, consumed } = profileEmbedding ? await run() : await searchMemo(JSON.stringify([region, q ?? "", mode ?? "", area, curated, types, levels, skills, withSalary, fresh, params.offset ?? null, params.limit, !!embedding]), run)
     let ranked = rankByFit(jobs, profile, sort)
     // «Para mí»: con consentimiento personal y suficientes señales, la lista por relevancia se reordena suavemente según su gusto.
     let personalized = false

@@ -187,3 +187,9 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 - Axe en Ajustes, CV, Mis ofertas, Notificaciones: sin violaciones. Quedan 2 avisos «moderados» de regiones (la barra fija «Postular» y el encabezado del diálogo de privacidad fuera de un landmark).
 - Regla: nada de `text-muted-foreground/70` o similares sobre `bg-muted` (no llega a 4,5:1).
 - **Decisiones de Juan (22-dic-2026):** la app instalada abre en `/ofertas` (`start_url`; el `id` sigue en `/`); «Mis ofertas» (`/mis-ofertas`) redirige a Guardados y el menú de la cuenta dice «Guardados». El detalle de una oferta guardada sigue en `/mis-ofertas/[id]`.
+
+## Móvil: cabecera de «Ofertas» y súper buscador (Juan, 28-dic-2026)
+- Sin logo ni botón «+» arriba. Primero un título grande (`text-3xl`/`sm:text-4xl`, `font-semibold`), con el total a la derecha.
+- Súper buscador (`components/jobs/super-search.tsx`): `InputGroup` de shadcn **sin borde**, fondo sólido `bg-accent` (gris neutral), `h-12`, `rounded-2xl`; filtra mientras se escribe; a la derecha tres puntos (`Más opciones`) que abren el panel `MoreSheet` (agregar enlace, filtros, vistas, perfil, ajustes). El punto de color avisa de filtros activos y el nombre accesible dice cuántos.
+- Debajo, dos pestañas `PillTabs`: «Nuevas ofertas» (últimas 48 h, parámetro `fresh` de `/api/search`) y «Todo». Al escribir texto se busca en todo y las pestañas se ocultan.
+- `DockedSearch`: lo único fijo al pie es el buscador. Al salir su hueco de la pantalla baja sobre la barra inferior con resorte corto y desenfoque que se aclara (sin `scale`); arriba queda su hueco para que nada salte. Vuelve arriba al regresar al inicio, salvo que haya texto o foco (para no cerrar el teclado). Con «reducir movimiento» solo cambia de sitio.

@@ -147,10 +147,10 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
 }
 
 /** La acción principal de la cabecera: abre el campo «Pega cualquier enlace». */
-export function AddLink({ onChange, sidebar = false }: { onChange?: (kind: "offer" | "company") => void; /** dentro de la barra lateral: una fila más del menú (sin botón aparte) */ sidebar?: boolean }) {
+export function AddLink({ onChange, sidebar = false, open, onOpenChange, hideTrigger = false }: { onChange?: (kind: "offer" | "company") => void; /** abrirlo desde fuera (p. ej. desde el panel «Más») */ open?: boolean; onOpenChange?: (open: boolean) => void; /** sin botón propio: solo el diálogo */ hideTrigger?: boolean; /** dentro de la barra lateral: una fila más del menú (sin botón aparte) */ sidebar?: boolean }) {
   return (
-    <Dialog>
-      {sidebar ? (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {hideTrigger ? null : sidebar ? (
         <DialogTrigger render={<SidebarMenuButton aria-label="Agregar enlace" />}>
           <PlusIcon aria-hidden />
           <span>Agregar</span>

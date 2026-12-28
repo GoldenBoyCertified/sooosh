@@ -13,6 +13,6 @@ describe("SearchBar (docs/DESIGN-SYSTEM.md §2)", () => {
   })
   it("sin filtros no hay botón; las medidas de aire salen de lib/layout", () => {
     expect(renderToStaticMarkup(<SearchBar id="b" label="Buscar" placeholder="Cargo" value="" onChange={() => {}} />)).not.toContain("Filtros")
-    expect([FLOATING_CLEARANCE, CONSENT_CLEARANCE]).toEqual(["pb-24", "pb-72"])
+    expect([FLOATING_CLEARANCE, CONSENT_CLEARANCE]).toEqual(["pb-36", "pb-72"])
   })
 })

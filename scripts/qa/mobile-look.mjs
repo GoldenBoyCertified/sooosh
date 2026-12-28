@@ -41,6 +41,8 @@ try {
     await page.goto(BASE + path, { waitUntil: "load", timeout: 60000 }).catch(() => {})
     await page.getByRole("button", { name: "Solo lo necesario" }).click({ timeout: 1500 }).catch(() => {})
     await page.waitForTimeout(2500)
+    await page.getByRole("button", { name: "Ahora no" }).click({ timeout: 1200 }).catch(() => {})
+    await page.waitForTimeout(400)
     if (act) await act(page).catch((e) => console.log("acción falló", name, e.message.slice(0, 80)))
     const m = await page.evaluate(() => {
       const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && cs.visibility !== "hidden" && cs.display !== "none" && cs.opacity !== "0" }

@@ -2,9 +2,7 @@
 
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
-import Link from "next/link"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
-import { Logo } from "@/components/brand/logo"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
 import { BottomNav } from "@/components/layout/bottom-nav"
@@ -25,7 +23,8 @@ import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { RunsTab } from "@/components/logs/runs-tab"
-import { SearchBar } from "@/components/jobs/search-bar"
+import { DockedSearch, SuperSearch } from "@/components/jobs/super-search"
+import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
 import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
@@ -140,6 +139,9 @@ export function JobSearch() {
   const [levels, setLevels] = useState<string[]>([])
   const [skills, setSkills] = useState<string[]>([])
   const [withSalary, setWithSalary] = useState(false)
+  // «Nuevas ofertas» (últimas 48 horas) o «Todo». Al buscar con texto se busca en todo: la pestaña no se aplica ni se muestra.
+  const [scope, setScope] = useState<"nuevas" | "todo">("nuevas")
+  const [addOpen, setAddOpen] = useState(false)
   // Paginación real (sin texto): cuántas filas se han recorrido y si cada tanda se suma a la lista.
   const [pager, setPager] = useState<{ paged: boolean; consumed: number }>({ paged: false, consumed: 0 })
   const [trending, setTrending] = useState<{ q: string; users: number }[]>([])
@@ -235,7 +237,8 @@ export function JobSearch() {
   const commit = () => setSearch({ q: typed.trim(), fast: false })
 
   const effectiveSort: Sort = sort === "encaje" && !cv ? "relevancia" : sort
-  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, types.join(","), levels.join(","), skills.join(","), marks.saved.join(",")].join("|")
+  const fresh = scope === "nuevas" && !q && !typed.trim() && !onlySaved
+  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, fresh, types.join(","), levels.join(","), skills.join(","), marks.saved.join(",")].join("|")
   // «Ver más» pide la tanda siguiente; cualquier cambio de búsqueda o filtro vuelve a la primera.
   const page = paging.key === baseKey ? paging.n : 1
   const requestKey = `${baseKey}|${page}`
@@ -247,7 +250,7 @@ export function JobSearch() {
     fetch("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
+      body: JSON.stringify({ region, fresh: fresh || undefined, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
       // Si el servidor no responde en 20 s se avisa (con «Reintentar») en vez de dejar el cargador para siempre.
       signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
     })
@@ -277,7 +280,7 @@ export function JobSearch() {
         }
       })
     return () => ctrl.abort()
-  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, types, levels, skills, marks.saved, requestKey, attempt, page])
+  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, fresh, types, levels, skills, marks.saved, requestKey, attempt, page])
 
   // Búsquedas populares de la región (solo las que hicieron 5 o más personas distintas que aceptaron «Para todos»; casi siempre vacío al inicio).
   useEffect(() => {
@@ -364,7 +367,6 @@ export function JobSearch() {
     onChange: tab === "ofertas" ? setTyped : setFind,
     onEnter: commit,
   }
-  const renderSearch = () => <SearchBar id="buscar" {...searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined} />
   const popular = !desktop && tab === "ofertas" && trending.length > 0 && (
     <div className="flex flex-wrap justify-center gap-2" aria-label="Búsquedas populares">
       {trending.map((t) => (
@@ -386,31 +388,29 @@ export function JobSearch() {
   const view = (
     <div className="relative flex min-h-dvh w-full flex-col xl:h-dvh">
       <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
-      {/* Cabecera: marca y total, las tres vistas y UNA acción principal. En el móvil las vistas bajan a su propia fila. */}
+      {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
-      <header className="sticky top-0 z-10 flex flex-col gap-2 bg-background p-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <Link href="/" className="relative flex shrink-0 items-center gap-2 text-sm font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-3" aria-label="Sooosh">
-              <Logo className="size-5" />
-            </Link>
-            <p role="status" className="truncate text-sm font-medium">
-              {NAV_VIEWS.find((v) => v.id === tab)?.label}
-              {tab === "ofertas" && shown !== null && <span className="ml-2 text-xs font-normal text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</span>}
-            </p>
-          </div>
-          {/* Móvil: una sola acción arriba. Los avisos son la pestaña «Avisos» (con su contador) y la cuenta vive en «Más»: no se repiten (Juan, 28-dic-2026: menos carga cognitiva). */}
-          <div className="flex items-center justify-end gap-1">
-            {/* «Agregar enlace» solo donde las ofertas viven (Ofertas y Guardados): en Avisos y Fuentes un «+» más se confundía con «Crear alerta» (Juan, 28-dic-2026). */}
-            {(tab === "ofertas" || tab === "guardados") && <AddLink onChange={onAdded} />}
-          </div>
+      <header className="flex flex-col gap-4 px-2 pt-6 pb-4">
+        <div className="flex items-baseline justify-between gap-2 px-2">
+          <h1 role="status" className="min-w-0 truncate text-3xl font-semibold tracking-tight sm:text-4xl">{NAV_VIEWS.find((v) => v.id === tab)?.label}</h1>
+          {tab === "ofertas" && shown !== null && <span className="shrink-0 text-sm text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</span>}
         </div>
-        {renderSearch()}
+        <DockedSearch keep={!!searchProps.value.trim()}>
+          {(where) => <SuperSearch id={`buscar-${where}`} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={tab === "ofertas" ? activeFilters : 0} />}
+        </DockedSearch>
+        {tab === "ofertas" && !typed.trim() && (
+          <Tabs value={scope} onValueChange={(v) => setScope(v as "nuevas" | "todo")} className="gap-0">
+            <PillTabsList aria-label="Qué ofertas ver">
+              <PillTabsTrigger value="nuevas">Nuevas ofertas</PillTabsTrigger>
+              <PillTabsTrigger value="todo">Todo</PillTabsTrigger>
+            </PillTabsList>
+          </Tabs>
+        )}
       </header>
       )}
 
       <main id="contenido" className="relative flex flex-1 flex-col xl:min-h-0">
-        <h1 className="sr-only">Buscar ofertas</h1>
+        {desktop && <h1 className="sr-only">Buscar ofertas</h1>}
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
         {!desktop && popular && <div className="px-2 pb-4">{popular}</div>}
           <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
@@ -513,7 +513,8 @@ export function JobSearch() {
       {!desktop && (
         <>
           <BottomNav tab={tab} onTab={changeTab} unread={unreadNow ?? bellCount} moreActive={!NAV_VIEWS.some((v) => v.primary && v.id === tab)} onMore={() => setMoreOpen(true)} />
-          <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} />
+          <AddLink hideTrigger open={addOpen} onOpenChange={setAddOpen} onChange={onAdded} />
+          <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} onAdd={tab === "ofertas" || tab === "guardados" ? () => setAddOpen(true) : undefined} onFilters={tab === "ofertas" ? () => setFiltersOpen(true) : undefined} filtersActive={tab === "ofertas" ? activeFilters : 0} />
           <CollectionDialog open={newCategory} onOpenChange={setNewCategory} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) (forgetShared("/api/collections"), setCategoriesVersion((v) => v + 1)); return r }} />
         </>
       )}

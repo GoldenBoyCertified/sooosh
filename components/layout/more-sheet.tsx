@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, UserRoundPenIcon } from "@/components/icons"
+import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NAV_VIEWS, type NavView } from "@/components/layout/nav-views"
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
@@ -23,7 +23,11 @@ function Row({ children, onClick, href, active }: { children: ReactNode; onClick
 }
 
 /** «Más» del móvil: lo que en el escritorio vive en la barra lateral y no cabe en la barra inferior (mismas filas, mismo orden). */
-export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, categories, category, onCategory, onNewCategory }: {
+export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, categories, category, onCategory, onNewCategory, onAdd, onFilters, filtersActive = 0 }: {
+  /** acciones de la pantalla (las que antes eran botones sueltos arriba): agregar un enlace y abrir los filtros */
+  onAdd?: () => void
+  onFilters?: () => void
+  filtersActive?: number
   open: boolean
   onOpenChange: (open: boolean) => void
   tab: NavView
@@ -41,9 +45,28 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
       <DrawerContent className="max-h-4/5">
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 pt-0">
           <DrawerHeader className="p-0 text-left">
-            <DrawerTitle>Más</DrawerTitle>
-            <DrawerDescription>Tu perfil, tus categorías y el resto de vistas.</DrawerDescription>
+            <DrawerTitle>Opciones</DrawerTitle>
+            <DrawerDescription>Acciones, tu perfil y el resto de vistas.</DrawerDescription>
           </DrawerHeader>
+          {(onAdd || onFilters) && (
+            <>
+              <div className="flex flex-col gap-1" aria-label="Acciones" role="group">
+                {onAdd && (
+                  <Row onClick={close(onAdd)}>
+                    <PlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 truncate">Agregar enlace</span>
+                  </Row>
+                )}
+                {onFilters && (
+                  <Row onClick={close(onFilters)}>
+                    <SlidersHorizontalIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 truncate">Filtros{filtersActive > 0 ? ` (${filtersActive})` : ""}</span>
+                  </Row>
+                )}
+              </div>
+              <Separator />
+            </>
+          )}
           <div className="flex flex-col gap-1">
             {NAV_VIEWS.filter((v) => !v.primary).map((v) => (
               <Row key={v.id} active={tab === v.id} onClick={close(() => onTab(v.id))}>
