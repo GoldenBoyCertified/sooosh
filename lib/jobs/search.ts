@@ -1,6 +1,6 @@
 import { assessGhost, type GhostAssessment } from "@/lib/jobs/ghost"
 import { descriptionOf } from "@/lib/offer/description"
-import { and, desc, eq, gt, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
+import { and, eq, gt, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import type { Offer } from "@/lib/schemas/offer"
@@ -11,6 +11,7 @@ import { LATAM_CODES } from "./geo"
 import { employmentValues, LEVEL_FILTERS, SKILL_FILTERS } from "./filters"
 import { fold } from "@/lib/keywords/normalize"
 import { ALL_REGIONS } from "./region"
+import { buildTextQuery } from "./text-query"
 
 /** Una tarjeta tal como la ve quien busca (sin el vector ni datos de administración). */
 export type JobCard = {
@@ -172,26 +173,46 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
     ])
     return { jobs: collapseSimilar(rows.map(toCard)).slice(0, limit), semantic: false, total }
   }
-  // Texto: palabras (sin tildes, con raíces en español) o fragmento del título/empresa («dise» encuentra «Diseñador»).
-  const tsq = sql`websearch_to_tsquery('spanish', ${unaccent(q)})`
+  // Texto: cada palabra con sus equivalentes (español/inglés), por prefijo y también en las habilidades (`lib/jobs/text-query.ts`). «remoto» etc. pasan a ser el filtro de modalidad.
+  const tq = buildTextQuery(q)
+  const sp: SearchParams = tq.mode && !p.mode ? { ...p, mode: tq.mode } : p
+  if (!tq.strict) return searchJobs(db, { ...sp, q: undefined })
+  const both = (s: string) => sql`(to_tsquery('simple', ${s}) || to_tsquery('spanish', ${s}))`
+  const strictQ = both(tq.strict)
   const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`
-  const textWhere = or(sql`${SEARCH} @@ ${tsq}`, sql`${unaccent(sql`${jobs.title} || ' ' || coalesce(${jobs.company}, '')`)} ilike ${unaccent(like)}`)
-  const [lexical, lexicalTotal] = await Promise.all([
-    db
-      .select(jobCols)
-      .from(jobs)
-      .where(and(base(p), textWhere))
-      .orderBy(sql`ts_rank(${SEARCH}, ${tsq}) desc`, desc(jobs.createdAt))
-      .limit(limit),
-    countWhere(db, and(base(p), textWhere)),
+  const strictWhere = or(sql`${SEARCH} @@ ${strictQ}`, sql`${unaccent(sql`${jobs.title} || ' ' || coalesce(${jobs.company}, '')`)} ilike ${unaccent(like)}`)
+  const rank = (qq: SQL) => sql`ts_rank_cd(${SEARCH}, ${qq}) desc`
+  const recency = sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`
+  const [strict, strictTotal] = await Promise.all([
+    db.select(jobCols).from(jobs).where(and(base(sp), strictWhere)).orderBy(rank(strictQ), recency).limit(limit),
+    countWhere(db, and(base(sp), strictWhere)),
   ])
+  let lexical = strict
+  let lexicalTotal = strictTotal
+  // Con pocas coincidencias exactas se completa con «alguna de las palabras» (las que cumplen más palabras van primero).
+  if (strict.length < Math.max(12, Math.floor(limit / 2)) && tq.relaxed) {
+    const relaxedQ = both(tq.relaxed)
+    const seen = new Set(strict.map((r) => r.id))
+    const extra = await db.select(jobCols).from(jobs).where(and(base(sp), sql`${SEARCH} @@ ${relaxedQ}`)).orderBy(rank(relaxedQ), recency).limit(limit)
+    lexical = [...strict, ...extra.filter((r) => !seen.has(r.id))].slice(0, limit)
+    lexicalTotal = Math.max(strictTotal, lexical.length, await countWhere(db, and(base(sp), sql`${SEARCH} @@ ${relaxedQ}`)))
+  }
+  // Errores de tipeo («dsieñador», «desarollador»): si casi no hay nada, se busca por parecido de letras en título y habilidades.
+  if (lexical.length < 5) {
+    const needle = sql`public.f_unaccent(lower(${tq.tokens.join(" ")}))`
+    const hay = sql`public.f_unaccent(lower(${jobs.title} || ' ' || public.f_arr_text(${jobs.skills})))`
+    const seen = new Set(lexical.map((r) => r.id))
+    const typo = await db.select(jobCols).from(jobs).where(and(base(sp), sql`extensions.word_similarity(${needle}, ${hay}) > 0.45`)).orderBy(sql`extensions.word_similarity(${needle}, ${hay}) desc`, recency).limit(limit)
+    lexical = [...lexical, ...typo.filter((r) => !seen.has(r.id))].slice(0, limit)
+    lexicalTotal = Math.max(lexicalTotal, lexical.length)
+  }
   let semantic: typeof lexical = []
   if (p.embedding?.length) {
     const vec = sql`${JSON.stringify(p.embedding)}::extensions.halfvec`
     semantic = await db
       .select(jobCols)
       .from(jobs)
-      .where(and(base(p), sql`${jobs.embedding} IS NOT NULL`, sql`(${jobs.embedding}::extensions.halfvec <=> ${vec}) < ${MAX_SEMANTIC_DISTANCE}`))
+      .where(and(base(sp), sql`${jobs.embedding} IS NOT NULL`, sql`(${jobs.embedding}::extensions.halfvec <=> ${vec}) < ${MAX_SEMANTIC_DISTANCE}`))
       .orderBy(sql`${jobs.embedding}::extensions.halfvec <=> ${vec}`)
       .limit(limit)
   }

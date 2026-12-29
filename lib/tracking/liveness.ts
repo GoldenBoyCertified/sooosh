@@ -10,6 +10,9 @@ import { normalizeSourceUrl } from "@/lib/jobs/url"
 export type Verdict = { state: "alive" | "dead" | "unknown"; reason: string; /** la propia página declara que venció: no hace falta confirmarlo dos veces */ declared?: boolean }
 
 /** Frases con las que los sitios avisan que una oferta ya no está abierta (se buscan solo al comienzo de la página). */
+/** Avisos de LinkedIn cuando una oferta deja de recibir solicitudes. */
+export const LINKEDIN_CLOSED = /(no longer accepting applications|ya no (se )?acepta(n)? (solicitudes|postulaciones)|dej[oó] de aceptar solicitudes|this job is no longer available|esta oferta de trabajo ya no est[aá] disponible)/i
+
 const CLOSED_TEXT =
   /(ya no (est[aá]|se encuentra) disponible|ya no est[aá] activ[ao]|(oferta|vacante|posici[oó]n|empleo) (ya )?(est[aá] |se ha |ha sido |ha |fue )?(cerrad[ao]|finalizad[ao]|expirad[ao]|caducad[ao]|no disponible)|ya no (se )?acepta(n)? (postulaciones|aplicaciones|candidaturas|candidatos)|proceso de (selecci[oó]n|postulaci[oó]n) (ha )?(finalizado|cerrado)|no longer (available|accepting applications|open)|(position|role|job|vacancy) (has been|is|was) (filled|closed|removed)|(this )?(job|posting|listing|position) (has )?(expired|been (removed|closed))|applications? (are |have )?(now )?closed|sorry, (this|the) job)/i
 
@@ -60,6 +63,16 @@ export function judgeResponse(p: { status: number; finalUrl: string; originalUrl
   if (ld?.validThrough) {
     const until = new Date(ld.validThrough)
     if (!Number.isNaN(until.getTime()) && until.getTime() < now.getTime()) return { state: "dead", declared: true, reason: "La propia oferta declara que su vigencia terminó." }
+  }
+  // LinkedIn (`/jobs/view/…`) responde 200 también con la oferta cerrada y pone el aviso lejos del inicio (la página pesa ~300 KB): se busca en todo el texto.
+  try {
+    const u = new URL(p.finalUrl)
+    if (/(^|\.)linkedin\.com$/.test(u.hostname) && /^\/jobs\/view\//.test(u.pathname)) {
+      const closed = text.match(LINKEDIN_CLOSED)
+      if (closed) return { state: "dead", reason: `LinkedIn dice que la oferta cerró («${closed[0].slice(0, 60)}»).` }
+    }
+  } catch {
+    /* enlaces ya validados al guardarse */
   }
   const head = text.slice(0, HEAD_CHARS)
   const m = head.match(CLOSED_TEXT)

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { Db } from "@/lib/db"
 import { createTestDb } from "@/lib/db/testing"
-import { verifyJobs } from "@/lib/sources/verify"
+import { PER_SITE, verifyJobs } from "@/lib/sources/verify"
 import type { Verdict } from "@/lib/tracking/liveness"
 
 type Client = { exec: (q: string) => Promise<unknown>; query: <T>(q: string, p?: unknown[]) => Promise<{ rows: T[] }> }
@@ -58,11 +58,11 @@ describe("verificación automática de ofertas", () => {
     expect(seen).toEqual(["https://empresa.com/jobs/7"])
     expect(s.skippedSites).toBe(2)
   })
-  it("revisa pocas por sitio en cada corrida y las que cerraron una copia, aunque sean nuevas", async () => {
-    for (let i = 0; i < 6; i++) await add(`https://empresa.com/jobs/a${i}`)
+  it("limita lo que revisa por sitio en cada corrida y revisa las que cerraron una copia, aunque sean nuevas", async () => {
+    for (let i = 0; i < PER_SITE + 5; i++) await add(`https://empresa.com/jobs/a${i}`)
     const seen: string[] = []
     await run(async (u) => (seen.push(u), alive))
-    expect(seen).toHaveLength(3)
+    expect(seen).toHaveLength(PER_SITE)
     await client.exec("delete from public.jobs")
     await add("https://x.com/jobs/viejo", { status: "cerrada", age: 40, dedupe: "d1" })
     await add("https://x.com/jobs/nuevo", { age: 1, dedupe: "d1" })

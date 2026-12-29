@@ -7,18 +7,19 @@ import { probeOfferLink, siteOf, type Verdict } from "@/lib/tracking/liveness"
  * cada oferta sospechosa con el mismo revisor de «Mis ofertas» (`probeOfferLink`) y cierra las que de verdad ya no existen.
  *
  *  · A quién revisa: ofertas activas que llevan ≥ MIN_AGE_DAYS publicadas o cuya empresa ya cerró copias del mismo cargo; las más viejas y las nunca revisadas primero.
- *  · Cuánto por corrida: BATCH ofertas, a lo sumo PER_SITE por sitio (no martillar a nadie) y una pausa entre peticiones al mismo sitio.
+ *  · Cuánto por corrida: BATCH ofertas, a lo sumo PER_SITE por sitio, sitios en paralelo y una pausa entre peticiones al mismo sitio. Medido el 28-dic-2026: con 60 por corrida y 3 por sitio, 5.375 ofertas activas nunca se habían revisado y en muestras de ≥21 días estaban muertas el 100 % de Magneto, el 67 % de Infoempleo, el 53 % de LUK y el 40 % de Chiletrabajos.
  *  · Nunca cierra por una sola señal: hacen falta DOS revisiones seguidas con señal de cierre (la propia página declarando que venció cierra a la primera).
  *  · «No se pudo verificar» (sitio con inicio de sesión, 403, sin JavaScript) NO cuenta ni a favor ni en contra: solo se anota la fecha para no reintentar de inmediato.
+ *  · Himalayas devuelve 403 a todo lo que no sea un navegador (13 de 13 en la muestra): se vuelve a leer cada día y se cierra a los 21 días sin verse.
  *  · LinkedIn e Indeed no se tocan (piden sesión y sus condiciones lo impiden): a esas fuentes las cierra su propio ciclo de lectura.
  */
-export const MIN_AGE_DAYS = 14
-export const BATCH = 60
-export const PER_SITE = 3
+export const MIN_AGE_DAYS = 7
+export const BATCH = 400
+export const PER_SITE = 80
 export const RECHECK_DAYS = 6
 export const STRIKES_TO_CLOSE = 2
-const SKIP_SITES = new Set(["linkedin.com", "indeed.com", "indeed.es", "co.indeed.com"])
-const PAUSE_MS = 1500
+const SKIP_SITES = new Set(["linkedin.com", "indeed.com", "indeed.es", "co.indeed.com", "himalayas.app"])
+const PAUSE_MS = 1000
 
 export type VerifySummary = { checked: number; alive: number; dead: number; unknown: number; closed: number; skippedSites: number }
 type Row = { id: string; url: string }
@@ -36,14 +37,14 @@ export async function verifyJobs(
     select j.id, coalesce(nullif(j.apply->>'url', ''), j.source_url) as url
     from public.jobs j
     where j.status = 'activa'
-      and (j.link_checked_at is null or j.link_checked_at < now() - make_interval(days => ${RECHECK_DAYS}))
+      and (j.link_checked_at is null or j.link_checked_at < now() - make_interval(days => ${RECHECK_DAYS}) or (j.link_strikes > 0 and j.link_checked_at < now() - interval '6 hours'))
       and (
         coalesce(j.posted_at, j.created_at) < now() - make_interval(days => ${MIN_AGE_DAYS})
         or j.link_strikes > 0
         or exists (select 1 from public.jobs c where c.status = 'cerrada' and c.dedupe_key = j.dedupe_key and c.id <> j.id)
       )
     order by j.link_strikes desc, j.link_checked_at nulls first, coalesce(j.posted_at, j.created_at) asc
-    limit ${BATCH * 4}`)) as unknown as Row[] | { rows: Row[] }
+    limit ${BATCH * 3}`)) as unknown as Row[] | { rows: Row[] }
   const rows = Array.isArray(raw) ? raw : raw.rows
 
   const perSite = new Map<string, number>()
@@ -66,7 +67,12 @@ export async function verifyJobs(
     if (picked.length >= BATCH) break
   }
 
-  for (const r of picked) {
+  const bySite = new Map<string, typeof picked>()
+  for (const r of picked) bySite.set(r.site, [...(bySite.get(r.site) ?? []), r])
+  // Sitios distintos en paralelo; dentro de un mismo sitio, una petición a la vez con pausa (no se martilla a nadie).
+  await Promise.all(
+    [...bySite.values()].map(async (list) => {
+  for (const r of list) {
     const wait = (lastAt.get(r.site) ?? 0) + PAUSE_MS - Date.now()
     if (wait > 0) await sleep(wait)
     const v = await probe(r.url).catch((): Verdict => ({ state: "unknown", reason: "Falló la red." }))
@@ -92,5 +98,7 @@ export async function verifyJobs(
       await db.execute(sql`update public.jobs set link_checked_at = now() where id = ${r.id}`)
     }
   }
+    }),
+  )
   return out
 }
