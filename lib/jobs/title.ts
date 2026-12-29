@@ -60,7 +60,7 @@ export const seniorityIn = (s: string): string | undefined => LEVEL.find(([re]) 
 const HIRING = /^[¡!\s]*(?:s[eé] parte de [^:]{2,40}:\s*)?(?:se\s+(?:busca|requiere|necesita|solicita)|buscamos|requerimos|necesitamos|contratamos|estamos\s+(?:buscando|contratando)|busco|buscando|oportunidad(?:es)? (?:como|de)|[uú]nete(?: a [^:]{2,40})? como|vacante(?: de| para)?)\s*:?\s*(?:a\s+)?(?:(?:un|una|el|la|nuestr[oa](?:\(a\))?|pr[oó]xim[oa](?:\(a\))?)\s+)*(?:(?:pr[oó]xim[oa](?:\(a\))?)\s+)?/i
 
 export function refineTitle(raw: string): RefinedTitle {
-  let t = raw.replace(EMOJI, " ").replace(/\s+/g, " ").trim()
+  let t = raw.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(EMOJI, " ").replace(/\s+/g, " ").trim()
   let workMode: WorkMode | undefined
   let years: RefinedTitle["years"]
 
