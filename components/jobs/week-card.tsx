@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, type ComponentType } from "react"
-import { CalendarClockIcon, ChevronRightIcon, CircleXIcon, HourglassIcon, SparklesIcon } from "@/components/icons"
+import { CalendarClockIcon, CircleXIcon, HourglassIcon, SparklesIcon } from "@/components/icons"
+import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { buildWeek, weekIsEmpty, type WeekItem, type WeekOffer } from "@/lib/week/summary"
@@ -60,27 +61,24 @@ export function WeekCard({ offers, onSelect }: { offers: WeekOffer[]; onSelect: 
     { key: "fresh", icon: SparklesIcon, title: "Guardadas esta semana", hint: "Las que sumaste en los últimos 7 días.", items: w.fresh, past: true },
     { key: "stale", icon: HourglassIcon, title: "Guardadas hace tiempo", hint: "Llevan más de 3 semanas sin que las muevas ni postules.", items: w.stale, past: true },
   ].filter((s) => s.items.length > 0)
-  const summary = [
-    w.closingSoon.length && `${w.closingSoon.length} ${w.closingSoon.length === 1 ? "cierra pronto" : "cierran pronto"}`,
-    w.closedRecently.length && `${w.closedRecently.length} ${w.closedRecently.length === 1 ? "cerró" : "cerraron"}`,
-    w.fresh.length && `${w.fresh.length} ${w.fresh.length === 1 ? "nueva" : "nuevas"}`,
-    w.stale.length && `${w.stale.length} de hace tiempo`,
-  ].filter(Boolean).join(" · ")
   const pick = (id: string) => {
     setOpen(false)
     onSelect(id)
   }
   return (
     <>
-      <Item render={<button type="button" onClick={() => setOpen(true)} />} variant="outline" className="min-h-16 min-w-0 flex-nowrap gap-2 rounded-2xl px-4 text-left" aria-label="Abrir Tu semana">
-        <ItemContent className="min-w-0">
-          <ItemTitle className="text-base">Tu semana</ItemTitle>
-          <ItemDescription className="truncate">{summary}</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <ChevronRightIcon className="size-5 text-muted-foreground" aria-hidden />
-        </ItemActions>
-      </Item>
+      <button type="button" onClick={() => setOpen(true)} className={TILE_TRIGGER} aria-label="Abrir Tu semana">
+        <Tile
+          title="Tu semana"
+          summary="Lo que cierra pronto, lo que ya cerró y lo que llevas tiempo sin mirar en tus ofertas guardadas."
+          highlights={w.closingSoon.length ? [`${w.closingSoon.length} ${w.closingSoon.length === 1 ? "cierra pronto" : "cierran pronto"}`] : []}
+          chips={[
+            w.closedRecently.length ? `${w.closedRecently.length} ${w.closedRecently.length === 1 ? "cerró" : "cerraron"}` : "",
+            w.fresh.length ? `${w.fresh.length} ${w.fresh.length === 1 ? "nueva" : "nuevas"}` : "",
+            w.stale.length ? `${w.stale.length} de hace tiempo` : "",
+          ].filter(Boolean)}
+        />
+      </button>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent className="bg-background!">
           <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
