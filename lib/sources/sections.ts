@@ -4,7 +4,7 @@ import { clip } from "./text"
  * Parte el texto de una oferta en requisitos, tareas y deseables a partir de sus títulos («Requisitos», «Responsabilidades», «Se valora»…)
  * y de sus viñetas. Determinista; si la oferta no tiene títulos ni viñetas, devuelve todo vacío (mejor nada que inventar).
  */
-const REQ = /^(requisitos?|requirements?|qualifications?|lo que buscamos|qu[eé] buscamos|perfil|tu perfil|what we(?:'|’)re looking for|what you(?:'|’)ll bring|what you bring|must[- ]have|experiencia requerida|habilidades requeridas|conocimientos|skills)/i
+const REQ = /^(qu[eé] necesitas|lo que necesitas|qu[eé] se necesita|what you need|necesitamos|qu[eé] buscamos en ti|required job description|requisitos?|requirements?|qualifications?|lo que buscamos|qu[eé] buscamos|perfil|tu perfil|what we(?:'|’)re looking for|what you(?:'|’)ll bring|what you bring|must[- ]have|experiencia requerida|habilidades requeridas|conocimientos|skills)/i
 const RESP = /^(responsabilidades|funciones|tus funciones|qu[eé] har[aá]s|tus tareas|tareas|what you(?:'|’)ll do|responsibilities|your role|the role|day[- ]to[- ]day|en este rol|retos|desaf[ií]os|qu[eé] desaf[ií]os)/i
 const NICE = /^(deseable|se valora|valoramos|qu[eé] valoramos|nice to have|bonus|plus|a plus|preferred|ser[ií]a un plus|es un plus)/i
 const OTHER = /^(beneficios|benefits|qu[eé] ofrecemos|what we offer|perks|sobre nosotros|about us|acerca de|about the company|nuestra empresa|proceso de selecci[oó]n|our hiring process)/i
@@ -55,8 +55,10 @@ export function splitSections(lines: string[], max = 12): Sections {
       continue
     }
     if (!bullet || !cur || cur === "other") continue
-    const target = cur === "req" ? out.requirements : cur === "resp" ? out.responsibilities : out.niceToHave
-    if (target.length < max) target.push(clip(line))
+    // «(plus) saber Figma», «(deseable) …»: la viñeta se marca a sí misma como opcional, esté en la sección que esté
+    const tag = line.match(/^\(?(?:plus|opcional|deseable|bonus|nice to have)\)?[:\s-]+/i)
+    const target = tag ? out.niceToHave : cur === "req" ? out.requirements : cur === "resp" ? out.responsibilities : out.niceToHave
+    if (target.length < max) target.push(clip(tag ? line.slice(tag[0].length) : line))
   }
   return out
 }

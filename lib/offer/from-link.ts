@@ -4,14 +4,15 @@ import { offerSchema, type Offer } from "@/lib/schemas/offer"
 import { splitSections, yearsFrom } from "@/lib/sources/sections"
 import type { FetchedOffer } from "./fetch-url"
 import { isLinkedInPost, readPost } from "./post"
+import { normalizePostText } from "./post-text"
 
 /**
  * La oferta de una página ya leída, armada con reglas (sin IA: en producción no hay modelo). `null` si no se reconoce una oferta (sin título o sin
  * contenido). Solo usa lo que dice la página. A diferencia de las fuentes automáticas, no filtra por país ni idioma: la persona eligió esta oferta.
  */
 export function offerFromPage(page: FetchedOffer): { offer: Offer; text: string } | null {
-  const text = page.text.trim()
   const isPost = isLinkedInPost(page.finalUrl)
+  const text = isPost ? normalizePostText(page.text) : page.text.trim()
   const post = isPost ? readPost(text) : null
   // El «título» de página de una publicación es su texto entero: en ellas solo vale el que sale de sus frases.
   const title = ((isPost ? post?.title : page.title) ?? "").trim()

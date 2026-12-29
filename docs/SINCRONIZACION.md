@@ -63,3 +63,9 @@ El workflow `sync.yml` ya no tiene `schedule`: solo `workflow_dispatch`, lanzado
 - El Atajo guarda en producción con reglas (`readPost`: frase «Buscamos X», o el cargo en su propia línea; nunca un saludo). No hay Ollama allí.
 - Si ninguna regla reconoce el cargo, la fase `enrich` de `pnpm sync` (tu Mac, cada 3 h con launchd) lo revisa con Ollama (`refineTrackedTitles`): una sola vez por oferta (`offer.titleChecked`), y solo vale una respuesta cuyas palabras estén todas en el texto. Con Ollama apagado se reintenta en la próxima corrida.
 - `scripts/repair-tracked-titles.mjs` vuelve a leer con las reglas actuales los títulos ya guardados.
+
+### Lectura de publicaciones de LinkedIn: banco de pruebas (28-dic-2026)
+- `lib/offer/post-text.ts` (`normalizePostText`): NFKC (las negritas «𝗖𝗶𝘂𝗱𝗮𝗱» vuelven a ser letras), viñetas de emoji → «- », guiones pegados, adornos fuera de los títulos.
+- `lib/offer/post-fields.ts` (`readPostFields`): cargo, empresa, país, modalidad, sueldo, años, requisitos, funciones, deseables, descripción y contacto, con reglas.
+- `tests/fixtures/linkedin-posts.ts` + `tests/post-bench.test.ts`: banco con la respuesta correcta por campo (textos sintéticos). **Cuando una publicación real falle, se agrega aquí su versión anónima** antes de arreglar el lector.
+- Sin cargo reconocible el título es «Vacante de LinkedIn» (nunca una oración ni un saludo) y la fase `enrich` en el Mac lo corrige con Ollama.

@@ -5,8 +5,8 @@ import { titleCase } from "@/lib/jobs/title"
  * Una PUBLICACIÓN de LinkedIn que anuncia una vacante no trae título ni empresa como una oferta: salen de sus propias frases («Buscamos X para…»,
  * «En Acme estamos buscando…»). Nada se inventa: si no hay una frase de cargo, el título es la primera línea de la publicación.
  */
-const HIRING = /\b(buscamos|buscando|contratando|hiring|vacante|we['’]?re looking|estamos sumando|seguimos sumando|oportunidad laboral|únete)\b/i
-const AFTER = /(?:buscamos|estamos buscando|estoy buscando|en b[úu]squeda de|hiring|looking for|vacante(?: de| para)?:?|posici[óo]n:|cargo:)\s+(?:(?:un|una|an|a)(?:\/a)?\s+)?([^\n!¡?.,;|()]{4,90})/gi
+const HIRING = /\b(buscamos|buscando|contratando|hiring|vacante|we['’]?re looking|estamos sumando|seguimos sumando|oportunidad laboral|únete|estamos contratando|contratamos|postúlate|requisitos|sumar al equipo|nueva oportunidad|env[ií]a(?:me)? tu (?:cv|hoja de vida))\b/i
+const AFTER = /(?:buscamos|estamos contratando|contratamos|contratando|estamos buscando|estoy buscando|en b[úu]squeda de|hiring|looking for|vacante(?: de| para)?:?|posici[óo]n:|cargo:)\s+(?:(?:un|una|an|a)(?:\/a)?\s+)?([^\n!¡?.,;|()]{4,90})/gi
 const TAIL = /\s+(?:para|que|con|en|to|for|at|with|donde|porque|ya que|el proyecto|la empresa|el equipo)\s+.*$/i
 /** «talento UX/UI Designer», «perfiles de Data»: lo genérico que antecede al cargo no es parte de él. */
 const GENERIC = /^(?:talentos?|perfil(?:es)?|profesional(?:es)?|personas?|candidat[oa]s?|gente|alguien)\s+(?:(?:de|en|como|para)\s+)?/i
@@ -60,7 +60,9 @@ export function readPost(text: string): { title: string; company?: string } | nu
   // Sin cargo reconocible, la primera línea que NO sea un saludo («Red, excelente tarde»).
   const lines = text.split("\n").map((l) => tidy(l.replace(DECOR, " ").replace(/\s+/g, " ").trim())).filter((l) => /\p{L}{3}/u.test(l))
   const first = lines.find((l) => !GREETING.test(l)) ?? lines[0] ?? ""
-  const title = postRole(text) ?? postHeadline(text) ?? capital(first.slice(0, 120))
+  // Un título nunca es una oración: si lo único que hay es una frase, se pone uno neutro y la revisión con Ollama (en el Mac) lo corrige después.
+  const sentence = first.length > 70 || first.split(" ").length > 9 || /\b(?:estamos|buscamos|busco|hola|escr[ií]b|te invito|compart)/i.test(first)
+  const title = postRole(text) ?? postHeadline(text) ?? (sentence ? "Vacante de LinkedIn" : capital(first.slice(0, 120)))
   return title ? { title, company: postCompany(text) } : null
 }
 
