@@ -204,3 +204,7 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 - Anatomía (de arriba a abajo): título (`text-xl font-semibold`, hasta 2 líneas; en escritorio `text-sm font-medium`) · quién y dónde · UNA fila con TODAS las insignias juntas (estado, fecha —siempre visible— y etiquetas; máx. 4 etiquetas; pasa a otra línea si no caben) · pie con el dato clave y el encaje.
 - Las etiquetas y la fecha llevan `bg-muted` (en escritorio `bg-background`, porque van sobre la tarjeta).
 - Tocar una tarjeta de «Ofertas» en móvil abre su detalle completo en un panel inferior (`components/jobs/offer-drawer.tsx`, el mismo `DetailPanel` del escritorio), sin salir de la lista.
+
+### Contenido de la tarjeta de oferta (Juan, 28-dic-2026)
+- Orden: **empresa** (arriba del título) · título · hasta **2 líneas de descripción** (`cardSummary`, texto literal de la oferta) · insignias juntas: estado, fecha, **salario** (acento), nivel, **años de experiencia**, modalidad, contrato, lugar (máx. 2 países +N) y habilidades.
+- El título se limpia al leer la oferta (`lib/jobs/title.ts`, `refineTitle`): sin códigos internos, frases de reclutador, requisitos ni modalidad pegados; lo que sobra va a su insignia. `scripts/backfill-quality.mjs` aplica lo mismo a lo ya guardado (en seco, `--apply --backup`, `--restore`).

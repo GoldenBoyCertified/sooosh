@@ -8,12 +8,19 @@ import { SwipeToSave } from "@/components/motion/swipe-to-save"
 import { saveAction } from "@/lib/profile/job-actions"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { badgeDate, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
+import { cardSummary } from "@/lib/jobs/snippet"
 import type { RankedJob } from "@/lib/jobs/rank"
 
 /**
  * Una oferta en la cuadrícula: empresa, título, lugar y modalidad, UN dato (salario y, si no hay, experiencia) y UNA marca (encaje, selección de
  * Sooosh o «Nueva», en ese orden). El resto (habilidades, cómo se postula, fecha) está en el detalle.
  */
+/** «Argentina, Brazil, Canada, Colombia, Mexico, Uruguay» → «Argentina, Brazil +4»: la tarjeta no es el lugar de una lista larga (el detalle la trae completa). */
+const shortPlace = (p?: string | null) => {
+  const parts = (p ?? "").split(",").map((x) => x.trim()).filter(Boolean)
+  return parts.length > 2 ? `${parts.slice(0, 2).join(", ")} +${parts.length - 2}` : parts.join(", ") || undefined
+}
+
 export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJob; saved?: boolean; onOpen?: () => void; /** escritorio: en vez de ir a otra pantalla, se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
   const facts = buildFacts(job)
   const value = (key: string) => facts.find((f) => f.key === key)?.value
@@ -35,7 +42,9 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
         <Tile
           eyebrow={companyLine(job) || sourceLabel(job.sourceName)}
           when={badgeDate(job.postedAt)}
-          chips={[mode, value("nivel"), value("contrato") === "Tiempo completo" ? undefined : value("contrato"), ...job.skills.slice(0, 2)].filter((x): x is string => !!x)}
+          highlights={[value("salario")].filter((x): x is string => !!x)}
+          chips={[value("nivel"), value("exp"), mode, value("contrato") === "Tiempo completo" ? undefined : value("contrato"), ...job.skills.slice(0, 2)].filter((x): x is string => !!x)}
+          summary={cardSummary(job.offer, job.description)}
           title={
             <>
               {job.title}
@@ -48,8 +57,7 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
               )}
             </>
           }
-          detail={job.locationText ?? undefined}
-          datum={value("salario") ?? value("exp")}
+          detail={shortPlace(job.locationText)}
           active={active}
           badges={badges}
         />

@@ -71,3 +71,17 @@ export function yearsFrom(lines: string[]): { min?: number; max?: number } | und
   }
   return undefined
 }
+
+/**
+ * Años de experiencia en TODO el texto (no solo en la sección de requisitos, que muchas ofertas no traen separada): primero los requisitos; si no, cualquier línea que hable de
+ * experiencia con una cifra («3+ years of experience», «mínimo 2 años de experiencia»). «Sin experiencia» / «no se requiere experiencia» → 0. Nunca se deduce del cargo.
+ */
+export function yearsInText(requirements: string[], lines: string[]): { min?: number; max?: number } | undefined {
+  const fromReq = yearsFrom(requirements)
+  if (fromReq) return fromReq
+  const withExp = lines.filter((l) => l.length < 400 && /experienc|experience|trayectoria|background/i.test(l))
+  const found = yearsFrom(withExp)
+  if (found) return found
+  if (lines.some((l) => l.length < 200 && /(sin|no (?:se )?(?:requiere|necesita|exige)|no (?:es )?necesaria?) (?:contar con )?experiencia|no experience (?:required|needed)|entry[- ]level/i.test(l))) return { min: 0 }
+  return undefined
+}

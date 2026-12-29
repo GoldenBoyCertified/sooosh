@@ -10,7 +10,8 @@ import { detectSalary } from "@/lib/jobs/salary"
 import { normalizeSourceUrl } from "@/lib/jobs/url"
 import { fold } from "@/lib/keywords/normalize"
 import { offerSchema } from "@/lib/schemas/offer"
-import { splitSections, yearsFrom } from "./sections"
+import { refineTitle, seniorityIn } from "@/lib/jobs/title"
+import { splitSections, yearsInText } from "./sections"
 import type { ExternalJob } from "./types"
 
 const SENIORITY: [RegExp, string][] = [
@@ -46,6 +47,7 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
   if (looksPortuguese(`${e.title}\n${text}`)) return null
   const sections = e.structured?.requirements || e.structured?.responsibilities || e.structured?.niceToHave ? { requirements: [], responsibilities: [], niceToHave: [], ...e.structured } : splitSections(plainLines)
 
+  const titleMode = refineTitle(e.title).workMode
   // ── geografía
   // Los países que la fuente declara (campo de países y de ubicación) mandan sobre lo que mencione el cuerpo del texto
   // («con presencia en México y Perú» no abre una oferta de Bogotá a esos países).
@@ -55,7 +57,7 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
   const structured = named.length ? [...new Set(named)] : [...new Set(fromLocation)]
   const geo = detectGeo([e.locationText, e.countries?.join(" "), text.slice(0, 1200)].filter(Boolean).join("\n"))
   const countries = structured.length ? structured : geo.countries
-  const workMode: WorkMode | undefined = e.workMode ?? detectWorkMode(`${e.locationText ?? ""}\n${text}`)
+  const workMode: WorkMode | undefined = e.workMode ?? detectWorkMode(`${e.locationText ?? ""}\n${text}`) ?? titleMode
   const isRemote = workMode === "remoto" || (e.remote === true && !workMode)
   const latamRemote = isRemote && (e.assumeRemoteLatam === true || geo.latam)
   const servedCountries = countries.filter((c) => SERVED_CODES.has(c))
@@ -66,13 +68,15 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
   const country = openCountries.length === 1 ? openCountries[0] : undefined
 
   // ── contenido
-  const years = yearsFrom(sections.requirements ?? [])
+  // El título que traen las fuentes a veces es una frase o lleva códigos y requisitos: se deja solo el cargo y lo que sobraba (modalidad, años, nivel) va a su campo.
+  const refined = refineTitle(e.title)
+  const years = yearsInText(sections.requirements ?? [], plainLines) ?? refined.years
   const taxonomy = skillsIn(text).filter((s) => s.category === "tool" || s.category === "tech").map((s) => s.label)
   const skills = [...new Set([...(e.structured?.skills ?? []), ...taxonomy])].slice(0, 20)
   const lang = e.language ?? (text.length > 80 ? (detectLanguage(text).lang as "es" | "en" | "otro") : "otro")
-  const seniority = e.seniority ?? SENIORITY.find(([re]) => re.test(e.title))?.[1]
+  const seniority = e.seniority ?? SENIORITY.find(([re]) => re.test(e.title))?.[1] ?? seniorityIn(refined.title)
   const offer = offerSchema.parse({
-    title: e.title.slice(0, 200),
+    title: refined.title.slice(0, 200),
     company: e.company?.slice(0, 200),
     language: lang === "es" || lang === "en" ? lang : "otro",
     seniority,
