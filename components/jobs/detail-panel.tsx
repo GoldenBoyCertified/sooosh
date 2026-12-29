@@ -12,7 +12,7 @@ export type Selected = { kind: "job" | "saved"; id: string }
 type Loaded = { key: string; job?: JobCard; saved?: { result: Parameters<typeof SavedOfferView>[0]["r"]; url: string }; error?: string }
 
 /** El panel derecho de escritorio: el detalle de la oferta elegida, sin salir de la lista. Se pide al abrir cada oferta (la lista solo trae lo de la tarjeta). */
-export function DetailPanel({ selected, userCountry, onClose }: { selected: Selected | null; userCountry?: string; onClose: () => void }) {
+export function DetailPanel({ selected, userCountry, onClose, hideSave = false }: { selected: Selected | null; userCountry?: string; onClose: () => void; hideSave?: boolean }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const key = selected ? `${selected.kind}:${selected.id}` : ""
 
@@ -55,5 +55,5 @@ export function DetailPanel({ selected, userCountry, onClose }: { selected: Sele
         </Button>
       </div>
     )
-  return loaded.job ? <JobDetail key={key} job={loaded.job} userCountry={userCountry} onClose={onClose} /> : loaded.saved ? <SavedOfferView key={key} r={loaded.saved.result} url={loaded.saved.url} onClose={onClose} /> : null
+  return loaded.job ? <JobDetail key={key} job={loaded.job} userCountry={userCountry} onClose={onClose} hideSave={hideSave} /> : loaded.saved ? <SavedOfferView key={key} r={loaded.saved.result} url={loaded.saved.url} onClose={onClose} /> : null
 }

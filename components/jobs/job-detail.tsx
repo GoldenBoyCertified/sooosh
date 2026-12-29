@@ -34,7 +34,7 @@ type Fit = { score: number; covered: string[]; related: string[]; missing: strin
  * Detalle de una oferta DENTRO de Sooosh: un resumen concreto con los datos que tenemos (nada de «No indica»), cómo se postula, cuánto
  * encaja el CV y, siempre a la vista, el botón de postular y el de adaptar el CV.
  */
-export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** país de la cuenta (para avisar si la oferta es de otra región) */ userCountry?: string; /** con esto el detalle va dentro del panel del buscador (escritorio) */ onClose?: () => void }) {
+export function JobDetail({ job, userCountry, onClose, hideSave = false }: { job: JobCard; /** en «Guardados» la barra no lleva guardar */ hideSave?: boolean; /** país de la cuenta (para avisar si la oferta es de otra región) */ userCountry?: string; /** con esto el detalle va dentro del panel del buscador (escritorio) */ onClose?: () => void }) {
   const router = useRouter()
   const marks = useMarks()
   const isSaved = marks.saved.includes(job.id)
@@ -146,7 +146,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa�
     </>
   )
   const bar = onClose ? (
-    <OfferActionBar saved={isSaved} onSave={save} onShare={() => void share()}>
+    <OfferActionBar saved={isSaved} onSave={hideSave ? undefined : save} onShare={() => void share()}>
       {applyButtons(true)}
     </OfferActionBar>
   ) : (

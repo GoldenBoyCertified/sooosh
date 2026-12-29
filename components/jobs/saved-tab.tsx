@@ -178,7 +178,7 @@ export function SavedTab({ query, desktop = false, category = null, categories =
   return (
     <>
       {list}
-      <OfferDrawer selected={sel && sel.kind !== "company" ? sel : null} onClose={() => setSel(null)} />
+      <OfferDrawer hideSave selected={sel && sel.kind !== "company" ? sel : null} onClose={() => setSel(null)} />
       <CompanyDialog company={open} followed={!!open && !!companies?.some((c) => c.id === open.id)} onClose={() => setOpen(null)} onFollow={onFollow} />
     </>
   )

@@ -298,7 +298,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
     </>
   )
   const bar = onClose ? (
-    <OfferActionBar saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined}>
+    <OfferActionBar saved={saved} onSave={source.url && !alreadySaved ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined}>
       {applyButtons(true)}
     </OfferActionBar>
   ) : (
