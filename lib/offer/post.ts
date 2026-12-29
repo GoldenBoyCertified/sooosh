@@ -7,15 +7,17 @@ import { titleCase } from "@/lib/jobs/title"
  */
 const HIRING = /\b(buscamos|buscando|contratando|hiring|vacante|we['’]?re looking|estamos sumando|seguimos sumando|oportunidad laboral|únete)\b/i
 const AFTER = /(?:buscamos|estamos buscando|estoy buscando|en b[úu]squeda de|hiring|looking for|vacante(?: de| para)?:?|posici[óo]n:|cargo:)\s+(?:(?:un|una|an|a)(?:\/a)?\s+)?([^\n!¡?.,;|()]{4,90})/gi
-const TAIL = /\s+(?:para|que|con|en|to|for|at|with)\s+.*$/i
+const TAIL = /\s+(?:para|que|con|en|to|for|at|with|donde|porque|ya que|el proyecto|la empresa|el equipo)\s+.*$/i
+/** «talento UX/UI Designer», «perfiles de Data»: lo genérico que antecede al cargo no es parte de él. */
+const GENERIC = /^(?:talentos?|perfil(?:es)?|profesional(?:es)?|personas?|candidat[oa]s?|gente|alguien)\s+(?:(?:de|en|como|para)\s+)?/i
 
 const tidy = (s: string) => s.replace(/[^\p{L}\p{N}+#)]+$/u, "").replace(/^[^\p{L}\p{N}]+/u, "").trim()
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function postRole(text: string): string | null {
   for (const m of text.matchAll(AFTER)) {
-    const role = tidy(m[1].replace(TAIL, ""))
-    if (role.length >= 4 && isTechFamily(classifyRole({ title: role }).family)) return capital(role)
+    const role = tidy(m[1].replace(GENERIC, "").replace(TAIL, ""))
+    if (role.length >= 4 && isTechFamily(classifyRole({ title: role }).family)) return titleCase(capital(role))
   }
   return null
 }

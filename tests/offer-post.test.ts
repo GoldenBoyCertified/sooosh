@@ -11,6 +11,9 @@ describe("publicación de LinkedIn que anuncia una vacante", () => {
     const t = "Red, excelente tarde 🎅\nEstamos en búsqueda de la siguiente vacante:\n\n🎅 🌲 ✨ ☃ DISEÑADOR UX/UI ☃ ✨ 🌲 🎅\n\nObjetivo de puesto:\nGenerar y liderar la estrategia de innovación en experiencia de usuario.\n\nRequisitos\n-Experiencia de 5 años en experiencia de usuario"
     expect(readPost(t)?.title).toBe("Diseñador UX/UI")
   })
+  it("«talento UX/UI DESIGNER» no es el cargo: lo genérico se quita (caso real 28-dic)", () => {
+    expect(readPost("¡Hola, red! Estoy en búsqueda de talento UX/UI DESIGNER para laborar en Ciudad de México.\n¿Qué buscamos en ti?")?.title).toBe("UX/UI Designer")
+  })
   it("si no hay cargo reconocible, el título nunca es un saludo", () => {
     expect(readPost("Buenas tardes red 👋\nEstamos buscando talento para el equipo comercial de la zona norte.")?.title).not.toMatch(/buenas/i)
   })

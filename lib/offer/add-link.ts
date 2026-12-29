@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db"
 import { fetchOffer, OfferError, type FetchedOffer } from "@/lib/offer/fetch-url"
 import { offerFromPage } from "@/lib/offer/from-link"
 import { externalTarget, isLinkedInPost, postItems, trimPageText } from "@/lib/offer/post"
+import { refineTitle } from "@/lib/jobs/title"
 import { offerSchema } from "@/lib/schemas/offer"
 import { parseAtsUrl, listCompanies } from "@/lib/sources/companies"
 import { detectBoard } from "@/lib/sources/detect"
@@ -64,7 +65,9 @@ export async function addLink(userId: string, input: AddInput & { preview?: bool
     // LinkedIn cierra algunas publicaciones sin sesión: se usa el texto que la persona ya está viendo (nunca su sesión).
     if (!page && /(^|\.)linkedin\.com$/.test(new URL(url).hostname)) {
       const seen = trimPageText(input.pageText ?? "")
-      if (seen) page = { text: seen, method: "site", finalUrl: url }
+      // Sin la página, el título sale de la primera línea corta del texto que la persona está viendo (en «jobs/view» es el cargo).
+      const headline = seen.split("\n").map((l) => l.trim()).find((l) => l.length >= 4 && l.length <= 120)
+      if (seen) page = { text: seen, method: "site", finalUrl: url, title: isLinkedInPost(url) ? undefined : headline ? refineTitle(headline).title : undefined }
       else if (input.canSendPage && pageError?.code === "login_required") return ok({ needsPage: true })
     }
 
