@@ -17,7 +17,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tabs } from "@/components/ui/tabs"
 import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { applyCta, applyHint, applyLabel } from "@/lib/jobs/apply"
+import { applyCta, applyHint, applyLabel, emailsOf } from "@/lib/jobs/apply"
+import { ApplyEmailPanel } from "@/components/jobs/apply-email-panel"
 import type { FitSummary } from "@/lib/jobs/fit-summary"
 import { buildFacts } from "@/lib/jobs/facts"
 import type { OfferCard } from "@/lib/jobs/offer-card"
@@ -238,6 +239,10 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
   const skills = card.skills.length ? card.skills : (offer.tools ?? [])
   const apply = card.apply
   const external = source.apply ?? apply?.url ?? source.url
+  // Si la publicación trae un correo para postular (muy común en las de LinkedIn), el asistente de correo abre con asunto y cuerpo ya escritos.
+  const mailTo = emailsOf(apply)
+  const [mailOpen, setMailOpen] = useState(false)
+  const sourceName = /linkedin\.com/i.test(source.url ?? "") ? "linkedin" : null
 
   const save = async () => {
     if (!source.url || saving || saved) return
@@ -271,6 +276,11 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
         <a href={external} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "flex-1" })}>
           <span className="min-w-0 truncate">{applyCta(apply)}</span>
         </a>
+      )}
+      {mailTo.length > 0 && (
+        <Button variant="secondary" className="flex-1" onClick={() => setMailOpen(true)}>
+          Postular por correo
+        </Button>
       )}
       {profile && (
         <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
@@ -345,6 +355,9 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
       bar={actions}
     />
     <AdaptDrawer adapt={adaptation} offer={offer} />
+    {mailTo.length > 0 && (
+      <ApplyEmailPanel open={mailOpen} onOpenChange={setMailOpen} job={{ title: offer.title, company: offer.company, sourceName }} emails={mailTo} subject={apply?.subject} covered={fit?.covered ?? []} requirements={offer.requirements} asks={apply?.asks} offerLanguage={offer.language} />
+    )}
     </>
   )
 }

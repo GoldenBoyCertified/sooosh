@@ -41,6 +41,9 @@ const STEPS = [
   { title: "Listo", description: "Copia cada parte en tu correo y adjunta tu CV desde tu equipo." },
 ] as const
 
+/** Un `mailto:` muy largo lo cortan algunos clientes de correo. */
+const MAILTO_BODY_MAX = 1800
+
 export type ApplyEmailPanelProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -175,13 +178,19 @@ function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requ
     }
   }
 
+  /** El PDF del CV, listo para descargar o compartir. */
+  const makeCv = async (): Promise<{ blob: Blob; name: string }> => {
+    const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cv, company: job.company ?? undefined, format: "pdf" }) })
+    if (!res.ok) throw new Error()
+    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "CV.pdf"
+    return { blob: await res.blob(), name }
+  }
+
   const download = async () => {
     setDownloading(true)
     try {
-      const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cv, company: job.company ?? undefined, format: "pdf" }) })
-      if (!res.ok) throw new Error()
-      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "CV.pdf"
-      const url = URL.createObjectURL(await res.blob())
+      const { blob, name } = await makeCv()
+      const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
       a.download = name
@@ -189,6 +198,23 @@ function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requ
       URL.revokeObjectURL(url)
     } catch {
       toast.error("No pudimos generar el PDF. Inténtalo de nuevo.")
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  // Abrir el correo del dispositivo con destinatario, asunto y cuerpo (`mailto:` no puede adjuntar: el CV va por «Compartir»). Algunos clientes cortan cuerpos largos.
+  const mailtoHref = `mailto:${recipients.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.slice(0, MAILTO_BODY_MAX))}`
+  // Compartir el PDF con la app de correo elegida (en iPhone y Android aparece Outlook, Gmail, Mail…): la app abre un correo nuevo con el CV adjunto.
+  const canShareFile = typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([""], "CV.pdf", { type: "application/pdf" })] })
+  const shareCv = async () => {
+    setDownloading(true)
+    try {
+      const { blob, name } = await makeCv()
+      const file = new File([blob], name, { type: "application/pdf" })
+      await navigator.share({ files: [file], title: subject, text: body })
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) toast.error("No pudimos compartir el CV. Descárgalo y adjúntalo desde tu correo.")
     } finally {
       setDownloading(false)
     }
@@ -314,10 +340,20 @@ function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requ
                 ))}
               </ul>
             </section>
-            <Button type="button" variant="outline" onClick={download} disabled={downloading}>
-              <DownloadIcon data-icon="inline-start" />
-              {downloading ? "Preparando PDF…" : "Descargar mi CV (PDF)"}
-            </Button>
+            <div className="flex flex-col gap-2">
+              <a href={mailtoHref} className={buttonVariants()}>
+                <span className="truncate">Abrir en mi correo</span>
+              </a>
+              {canShareFile && (
+                <Button type="button" variant="secondary" onClick={() => void shareCv()} disabled={downloading}>
+                  <span className="truncate">{downloading ? "Preparando PDF…" : "Compartir CV con mi correo"}</span>
+                </Button>
+              )}
+              <Button type="button" variant="outline" onClick={download} disabled={downloading}>
+                <DownloadIcon data-icon="inline-start" />
+                {downloading ? "Preparando PDF…" : "Descargar mi CV (PDF)"}
+              </Button>
+            </div>
           </div>
         )}
       </div>
