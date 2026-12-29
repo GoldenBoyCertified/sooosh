@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { getResume } from "@/lib/profile/resume-store"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { getResume, RESUME_KEY } from "@/lib/profile/resume-store"
 import type { CV } from "@/lib/schemas/cv"
 import Link from "next/link"
 import { CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, PlusIcon, SparklesIcon, TriangleAlertIcon, XIcon } from "@/components/icons"
@@ -83,8 +83,12 @@ export function ApplyEmailPanel(props: ApplyEmailPanelProps) {
 function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requirements = [], asks = [], offerLanguage }: ApplyEmailPanelProps) {
   // El CV de «Your resume» (Ajustes) manda: es el que la persona mantiene al día y de donde sale el PDF. Si no lo llenó, se usa el del buscador.
   const searchCv = useSearchProfile()?.cv ?? null
-  const [resumeCv, setResumeCv] = useState<CV | null>(null)
-  useEffect(() => setResumeCv(getResume()?.cv ?? null), [])
+  const resumeRaw = useSyncExternalStore(
+    () => () => {},
+    () => localStorage.getItem(RESUME_KEY),
+    () => null,
+  )
+  const resumeCv = useMemo<CV | null>(() => (resumeRaw ? getResume()?.cv ?? null : null), [resumeRaw])
   const cv = resumeCv ?? searchCv
   const reduce = useReducedMotion()
   const [step, setStep] = useState(0)
