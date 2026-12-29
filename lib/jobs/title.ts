@@ -23,7 +23,7 @@ export function titleCase(s: string): string {
       const afterSlash = s[offset - 1] === "/"
       const isFirst = first
       first = false
-      if (afterSlash) return w.length <= 2 ? w : w.charAt(0).toUpperCase() + w.slice(1)
+      if (afterSlash && !ACRONYM.has(w)) return w.length <= 2 ? w : w.charAt(0).toUpperCase() + w.slice(1)
       if (ACRONYM.has(w) || w === "dba" || (w.length <= 3 && /^[a-z]+$/.test(w) && !SMALL.has(w))) return w.toUpperCase()
       if (!isFirst && SMALL.has(w)) return w
       return w.charAt(0).toUpperCase() + w.slice(1)

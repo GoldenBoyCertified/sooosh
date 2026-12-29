@@ -1,4 +1,5 @@
 import { classifyRole, isTechFamily } from "@/lib/jobs/classify"
+import { titleCase } from "@/lib/jobs/title"
 
 /**
  * Una PUBLICACIÓN de LinkedIn que anuncia una vacante no trae título ni empresa como una oferta: salen de sus propias frases («Buscamos X para…»,
@@ -26,11 +27,38 @@ export function postCompany(text: string): string | undefined {
 /** Por la dirección y no por cómo se leyó: LinkedIn entrega versiones distintas de la misma página. */
 export const isLinkedInPost = (url: string | undefined): boolean => !!url && /^https?:\/\/([\w-]+\.)?linkedin\.com\/(posts|feed\/update)\//i.test(url)
 
+const GREETING = /^(?:hola|buen[oa]s?|saludos|red\b|comunidad|estimad|queridos?|amigos|hello|hi\b|hey\b|good (?:morning|afternoon|evening)|feliz|felices|¡?feliz)/i
+const DECOR = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u2600-\u27BF]/gu
+
+/**
+ * El cargo escrito en SU PROPIA LÍNEA, como casi todas las publicaciones de reclutadores («🎅 DISEÑADOR UX/UI ☃»): una línea corta, sin punto final, que es un cargo reconocible.
+ * Gana la que va decorada o en mayúsculas (es la que el autor quiso destacar); si no, la primera. Caso real (28-dic-2026): «Red, excelente tarde / Estamos en búsqueda de la siguiente vacante: / DISEÑADOR UX/UI»
+ * se guardaba con el saludo como título porque «la siguiente vacante» no es un cargo.
+ */
+export function postHeadline(text: string): string | null {
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 18)
+  const found: { role: string; rank: number; tech: boolean }[] = []
+  for (const raw of lines) {
+    const decorated = DECOR.test(raw)
+    DECOR.lastIndex = 0
+    const l = tidy(raw.replace(DECOR, " ").replace(/\s+/g, " ").replace(/^(?:vacante|puesto|cargo|posici[oó]n|rol|role|position)\s*:\s*/i, ""))
+    if (l.length < 4 || l.length > 80 || l.split(" ").length > 9 || /[.:;]$/.test(raw.replace(DECOR, "").trim()) || GREETING.test(l) || HIRING.test(l)) continue
+    const family = classifyRole({ title: l }).family
+    if (family === "otros") continue
+    const caps = l === l.toUpperCase() && /\p{L}{3}/u.test(l)
+    found.push({ role: l, rank: decorated || caps ? 0 : 1, tech: isTechFamily(family) })
+  }
+  const best = found.sort((a, b) => Number(b.tech) - Number(a.tech) || a.rank - b.rank)[0]
+  return best ? titleCase(best.role) : null
+}
+
 /** `null` si la publicación no anuncia una búsqueda de personal. */
 export function readPost(text: string): { title: string; company?: string } | null {
   if (!HIRING.test(text)) return null
-  const first = tidy(text.split("\n").map((l) => l.trim()).find((l) => /\p{L}{3}/u.test(l)) ?? "")
-  const title = postRole(text) ?? capital(first.slice(0, 120))
+  // Sin cargo reconocible, la primera línea que NO sea un saludo («Red, excelente tarde»).
+  const lines = text.split("\n").map((l) => tidy(l.replace(DECOR, " ").replace(/\s+/g, " ").trim())).filter((l) => /\p{L}{3}/u.test(l))
+  const first = lines.find((l) => !GREETING.test(l)) ?? lines[0] ?? ""
+  const title = postRole(text) ?? postHeadline(text) ?? capital(first.slice(0, 120))
   return title ? { title, company: postCompany(text) } : null
 }
 
