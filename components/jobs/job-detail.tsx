@@ -15,7 +15,9 @@ import { Rise } from "@/components/motion/rise"
 import { PrivacyLink } from "@/components/privacy/privacy-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ApplyEmailPanel } from "@/components/jobs/apply-email-panel"
-import { applyChannels, applyCta, applyHint, applyLabel, channelHref, emailsOf } from "@/lib/jobs/apply"
+import type { ApplyChannel } from "@/lib/jobs/apply"
+import { applyChannels, applyCta, applyHint, applyLabel, applyShort, channelHref, emailsOf } from "@/lib/jobs/apply"
+import { OfferActionBar } from "@/components/offers/offer-action-bar"
 import { buildFacts, companyLine, curatedDates } from "@/lib/jobs/facts"
 import { eligibility, languageIssues, languageMessage } from "@/lib/jobs/gates"
 import { offerToText } from "@/lib/jobs/prefill"
@@ -106,24 +108,49 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
     }
   }
 
-  // Las acciones de la oferta (postular y adaptar el CV): fijas abajo en el m√≥vil y en la columna izquierda en pantallas anchas.
+  // Las acciones de la oferta, con el texto largo (columna izquierda del escritorio) o corto (barra fija del m√≥vil).
+  const adaptButton =
+    profile && (
+    <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
+      Adaptar mi CV
+    </Button>
+  )
+  const applyButtons = (short: boolean) => {
+    const label = (c?: ApplyChannel | null) => (short ? applyShort(c) : applyCta(c))
+    const mailChannel = applyChannels(apply).find((c) => c.method === "correo")
+    return (
+      <>
+        {isMail && mailTo.length > 0 ? (
+          <Button className="flex-1" onClick={openMail}>
+            {label(apply)}
+          </Button>
+        ) : (
+          external && (
+            <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ className: "flex-1" })}>
+              <span className="min-w-0 truncate">{label(apply)}</span>
+            </a>
+          )
+        )}
+        {!isMail && mailTo.length > 0 && mailChannel && (
+          <Button variant="secondary" className="flex-1" onClick={openMail}>
+            {short ? "Por correo" : "Postular por correo"}
+          </Button>
+        )}
+      </>
+    )
+  }
   const actions = (
     <>
-      {isMail && mailTo.length > 0 ? (
-        <Button className="flex-1" onClick={openMail}>
-          {applyCta(apply)}
-        </Button>
-      ) : external && (
-        <a href={external} onClick={() => track("apply_click", { jobId: job.id, method: apply?.method ?? "desconocido" })} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ className: "flex-1" })}>
-          <span className="min-w-0 truncate">{applyCta(apply)}</span>
-        </a>
-      )}
-      {profile && (
-        <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
-          Adaptar mi CV
-        </Button>
-      )}
+      {applyButtons(false)}
+      {adaptButton}
     </>
+  )
+  const bar = onClose ? (
+    <OfferActionBar saved={isSaved} onSave={save} onShare={() => void share()}>
+      {applyButtons(true)}
+    </OfferActionBar>
+  ) : (
+    applyButtons(true)
   )
 
   return (
@@ -133,7 +160,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
         header={onClose ? <OfferToolbar saved={isSaved} onSave={save} onShare={() => void share()} /> : <OfferHeader backHref="/ofertas" saved={isSaved} onSave={save} onShare={() => void share()} />}
         right={
           <>
-        <Rise className="flex flex-col items-start gap-1 md:hidden">
+        <Rise className={`flex flex-col items-start gap-1 ${onClose ? "xl:hidden" : "md:hidden"}`}>
           {(job.isNew || job.origin === "manual") && (
             <div className="flex flex-wrap items-center gap-2">
               {job.origin === "manual" && <CuratedBadge />}
@@ -239,7 +266,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
         }
         left={
           <>
-        <Rise className="hidden flex-col items-start gap-1 md:flex">
+        <Rise className={`hidden flex-col items-start gap-1 ${onClose ? "xl:flex" : "md:flex"}`}>
           {(job.isNew || job.origin === "manual") && (
             <div className="flex flex-wrap items-center gap-2">
               {job.origin === "manual" && <CuratedBadge />}
@@ -253,7 +280,8 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
             <p className="text-xs text-muted-foreground">{curatedDates(job)}</p>
           )}
         </Rise>
-            <div className="hidden gap-2 md:flex">{actions}</div>
+            <div className={`hidden gap-2 ${onClose ? "xl:flex" : "md:flex"}`}>{actions}</div>
+            {profile && <div className={`flex ${onClose ? "xl:hidden" : "md:hidden"}`}>{adaptButton}</div>}
             {profile && (
               <>
                 <CvChoice adapt={adaptation} />
@@ -265,7 +293,7 @@ export function JobDetail({ job, userCountry, onClose }: { job: JobCard; /** pa√
             {!profile && <UploadCvPrompt />}
           </>
         }
-        bar={actions}
+        bar={bar}
       />
       <AdaptDrawer adapt={adaptation} offer={job.offer} />
       {mailTo.length > 0 && <ApplyEmailPanel open={mailOpen} onOpenChange={setMailOpen} job={{ title: job.title, company: job.company, sourceName: job.sourceName }} emails={mailTo} subject={apply?.subject} covered={fit?.covered ?? []} requirements={o.requirements} asks={apply?.asks} offerLanguage={o.language} />}

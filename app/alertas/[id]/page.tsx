@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { z } from "zod"
 import { PageLoader } from "@/components/common/page-loader"
-import { JobCard } from "@/components/jobs/job-card"
+import { AlertJobs } from "@/components/jobs/alert-jobs"
 import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { cachedMatchingJobs } from "@/lib/alerts/cached"
@@ -62,11 +62,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {jobs.map((j) => (
-            <JobCard key={j.id} job={{ ...j, isNew: unseen.has(j.id) }} saved={savedSet.has(j.id)} />
-          ))}
-        </ul>
+        <AlertJobs jobs={jobs} unseen={[...unseen]} saved={[...savedSet]} />
       )}
     </>
   )

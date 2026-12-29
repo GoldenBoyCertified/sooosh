@@ -159,6 +159,22 @@ export function applyLabel(a?: ApplyChannel | null): string {
 }
 
 /** Texto del botón principal del detalle. */
+/** El mismo botón con una palabra o dos, para la barra fija del detalle (cabe en un móvil de 375 px junto a otro botón y dos íconos). */
+export function applyShort(a?: ApplyChannel | null): string {
+  switch (a?.method) {
+    case "plataforma":
+      return `En ${a.platform ?? "el portal"}`
+    case "formulario":
+      return "Formulario"
+    case "correo":
+      return "Por correo"
+    case "sitio":
+      return "En el sitio"
+    default:
+      return "Ver oferta"
+  }
+}
+
 export function applyCta(a?: ApplyChannel | null): string {
   switch (a?.method) {
     case "plataforma":

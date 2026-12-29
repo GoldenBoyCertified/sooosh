@@ -7,6 +7,7 @@ import { BellIcon, CircleDotIcon, PlusIcon, SlidersHorizontalIcon } from "@/comp
 import { toast } from "sonner"
 import { readAllNotifications, readNotification, removeAlert, toggleAlert } from "@/app/notificaciones/actions"
 import { JobCard } from "@/components/jobs/job-card"
+import { useOfferDrawer } from "@/components/jobs/use-offer-drawer"
 import { MasterDetail } from "@/components/layout/master-detail"
 import { AlertForm, AlertSheet } from "@/components/notifications/alert-sheet"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
@@ -31,6 +32,7 @@ const freqOf = (a: Alert) => FREQUENCIES.find((f) => f.value === a.frequency)?.l
 
 /** Las ofertas abiertas que cumplen una alerta (se piden al abrirla; abrirla las deja leídas). */
 function AlertResults({ id }: { id: string }) {
+  const { open, drawer } = useOfferDrawer()
   const [state, setState] = useState<{ id: string; jobs: JobCardData[]; unseen: Set<string> } | { id: string; error: string } | null>(null)
   useEffect(() => {
     let alive = true
@@ -59,9 +61,10 @@ function AlertResults({ id }: { id: string }) {
       </h3>
       <ul className="flex flex-col gap-2">
         {state.jobs.map((j) => (
-          <JobCard key={j.id} job={{ ...j, isNew: state.unseen.has(j.id) }} saved={false} />
+          <JobCard key={j.id} job={{ ...j, isNew: state.unseen.has(j.id) }} saved={false} onSelect={(jid) => open({ kind: "job", id: jid })} />
         ))}
       </ul>
+      {drawer}
     </section>
   )
 }

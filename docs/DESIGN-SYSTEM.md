@@ -208,3 +208,9 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 ### Contenido de la tarjeta de oferta (Juan, 28-dic-2026)
 - Orden: **empresa** (arriba del título) · título · hasta **2 líneas de descripción** (`cardSummary`, texto literal de la oferta) · insignias juntas: estado, fecha, **salario** (acento), nivel, **años de experiencia**, modalidad, contrato, lugar (máx. 2 países +N) y habilidades.
 - El título se limpia al leer la oferta (`lib/jobs/title.ts`, `refineTitle`): sin códigos internos, frases de reclutador, requisitos ni modalidad pegados; lo que sobra va a su insignia. `scripts/backfill-quality.mjs` aplica lo mismo a lo ya guardado (en seco, `--apply --backup`, `--restore`).
+
+## Detalle de oferta en drawer, barra fija y «Tu semana» (29-dic-2026)
+- **Toda oferta se abre en el drawer del detalle** (móvil y tableta, < `xl`), en cualquier pestaña: se usa `useOfferDrawer` (`components/jobs/use-offer-drawer.tsx`) o `OfferDrawer`; una lista nueva con ofertas NO enlaza a otra página. Antes Guardados, Avisos y las alertas enlazaban a `/ofertas/[id]` o `/mis-ofertas/[id]`.
+- **Barra fija de abajo** (`OfferActionBar`): guardar y enlace como íconos + las vías de postular con texto corto (`applyShort`: «En LinkedIn», «Por correo», «Formulario», «En el sitio», «Ver oferta»). «Adaptar mi CV» queda en el contenido. En escritorio (`xl`) el detalle conserva su barra superior y la columna izquierda.
+- **Drawer sobre drawer**: el asistente de correo (`ApplyEmailPanel`) se monta DENTRO del detalle, así el `Drawer` de shadcn lo anida solo (el detalle queda detrás y reaparece al cerrarlo).
+- **«Tu semana»** (`WeekCard`): plegable (se recuerda en este navegador), plegada deja tres cifras (cierran pronto, cerraron, sin decidir); desplegada, filas con columna de tiempo («hoy», «3 d») y «Ver N más».

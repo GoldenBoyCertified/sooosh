@@ -30,6 +30,7 @@ try {
     ["detalle-drawer", "/ofertas", async (p) => { await p.locator("main ul li a[href^=\"/ofertas/\"]").first().click(); await p.waitForTimeout(3500) }],
     ["mas", "/ofertas", async (p) => { await p.getByRole("button", { name: "Menú" }).click(); await p.waitForTimeout(900) }],
     ["guardados", "/ofertas?tab=guardados"],
+    ["guardados-drawer", "/ofertas?tab=guardados", async (p) => { await p.waitForTimeout(2500); await p.locator("main ul li a[href^=\"/mis-ofertas/\"], main ul li a[href^=\"/ofertas/\"]").first().click(); await p.waitForTimeout(3500) }],
     ["avisos", "/ofertas?tab=avisos"],
     ["fuentes", "/ofertas?tab=fuentes"],
     ["detalle", `/ofertas/${job?.id}`],

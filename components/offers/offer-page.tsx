@@ -63,13 +63,15 @@ export function OfferHeader({ backHref, saved, onSave, saveLabel, saveDisabled, 
  */
 export function OfferPage({ header, left, right, bar, single = false, embedded = false }: { header: ReactNode; left?: ReactNode; right: ReactNode; bar?: ReactNode; single?: boolean; /** dentro del panel derecho del buscador (escritorio): sin cabecera de página ni ancho propio */ embedded?: boolean }) {
   if (embedded)
+    // Dentro del panel derecho (escritorio, `xl`) o del drawer del detalle (móvil y tableta): en el drawer, `bar` queda fija abajo y la cabecera de guardar/compartir se oculta (esas acciones van en la barra).
     return (
       <div className="flex w-full flex-col">
-        {header}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 p-4 pt-2 md:grid-cols-5">
-          <div className="flex min-w-0 flex-col gap-6 md:col-span-3 md:col-start-3">{right}</div>
-          {left && <div className="flex min-w-0 flex-col gap-6 md:order-first md:col-span-2 md:col-start-1 md:self-start">{left}</div>}
+        <div className={bar ? "hidden xl:block" : undefined}>{header}</div>
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 p-4 pt-2 xl:grid-cols-5">
+          <div className="flex min-w-0 flex-col gap-6 xl:col-span-3 xl:col-start-3">{right}</div>
+          {left && <div className="flex min-w-0 flex-col gap-6 xl:order-first xl:col-span-2 xl:col-start-1 xl:self-start">{left}</div>}
         </div>
+        {bar && <div className="sticky bottom-0 z-10 mt-auto flex w-full items-center gap-2 border-t border-border/40 bg-background p-4 xl:hidden">{bar}</div>}
       </div>
     )
   return (

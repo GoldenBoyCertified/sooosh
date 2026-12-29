@@ -5,7 +5,7 @@ describe("oferta sin CV en la cuenta (1-dic-2026)", () => {
   for (const f of ["components/jobs/job-detail.tsx", "components/offers/offer-import.tsx"]) {
     it(`${f}: sin CV no hay «Adaptar mi CV» ni selector de CV; hay una caja para subirlo`, () => {
       const s = readFileSync(f, "utf8")
-      expect(s).toMatch(/\{profile && \(\s*<Button variant="outline" className="flex-1" disabled=\{adaptation\.busy\}/)
+      expect(s).toMatch(/(\{profile && \(|adaptButton =\s*profile && \()\s*<Button variant="outline" className="flex-1" disabled=\{adaptation\.busy\}/)
       expect(s).toContain("{!profile && <UploadCvPrompt />}")
       expect(s).not.toContain("TailoredAts")
     })

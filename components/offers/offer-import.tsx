@@ -17,7 +17,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tabs } from "@/components/ui/tabs"
 import { PillTabsList, PillTabsTrigger } from "@/components/pill-tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { applyCta, applyHint, applyLabel, emailsOf } from "@/lib/jobs/apply"
+import { applyCta, applyHint, applyLabel, applyShort, emailsOf } from "@/lib/jobs/apply"
+import { OfferActionBar } from "@/components/offers/offer-action-bar"
 import { ApplyEmailPanel } from "@/components/jobs/apply-email-panel"
 import type { FitSummary } from "@/lib/jobs/fit-summary"
 import { buildFacts } from "@/lib/jobs/facts"
@@ -270,24 +271,38 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
 
   const adaptation = useOfferAdapt({ offer, offerText: offerToText(offer, { location: card.locationText, remoteScope: card.remoteScope }) })
 
-  const actions = (
+  const adaptButton =
+    profile && (
+    <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
+      Adaptar mi CV
+    </Button>
+  )
+  const applyButtons = (short: boolean) => (
     <>
       {external && (
         <a href={external} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "flex-1" })}>
-          <span className="min-w-0 truncate">{applyCta(apply)}</span>
+          <span className="min-w-0 truncate">{short ? applyShort(apply) : applyCta(apply)}</span>
         </a>
       )}
       {mailTo.length > 0 && (
         <Button variant="secondary" className="flex-1" onClick={() => setMailOpen(true)}>
-          Postular por correo
-        </Button>
-      )}
-      {profile && (
-        <Button variant="outline" className="flex-1" disabled={adaptation.busy} onClick={() => void adaptation.run()}>
-          Adaptar mi CV
+          {short ? "Por correo" : "Postular por correo"}
         </Button>
       )}
     </>
+  )
+  const actions = (
+    <>
+      {applyButtons(false)}
+      {adaptButton}
+    </>
+  )
+  const bar = onClose ? (
+    <OfferActionBar saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined}>
+      {applyButtons(true)}
+    </OfferActionBar>
+  ) : (
+    applyButtons(true)
   )
 
   return (
@@ -297,7 +312,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
       header={onClose ? <OfferToolbar saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} /> : <OfferHeader saved={saved} onSave={source.url ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined} />}
       right={
         <>
-          <div className="flex flex-col gap-1 md:hidden">
+          <div className={`flex flex-col gap-1 ${onClose ? "xl:hidden" : "md:hidden"}`}>
             <h1 className="text-lg font-medium">{offer.title}</h1>
             {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
@@ -335,12 +350,13 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
       }
       left={
         <>
-          <div className="hidden flex-col gap-1 md:flex">
+          <div className={`hidden flex-col gap-1 ${onClose ? "xl:flex" : "md:flex"}`}>
             <h1 className="text-lg font-medium">{offer.title}</h1>
             {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
           </div>
-          <div className="hidden gap-2 md:flex">{actions}</div>
+          <div className={`hidden gap-2 ${onClose ? "xl:flex" : "md:flex"}`}>{actions}</div>
+          {profile && <div className={`flex ${onClose ? "xl:hidden" : "md:hidden"}`}>{adaptButton}</div>}
           {profile && (
             <>
               <CvChoice adapt={adaptation} />
@@ -352,7 +368,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
           {!profile && <UploadCvPrompt />}
         </>
       }
-      bar={actions}
+      bar={bar}
     />
     <AdaptDrawer adapt={adaptation} offer={offer} />
     {mailTo.length > 0 && (

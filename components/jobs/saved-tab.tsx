@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { JobCard } from "@/components/jobs/job-card"
 import { SavedOfferTile, type SavedOffer } from "@/components/jobs/saved-offer"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
+import { OfferDrawer } from "@/components/jobs/offer-drawer"
 import { MasterDetail } from "@/components/layout/master-detail"
 import { CompanyDetail, CompanyDialog, CompanyTile } from "@/components/sources/company-tile"
 import { TILE_GRID } from "@/components/tile"
@@ -91,7 +92,7 @@ export function SavedTab({ query, desktop = false, category = null, categories =
   const onFollow = (c: CompanyCard, follow: boolean) => setCompanies((list) => (follow ? [...(list ?? []), c] : (list?.filter((x) => x.id !== c.id) ?? null)))
   const list = (
     <div className="flex flex-col gap-6">
-      {!category && !needle && links && <WeekCard offers={links.filter((o) => o.origin !== "alerta")} onSelect={desktop ? (id) => setSel({ kind: "saved", id }) : undefined} />}
+      {!category && !needle && links && <WeekCard offers={links.filter((o) => o.origin !== "alerta")} onSelect={(id) => setSel({ kind: "saved", id })} />}
       {chosen && <SectionHeader collection={chosen} count={added?.length ?? 0} onChanged={onCategoriesChanged} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {empty && (needle || category ? (
@@ -113,11 +114,11 @@ export function SavedTab({ query, desktop = false, category = null, categories =
           <ul className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
             {added?.map((o) => (
               <li key={o.id} className="min-w-0">
-                <SavedOfferTile o={o} onSelect={desktop ? (id) => setSel({ kind: "saved", id }) : undefined} active={desktop && current?.kind === "saved" && current.id === o.id} />
+                <SavedOfferTile o={o} onSelect={(id) => setSel({ kind: "saved", id })} active={desktop && current?.kind === "saved" && current.id === o.id} />
               </li>
             ))}
             {jobs?.map((j) => (
-              <JobCard key={j.id} job={j} saved onSelect={desktop ? (id) => setSel({ kind: "job", id }) : undefined} active={desktop && current?.kind === "job" && current.id === j.id} />
+              <JobCard key={j.id} job={j} saved onSelect={(id) => setSel({ kind: "job", id })} active={desktop && current?.kind === "job" && current.id === j.id} />
             ))}
           </ul>
         </section>
@@ -177,6 +178,7 @@ export function SavedTab({ query, desktop = false, category = null, categories =
   return (
     <>
       {list}
+      <OfferDrawer selected={sel && sel.kind !== "company" ? sel : null} onClose={() => setSel(null)} />
       <CompanyDialog company={open} followed={!!open && !!companies?.some((c) => c.id === open.id)} onClose={() => setOpen(null)} onFollow={onFollow} />
     </>
   )

@@ -17,7 +17,7 @@ export function OfferDrawer({ selected, userCountry, onClose }: { selected: Sele
         <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
         <DrawerTitle className="sr-only">Detalle de la oferta</DrawerTitle>
         <DrawerDescription className="sr-only">Todo lo que sabemos de esta oferta, cómo postular y cuánto encaja tu CV.</DrawerDescription>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-4 pb-6">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-4">
           <DetailPanel selected={selected ?? last} userCountry={userCountry} onClose={onClose} />
         </div>
       </DrawerContent>
