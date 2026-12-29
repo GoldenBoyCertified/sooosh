@@ -1,5 +1,6 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { useEffect, useState, useTransition } from "react"
 import Link from "next/link"
 import { BellIcon, CircleDotIcon, PlusIcon, SlidersHorizontalIcon } from "@/components/icons"
@@ -13,7 +14,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import type { Alert } from "@/lib/alerts/engine"
 import { FREQUENCIES, MAX_ALERTS, describeFilters } from "@/lib/alerts/filters"
@@ -47,10 +47,7 @@ function AlertResults({ id }: { id: string }) {
   }, [id])
   if (!state || state.id !== id)
     return (
-      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner />
-        Buscando las ofertas de tu alerta…
-      </p>
+      <PageLoader label="Buscando las ofertas de tu alerta" messages={["Buscando las ofertas de tu alerta", "Ordenando los resultados"]} />
     )
   if ("error" in state) return <p role="alert" className="text-sm text-destructive">{state.error}</p>
   if (state.jobs.length === 0) return <p className="text-sm text-muted-foreground">Todavía no hay ofertas abiertas que cumplan las condiciones. Te avisaremos en cuanto aparezca una.</p>
@@ -209,10 +206,7 @@ export function NoticesTab({ query, desktop = false, onUnread }: { query: string
     <div className="flex flex-col gap-6">
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {!data && !error && (
-        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner />
-          Leyendo tus avisos…
-        </p>
+        <PageLoader label="Leyendo tus avisos" messages={["Leyendo tus avisos", "Ordenando por fecha"]} />
       )}
       {data && nothing && (
         <Empty>

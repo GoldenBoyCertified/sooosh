@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { MOTION, TRANSITION_IN, TRANSITION_OUT } from "@/lib/motion"
 import { AiAura } from "./ai-aura"
-import { MatrixLoader, patternForStep } from "./matrix-loader"
+import { Spinner } from "@/components/ui/spinner"
 import { ThinkingTicker } from "./thinking-ticker"
 
 /**
@@ -58,7 +58,7 @@ export function AiStage({
           >
             {/* El contenido en espera es inerte: este título mantiene un h1 mientras la IA trabaja. */}
             <h1 className="sr-only">La IA está trabajando</h1>
-            <MatrixLoader pattern={patternForStep(step)} />
+            <Spinner className="size-6" aria-hidden />
             <ThinkingTicker messages={messages} step={step} />
             {onCancel && (
               <Button variant="ghost" className="h-11" onClick={onCancel}>

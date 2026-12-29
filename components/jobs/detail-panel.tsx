@@ -1,7 +1,7 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { useEffect, useState } from "react"
-import { LoadingState } from "@/components/ai/loading-state"
 import { JobDetail } from "@/components/jobs/job-detail"
 import { SavedOfferView } from "@/components/offers/offer-import"
 import { Button } from "@/components/ui/button"
@@ -42,8 +42,8 @@ export function DetailPanel({ selected, userCountry, onClose }: { selected: Sele
     )
   if (!loaded || loaded.key !== key)
     return (
-      <div className="flex h-full items-center justify-center">
-        <LoadingState messages={["Abriendo la oferta…", "Leyendo los requisitos…"]} />
+      <div className="flex h-full">
+        <PageLoader label="Abriendo la oferta" messages={["Abriendo la oferta", "Leyendo los requisitos"]} />
       </div>
     )
   if (loaded.error)

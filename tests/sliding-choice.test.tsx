@@ -62,7 +62,7 @@ describe("drawer de ajustes", () => {
     expect(html.indexOf("A quién y con qué datos")).toBeGreaterThan(html.indexOf("Qué dice"))
     const busy = renderToStaticMarkup(<ApplyEmailSettingsDrawer open onOpenChange={() => {}} email={email({ loading: true })} />)
     expect(busy).toContain("Escribiendo…")
-    expect(busy).toContain('data-variant="orbit"')
+    expect(busy).toContain('data-slot="spinner"')
     vi.doUnmock("@/components/ui/drawer")
   })
 

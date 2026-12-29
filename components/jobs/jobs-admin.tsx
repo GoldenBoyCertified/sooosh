@@ -1,12 +1,12 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ExternalLinkIcon, InfoIcon, SearchIcon, Trash2Icon, XIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { Logo } from "@/components/brand/logo"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
-import { LoadingState } from "@/components/ai/loading-state"
 import { BeamBadge } from "@/components/magic/beam-badge"
 import { BlurReveal } from "@/components/motion/blur-reveal"
 import { ResponsiveSheet } from "@/components/jobs/responsive-sheet"
@@ -571,7 +571,7 @@ export function JobsAdmin() {
         <div className="pointer-events-auto">
           <BeamBadge beam={false}>
             <span className="flex items-center gap-2">
-              <LoadingState size="sm" messages={["Leyendo la oferta…", "Separando los datos…", "Verificando cada dato…"]} />
+              <PageLoader size="block" className="min-h-0 py-0" label="Avance del análisis" messages={["Leyendo la oferta", "Separando los datos", "Verificando cada dato"]} />
               <Button type="button" variant="ghost" size="icon-xs" aria-label="Cancelar el análisis" onClick={discard}>
                 <XIcon aria-hidden />
               </Button>

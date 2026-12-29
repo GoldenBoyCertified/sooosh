@@ -1,4 +1,3 @@
-import { MATRIX_PATTERNS, patternForStep, patternOrder } from "@/components/ai/matrix-loader"
 import { readFileSync, readdirSync } from "node:fs"
 import path from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -30,14 +29,14 @@ describe("ThinkingTicker", () => {
 })
 
 describe("AiStage", () => {
-  it("trabajando: matriz de puntos, mensaje, Cancelar y contenido inerte", () => {
+  it("trabajando: spinner, mensaje, Cancelar y contenido inerte", () => {
     const html = renderToStaticMarkup(
       <AiStage working messages={["Leyendo la oferta"]} step={0} onCancel={() => {}}>
         <p>contenido</p>
       </AiStage>,
     )
     expect(html).toContain('aria-busy="true"')
-    expect(html).toContain("data-pattern=")
+    expect(html).toContain("animate-spin")
     expect(html).toContain("Leyendo la oferta")
     expect(html).toContain("Cancelar")
     expect(html).toContain("inert")
@@ -50,7 +49,7 @@ describe("AiStage", () => {
       </AiStage>,
     )
     expect(html).toContain('aria-busy="false"')
-    expect(html).not.toContain("data-pattern=")
+    expect(html).not.toContain("animate-spin")
     expect(html).not.toContain("data-ai-aura")
   })
 })
@@ -73,15 +72,6 @@ describe("reglas de movimiento (docs/DESIGN-PATTERNS.md §5)", () => {
       const animated = [...code(read(f)).matchAll(/\b(?:initial|animate|exit)=\{\{([^}]*)\}\}/g)].flatMap((m) => [...m[1].matchAll(/\b(\w+)\s*:/g)].map((k) => k[1]))
       for (const k of animated) expect(["opacity", "x", "y", "filter", "transition"], `${f}: ${k}`).toContain(k)
     }
-  })
-  it("la matriz de puntos: 16 puntos, 4 patrones distintos que siguen el paso, y respeta movimiento reducido", () => {
-    expect(read("components/ai/matrix-loader.tsx")).toContain("useReducedMotion")
-    const orders = MATRIX_PATTERNS.map((p) => Array.from({ length: 16 }, (_, i) => patternOrder(p, Math.floor(i / 4), i % 4)).join(","))
-    expect(new Set(orders).size).toBe(4)
-    expect(new Set(MATRIX_PATTERNS.map((_, i) => patternForStep(i))).size).toBe(4)
-    expect(patternForStep(4)).toBe(patternForStep(0))
-    // la espiral visita cada celda una sola vez
-    expect(new Set(orders[3].split(",")).size).toBe(16)
   })
   it("respeta prefers-reduced-motion en el aura, el ticker y la transición de pasos", () => {
     expect(read("components/ai/ai-aura.tsx")).toContain("useReducedMotion")

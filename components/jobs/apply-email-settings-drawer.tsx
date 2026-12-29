@@ -1,7 +1,7 @@
 "use client"
 
 import { XIcon, SparklesIcon } from "@/components/icons"
-import { DotLoader } from "@/components/ai/dot-loader"
+import { Spinner } from "@/components/ui/spinner"
 import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import type { useEmailBody } from "@/components/jobs/use-email-body"
 import { WebUrlField } from "@/components/jobs/web-url-field"
@@ -134,7 +134,7 @@ export function ApplyEmailSettingsDrawer({ open, onOpenChange, email, sourceName
                 void generate()
               }}
             >
-              {loading ? <DotLoader variant="orbit" rounded /> : <SparklesIcon data-icon="inline-start" />}
+              {loading ? <Spinner data-icon="inline-start" /> : <SparklesIcon data-icon="inline-start" />}
               {loading ? "Escribiendo…" : "Pedir otras versiones"}
             </Button>
           </DrawerFooter>

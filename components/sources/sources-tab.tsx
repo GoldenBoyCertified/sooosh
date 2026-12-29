@@ -1,8 +1,8 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
-import { LoadingState } from "@/components/ai/loading-state"
 import { PortalDetail, PortalSheet, PortalTile } from "@/components/jobs/sources-status"
 import { MasterDetail } from "@/components/layout/master-detail"
 import { CompanyDetail, CompanyDialog, CompanyTile } from "@/components/sources/company-tile"
@@ -43,7 +43,7 @@ export function SourcesTab({ query, desktop = false }: { query: string; desktop?
   }, [])
 
   if (failed) return <p role="alert" className="text-sm text-destructive">No se pudieron cargar las fuentes. Inténtalo de nuevo.</p>
-  if (!data) return <div className="flex justify-center py-16"><LoadingState messages={MESSAGES} /></div>
+  if (!data) return <PageLoader label="Revisando las fuentes" messages={MESSAGES} />
 
   const needle = fold(query.trim())
   const match = (...parts: string[]) => fold(parts.join(" ")).includes(needle)

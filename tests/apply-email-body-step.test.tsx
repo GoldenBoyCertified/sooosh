@@ -61,7 +61,7 @@ describe("paso «Cuerpo»", () => {
   it("mientras la IA redacta muestra el cargador y bloquea el botón", () => {
     const html = renderToStaticMarkup(<BodyStep email={email({ loading: true })} />)
     expect(html).toContain("Escribiendo propuestas…")
-    expect(html).toContain('data-variant="orbit"')
+    expect(html).toContain('data-slot="spinner"')
     expect(html).toContain('aria-busy="true"')
   })
   it("sin nada que pedir no muestra el bloque «La oferta pide»", () => {

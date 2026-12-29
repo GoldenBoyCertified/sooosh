@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
+import { PageLoader } from "@/components/common/page-loader"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { z } from "zod"
 import { AccountProvider } from "@/components/auth/account-context"
 import { requireProfile } from "@/lib/auth/session"
 import { JobDetail } from "@/components/jobs/job-detail"
-import { LoadingState } from "@/components/ai/loading-state"
 import { withDb } from "@/lib/db/resilient"
 import { getJobCard } from "@/lib/jobs/search"
 
@@ -28,8 +28,8 @@ export default function OfertaPage({ params }: { params: Promise<{ id: string }>
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center px-4">
-          <LoadingState messages={["Abriendo la oferta…", "Leyendo los requisitos…", "Preparando cómo postular…"]} />
+        <div className="flex min-h-dvh px-4">
+          <PageLoader label="Abriendo la oferta" messages={["Abriendo la oferta", "Leyendo los requisitos", "Preparando cómo postular"]} />
         </div>
       }
     >

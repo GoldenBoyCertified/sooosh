@@ -5,7 +5,7 @@ import Link from "next/link"
 import { CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, PlusIcon, SparklesIcon, TriangleAlertIcon, XIcon } from "@/components/icons"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { toast } from "sonner"
-import { DotLoader } from "@/components/ai/dot-loader"
+import { Spinner } from "@/components/ui/spinner"
 import { FloatingDrawerContent } from "@/components/jobs/floating-drawer"
 import { BodyStep } from "@/components/jobs/apply-email-body-step"
 import { useEmailBody } from "@/components/jobs/use-email-body"
@@ -273,7 +273,7 @@ function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requ
               <Input id="mail-subject" value={subject} onChange={(e) => setSubject(e.target.value)} readOnly={suggesting} aria-busy={suggesting} className={suggesting ? "opacity-60 transition-opacity" : "transition-opacity"} />
               {!fromOffer && (
                 <Button type="button" variant="outline" size="icon" aria-label={suggesting ? "Buscando otro asunto…" : "Pedir otro asunto"} aria-busy={suggesting} disabled={suggesting} onClick={suggestSubject}>
-                  {suggesting ? <DotLoader variant="orbit" rounded /> : <SparklesIcon aria-hidden />}
+                  {suggesting ? <Spinner data-icon="inline-start" /> : <SparklesIcon aria-hidden />}
                 </Button>
               )}
             </div>

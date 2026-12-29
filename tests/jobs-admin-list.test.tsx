@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
@@ -51,13 +52,8 @@ describe("carga del análisis en el distintivo", () => {
     expect(plain).not.toContain("conic-gradient")
     expect(withBeam).toContain("conic-gradient")
   })
-  it("la versión pequeña del cargador cabe en el distintivo y usa el barrido por columnas", async () => {
-    const { LoadingState } = await import("@/components/ai/loading-state")
-    const html = renderToStaticMarkup(<LoadingState size="sm" messages={["Leyendo la oferta…"]} />)
-    expect(html).toContain('data-variant="scan"')
-    expect(html).toContain("text-xs")
-    expect(html).toContain("w-36")
-    expect(html).not.toContain("w-64")
+  it("el análisis en curso usa el cargador único de la app", () => {
+    expect(readFileSync("components/jobs/jobs-admin.tsx", "utf8")).toContain("<PageLoader")
   })
 })
 

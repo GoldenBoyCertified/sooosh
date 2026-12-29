@@ -1,8 +1,8 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { RefreshCwIcon, TriangleAlertIcon } from "@/components/icons"
 import { useEffect, useState } from "react"
-import { LoadingState } from "@/components/ai/loading-state"
 import { RunBody, RunLog } from "@/components/logs/run-log"
 import { MasterDetail } from "@/components/layout/master-detail"
 import { TILE_TRIGGER, Tile } from "@/components/tile"
@@ -39,9 +39,7 @@ export function RunsTab({ query, desktop }: { query: string; desktop: boolean })
   if (failed) return <p role="alert" className="px-2 text-sm text-destructive">No se pudo leer el registro. Inténtalo de nuevo.</p>
   if (!runs)
     return (
-      <div className="flex justify-center py-16">
-        <LoadingState messages={["Leyendo el registro…", "Ordenando las actualizaciones…"]} />
-      </div>
+      <PageLoader label="Leyendo el registro" messages={["Leyendo el registro", "Ordenando las actualizaciones"]} />
     )
   const needle = fold(query.trim())
   const shown = needle ? runs.filter((r) => r.steps.some((s) => fold(s.name).includes(needle))) : runs

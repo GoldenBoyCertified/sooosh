@@ -1,6 +1,6 @@
 "use client"
 
-import { MatrixLoader } from "./matrix-loader"
+import { Spinner } from "@/components/ui/spinner"
 import { ThinkingTicker } from "./thinking-ticker"
 
 /**
@@ -10,7 +10,7 @@ import { ThinkingTicker } from "./thinking-ticker"
 export function StatusLine({ text, running, step = 0 }: { text: string; running: boolean; step?: number }) {
   return (
     <div className="flex items-center gap-3">
-      {running && <MatrixLoader size="sm" />}
+      {running && <Spinner aria-hidden />}
       <ThinkingTicker messages={[text]} step={step} className="text-left text-xs font-normal text-muted-foreground" />
     </div>
   )

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { ChevronLeftIcon, ChevronRightIcon, SlidersHorizontalIcon } from "@/components/icons"
-import { DotLoader } from "@/components/ai/dot-loader"
+import { Spinner } from "@/components/ui/spinner"
 import { ApplyEmailSettingsDrawer } from "@/components/jobs/apply-email-settings-drawer"
 import type { useEmailBody } from "@/components/jobs/use-email-body"
 import { Button } from "@/components/ui/button"
@@ -118,7 +118,7 @@ export function BodyStep({ email, sourceName }: { email: EmailBody; sourceName?:
       )}
 
       <Button type="button" variant="outline" onClick={() => setSettingsOpen(true)} aria-busy={loading}>
-        {loading ? <DotLoader variant="orbit" rounded /> : <SlidersHorizontalIcon data-icon="inline-start" />}
+        {loading ? <Spinner data-icon="inline-start" /> : <SlidersHorizontalIcon data-icon="inline-start" />}
         {loading ? "Escribiendo propuestas…" : "Ajustes y otras versiones"}
       </Button>
       <ApplyEmailSettingsDrawer open={settingsOpen} onOpenChange={setSettingsOpen} email={email} sourceName={sourceName} />
