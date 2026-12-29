@@ -332,10 +332,12 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // Una sola lista: con orden por fecha las agregadas por la persona se mezclan con el resto por su fecha de publicación (o de guardado); si no, van primero.
   type Row = { kind: "saved"; o: SavedOffer; at: string } | { kind: "job"; j: RankedJob; i: number; at: string }
   const rows: Row[] = [
-    ...mine.map((o): Row => ({ kind: "saved", o, at: o.postedAt ?? o.savedAt })),
+    ...[...mine].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt)).map((o): Row => ({ kind: "saved", o, at: o.savedAt })),
     ...shownJobs.map((j, i): Row => ({ kind: "job", j, i, at: (effectiveSort === "recientes" ? j.createdAt : (j.postedAt ?? j.createdAt)) })),
   ]
-  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId) rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+  // Las agregadas por la persona (por enlace o con el Atajo) van SIEMPRE primero, la más reciente arriba: se ordenan por cuándo se guardaron, no por la fecha de publicación (que
+  // es manual y poco fiable); el resto se ordena como siempre.
+  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId) rows.sort((a, b) => (a.kind === b.kind ? Date.parse(b.at) - Date.parse(a.at) : a.kind === "saved" ? -1 : 1))
   const first: Selected | null = rows[0] ? (rows[0].kind === "saved" ? { kind: "saved", id: rows[0].o.id } : { kind: "job", id: rows[0].j.id }) : null
   const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
   const current = inList ? selected : first
