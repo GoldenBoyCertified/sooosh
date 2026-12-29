@@ -1,5 +1,6 @@
 "use client"
 
+import { daySections, DAY_TITLES, type DaySection } from "@/lib/jobs/day-sections"
 import { ShineText } from "@/components/magic/shine-text"
 import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
@@ -170,7 +171,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const [newCount, setNewCount] = useState(0)
   // «Encontradas hoy»: TODO lo que entró a Sooosh desde que empezó el día de la persona hasta este instante. Se pide aparte (sin memoria del servidor) y se repite al volver a la app, al
   // recuperar el foco, al jalar para recargar y cada 5 minutos con la pantalla a la vista, así nunca queda con datos viejos.
-  const [today, setToday] = useState<{ jobs: RankedJob[]; asOf: number } | null>(null)
+  const [today, setToday] = useState<{ groups: { key: DaySection["key"]; jobs: RankedJob[] }[]; asOf: number } | null>(null)
   const [todayTick, setTodayTick] = useState(0)
   useEffect(() => {
     const bump = () => document.visibilityState === "visible" && setTodayTick((n) => n + 1)
@@ -321,18 +322,17 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   useEffect(() => {
     if (region === null || onlySaved) return
     const ctrl = new AbortController()
-    const start = new Date()
-    start.setHours(0, 0, 0, 0)
+    const sections = daySections(new Date())
     fetch("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, mode: mode || undefined, area, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, cv: cv ?? undefined, today: start.getTime() }),
+      body: JSON.stringify({ region, mode: mode || undefined, area, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, cv: cv ?? undefined, ranges: sections.map(({ key, from, to, limit }) => ({ key, from, to, limit })) }),
       cache: "no-store",
       signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
     })
       .then(async (r) => {
         const d = await r.json()
-        if (r.ok && Array.isArray(d.jobs)) setToday({ jobs: d.jobs as RankedJob[], asOf: typeof d.asOf === "number" ? d.asOf : Date.now() })
+        if (r.ok && Array.isArray(d.groups)) setToday({ groups: d.groups as { key: DaySection["key"]; jobs: RankedJob[] }[], asOf: typeof d.asOf === "number" ? d.asOf : Date.now() })
       })
       .catch(() => {})
     return () => ctrl.abort()
@@ -376,19 +376,20 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
   const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
   // «Encontradas hoy» solo en la lista por fecha (sin texto, sin «solo nuevas»); sus ofertas se quitan de la lista de abajo para no repetirlas.
-  const todayJobs = byDate && !onlyNew && today ? today.jobs.filter((j) => !marks.dismissed.includes(j.id)) : []
-  const todayIds = new Set(todayJobs.map((j) => j.id))
-  const mergedJobs = [...todayJobs, ...shownJobs.filter((j) => !todayIds.has(j.id))]
+  const sectioned = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !onlyNew
+  const groups = sectioned && today ? today.groups.map((g) => ({ ...g, jobs: g.jobs.filter((j) => !marks.dismissed.includes(j.id)) })).filter((g) => g.jobs.length > 0) : []
+  const groupOf = new Map<string, number>(groups.flatMap((g, gi) => g.jobs.map((j): [string, number] => [j.id, gi])))
+  const mergedJobs = [...groups.flatMap((g) => g.jobs), ...shownJobs.filter((j) => !groupOf.has(j.id))]
   // Escritorio: siempre hay una oferta a la vista. Si la persona no ha elegido (o la elegida ya no está en la lista), se muestra la primera.
   // Una sola lista: con orden por fecha las agregadas por la persona se mezclan con el resto por su fecha de publicación (o de guardado); si no, van primero.
-  type Row = { kind: "saved"; o: SavedOffer; at: string } | { kind: "job"; j: RankedJob; i: number; at: string; today: boolean }
+  type Row = { kind: "saved"; o: SavedOffer; at: string } | { kind: "job"; j: RankedJob; i: number; at: string; group: number }
   const rows: Row[] = [
     ...[...mine].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt)).map((o): Row => ({ kind: "saved", o, at: o.savedAt })),
-    ...mergedJobs.map((j, i): Row => ({ kind: "job", j, i, at: (effectiveSort === "recientes" || todayIds.has(j.id) ? j.createdAt : (j.postedAt ?? j.createdAt)), today: todayIds.has(j.id) })),
+    ...mergedJobs.map((j, i): Row => ({ kind: "job", j, i, at: (effectiveSort === "recientes" || groupOf.has(j.id) ? j.createdAt : (j.postedAt ?? j.createdAt)), group: groupOf.get(j.id) ?? -1 })),
   ]
   // Las agregadas por la persona (por enlace o con el Atajo) van SIEMPRE primero, la más reciente arriba: se ordenan por cuándo se guardaron, no por la fecha de publicación (que
   // es manual y poco fiable); el resto se ordena como siempre.
-  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId) rows.sort((a, b) => (a.kind === b.kind ? (a.kind === "job" && b.kind === "job" && a.today !== b.today ? (a.today ? -1 : 1) : Date.parse(b.at) - Date.parse(a.at)) : a.kind === "saved" ? -1 : 1))
+  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && (!anonId || groups.length > 0)) rows.sort((a, b) => (a.kind === b.kind ? (a.kind === "job" && b.kind === "job" && a.group !== b.group ? (a.group < 0 ? 1 : b.group < 0 ? -1 : a.group - b.group) : Date.parse(b.at) - Date.parse(a.at)) : a.kind === "saved" ? -1 : 1))
   const first: Selected | null = rows[0] ? (rows[0].kind === "saved" ? { kind: "saved", id: rows[0].o.id } : { kind: "job", id: rows[0].j.id }) : null
   const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
   const current = inList ? selected : first
@@ -525,12 +526,19 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                   </li>
                 )}
                 {rows.flatMap((r, k) => {
-                  const label = byDate && desktop ? ageGroup(r.at) : ""
-                  const startsToday = r.kind === "job" && r.today && !(k > 0 && rows[k - 1].kind === "job" && (rows[k - 1] as { today?: boolean }).today)
-                  const endsToday = r.kind === "job" && !r.today && k > 0 && rows[k - 1].kind === "job" && (rows[k - 1] as { today?: boolean }).today
+                  const label = byDate && desktop && groups.length === 0 ? ageGroup(r.at) : ""
+                  const gOf = (x: Row | undefined) => (x && x.kind === "job" ? x.group : -2)
+                  const gNow = gOf(r)
+                  const gPrev = k > 0 ? gOf(rows[k - 1]) : -2
+                  const groupHead = gNow !== -2 && gNow !== gPrev && (gNow >= 0 || gPrev >= 0)
                   const head = [
-                    ...(startsToday ? [<DateLabel key="hoy">Encontradas hoy · {todayJobs.length} · hasta las {new Date(today?.asOf ?? 0).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}</DateLabel>] : []),
-                    ...(endsToday ? [<DateLabel key="antes">Antes de hoy</DateLabel>] : []),
+                    ...(groupHead
+                      ? [
+                          <DateLabel key={`g-${gNow}`}>
+                            {gNow < 0 ? "Más antiguas" : `${DAY_TITLES[groups[gNow].key]} · ${groups[gNow].jobs.length}${groups[gNow].key === "hoy" ? ` · hasta las ${new Date(today?.asOf ?? 0).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}` : ""}`}
+                          </DateLabel>,
+                        ]
+                      : []),
                     ...(label && label !== (k > 0 ? ageGroup(rows[k - 1].at) : "") ? [<DateLabel key={`d-${label}-${k}`}>{label}</DateLabel>] : []),
                   ]
                   if (r.kind === "saved")

@@ -43,7 +43,7 @@ const bodySchema = z.object({
   /** solo las que entraron después de `since` */
   onlyNew: z.boolean().optional(),
   /** «Encontradas hoy»: hora (ms) en que empezó el día de la persona; devuelve TODO lo que entró desde entonces hasta este instante (sin memoria, sin paginar) */
-  today: z.number().int().positive().optional(),
+  ranges: z.array(z.object({ key: z.string().max(20), from: z.number().int().positive(), to: z.number().int().positive().optional(), limit: z.number().int().min(1).max(300) })).max(8).optional(),
   /** El CV de quien busca (opcional): solo sirve para calcular el encaje; no se guarda en ningún lado. */
   cv: z.unknown().optional(),
 })
@@ -62,20 +62,25 @@ const POOL = 80
 export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Búsqueda inválida." }, { status: 400 })
-  const { region, q, mode, area, sort, onlyMatches, fast, curated, page, types, levels, skills, withSalary, fresh, since, onlyNew, today } = parsed.data
+  const { region, q, mode, area, sort, onlyMatches, fast, curated, page, types, levels, skills, withSalary, fresh, since, onlyNew, ranges } = parsed.data
   const sinceDate = since ? new Date(since) : undefined
   const size = PAGE * page
   const cv = parsed.data.cv ? cvSchema.safeParse(parsed.data.cv) : null
   const profile = cv?.success ? cv.data : null
-  if (today && !parsed.data.savedIds) {
-    // Día de la persona: nunca más de 36 h atrás (por si el reloj del aparato está mal) y sin caché, para que muestre lo que hay AHORA.
-    const from = new Date(Math.max(today, Date.now() - 36 * 3_600_000))
+  if (ranges && !parsed.data.savedIds) {
+    // «Encontradas hoy», «Ayer», «Esta semana»…: tramos de lo que entró a Sooosh, siempre al instante (sin memoria) y nunca más de 70 días atrás (por si el reloj del aparato está mal).
+    const floor = Date.now() - 70 * 86_400_000
     try {
-      const { jobs, total } = await withDb((db) => searchJobs(db, { region, q: undefined, mode, area, curated, types, levels, skills, withSalary, createdAfter: from, limit: 300 }))
-      return NextResponse.json({ jobs: rankByFit(jobs, profile, "recientes"), total, asOf: Date.now() }, { headers: { "Cache-Control": "no-store" } })
+      const groups = await Promise.all(
+        ranges.map(async (g) => {
+          const { jobs } = await withDb((db) => searchJobs(db, { region, q: undefined, mode, area, curated, types, levels, skills, withSalary, createdAfter: new Date(Math.max(g.from, floor)), createdBefore: g.to ? new Date(g.to) : undefined, limit: g.limit }))
+          return { key: g.key, jobs: rankByFit(jobs, profile, "recientes") }
+        }),
+      )
+      return NextResponse.json({ groups, asOf: Date.now() }, { headers: { "Cache-Control": "no-store" } })
     } catch (e) {
-      console.error("[search:today]", e)
-      return NextResponse.json({ error: "No se pudo cargar lo de hoy." }, { status: 502 })
+      console.error("[search:ranges]", e)
+      return NextResponse.json({ error: "No se pudo cargar lo reciente." }, { status: 502 })
     }
   }
   try {
