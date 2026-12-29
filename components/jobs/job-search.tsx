@@ -22,6 +22,7 @@ import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { RunsTab } from "@/components/logs/runs-tab"
+import { TitleRail } from "@/components/layout/title-rail"
 import { DockedSearch, SuperSearch } from "@/components/jobs/super-search"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
@@ -386,9 +387,8 @@ export function JobSearch() {
       {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
       <header className="flex flex-col gap-4 px-2 pt-6 pb-4">
-        <div className="flex items-baseline justify-between gap-2 px-2">
-          <h1 role="status" className="min-w-0 truncate text-3xl font-semibold tracking-tight sm:text-4xl">{NAV_VIEWS.find((v) => v.id === tab)?.label}</h1>
-        </div>
+        <h1 role="status" className="sr-only">{NAV_VIEWS.find((v) => v.id === tab)?.label}</h1>
+        <TitleRail tab={tab} onTab={changeTab} />
         <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
           {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
         </DockedSearch>
