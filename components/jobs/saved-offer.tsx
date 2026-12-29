@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
@@ -24,7 +25,7 @@ const site = (url: string) => {
 const MODE = { remoto: "Remoto", hibrido: "Híbrido", presencial: "Presencial" } as const
 const LEVEL: Record<string, string> = { practicante: "Practicante", junior: "Junior", "semi-senior": "Semi-senior", senior: "Senior", lead: "Líder", directivo: "Directivo" }
 
-export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** escritorio: se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
+export function SavedOfferTile({ o, onSelect, active, whenText, dim, danger }: { o: SavedOffer; /** en lugar de «Guardada hoy» (p. ej. «Cerró hace 2 días») */ whenText?: string; /** tarjeta opaca (ofertas cerradas) */ dim?: boolean; /** título en rojo (ofertas cerradas) */ danger?: boolean; /** escritorio: se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
   // Los mismos datos que muestra el detalle (reglas, sin IA): así una oferta guardada se ve igual de completa que una del buscador.
   const card = useMemo(() => offerCardFor(o.offer, o.text, o.url), [o.offer, o.text, o.url])
   const exp = yearsLabel(o.offer.yearsExperience)
@@ -39,16 +40,16 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
           onSelect(o.id)
         }
       }}
-      className={TILE_TRIGGER}
+      className={cn(TILE_TRIGGER, dim && "opacity-60")}
     >
       <Tile
         eyebrow={o.company ?? site(o.url)}
-        title={o.title}
+        title={danger ? <span className="text-destructive">{o.title}</span> : o.title}
         summary={cardSummary(o.offer, card.description)}
         highlights={card.salary && (card.salary.min || card.salary.max) ? [formatSalary(card.salary)] : []}
         chips={[postedWhen(o.postedAt) ?? "", card.seniority ? LEVEL[card.seniority] : "", exp ?? "", card.workMode ? MODE[card.workMode] : "", card.employmentType && card.employmentType !== "Tiempo completo" ? card.employmentType : "", ...card.skills.slice(0, 2), o.status === "sin_verificar" ? "Sin verificar" : "", o.note ? "Con nota" : ""]}
         detail={place && place.length ? (place.length > 2 ? `${place.slice(0, 2).join(", ")} +${place.length - 2}` : place.join(", ")) : o.company ? site(o.url) : undefined}
-        when={savedWhen(o.savedAt)}
+        when={whenText ?? savedWhen(o.savedAt)}
         active={active}
         badges={[...(o.status === "finalizada" ? [closedMark] : []), o.origin === "alerta" ? alertMark : mineMark()]}
       />

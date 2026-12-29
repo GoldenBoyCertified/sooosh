@@ -223,3 +223,11 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 - Las nuevas son las que ENTRARON a Sooosh (`created_at`) después de tu última visita, no por su fecha de publicación; el número lo cuenta el servidor (`newCount` en `/api/search` con `since`), no solo las ya cargadas. Antes decía «5» cuando entraron 44 (se contaba sobre la primera página y por fecha de publicación).
 - Es un botón de solo texto blanco con brillo (`ShineText`; Juan descartó el dorado), sin subrayado. Al tocarlo la lista pasa a mostrar solo esas (`onlyNew`), con la animación de altas y bajas de la lista; «Ver todas» vuelve.
 - Una insignia con texto de datos (países, ciudades) siempre lleva `max-w-full` y el texto en `<span className="truncate">`: es lo que ensanchó la página en Ofertas y Fuentes. `scripts/qa/mobile-look.mjs` ahora reporta `desborda` y `scrollHorizontal` por pantalla.
+
+## «Encontradas hoy» (29-dic-2026)
+- Primera sección de la lista por fecha en Ofertas: TODO lo que entró a Sooosh (`created_at`) desde las 00:00 del aparato hasta el instante de la consulta, con «hasta las H:MM». Las de abajo van como «Antes de hoy» y no repiten ninguna.
+- Se pide aparte (`today` en `/api/search`: sin caché del servidor ni del navegador, hasta 300, nunca más de 36 h atrás) y se repite al entrar, al volver a la app (visibilidad, foco, `pageshow`, `online`), al jalar para recargar y cada 5 min con la pantalla a la vista: nunca queda con datos viejos.
+- No aparece con texto de búsqueda, orden por encaje, «Para mí», «solo guardadas» ni en la vista «solo nuevas».
+
+## «Tu semana» en drawer (29-dic-2026)
+- Cada sección (Cierran pronto, Ya cerraron, Guardadas, Guardadas hace tiempo) es plegable (`Collapsible`): título + insignia con la cantidad a su lado y el chevron al extremo derecho. Dentro van las mismas tarjetas de oferta de la lista (`SavedOfferTile`); las cerradas con título rojo, tarjeta opaca y «Cerró hace N días».

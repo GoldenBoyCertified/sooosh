@@ -168,6 +168,25 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const [since] = useState<number | null>(() => (typeof window === "undefined" ? null : Number(window.localStorage.getItem("sooosh:lastVisit")) || null))
   // «N nuevas»: cuántas entraron a Sooosh después (cuenta del servidor, no solo las ya cargadas) y si la lista muestra solo esas.
   const [newCount, setNewCount] = useState(0)
+  // «Encontradas hoy»: TODO lo que entró a Sooosh desde que empezó el día de la persona hasta este instante. Se pide aparte (sin memoria del servidor) y se repite al volver a la app, al
+  // recuperar el foco, al jalar para recargar y cada 5 minutos con la pantalla a la vista, así nunca queda con datos viejos.
+  const [today, setToday] = useState<{ jobs: RankedJob[]; asOf: number } | null>(null)
+  const [todayTick, setTodayTick] = useState(0)
+  useEffect(() => {
+    const bump = () => document.visibilityState === "visible" && setTodayTick((n) => n + 1)
+    const timer = window.setInterval(bump, 5 * 60_000)
+    document.addEventListener("visibilitychange", bump)
+    window.addEventListener("focus", bump)
+    window.addEventListener("pageshow", bump)
+    window.addEventListener("online", bump)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener("visibilitychange", bump)
+      window.removeEventListener("focus", bump)
+      window.removeEventListener("pageshow", bump)
+      window.removeEventListener("online", bump)
+    }
+  }, [])
   const [onlyNew, setOnlyNew] = useState(false)
   // Jalar hacia abajo (app instalada): vuelve a pedir la búsqueda actual.
   useEffect(() => onPullRefresh(() => (setAttempt((n) => n + 1), new Promise((r) => setTimeout(r, 900)))), [])
@@ -299,6 +318,26 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
     return () => ctrl.abort()
   }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, types, levels, skills, marks.saved, requestKey, attempt, page, since, onlyNew])
 
+  useEffect(() => {
+    if (region === null || onlySaved) return
+    const ctrl = new AbortController()
+    const start = new Date()
+    start.setHours(0, 0, 0, 0)
+    fetch("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ region, mode: mode || undefined, area, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, cv: cv ?? undefined, today: start.getTime() }),
+      cache: "no-store",
+      signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
+    })
+      .then(async (r) => {
+        const d = await r.json()
+        if (r.ok && Array.isArray(d.jobs)) setToday({ jobs: d.jobs as RankedJob[], asOf: typeof d.asOf === "number" ? d.asOf : Date.now() })
+      })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [region, mode, area, onlyCurated, onlySaved, types, levels, skills, withSalary, cv, attempt, todayTick])
+
   // Búsquedas populares de la región (solo las que hicieron 5 o más personas distintas que aceptaron «Para todos»; casi siempre vacío al inicio).
   useEffect(() => {
     if (!region || region === ALL_REGIONS) return
@@ -334,23 +373,27 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
 
   const mine = mode || onlyCurated || onlySaved || onlyNew || (cv && onlyMatches) ? [] : mineFor(added, typed)
 
+  const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
   const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
+  // «Encontradas hoy» solo en la lista por fecha (sin texto, sin «solo nuevas»); sus ofertas se quitan de la lista de abajo para no repetirlas.
+  const todayJobs = byDate && !onlyNew && today ? today.jobs.filter((j) => !marks.dismissed.includes(j.id)) : []
+  const todayIds = new Set(todayJobs.map((j) => j.id))
+  const mergedJobs = [...todayJobs, ...shownJobs.filter((j) => !todayIds.has(j.id))]
   // Escritorio: siempre hay una oferta a la vista. Si la persona no ha elegido (o la elegida ya no está en la lista), se muestra la primera.
   // Una sola lista: con orden por fecha las agregadas por la persona se mezclan con el resto por su fecha de publicación (o de guardado); si no, van primero.
-  type Row = { kind: "saved"; o: SavedOffer; at: string } | { kind: "job"; j: RankedJob; i: number; at: string }
+  type Row = { kind: "saved"; o: SavedOffer; at: string } | { kind: "job"; j: RankedJob; i: number; at: string; today: boolean }
   const rows: Row[] = [
     ...[...mine].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt)).map((o): Row => ({ kind: "saved", o, at: o.savedAt })),
-    ...shownJobs.map((j, i): Row => ({ kind: "job", j, i, at: (effectiveSort === "recientes" ? j.createdAt : (j.postedAt ?? j.createdAt)) })),
+    ...mergedJobs.map((j, i): Row => ({ kind: "job", j, i, at: (effectiveSort === "recientes" || todayIds.has(j.id) ? j.createdAt : (j.postedAt ?? j.createdAt)), today: todayIds.has(j.id) })),
   ]
   // Las agregadas por la persona (por enlace o con el Atajo) van SIEMPRE primero, la más reciente arriba: se ordenan por cuándo se guardaron, no por la fecha de publicación (que
   // es manual y poco fiable); el resto se ordena como siempre.
-  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId) rows.sort((a, b) => (a.kind === b.kind ? Date.parse(b.at) - Date.parse(a.at) : a.kind === "saved" ? -1 : 1))
+  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId) rows.sort((a, b) => (a.kind === b.kind ? (a.kind === "job" && b.kind === "job" && a.today !== b.today ? (a.today ? -1 : 1) : Date.parse(b.at) - Date.parse(a.at)) : a.kind === "saved" ? -1 : 1))
   const first: Selected | null = rows[0] ? (rows[0].kind === "saved" ? { kind: "saved", id: rows[0].o.id } : { kind: "job", id: rows[0].j.id }) : null
   const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
   const current = inList ? selected : first
 
   // Separadores por antigüedad solo cuando la lista va de la más nueva a la más vieja (sin texto de búsqueda, sin orden por encaje ni «Para mí»).
-  const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
 
   useEffect(() => {
     const mark = () => window.localStorage.setItem("sooosh:lastVisit", String(Date.now()))
@@ -483,7 +526,11 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                 )}
                 {rows.flatMap((r, k) => {
                   const label = byDate && desktop ? ageGroup(r.at) : ""
+                  const startsToday = r.kind === "job" && r.today && !(k > 0 && rows[k - 1].kind === "job" && (rows[k - 1] as { today?: boolean }).today)
+                  const endsToday = r.kind === "job" && !r.today && k > 0 && rows[k - 1].kind === "job" && (rows[k - 1] as { today?: boolean }).today
                   const head = [
+                    ...(startsToday ? [<DateLabel key="hoy">Encontradas hoy · {todayJobs.length} · hasta las {new Date(today?.asOf ?? 0).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}</DateLabel>] : []),
+                    ...(endsToday ? [<DateLabel key="antes">Antes de hoy</DateLabel>] : []),
                     ...(label && label !== (k > 0 ? ageGroup(rows[k - 1].at) : "") ? [<DateLabel key={`d-${label}-${k}`}>{label}</DateLabel>] : []),
                   ]
                   if (r.kind === "saved")
