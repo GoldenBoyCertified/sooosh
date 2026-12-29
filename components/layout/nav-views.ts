@@ -13,3 +13,7 @@ export const NAV_VIEWS: { id: NavView; label: string; icon: typeof BriefcaseBusi
   { id: "fuentes", label: "Fuentes", icon: Building2Icon, primary: true },
   { id: "registros", label: "Registros", icon: ScrollTextIcon, primary: false },
 ]
+
+/** Solo en el móvil: «Your resume» y «Ajustes» también son pestañas de la misma pantalla (Juan, 28-dic-2026: el título elegido carga su contenido abajo, no abre otra página). */
+export type MobileTab = NavView | "resume" | "ajustes"
+export const MOBILE_TABS: { id: MobileTab; label: string }[] = [...NAV_VIEWS.map((v) => ({ id: v.id, label: v.label })), { id: "resume", label: "Your resume" }, { id: "ajustes", label: "Ajustes" }]

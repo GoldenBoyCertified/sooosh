@@ -1,7 +1,9 @@
 "use client"
 
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
+import dynamic from "next/dynamic"
+import { useRouter } from "next/navigation"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
@@ -22,12 +24,12 @@ import { TILE_GRID } from "@/components/tile"
 import { ageGroup } from "@/lib/jobs/age-groups"
 import { DesktopShell } from "@/components/jobs/desktop-shell"
 import { RunsTab } from "@/components/logs/runs-tab"
+import { MOBILE_TABS } from "@/components/layout/nav-views"
 import { TitleRail } from "@/components/layout/title-rail"
 import { DockedSearch, SuperSearch } from "@/components/jobs/super-search"
 import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
 import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
-import { NAV_VIEWS } from "@/components/layout/nav-views"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
 import { useAccountCountry } from "@/components/auth/account-context"
 import { SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
@@ -46,11 +48,16 @@ import { atsBadgeLabel } from "@/lib/ats/badge"
 /** Al cambiar de vista en móvil y tableta el contenido entra con un fundido corto (200 ms); en escritorio no. Respeta «reducir movimiento». */
 const ENTER = "max-xl:motion-safe:animate-in max-xl:motion-safe:fade-in-0 max-xl:motion-safe:slide-in-from-bottom-1 max-xl:motion-safe:duration-200"
 
+const YourResume = dynamic(() => import("@/components/cv/your-resume").then((m) => m.YourResume), { loading: () => <SearchLoading /> })
+
 const REGION_KEY = "sooosh:region"
 type Area = "tecnologia" | "todas"
 type Sort = "relevancia" | "recientes" | "encaje"
 const TABS = ["ofertas", "guardados", "avisos", "fuentes", "registros"] as const
 type Tab = (typeof TABS)[number]
+/** En el móvil «Your resume» y «Ajustes» son pestañas más (en el escritorio siguen siendo sus páginas). */
+type MTab = Tab | "resume" | "ajustes"
+const MOBILE_ONLY = ["resume", "ajustes"] as const
 
 /** Separador de la lista («Últimos 7 días»): ocupa todo el ancho de la cuadrícula o de la columna. */
 function DateLabel({ children }: { children: ReactNode }) {
@@ -90,14 +97,16 @@ function initialRegion(): string {
  * Buscador público de ofertas: región (detectada, editable), texto libre (sin tildes y por significado), modalidad y orden.
  * Si hay un CV en este equipo, cada oferta muestra cuánto encaja (reglas, sin IA).
  */
-export function JobSearch() {
+export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (solo viene con `?tab=ajustes`) */ settings?: ReactNode }) {
   const [region, setRegion] = useState<string | null>(null)
   // Búsqueda en vivo en dos tiempos: `fast` (solo texto, ~200 ms tras la última tecla) y completa (suma el significado, tras una pausa o con Enter).
   const [search, setSearch] = useState<{ q: string; fast: boolean }>({ q: "", fast: false })
   const { q, fast } = search
   const [typed, setTyped] = useState("")
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [tab, setTab] = useState<Tab>("ofertas")
+  const [tab, setTab] = useState<MTab>("ofertas")
+  const router = useRouter()
+  const [settingsPending, startSettings] = useTransition()
   const [savedVersion, setSavedVersion] = useState(0)
   // Las categorías con que la persona organiza lo guardado: las usan la barra lateral y «Guardados».
   const [categories, setCategories] = useState<Collection[]>([])
@@ -181,6 +190,7 @@ export function JobSearch() {
       setRegion(initialRegion())
       const asked = new URLSearchParams(window.location.search).get("tab")
       if (TABS.includes(asked as Tab)) setTab(asked as Tab)
+      else if (MOBILE_ONLY.includes(asked as (typeof MOBILE_ONLY)[number]) && window.matchMedia("(max-width: 1279px)").matches) setTab(asked as MTab)
       // «Aplicar mis filtros al abrir»: lo guardado manda sobre la región y el área recordadas por separado.
       const mine = getFilters()
       if (mine?.auto) {
@@ -300,11 +310,15 @@ export function JobSearch() {
   }
 
 
-  const changeTab = (v: Tab) => {
+  const changeTab = (v: MTab) => {
     setTab(v)
     setCategory(null)
     setFind("")
-    window.history.replaceState(null, "", v === "ofertas" ? "/ofertas" : `/ofertas?tab=${v}`)
+    window.scrollTo(0, 0)
+    const url = v === "ofertas" ? "/ofertas" : `/ofertas?tab=${v}`
+    // Ajustes se arma en el servidor: se pide la dirección con `?tab=ajustes` (el estado de esta pantalla se conserva) y mientras llega se muestra un esqueleto.
+    if (v === "ajustes") startSettings(() => router.replace(url))
+    else window.history.replaceState(null, "", url)
   }
 
   const mine = mode || onlyCurated || onlySaved || (cv && onlyMatches) ? [] : mineFor(added, typed)
@@ -383,15 +397,17 @@ export function JobSearch() {
 
   const view = (
     <div className="relative flex min-h-dvh w-full flex-col xl:h-dvh">
-      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="flex-1 gap-0 xl:min-h-0">
+      <Tabs value={tab} onValueChange={(v) => changeTab(v as MTab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
       <header className="flex flex-col gap-4 px-2 pt-6 pb-4">
-        <h1 role="status" className="sr-only">{NAV_VIEWS.find((v) => v.id === tab)?.label}</h1>
+        <h1 role="status" className="sr-only">{MOBILE_TABS.find((v) => v.id === tab)?.label}</h1>
         <TitleRail tab={tab} onTab={changeTab} />
+        {tab !== "resume" && tab !== "ajustes" && (
         <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
           {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
         </DockedSearch>
+        )}
       </header>
       )}
 
@@ -406,6 +422,12 @@ export function JobSearch() {
           </TabsContent>
           <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <NoticesTab query={find} desktop={desktop} onUnread={setUnreadNow} />
+          </TabsContent>
+          <TabsContent value="resume" className={`w-full overflow-x-clip px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+            {!desktop && tab === "resume" && <YourResume />}
+          </TabsContent>
+          <TabsContent value="ajustes" className={`w-full overflow-x-clip px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+            {!desktop && tab === "ajustes" && (settingsPending || !settings ? <SearchLoading /> : settings)}
           </TabsContent>
           <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <RunsTab query={find} desktop={desktop} />
@@ -553,7 +575,7 @@ export function JobSearch() {
   // Escritorio: barra lateral | lista | detalle (docs/DESIGN-SYSTEM.md §4).
   if (!desktop) return view
   return (
-    <DesktopShell tab={tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} unreadNow={unreadNow} search={searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}>
+    <DesktopShell tab={tab === "resume" || tab === "ajustes" ? "ofertas" : tab} onTab={changeTab} total={shown} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} onAdded={onAdded} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onCategoriesChanged={() => setCategoriesVersion((n) => n + 1)} unreadNow={unreadNow} search={searchProps} filters={tab === "ofertas" ? { active: activeFilters, onOpen: () => setFiltersOpen(true) } : undefined}>
       {view}
     </DesktopShell>
   )

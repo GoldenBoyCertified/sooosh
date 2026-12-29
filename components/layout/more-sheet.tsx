@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
-import { NAV_VIEWS, type NavView } from "@/components/layout/nav-views"
+import { NAV_VIEWS, type MobileTab } from "@/components/layout/nav-views"
 import { Badge } from "@/components/ui/badge"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
@@ -57,8 +57,8 @@ const ICON = "size-5"
 export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, categories, category, onCategory, onNewCategory, onAdd, onFilters, filtersActive = 0, unread = 0 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  tab: NavView
-  onTab: (v: NavView) => void
+  tab: MobileTab
+  onTab: (v: MobileTab) => void
   hasCv: boolean
   onOpenCv: () => void
   categories: Collection[]
@@ -111,11 +111,11 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
             ))}
           </Group>
           <Group label="Tu perfil">
-            <Row href="/cv" icon={<UserRoundPenIcon className={ICON} aria-hidden />} label="Your resume" />
+            <Row icon={<UserRoundPenIcon className={ICON} aria-hidden />} label="Your resume" current={tab === "resume"} onClick={close(() => onTab("resume"))} />
             <Sep />
             <Row icon={hasCv ? <CheckIcon className={ICON} aria-hidden /> : <ArrowUpIcon className={ICON} aria-hidden />} label={hasCv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={close(onOpenCv)} />
             <Sep />
-            <Row href="/ajustes" icon={<SettingsIcon className={ICON} aria-hidden />} label="Ajustes" />
+            <Row icon={<SettingsIcon className={ICON} aria-hidden />} label="Ajustes" current={tab === "ajustes"} onClick={close(() => onTab("ajustes"))} />
           </Group>
           <Group label="Categorías">
             {categories.slice(0, 8).map((c) => (

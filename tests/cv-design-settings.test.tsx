@@ -48,6 +48,6 @@ describe("diseño de los CV: ajustes", () => {
     expect(c.match(/design: getDesign\(\)/g)?.length).toBeGreaterThanOrEqual(4) // generate, tailor, verify, render-saved
     const r = readFileSync("app/api/ats/route.ts", "utf8")
     expect(r).toContain("parseDesign(")
-    expect(readFileSync("app/ajustes/page.tsx", "utf8")).toContain("<CvDesignSettings country={profile.country} />")
+    expect(readFileSync("components/settings/settings-content.tsx", "utf8")).toContain("<CvDesignSettings country={profile.country} />")
   })
 })

@@ -103,7 +103,7 @@ export function SavedTab({ query, desktop = false, category = null, categories =
               <BookmarkIcon aria-hidden />
             </EmptyMedia>
             <EmptyTitle>Aún no guardas nada</EmptyTitle>
-            <EmptyDescription>Marca una oferta con el marcador o usa «Agregar» (+) para pegar un enlace o seguir una empresa.</EmptyDescription>
+            <EmptyDescription>Marca una oferta con el marcador o pega un enlace desde «Agregar enlace» en el menú.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ))}
