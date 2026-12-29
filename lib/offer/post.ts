@@ -6,7 +6,7 @@ import { titleCase } from "@/lib/jobs/title"
  * «En Acme estamos buscando…»). Nada se inventa: si no hay una frase de cargo, el título es la primera línea de la publicación.
  */
 const HIRING = /\b(buscamos|buscando|contratando|hiring|vacante|we['’]?re looking|estamos sumando|seguimos sumando|oportunidad laboral|únete|estamos contratando|contratamos|postúlate|requisitos|sumar al equipo|nueva oportunidad|env[ií]a(?:me)? tu (?:cv|hoja de vida))\b/i
-const AFTER = /(?:buscamos|estamos contratando|contratamos|contratando|estamos buscando|estoy buscando|en b[úu]squeda de|hiring|looking for|vacante(?: de| para)?:?|posici[óo]n:|cargo:)\s+(?:(?:un|una|an|a)(?:\/a)?\s+)?([^\n!¡?.,;|()]{4,90})/gi
+const AFTER = /(?:te estamos buscando|buscamos|estamos contratando|contratamos|contratando|estamos buscando|estoy buscando|en b[úu]squeda de|hiring|looking for|vacante(?: de| para)?:?|posici[óo]n:|cargo:)[\s!¡:]+(?:(?:un|una|an|a)(?:\/a)?\s+)?([^\n!¡?.,;|()]{4,90})/gi
 const TAIL = /\s+(?:para|que|con|en|to|for|at|with|donde|porque|ya que|el proyecto|la empresa|el equipo)\s+.*$/i
 /** «talento UX/UI Designer», «perfiles de Data»: lo genérico que antecede al cargo no es parte de él. */
 const GENERIC = /^(?:talentos?|perfil(?:es)?|profesional(?:es)?|personas?|candidat[oa]s?|gente|alguien)\s+(?:(?:de|en|como|para)\s+)?/i

@@ -3,9 +3,14 @@
 import Link from "next/link"
 import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
-import { badgeDate } from "@/lib/jobs/facts"
+import { useMemo } from "react"
+import type { Offer } from "@/lib/schemas/offer"
+import { badgeDate, yearsLabel } from "@/lib/jobs/facts"
+import { offerCardFor } from "@/lib/jobs/offer-card"
+import { formatSalary } from "@/lib/jobs/salary"
+import { cardSummary } from "@/lib/jobs/snippet"
 
-export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** cuándo se publicó (la dice la página o, en LinkedIn, el número del enlace) */ postedAt?: string | null; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string }
+export type SavedOffer = { origin: "enlace" | "buscador" | "texto" | "alerta"; collectionId: string | null; note: string | null; id: string; title: string; company: string | null; url: string; status: "vigente" | "finalizada" | "sin_verificar"; savedAt: string; /** cuándo se publicó (la dice la página o, en LinkedIn, el número del enlace) */ postedAt?: string | null; /** fecha límite que dice la oferta (ISO) */ validThrough?: string | null; /** cuándo se detectó que cerró (ISO) */ closedDetectedAt?: string | null; text: string; offer: Offer }
 
 const site = (url: string) => {
   try {
@@ -16,7 +21,14 @@ const site = (url: string) => {
 }
 
 /** Abre la vista completa de la oferta (`/mis-ofertas/[id]`). */
+const MODE = { remoto: "Remoto", hibrido: "Híbrido", presencial: "Presencial" } as const
+const LEVEL: Record<string, string> = { practicante: "Practicante", junior: "Junior", "semi-senior": "Semi-senior", senior: "Senior", lead: "Líder", directivo: "Directivo" }
+
 export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** escritorio: se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
+  // Los mismos datos que muestra el detalle (reglas, sin IA): así una oferta guardada se ve igual de completa que una del buscador.
+  const card = useMemo(() => offerCardFor(o.offer, o.text, o.url), [o.offer, o.text, o.url])
+  const exp = yearsLabel(o.offer.yearsExperience)
+  const place = card.locationText?.split(",").map((x) => x.trim()).filter(Boolean)
   return (
     <Link
       href={`/mis-ofertas/${o.id}`}
@@ -32,8 +44,10 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
       <Tile
         eyebrow={o.company ?? site(o.url)}
         title={o.title}
-        chips={[o.status === "sin_verificar" ? "Sin verificar" : "", o.note ? "Con nota" : ""]}
-        detail={o.company ? site(o.url) : undefined}
+        summary={cardSummary(o.offer, card.description)}
+        highlights={card.salary && (card.salary.min || card.salary.max) ? [formatSalary(card.salary)] : []}
+        chips={[card.seniority ? LEVEL[card.seniority] : "", exp ?? "", card.workMode ? MODE[card.workMode] : "", card.employmentType && card.employmentType !== "Tiempo completo" ? card.employmentType : "", ...card.skills.slice(0, 2), o.status === "sin_verificar" ? "Sin verificar" : "", o.note ? "Con nota" : ""]}
+        detail={place && place.length ? (place.length > 2 ? `${place.slice(0, 2).join(", ")} +${place.length - 2}` : place.join(", ")) : o.company ? site(o.url) : undefined}
         when={badgeDate(o.postedAt ?? o.savedAt)}
         active={active}
         badges={[...(o.status === "finalizada" ? [closedMark] : []), o.origin === "alerta" ? alertMark : mineMark()]}
