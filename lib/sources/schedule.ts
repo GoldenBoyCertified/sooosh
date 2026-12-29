@@ -2,6 +2,7 @@ import { and, desc, eq, isNull, lt, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs, syncRuns } from "@/lib/db/schema"
 import { enrichPending } from "@/lib/enrich/worker"
+import { refineTrackedTitles } from "@/lib/enrich/title-ai"
 import { purgeOld } from "@/lib/events/server"
 import { embedMissing } from "@/lib/jobs/embed"
 import { dropClosedFromQueue } from "@/lib/enrich/queue"
@@ -239,6 +240,8 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
           }
         }
         log(`IA local: ${summary.enriched} ofertas estructuradas`)
+        const titles = await refineTrackedTitles(db).catch(() => null)
+        if (titles?.checked) log(`IA local: ${titles.changed} de ${titles.checked} títulos de publicaciones corregidos`)
         // Lo que cambió al estructurar necesita vector nuevo.
         for (let i = 0; i < 10; i++) {
           const r = await embedMissing(db, 120).catch(() => ({ done: 0, pending: 0 }))

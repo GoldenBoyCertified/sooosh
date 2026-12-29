@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { acceptTitle, suspicious } from "@/lib/enrich/title-ai"
+import { acceptFromText, acceptTitle, suspicious } from "@/lib/enrich/title-ai"
 
 describe("guardia anti-invención del título con IA", () => {
   it("acepta solo un recorte del original", () => {
@@ -14,4 +14,10 @@ describe("guardia anti-invención del título con IA", () => {
     expect(suspicious("Senior Dev // Remote")).toBe(true)
     expect(suspicious("Product Designer")).toBe(false)
   })
+})
+
+describe("título de una publicación elegido por el modelo", () => {
+  const post = "Red, excelente tarde\nEstamos en búsqueda de la siguiente vacante:\nDISEÑADOR UX/UI\nRequisitos"
+  it("vale si sus palabras están en el texto", () => expect(acceptFromText(post, "Diseñador UX/UI")).toBe("Diseñador UX/UI"))
+  it("no vale si inventa palabras", () => expect(acceptFromText(post, "Senior Product Designer")).toBeNull())
 })

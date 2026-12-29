@@ -58,3 +58,8 @@ El workflow `sync.yml` tiene un segundo trabajo, `enrich`, que corre **después*
 
 ## 5-dic-2026: un solo disparador
 El workflow `sync.yml` ya no tiene `schedule`: solo `workflow_dispatch`, lanzado por `pg_cron` (trabajo `sooosh-sync-dispatch`, minuto 17 de cada tercera hora UTC; 16 de 16 ejecuciones buenas en las 48 h anteriores). Antes había dos disparadores (el calendario de GitHub, con retrasos y ~3 corridas al día, y `pg_cron`), lo que duplicaba las corridas y los correos de error. **No hay respaldo si `pg_cron` o su token de Vault fallan**: se lanza a mano con `gh workflow run sync.yml`. Ver `docs/INCIDENTES.md` (5-dic-2026).
+
+## Títulos de publicaciones de LinkedIn guardadas con el Atajo (28-dic-2026)
+- El Atajo guarda en producción con reglas (`readPost`: frase «Buscamos X», o el cargo en su propia línea; nunca un saludo). No hay Ollama allí.
+- Si ninguna regla reconoce el cargo, la fase `enrich` de `pnpm sync` (tu Mac, cada 3 h con launchd) lo revisa con Ollama (`refineTrackedTitles`): una sola vez por oferta (`offer.titleChecked`), y solo vale una respuesta cuyas palabras estén todas en el texto. Con Ollama apagado se reintenta en la próxima corrida.
+- `scripts/repair-tracked-titles.mjs` vuelve a leer con las reglas actuales los títulos ya guardados.
