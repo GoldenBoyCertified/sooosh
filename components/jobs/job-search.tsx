@@ -1,6 +1,6 @@
 "use client"
 
-import { GoldShine } from "@/components/magic/gold-shine"
+import { ShineText } from "@/components/magic/shine-text"
 import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
@@ -473,11 +473,11 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                 {!byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
                 {(newSince > 0 || onlyNew) && (
                   <li className="col-span-full min-w-0">
-                    {/* Solo texto dorado con brillo; al tocarlo la lista pasa a mostrar solo las nuevas (con la animación de altas y bajas de la lista) y vuelve con «Ver todas». */}
+                    {/* Solo texto blanco con brillo; al tocarlo la lista pasa a mostrar solo las nuevas (con la animación de altas y bajas de la lista) y vuelve con «Ver todas». */}
                     <button type="button" className="flex min-h-11 w-full min-w-0 items-center px-3 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => setOnlyNew((v) => !v)} aria-pressed={onlyNew}>
-                      <GoldShine className="truncate">
+                      <ShineText className="truncate">
                         {onlyNew ? `Viendo ${shown ?? 0} ${shown === 1 ? "nueva" : "nuevas"} · Ver todas` : `${newSince} ${newSince === 1 ? "nueva" : "nuevas"} desde tu última visita`}
-                      </GoldShine>
+                      </ShineText>
                     </button>
                   </li>
                 )}

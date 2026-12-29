@@ -221,5 +221,5 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 
 ## «Nuevas desde tu última visita» (29-dic-2026)
 - Las nuevas son las que ENTRARON a Sooosh (`created_at`) después de tu última visita, no por su fecha de publicación; el número lo cuenta el servidor (`newCount` en `/api/search` con `since`), no solo las ya cargadas. Antes decía «5» cuando entraron 44 (se contaba sobre la primera página y por fecha de publicación).
-- Es un botón de solo texto dorado con brillo (`GoldShine`), sin subrayado. Al tocarlo la lista pasa a mostrar solo esas (`onlyNew`), con la animación de altas y bajas de la lista; «Ver todas» vuelve.
+- Es un botón de solo texto blanco con brillo (`ShineText`; Juan descartó el dorado), sin subrayado. Al tocarlo la lista pasa a mostrar solo esas (`onlyNew`), con la animación de altas y bajas de la lista; «Ver todas» vuelve.
 - Una insignia con texto de datos (países, ciudades) siempre lleva `max-w-full` y el texto en `<span className="truncate">`: es lo que ensanchó la página en Ofertas y Fuentes. `scripts/qa/mobile-look.mjs` ahora reporta `desborda` y `scrollHorizontal` por pantalla.
