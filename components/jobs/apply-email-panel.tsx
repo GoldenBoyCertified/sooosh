@@ -13,7 +13,7 @@ import { BodyStep } from "@/components/jobs/apply-email-body-step"
 import { useEmailBody } from "@/components/jobs/use-email-body"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -68,7 +68,31 @@ export type ApplyEmailPanelProps = {
  * Asistente de correo (panel lateral): destinatario → asunto → cuerpo → copiar. No adjunta nada: la persona copia cada pieza a su
  * correo y adjunta su CV desde su equipo. Todo local; los datos salen solo del CV y de la oferta.
  */
+const WIDE = "(min-width: 80rem)"
+const useWide = () =>
+  useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(WIDE)
+      m.addEventListener("change", cb)
+      return () => m.removeEventListener("change", cb)
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  )
+
 export function ApplyEmailPanel(props: ApplyEmailPanelProps) {
+  const wide = useWide()
+  // Escritorio (≥ xl): panel lateral flotante. Móvil y tableta: el detalle de la oferta es un drawer inferior y este se apila ENCIMA, también desde abajo y más alto, así el detalle
+  // sigue asomando detrás y reaparece al cerrarlo (drawer sobre drawer de shadcn: tiene que estar montado dentro del detalle).
+  if (!wide)
+    return (
+      <Drawer open={props.open} onOpenChange={props.onOpenChange}>
+        <DrawerContent className="bg-background! data-[swipe-axis=y]:h-dvh">
+          <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
+          <PanelBody {...props} />
+        </DrawerContent>
+      </Drawer>
+    )
   return (
     <Drawer open={props.open} onOpenChange={props.onOpenChange} swipeDirection="right">
       {/* Espaciado de los paneles laterales: 24 px entre bloques (título + descripción, campo, lista) y 8 px dentro de un bloque. */}

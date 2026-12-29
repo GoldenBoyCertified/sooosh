@@ -1,5 +1,6 @@
 "use client"
 
+import { LinkIcon } from "@/components/icons"
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -146,7 +147,7 @@ export function JobDetail({ job, userCountry, onClose, hideSave = false }: { job
     </>
   )
   const bar = onClose ? (
-    <OfferActionBar saved={isSaved} onSave={hideSave ? undefined : save} onShare={() => void share()}>
+    <OfferActionBar saved={isSaved} onSave={hideSave ? undefined : save}>
       {applyButtons(true)}
     </OfferActionBar>
   ) : (
@@ -253,6 +254,13 @@ export function JobDetail({ job, userCountry, onClose, hideSave = false }: { job
               </>
             )}
           </p>
+
+          {onClose && (
+            <Button variant="secondary" className="self-start xl:hidden" onClick={() => void share()}>
+              <LinkIcon data-icon="inline-start" aria-hidden />
+              Copiar enlace
+            </Button>
+          )}
 
           <div className="flex flex-wrap items-center gap-1">
             <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={notInterested}>

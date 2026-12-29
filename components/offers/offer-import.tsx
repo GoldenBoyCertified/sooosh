@@ -1,5 +1,6 @@
 "use client"
 
+import { LinkIcon } from "@/components/icons"
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { toast } from "sonner"
 import { trackOffer } from "@/app/mis-ofertas/actions"
@@ -298,7 +299,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
     </>
   )
   const bar = onClose ? (
-    <OfferActionBar saved={saved} onSave={source.url && !alreadySaved ? () => void save() : undefined} saveDisabled={saving} onShare={source.url ? () => void share() : undefined}>
+    <OfferActionBar saved={saved} onSave={source.url && !alreadySaved ? () => void save() : undefined} saveDisabled={saving}>
       {applyButtons(true)}
     </OfferActionBar>
   ) : (
@@ -346,6 +347,12 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
               </a>
             )}
           </p>
+          {onClose && source.url && (
+            <Button variant="secondary" className="self-start xl:hidden" onClick={() => void share()}>
+              <LinkIcon data-icon="inline-start" aria-hidden />
+              Copiar enlace
+            </Button>
+          )}
         </>
       }
       left={
