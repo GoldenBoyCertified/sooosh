@@ -29,12 +29,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full touch-manipulation font-sans">
         <ThemeProvider>
+          <PullToRefresh />
           {children}
           <DesignSync />
           <ResumeSync />
           <RegisterSw />
           <UpdateToast />
-          <PullToRefresh />
           <Toaster position="bottom-center" offset={{ bottom: 72 }} mobileOffset={{ bottom: 72 }} />
         </ThemeProvider>
       </body>

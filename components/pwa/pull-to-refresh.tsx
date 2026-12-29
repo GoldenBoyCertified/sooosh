@@ -8,7 +8,7 @@ import { runPullRefresh } from "@/lib/client/pull-refresh"
 /**
  * Jalar hacia abajo para recargar (Juan, 29-dic-2026). Solo en la app INSTALADA (modo `standalone`): ahí iOS no trae el gesto del navegador; en Safari normal ya lo hay y no se duplica.
  * No estorba a lo que ya funciona: solo se arma si la página está arriba del todo, el dedo baja más de lo que se mueve de lado, y el toque NO empezó dentro de un drawer, un diálogo, un
- * carrusel horizontal (`data-no-ptr`) ni un campo de texto. Mueve el indicador solo con `transform` y `opacity`. Al soltar pasado el umbral: recarga los datos de las pantallas
+ * carrusel horizontal (`data-no-ptr`) ni un campo de texto. El indicador va EN el flujo de la página (arriba de todo) y empuja el contenido hacia abajo mientras se jala. Al soltar pasado el umbral: recarga los datos de las pantallas
  * registradas (`onPullRefresh`) y los de servidor (`router.refresh()`).
  */
 const THRESHOLD = 64
@@ -80,12 +80,11 @@ export function PullToRefresh() {
 
   if (pull === 0 && !busy) return null
   const ready = pull >= THRESHOLD
+  // En el flujo de la página (arriba de todo): al jalar, el contenido baja con el dedo y el indicador queda en el hueco que se abre, nunca encima de la lista.
   return (
-    <div aria-hidden={!busy} role={busy ? "status" : undefined} className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-4" style={{ transform: `translateY(${pull - 40}px)`, opacity: Math.min(1, pull / THRESHOLD) }}>
-      <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-        <Spinner className={ready || busy ? "size-5" : "size-5 text-muted-foreground"} />
-        <span className="sr-only">{busy ? "Actualizando" : ""}</span>
-      </div>
+    <div role={busy ? "status" : undefined} aria-hidden={!busy} className="flex items-center justify-center overflow-hidden" style={{ height: pull }}>
+      <Spinner className={ready || busy ? "size-5" : "size-5 text-muted-foreground"} style={{ opacity: Math.min(1, pull / THRESHOLD) }} />
+      <span className="sr-only">{busy ? "Actualizando" : ""}</span>
     </div>
   )
 }
