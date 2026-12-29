@@ -1,3 +1,4 @@
+import { PullToRefresh } from "@/components/pwa/pull-to-refresh"
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { DesignSync } from "@/components/settings/design-sync";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ResumeSync />
           <RegisterSw />
           <UpdateToast />
+          <PullToRefresh />
           <Toaster position="bottom-center" offset={{ bottom: 72 }} mobileOffset={{ bottom: 72 }} />
         </ThemeProvider>
       </body>

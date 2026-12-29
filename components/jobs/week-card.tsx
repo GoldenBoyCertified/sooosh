@@ -18,18 +18,18 @@ function Block({ s, onPick }: { s: Section; onPick: (id: string) => void }) {
   return (
     <section className="flex flex-col gap-2" aria-label={s.title}>
       <header className="flex flex-col gap-1 px-4">
-        <h3 className="flex items-center gap-2 text-xl font-medium">
+        <h3 className="flex min-w-0 items-center gap-2 text-xl font-medium">
           <s.icon className={cn("size-6 shrink-0", s.accent ?? "text-muted-foreground")} aria-hidden />
           <span className="min-w-0 truncate">{s.title}</span>
-          <span className="ml-auto text-muted-foreground">{s.items.length}</span>
+          <span className="ml-auto shrink-0 text-muted-foreground">{s.items.length}</span>
         </h3>
         <p className="text-sm text-muted-foreground">{s.hint}</p>
       </header>
       <ul className="flex flex-col">
         {s.items.map((i) => (
           <li key={i.id} className="min-w-0">
-            <Item render={<button type="button" onClick={() => onPick(i.id)} />} className="min-h-16 gap-2 px-4 text-left hover:bg-muted">
-              <ItemContent>
+            <Item render={<button type="button" onClick={() => onPick(i.id)} />} className="min-h-16 min-w-0 flex-nowrap gap-2 px-4 text-left hover:bg-muted">
+              <ItemContent className="min-w-0">
                 <ItemTitle className="w-full text-base">
                   <span className="truncate">{i.title}</span>
                 </ItemTitle>
@@ -72,8 +72,8 @@ export function WeekCard({ offers, onSelect }: { offers: WeekOffer[]; onSelect: 
   }
   return (
     <>
-      <Item render={<button type="button" onClick={() => setOpen(true)} />} variant="outline" className="min-h-16 gap-2 rounded-2xl px-4 text-left" aria-label="Abrir Tu semana">
-        <ItemContent>
+      <Item render={<button type="button" onClick={() => setOpen(true)} />} variant="outline" className="min-h-16 min-w-0 flex-nowrap gap-2 rounded-2xl px-4 text-left" aria-label="Abrir Tu semana">
+        <ItemContent className="min-w-0">
           <ItemTitle className="text-base">Tu semana</ItemTitle>
           <ItemDescription className="truncate">{summary}</ItemDescription>
         </ItemContent>
@@ -84,7 +84,7 @@ export function WeekCard({ offers, onSelect }: { offers: WeekOffer[]; onSelect: 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent className="bg-background!">
           <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pt-4 pb-6">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden pt-4 pb-6">
             <header className="flex flex-col gap-1 px-4">
               <DrawerTitle className="text-xl font-medium">Tu semana</DrawerTitle>
               <DrawerDescription>Lo que cambió en tus ofertas guardadas.</DrawerDescription>

@@ -47,6 +47,18 @@ export function badgeDate(iso: string | null | undefined, now = new Date()): str
   return `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]}, ${d.getFullYear()}`
 }
 
+/** «Guardada hoy», «Guardada ayer», «Guardada 26 Dic, 2026»: cuándo la guardó la persona (la fecha que ordena «Guardados»). */
+export function savedWhen(iso: string | null | undefined, now = new Date()): string | null {
+  const b = badgeDate(iso, now)
+  return b ? `Guardada ${b === "Hoy" || b === "Ayer" ? b.toLowerCase() : b}` : null
+}
+
+/** «Publicada hoy», «Publicada 12 Dic, 2026»: la fecha en que la fuente publicó la oferta (dato menos fiable, por eso va aparte). */
+export function postedWhen(iso: string | null | undefined, now = new Date()): string | null {
+  const b = badgeDate(iso, now)
+  return b ? `Publicada ${b === "Hoy" || b === "Ayer" ? b.toLowerCase() : b}` : null
+}
+
 export function ago(iso: string | null | undefined, now = new Date()): string | null {
   if (!iso) return null
   const d = new Date(iso)

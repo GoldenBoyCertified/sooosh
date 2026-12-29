@@ -7,7 +7,7 @@ import type { TileBadge } from "@/components/magic/tile-badges"
 import { SwipeToSave } from "@/components/motion/swipe-to-save"
 import { saveAction } from "@/lib/profile/job-actions"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
-import { badgeDate, buildFacts, companyLine, sourceLabel } from "@/lib/jobs/facts"
+import { badgeDate, buildFacts, postedWhen, savedWhen, companyLine, sourceLabel } from "@/lib/jobs/facts"
 import { cardSummary } from "@/lib/jobs/snippet"
 import type { RankedJob } from "@/lib/jobs/rank"
 
@@ -21,7 +21,7 @@ const shortPlace = (p?: string | null) => {
   return parts.length > 2 ? `${parts.slice(0, 2).join(", ")} +${parts.length - 2}` : parts.join(", ") || undefined
 }
 
-export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJob; saved?: boolean; onOpen?: () => void; /** escritorio: en vez de ir a otra pantalla, se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
+export function JobCard({ job, saved, savedAt, onOpen, onSelect, active }: { job: RankedJob; saved?: boolean; /** cuándo la guardó la persona (ISO): en «Guardados» manda sobre la fecha de publicación */ savedAt?: string | null; onOpen?: () => void; /** escritorio: en vez de ir a otra pantalla, se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
   const facts = buildFacts(job)
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
@@ -41,9 +41,9 @@ export function JobCard({ job, saved, onOpen, onSelect, active }: { job: RankedJ
       >
         <Tile
           eyebrow={companyLine(job) || sourceLabel(job.sourceName)}
-          when={badgeDate(job.postedAt)}
+          when={savedAt ? savedWhen(savedAt) : badgeDate(job.postedAt)}
           highlights={[value("salario")].filter((x): x is string => !!x)}
-          chips={[value("nivel"), value("exp"), mode, value("contrato") === "Tiempo completo" ? undefined : value("contrato"), ...job.skills.slice(0, 2)].filter((x): x is string => !!x)}
+          chips={[savedAt ? postedWhen(job.postedAt) : undefined, value("nivel"), value("exp"), mode, value("contrato") === "Tiempo completo" ? undefined : value("contrato"), ...job.skills.slice(0, 2)].filter((x): x is string => !!x)}
           summary={cardSummary(job.offer, job.description)}
           title={
             <>

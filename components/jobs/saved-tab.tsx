@@ -1,5 +1,6 @@
 "use client"
 
+import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState } from "react"
 import { JobCard } from "@/components/jobs/job-card"
@@ -33,6 +34,7 @@ export function SavedTab({ query, desktop = false, category = null, categories =
   const [links, setLinks] = useState<SavedOffer[] | null>(null)
   const [reload, setReload] = useState(0)
   const savedKey = marks.saved.slice(-100).join(",")
+  useEffect(() => onPullRefresh(() => (setReload((n) => n + 1), new Promise((r) => setTimeout(r, 900)))), [])
 
   useEffect(() => {
     let alive = true
@@ -81,6 +83,12 @@ export function SavedTab({ query, desktop = false, category = null, categories =
   const followed = category ? [] : companies?.filter((c) => fold(`${c.name} ${c.countries.map((x) => x.name).join(" ")}`).includes(needle)) ?? null
   // Sin categoría elegida: las de enlace y texto (las del buscador salen como tarjetas de oferta). Con categoría: todas las de ella.
   const added = links?.filter((o) => (category ? o.collectionId === category : o.origin !== "buscador") && fold(`${o.title} ${o.company ?? ""}`).includes(needle)) ?? null
+  // Orden de «Guardados»: lo último que guardaste, primero (la fecha de publicación no manda: se guarda a mano y a veces una oferta ya tiene semanas). Las del buscador sin fecha de
+  // guardado (anteriores a este dato) van después, de la más nueva a la más vieja según su posición.
+  const ordered = [
+    ...(added ?? []).map((o) => ({ kind: "saved" as const, o, t: Date.parse(o.savedAt) || 0, pos: 0 })),
+    ...(jobs ?? []).map((j) => ({ kind: "job" as const, j, t: marks.at[j.id] ?? 0, pos: marks.saved.indexOf(j.id) })),
+  ].sort((a, b) => b.t - a.t || b.pos - a.pos)
   const chosen = category ? (categories.find((c) => c.id === category) ?? null) : null
   const offers = (jobs?.length ?? 0) + (added?.length ?? 0)
   const empty = jobs?.length === 0 && added?.length === 0 && followed?.length === 0
@@ -112,14 +120,15 @@ export function SavedTab({ query, desktop = false, category = null, categories =
         <section className="flex flex-col gap-2" aria-label="Ofertas guardadas">
           <h2 className="text-sm font-medium">Ofertas</h2>
           <ul className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
-            {added?.map((o) => (
-              <li key={o.id} className="min-w-0">
-                <SavedOfferTile o={o} onSelect={(id) => setSel({ kind: "saved", id })} active={desktop && current?.kind === "saved" && current.id === o.id} />
-              </li>
-            ))}
-            {jobs?.map((j) => (
-              <JobCard key={j.id} job={j} saved onSelect={(id) => setSel({ kind: "job", id })} active={desktop && current?.kind === "job" && current.id === j.id} />
-            ))}
+            {ordered.map((it) =>
+              it.kind === "saved" ? (
+                <li key={`s-${it.o.id}`} className="min-w-0">
+                  <SavedOfferTile o={it.o} onSelect={(id) => setSel({ kind: "saved", id })} active={desktop && current?.kind === "saved" && current.id === it.o.id} />
+                </li>
+              ) : (
+                <JobCard key={`j-${it.j.id}`} job={it.j} saved savedAt={it.t ? new Date(it.t).toISOString() : null} onSelect={(id) => setSel({ kind: "job", id })} active={desktop && current?.kind === "job" && current.id === it.j.id} />
+              ),
+            )}
           </ul>
         </section>
       )}

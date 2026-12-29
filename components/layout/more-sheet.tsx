@@ -87,7 +87,7 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
         <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
         <DrawerTitle className="sr-only">Menú</DrawerTitle>
         <DrawerDescription className="sr-only">Vistas, acciones, tu perfil y tus categorías.</DrawerDescription>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 pt-6 pb-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden p-4 pt-6 pb-6">
           <Group label="Ir a">
             {NAV_VIEWS.map((v, i) => (
               <div key={v.id} className="contents">

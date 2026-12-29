@@ -1,5 +1,6 @@
 "use client"
 
+import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
 import dynamic from "next/dynamic"
@@ -162,6 +163,8 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const [error, setError] = useState("")
   // «Reintentar» tras un error o una espera demasiado larga: cambia este número para repetir la misma búsqueda.
   const [attempt, setAttempt] = useState(0)
+  // Jalar hacia abajo (app instalada): vuelve a pedir la búsqueda actual.
+  useEffect(() => onPullRefresh(() => (setAttempt((n) => n + 1), new Promise((r) => setTimeout(r, 900)))), [])
   // Altas, bajas y cambios de orden de la lista (búsqueda en vivo, descartar una oferta) se animan solos; respeta «reducir movimiento».
   const desktop = useDesktop()
   // El elemento que hace scroll en escritorio (la columna de la lista o la vista de «Guardados»/«Fuentes»); en móvil y tableta es la ventana.

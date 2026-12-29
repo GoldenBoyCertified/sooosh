@@ -353,7 +353,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
     <Drawer open={adapt.open} onOpenChange={adapt.setOpen} swipeDirection="right">
       <FloatingDrawerContent>
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden px-4 pb-4">
             <DrawerHeader className="flex flex-col gap-1 p-0 pt-4">
               <DrawerTitle>Detalle del análisis</DrawerTitle>
               <DrawerDescription>Lo que sabemos de tu CV frente a «{offer.title}» y lo que cambiamos. Solo se reordenó lo que ya decía tu CV.</DrawerDescription>

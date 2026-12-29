@@ -5,7 +5,7 @@ import { alertMark, closedMark, mineMark } from "@/components/jobs/tile-marks"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { useMemo } from "react"
 import type { Offer } from "@/lib/schemas/offer"
-import { badgeDate, yearsLabel } from "@/lib/jobs/facts"
+import { postedWhen, savedWhen, yearsLabel } from "@/lib/jobs/facts"
 import { offerCardFor } from "@/lib/jobs/offer-card"
 import { formatSalary } from "@/lib/jobs/salary"
 import { cardSummary } from "@/lib/jobs/snippet"
@@ -46,9 +46,9 @@ export function SavedOfferTile({ o, onSelect, active }: { o: SavedOffer; /** esc
         title={o.title}
         summary={cardSummary(o.offer, card.description)}
         highlights={card.salary && (card.salary.min || card.salary.max) ? [formatSalary(card.salary)] : []}
-        chips={[card.seniority ? LEVEL[card.seniority] : "", exp ?? "", card.workMode ? MODE[card.workMode] : "", card.employmentType && card.employmentType !== "Tiempo completo" ? card.employmentType : "", ...card.skills.slice(0, 2), o.status === "sin_verificar" ? "Sin verificar" : "", o.note ? "Con nota" : ""]}
+        chips={[postedWhen(o.postedAt) ?? "", card.seniority ? LEVEL[card.seniority] : "", exp ?? "", card.workMode ? MODE[card.workMode] : "", card.employmentType && card.employmentType !== "Tiempo completo" ? card.employmentType : "", ...card.skills.slice(0, 2), o.status === "sin_verificar" ? "Sin verificar" : "", o.note ? "Con nota" : ""]}
         detail={place && place.length ? (place.length > 2 ? `${place.slice(0, 2).join(", ")} +${place.length - 2}` : place.join(", ")) : o.company ? site(o.url) : undefined}
-        when={badgeDate(o.postedAt ?? o.savedAt)}
+        when={savedWhen(o.savedAt)}
         active={active}
         badges={[...(o.status === "finalizada" ? [closedMark] : []), o.origin === "alerta" ? alertMark : mineMark()]}
       />

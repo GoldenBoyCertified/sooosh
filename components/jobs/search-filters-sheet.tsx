@@ -66,7 +66,7 @@ export function FiltersPanel({ values, hasCv, savedCount, total, onChange, onApp
   ]
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden">
         <div className="flex flex-col gap-1">
           <Title className="text-lg">Filtros</Title>
           <Description className="text-xs">Las ofertas se actualizan mientras eliges.</Description>
