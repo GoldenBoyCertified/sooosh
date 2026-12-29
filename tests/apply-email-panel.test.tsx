@@ -40,7 +40,7 @@ describe("panel de correo", () => {
   })
   it("sin CV pide cargarlo y no inventa nada", async () => {
     const html = await render(null)
-    expect(html).toContain("Primero carga tu CV")
+    expect(html).toContain("Primero llena «Your resume»")
     expect(html).not.toContain("candidatos@consultoravos.com")
   })
 })

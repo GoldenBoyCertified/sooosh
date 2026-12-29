@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { getResume } from "@/lib/profile/resume-store"
+import type { CV } from "@/lib/schemas/cv"
 import Link from "next/link"
 import { CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, PlusIcon, SparklesIcon, TriangleAlertIcon, XIcon } from "@/components/icons"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
@@ -79,7 +81,11 @@ export function ApplyEmailPanel(props: ApplyEmailPanelProps) {
 }
 
 function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requirements = [], asks = [], offerLanguage }: ApplyEmailPanelProps) {
-  const cv = useSearchProfile()?.cv ?? null
+  // El CV de «Your resume» (Ajustes) manda: es el que la persona mantiene al día y de donde sale el PDF. Si no lo llenó, se usa el del buscador.
+  const searchCv = useSearchProfile()?.cv ?? null
+  const [resumeCv, setResumeCv] = useState<CV | null>(null)
+  useEffect(() => setResumeCv(getResume()?.cv ?? null), [])
+  const cv = resumeCv ?? searchCv
   const reduce = useReducedMotion()
   const [step, setStep] = useState(0)
   const [picked, setPicked] = useState<string[]>(emails.slice(0, 1))
@@ -109,11 +115,11 @@ function PanelBody({ onOpenChange, job, emails, subject: detected, covered, requ
         </DrawerHeader>
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>Primero carga tu CV</EmptyTitle>
-            <EmptyDescription>Sin tu CV no podemos escribir tu nombre ni lo que encaja con la oferta, y no inventamos datos. Cárgalo en el buscador de ofertas y vuelve aquí.</EmptyDescription>
+            <EmptyTitle>Primero llena «Your resume»</EmptyTitle>
+            <EmptyDescription>Con ese perfil escribimos tu nombre y armamos el PDF del correo. No inventamos datos.</EmptyDescription>
           </EmptyHeader>
-          <Link href="/ofertas" className={buttonVariants({ variant: "outline" })}>
-            Ir al buscador
+          <Link href="/cv" className={buttonVariants({ variant: "outline" })}>
+            Ir a Your resume
           </Link>
         </Empty>
       </div>
