@@ -27,6 +27,7 @@ try {
     ["ofertas", "/ofertas"],
     ["ofertas-scroll", "/ofertas", async (p) => { await p.evaluate(() => window.scrollBy(0, 900)); await p.waitForTimeout(600) }],
     ["filtros", "/ofertas", async (p) => { await p.getByRole("button", { name: /^Menú/ }).last().click(); await p.waitForTimeout(700); await p.getByRole("button", { name: /^Filtros/ }).first().click(); await p.waitForTimeout(900) }],
+    ["detalle-drawer", "/ofertas", async (p) => { await p.locator("main ul li a[href^=\"/ofertas/\"]").first().click(); await p.waitForTimeout(3500) }],
     ["mas", "/ofertas", async (p) => { await p.getByRole("button", { name: "Menú" }).click(); await p.waitForTimeout(900) }],
     ["guardados", "/ofertas?tab=guardados"],
     ["avisos", "/ofertas?tab=avisos"],

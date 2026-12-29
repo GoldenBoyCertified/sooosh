@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { badgeDate } from "@/lib/jobs/facts"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
@@ -199,12 +200,12 @@ describe("ofertas seleccionadas por Sooosh", () => {
 
 describe("tarjeta de oferta · huecos y reemplazos (anatomía C)", () => {
   const card = (over: Parameters<typeof job>[0], extra: object = {}) => renderToStaticMarkup(<JobCard job={{ ...job(over), ...extra } as never} />)
-  it("las marcas son insignias con nombre arriba del título (la más importante primero); sin marcas no hay fila de insignias de estado", () => {
+  it("las marcas son insignias con nombre, todas juntas ABAJO del título (la más importante primero)", () => {
     const both = card({ isNew: true }, { ghost: { level: "probable", signals: [] } })
     expect(both).toContain("Probable oferta fantasma")
     expect(both).toContain("Nueva")
     expect(both.indexOf("Probable oferta fantasma")).toBeLessThan(both.indexOf("Nueva"))
-    expect(both.indexOf("Nueva")).toBeLessThan(both.indexOf("<h3"))
+    expect(both.indexOf("<h3")).toBeLessThan(both.indexOf("Nueva"))
     expect(card({})).not.toContain("Nueva")
   })
   it("la fecha es una insignia con formato «02 Oct, 2026» (Hoy y Ayer, si es reciente)", () => {
@@ -217,9 +218,22 @@ describe("tarjeta de oferta · huecos y reemplazos (anatomía C)", () => {
     const html = card({})
     for (const t of ["Sin salario", "Sin país", "N/D"]) expect(html).not.toContain(t)
   })
-  it("todo a la izquierda: título hasta 2 líneas, etiquetas de una línea y pie con la fecha junto al dato", () => {
+  it("todo a la izquierda: título hasta 2 líneas, insignias y etiquetas en una misma fila que pasa a otra línea si no caben", () => {
     const html = card({ workMode: "remoto" })
-    for (const c of ["line-clamp-2", "h-5 flex-wrap", "Remoto"]) expect(html).toContain(c)
+    for (const c of ["line-clamp-2", "flex-wrap", "Remoto"]) expect(html).toContain(c)
     expect(html).not.toContain("justify-between")
+  })
+})
+
+describe("tarjeta plana del móvil (Juan, 28-dic-2026)", () => {
+  it("sin fondo ni relleno en móvil: solo una línea divisora tenue; el fondo de tarjeta vuelve en escritorio (xl)", () => {
+    const t = readFileSync("components/tile.tsx", "utf8")
+    expect(t).toContain("border-b border-foreground/5")
+    expect(t).toContain("xl:bg-muted")
+    expect(t).not.toMatch(/(?<!xl:)\bbg-muted p-3/)
+    expect(t).toContain("text-xl leading-snug font-semibold")
+  })
+  it("la fecha sale siempre, también con la marca «Nueva»", () => {
+    expect(readFileSync("components/tile.tsx", "utf8")).not.toContain('key === "new"')
   })
 })

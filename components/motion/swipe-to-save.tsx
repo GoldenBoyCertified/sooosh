@@ -40,7 +40,7 @@ export function SwipeToSave({ saved, onToggle, children, className }: { saved: b
         dragConstraints={{ left: -SWIPE_COMMIT * 1.4, right: 0 }}
         dragElastic={{ left: 0.2, right: 0 }}
         style={{ x, touchAction: "pan-y" }}
-        className="relative"
+        className="relative bg-background"
         onDragStart={() => {
           dragging.current = true
         }}

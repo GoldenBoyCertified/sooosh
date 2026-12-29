@@ -31,6 +31,7 @@ import { MASTER_GRID, MASTER_LIST } from "@/components/layout/master-detail"
 import { Panel } from "@/components/layout/panel"
 import { CONSENT_CLEARANCE, FLOATING_CLEARANCE } from "@/lib/layout"
 import { DetailPanel, type Selected } from "@/components/jobs/detail-panel"
+import { OfferDrawer } from "@/components/jobs/offer-drawer"
 import { useAccountCountry } from "@/components/auth/account-context"
 import { SearchFiltersSheet } from "@/components/jobs/search-filters-sheet"
 import { SearchLoading } from "@/components/jobs/search-loading"
@@ -478,7 +479,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                     return [
                       ...head,
                       <li key={r.o.id} className="min-w-0">
-                        <SavedOfferTile o={r.o} onSelect={desktop ? (id) => setSelected({ kind: "saved", id }) : undefined} active={desktop && current?.kind === "saved" && current.id === r.o.id} />
+                        <SavedOfferTile o={r.o} onSelect={(id) => setSelected({ kind: "saved", id })} active={desktop && current?.kind === "saved" && current.id === r.o.id} />
                       </li>,
                     ]
                   const j = r.j
@@ -488,7 +489,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                       key={j.id}
                       job={j}
                       saved={marks.saved.includes(j.id)}
-                      onSelect={desktop ? (id) => setSelected({ kind: "job", id }) : undefined}
+                      onSelect={(id) => setSelected({ kind: "job", id })}
                       active={desktop && current?.kind === "job" && current.id === j.id}
                       onOpen={() => track("open", { jobId: j.id, position: r.i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
                     />,
@@ -521,6 +522,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
 
       {!desktop && (
         <>
+          <OfferDrawer selected={selected} userCountry={country} onClose={() => setSelected(null)} />
           <AddLink hideTrigger open={addOpen} onOpenChange={setAddOpen} onChange={onAdded} />
           <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} tab={tab} onTab={changeTab} hasCv={!!cv} onOpenCv={() => setCvOpen(true)} categories={categories} category={category} onCategory={(id) => (changeTab("guardados"), setCategory(id))} onNewCategory={() => setNewCategory(true)} onAdd={tab === "ofertas" || tab === "guardados" ? () => setAddOpen(true) : undefined} onFilters={tab === "ofertas" ? () => setFiltersOpen(true) : undefined} filtersActive={tab === "ofertas" ? activeFilters : 0} unread={unreadNow ?? bellCount} />
           <CollectionDialog open={newCategory} onOpenChange={setNewCategory} onSubmit={async (n) => { const r = await addCollection(n); if (r.ok) (forgetShared("/api/collections"), setCategoriesVersion((v) => v + 1)); return r }} />

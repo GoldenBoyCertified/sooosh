@@ -41,7 +41,7 @@ export function TileLead({ badges, kind, glyph: Glyph }: { badges: TileBadge[]; 
   const rest = lead.length - shown.length
   if (shown.length === 0)
     return kind ? (
-      <Badge variant="secondary" className="h-5 gap-1 bg-background px-1.5 text-muted-foreground">
+      <Badge variant="secondary" className="h-5 gap-1 bg-muted px-1.5 text-muted-foreground xl:bg-background">
         {Glyph && <Glyph aria-hidden className="size-3" />}
         {kind}
       </Badge>
@@ -51,7 +51,7 @@ export function TileLead({ badges, kind, glyph: Glyph }: { badges: TileBadge[]; 
       <HoverCardTrigger
         delay={150}
         render={
-          <Badge variant="secondary" className="h-5 bg-background px-1.5 text-muted-foreground">
+          <Badge variant="secondary" className="h-5 bg-muted px-1.5 text-muted-foreground xl:bg-background">
             +{rest}
             <span className="sr-only"> marcas más</span>
           </Badge>
