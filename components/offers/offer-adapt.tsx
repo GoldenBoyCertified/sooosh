@@ -1,5 +1,6 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { SparklesIcon } from "@/components/icons"
 import { toast } from "sonner"
@@ -364,9 +365,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                   {before.score} % antes · <span className="font-medium">{after.score} % ahora</span>
                 </p>
               ) : (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Spinner /> Calculando el encaje
-                </p>
+                <PageLoader size="block" label="Calculando el encaje" messages={["Calculando el encaje"]} />
               )}
               {after?.covered && after.covered.length > 0 && (
                 <>
@@ -559,9 +558,7 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
                 </Button>
               )}
               {judged.state === "loading" && (
-                <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Spinner /> Evaluando con el modelo local
-                </p>
+                <PageLoader size="block" label="Evaluando con el modelo local" messages={["Evaluando con el modelo local"]} />
               )}
               {judged.state === "error" && <p role="alert" className="text-sm text-destructive">{judged.message}</p>}
               {judged.state === "ok" && (

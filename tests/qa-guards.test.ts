@@ -27,20 +27,20 @@ describe("QA 22-dic-2026", () => {
     }
   })
 
-  it("los campos miden 44 px con puntero táctil", () => {
-    expect(read("components/ui/input.tsx")).toContain("pointer-coarse:h-11")
-    expect(read("components/ui/native-select.tsx")).toContain("pointer-coarse:h-11")
-    expect(read("components/ui/input-group.tsx")).toContain("pointer-coarse:h-11")
+  it("los campos miden 48 px con puntero táctil", () => {
+    expect(read("components/ui/input.tsx")).toContain("pointer-coarse:h-12")
+    expect(read("components/ui/native-select.tsx")).toContain("pointer-coarse:h-12")
+    expect(read("components/ui/input-group.tsx")).toContain("pointer-coarse:h-12")
   })
 
-  it("el desplegable compacto fuerza los 44 px (`data-[size=default]:h-8` gana en especificidad a `pointer-coarse:h-11` sin el `!`)", () => {
-    expect(read("components/compact-select.tsx")).toContain("pointer-coarse:h-11!")
+  it("el desplegable compacto fuerza los 48 px (`data-[size=default]:h-8` gana en especificidad a `pointer-coarse:h-12` sin el `!`)", () => {
+    expect(read("components/compact-select.tsx")).toContain("pointer-coarse:h-12!")
   })
 
-  it("los avisos (Sonner) usan la escala de la app: letra de 14/12 px y botones de 36 px (44 px táctil), no los 13 px y 24 px de la librería", () => {
+  it("los avisos (Sonner) usan la escala de la app: letra de 14/12 px y botones de 36 px (48 px táctil), no los 13 px y 24 px de la librería", () => {
     const s = read("components/ui/sonner.tsx")
     for (const c of ["title:", "description:", "actionButton:", "cancelButton:"]) expect(s).toContain(c)
-    expect(s).toContain("pointer-coarse:h-11!")
+    expect(s).toContain("pointer-coarse:h-12!")
   })
 
   it("el panel de detalle de una oferta guardada se abre aunque sus datos estén incompletos (antes: «No se pudieron leer tus ofertas.»)", () => {

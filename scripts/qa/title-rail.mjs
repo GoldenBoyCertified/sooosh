@@ -30,6 +30,7 @@ try {
   await p.getByRole("button", { name: "Fuentes", exact: true }).first().click(); await p.waitForTimeout(1500)
   x = await m(); check(x.activeVisible && x.left > 0, `al elegir «Fuentes» el título queda a la vista (scrollLeft ${Math.round(x.left)})`)
   await p.screenshot({ path: `${OUT}/fuentes.png` })
+  await p.getByRole("button", { name: "Ofertas", exact: true }).first().click(); await p.waitForTimeout(3500)
   await p.evaluate(() => window.scrollTo(0, 600)); await p.waitForTimeout(300)
   check((await p.evaluate(() => scrollY)) > 0, "la página se desplaza en vertical")
   await b.close()

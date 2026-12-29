@@ -43,15 +43,15 @@ export function ShortcutSettings() {
         {key && <p className="rounded-lg bg-muted p-3 text-sm break-all select-all">{key}</p>}
         <div className="flex flex-wrap gap-2">
           {key ? (
-            <Button className="pointer-coarse:h-11" onClick={copy}>Copiar clave</Button>
+            <Button onClick={copy}>Copiar clave</Button>
           ) : (
-            <Button className="pointer-coarse:h-11" disabled={busy} onClick={() => void call("POST")}>
+            <Button disabled={busy} onClick={() => void call("POST")}>
               {busy && <Spinner />}
               {active ? "Crear otra clave" : "Crear clave"}
             </Button>
           )}
           {active && (
-            <Button variant="ghost" className="pointer-coarse:h-11" disabled={busy} onClick={() => void call("DELETE")}>
+            <Button variant="ghost" disabled={busy} onClick={() => void call("DELETE")}>
               Anular clave
             </Button>
           )}
@@ -61,7 +61,7 @@ export function ShortcutSettings() {
         <p className="text-sm font-medium">2. El Atajo</p>
         <p className="text-xs text-muted-foreground">Ábrelo, pulsa «Añadir atajo» y pega la clave.</p>
         <p className="text-xs text-muted-foreground">En Atajos, activa «Permitir ejecutar scripts».</p>
-        <a href="/Guardar%20en%20Sooosh.shortcut" download className={buttonVariants({ variant: "secondary", className: "w-fit pointer-coarse:h-11" })}>
+        <a href="/Guardar%20en%20Sooosh.shortcut" download className={buttonVariants({ variant: "secondary", className: "w-fit" })}>
           <span className="truncate">Descargar el Atajo</span>
         </a>
       </div>

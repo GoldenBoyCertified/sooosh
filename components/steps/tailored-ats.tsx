@@ -1,11 +1,11 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { useRef, useState } from "react"
 import { CheckIcon, DownloadIcon, FileTextIcon } from "@/components/icons"
 import { Attachment, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { saveBlob, tailorAtsClient, type TailoredAts } from "@/lib/ats/client"
 import type { AtsExtras } from "@/lib/ats/enrich"
@@ -73,9 +73,7 @@ export function TailoredAts({ cv, offer, sourceText, extras, onGenerated }: { cv
         </div>
       )}
       {state.k === "working" && (
-        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner /> Adaptando y verificando tu CV
-        </p>
+        <PageLoader size="block" label="Adaptando tu CV" messages={["Adaptando tu CV", "Verificando que todo salga del original"]} />
       )}
       {state.k === "error" && (
         <div className="flex flex-col gap-2">

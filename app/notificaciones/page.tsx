@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { PageShell } from "@/components/common/page-shell"
 import { Suspense } from "react"
-import { ListSkeleton } from "@/components/common/list-skeleton"
+import { PageLoader } from "@/components/common/page-loader"
 import { NotificationsCenter } from "@/components/notifications/notifications-center"
 import { ensureDefaultAlert, listAlerts, touchAlerts } from "@/lib/alerts/engine"
 import { listNotifications } from "@/lib/alerts/notifications"
@@ -24,7 +24,7 @@ async function Center({ searchParams }: { searchParams: PageProps<"/notificacion
 export default function NotificacionesPage(props: PageProps<"/notificaciones">) {
   return (
     <PageShell width="medium" title="Notificaciones" back={{ href: "/" }} className="gap-6">
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<PageLoader />}>
         <Center searchParams={props.searchParams} />
       </Suspense>
     </PageShell>

@@ -3,7 +3,7 @@ import { PageShell } from "@/components/common/page-shell"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { z } from "zod"
-import { ListSkeleton } from "@/components/common/list-skeleton"
+import { PageLoader } from "@/components/common/page-loader"
 import { JobCard } from "@/components/jobs/job-card"
 import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -75,7 +75,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
 export default function AlertaPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <PageShell width="medium" title="Ofertas de tu alerta" back={{ href: "/notificaciones?tab=alertas", label: "Volver a mis alertas" }} className="gap-6">
-      <Suspense fallback={<ListSkeleton label="Buscando las ofertas de tu alerta" />}>
+      <Suspense fallback={<PageLoader label="Buscando las ofertas de tu alerta" messages={["Buscando las ofertas de tu alerta", "Ordenando los resultados"]} />}>
         <Results params={params} />
       </Suspense>
     </PageShell>

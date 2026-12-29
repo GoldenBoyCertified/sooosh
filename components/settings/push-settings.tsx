@@ -49,7 +49,7 @@ export function PushSettings() {
 
   if (state === "no") return <p className="text-sm text-muted-foreground">En iPhone, añade Sooosh a la pantalla de inicio y actívalas desde ahí.</p>
   return (
-    <Button className="w-fit pointer-coarse:h-11" variant={state === "activas" ? "ghost" : "default"} disabled={busy || state === "cargando"} onClick={() => void toggle()}>
+    <Button className="w-fit" variant={state === "activas" ? "ghost" : "default"} disabled={busy || state === "cargando"} onClick={() => void toggle()}>
       {busy && <Spinner />}
       {state === "activas" ? "Desactivar aquí" : "Activar notificaciones"}
     </Button>

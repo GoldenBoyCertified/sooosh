@@ -21,19 +21,20 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
+        // En pantallas táctiles (`pointer-coarse`) todo crece (Juan, 28-dic-2026: «más maximalismo» en el móvil): botón normal 48 px con texto `text-base`, pequeño 44 px, mínimo 36 px.
         default:
-          "h-9 gap-1.5 rounded-md px-3.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-sm px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-sm px-2.5 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 rounded-md px-3.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+          "h-9 gap-1.5 rounded-md px-3.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 pointer-coarse:h-12 pointer-coarse:gap-2 pointer-coarse:rounded-lg pointer-coarse:px-5 pointer-coarse:text-base pointer-coarse:[&_svg:not([class*='size-'])]:size-5",
+        xs: "h-6 gap-1 rounded-sm px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3 pointer-coarse:h-9 pointer-coarse:rounded-md pointer-coarse:px-3 pointer-coarse:text-sm pointer-coarse:[&_svg:not([class*='size-'])]:size-4",
+        sm: "h-7 gap-1 rounded-sm px-2.5 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5 pointer-coarse:h-11 pointer-coarse:gap-1.5 pointer-coarse:rounded-lg pointer-coarse:px-4 pointer-coarse:text-sm pointer-coarse:[&_svg:not([class*='size-'])]:size-4",
+        lg: "h-9 gap-1.5 rounded-md px-3.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 pointer-coarse:h-12 pointer-coarse:gap-2 pointer-coarse:rounded-lg pointer-coarse:px-5 pointer-coarse:text-base pointer-coarse:[&_svg:not([class*='size-'])]:size-5",
         /** Botón principal de una portada (44 px, texto `text-base`; pedido por Juan el 27-nov-2026). Ya cumple el área táctil de 44 px. */
-        xl: "h-11 gap-2 rounded-lg px-5 text-base has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
-        icon: "size-9 rounded-md",
+        xl: "h-11 gap-2 rounded-lg px-5 text-base has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5 pointer-coarse:h-14 pointer-coarse:px-6",
+        icon: "size-9 rounded-md pointer-coarse:size-12 pointer-coarse:rounded-lg pointer-coarse:[&_svg:not([class*='size-'])]:size-5",
         "icon-xs":
-          "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3",
+          "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3 pointer-coarse:size-9 pointer-coarse:rounded-md pointer-coarse:[&_svg:not([class*='size-'])]:size-4",
         "icon-sm":
-          "size-7 rounded-sm",
-        "icon-lg": "size-10 rounded-lg",
+          "size-7 rounded-sm pointer-coarse:size-11 pointer-coarse:rounded-lg pointer-coarse:[&_svg:not([class*='size-'])]:size-5",
+        "icon-lg": "size-10 rounded-lg pointer-coarse:size-12 pointer-coarse:[&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

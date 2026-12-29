@@ -24,7 +24,7 @@ function ChoiceGroup({ name, label, options }: { name: Name; label: string; opti
           <FieldLabel>{label}</FieldLabel>
           <ToggleGroup multiple variant="outline" size="lg" spacing={2} aria-label={label} className="max-w-full flex-wrap" value={Array.isArray(field.value) ? (field.value as string[]) : []} onValueChange={(v) => field.onChange(v)}>
             {options.map((o) => (
-              <ToggleGroupItem key={o.value} value={o.value} className="pointer-coarse:h-11">
+              <ToggleGroupItem key={o.value} value={o.value} className="pointer-coarse:h-12">
                 {o.label}
               </ToggleGroupItem>
             ))}

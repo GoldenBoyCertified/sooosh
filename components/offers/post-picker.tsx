@@ -69,7 +69,7 @@ export function PostPicker({ items, onSaved }: { items: PostItem[]; onSaved?: ()
           </li>
         ))}
       </ul>
-      <Button className="w-fit self-center pointer-coarse:h-11" disabled={busy || !pending.length} onClick={() => void save()}>
+      <Button className="w-fit self-center" disabled={busy || !pending.length} onClick={() => void save()}>
         {busy && <Spinner />}
         {busy ? "Guardando" : pending.length === 1 ? "Guardar 1 oferta" : `Guardar ${pending.length} ofertas`}
       </Button>

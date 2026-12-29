@@ -62,12 +62,12 @@ export function CompanyInfo({ company: c, followed, onFollow }: { company: Compa
       {c.problem && <p className="text-sm text-destructive">{c.problem}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         {c.url && (
-          <a href={c.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary", className: "pointer-coarse:h-11" })}>
+          <a href={c.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary", className: "" })}>
             <ExternalLinkIcon data-icon="inline-start" aria-hidden />
             <span className="truncate">Abrir tablero</span>
           </a>
         )}
-        <Button variant={followed ? "ghost" : "default"} className="pointer-coarse:h-11" onClick={() => void toggle()}>
+        <Button variant={followed ? "ghost" : "default"} onClick={() => void toggle()}>
           {followed ? "Dejar de seguir" : "Seguir empresa"}
         </Button>
       </div>

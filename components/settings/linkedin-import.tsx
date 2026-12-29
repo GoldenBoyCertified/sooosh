@@ -59,7 +59,7 @@ export function LinkedinImport() {
       <p className="text-xs text-muted-foreground">En LinkedIn: Configuración → Privacidad de datos → «Obtener una copia de tus datos». Descomprime el archivo que te llega y elige aquí los .csv de ofertas o publicaciones guardadas.</p>
       <input ref={input} type="file" accept=".csv,.txt,text/csv,text/plain" multiple className="sr-only" aria-label="Archivos de LinkedIn" onChange={(e) => void pick(e.target.files)} />
       {phase.kind === "idle" && (
-        <Button variant="secondary" className="w-fit pointer-coarse:h-11" onClick={() => input.current?.click()}>
+        <Button variant="secondary" className="w-fit" onClick={() => input.current?.click()}>
           Elegir archivos
         </Button>
       )}
@@ -68,10 +68,10 @@ export function LinkedinImport() {
           <p className="text-sm">
             {phase.links.length >= IMPORT_MAX ? `${IMPORT_MAX} enlaces (el máximo por vez)` : `${phase.links.length} ${phase.links.length === 1 ? "enlace" : "enlaces"}`} de LinkedIn.
           </p>
-          <Button className="pointer-coarse:h-11" onClick={() => void run(phase.links)}>
+          <Button onClick={() => void run(phase.links)}>
             Importar
           </Button>
-          <Button variant="ghost" className="pointer-coarse:h-11" onClick={() => setPhase({ kind: "idle" })}>
+          <Button variant="ghost" onClick={() => setPhase({ kind: "idle" })}>
             Cancelar
           </Button>
         </div>
@@ -83,7 +83,7 @@ export function LinkedinImport() {
             <Spinner />
             Leyendo {phase.done} de {phase.total} · {phase.saved} guardadas. Deja esta pantalla abierta.
           </p>
-          <Button variant="ghost" className="w-fit pointer-coarse:h-11" onClick={() => (stop.current = true)}>
+          <Button variant="ghost" className="w-fit" onClick={() => (stop.current = true)}>
             Parar
           </Button>
         </div>

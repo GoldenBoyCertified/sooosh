@@ -29,7 +29,7 @@ function Follow({ board, followed, busy, onFollow }: { board: Board; followed: b
       </p>
       {board.samples.length > 0 && <p className="text-xs break-words text-muted-foreground">{board.samples.join(" · ")}</p>}
       {!followed && board.sector > 0 && (
-        <Button size="sm" className="w-fit self-center pointer-coarse:h-11" disabled={busy} onClick={onFollow}>
+        <Button size="sm" className="w-fit self-center" disabled={busy} onClick={onFollow}>
           {busy && <Spinner />}
           Seguir empresa
         </Button>
@@ -124,7 +124,7 @@ export function LinkBox({ onChange }: { onChange?: (kind: "offer" | "company") =
         {error && (
           <>
             <p role="alert" className="text-sm text-destructive">{error}</p>
-            <Link href="/oferta" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center pointer-coarse:h-11" })}>
+            <Link href="/oferta" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center" })}>
               <span className="truncate">Pegar el texto</span>
             </Link>
           </>
@@ -156,7 +156,7 @@ export function AddLink({ onChange, sidebar = false, open, onOpenChange, hideTri
           <span>Agregar</span>
         </DialogTrigger>
       ) : (
-        <DialogTrigger render={<Button variant="secondary" aria-label="Agregar enlace" className="pointer-coarse:h-11" />}>
+        <DialogTrigger render={<Button variant="secondary" aria-label="Agregar enlace" />}>
           <PlusIcon data-icon="inline-start" aria-hidden />
           <span className="hidden truncate sm:inline">Agregar</span>
         </DialogTrigger>
@@ -167,7 +167,7 @@ export function AddLink({ onChange, sidebar = false, open, onOpenChange, hideTri
           <DialogDescription>De una oferta o de la página de empleo de una empresa.</DialogDescription>
         </DialogHeader>
         <LinkBox onChange={onChange} />
-        <Link href="/ajustes#atajo" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center pointer-coarse:h-11" })}>
+        <Link href="/ajustes#atajo" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center" })}>
           <span className="truncate">Guardar desde el teléfono</span>
         </Link>
       </DialogContent>

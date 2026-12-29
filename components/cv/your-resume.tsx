@@ -6,7 +6,7 @@ import { useReducedMotion } from "motion/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "sonner"
-import { ListSkeleton } from "@/components/common/list-skeleton"
+import { PageLoader } from "@/components/common/page-loader"
 import { AvailabilityFields } from "@/components/cv/availability-fields"
 import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
 import { Button } from "@/components/ui/button"
@@ -61,7 +61,7 @@ const OPTIONAL: { key: OptionalKey; title: string; description: string; Fields: 
 export function YourResume() {
   // El perfil vive en este navegador: hasta hidratar no se sabe si hay uno, y el formulario toma su valor inicial una sola vez.
   const hydrated = useSyncExternalStore(noop, () => true, () => false)
-  if (!hydrated) return <ListSkeleton rows={5} label="Cargando tu perfil" />
+  if (!hydrated) return <PageLoader label="Cargando tu perfil" messages={["Cargando tu perfil", "Preparando el formulario"]} />
   return <ResumeForm />
 }
 

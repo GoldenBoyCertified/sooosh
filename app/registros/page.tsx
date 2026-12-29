@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { ListSkeleton } from "@/components/common/list-skeleton"
+import { PageLoader } from "@/components/common/page-loader"
 import { PageShell } from "@/components/common/page-shell"
 import { RunLog } from "@/components/logs/run-log"
 import { requireProfile } from "@/lib/auth/session"
@@ -18,7 +18,7 @@ export default function RegistrosPage() {
   return (
     <PageShell width="medium" title="Registros" back={{ href: "/" }} className="gap-6">
       <p className="text-sm text-muted-foreground">Cada actualización de ofertas de los últimos 15 días: cuándo corrió, qué trajo de cada fuente, cuánto tardó y los errores.</p>
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<PageLoader />}>
         <Runs />
       </Suspense>
     </PageShell>

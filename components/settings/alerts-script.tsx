@@ -37,7 +37,7 @@ export function AlertsScript() {
           <li key={s}>{s}</li>
         ))}
       </ol>
-      <Button variant="secondary" className="w-fit pointer-coarse:h-11" disabled={busy} onClick={() => void copy()}>
+      <Button variant="secondary" className="w-fit" disabled={busy} onClick={() => void copy()}>
         {busy && <Spinner />}
         Copiar script
       </Button>

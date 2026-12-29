@@ -1,5 +1,6 @@
 "use client"
 
+import { PageLoader } from "@/components/common/page-loader"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { MotionConfig, motion } from "motion/react"
 import { PdfPage } from "@/components/settings/pdf-page"
@@ -85,9 +86,7 @@ export function SheetsViewer({ preview, pending = false, error = "", loadingText
             </div>
           </div>
         ) : (
-          <p className="flex items-center justify-center gap-2 self-center text-sm text-muted-foreground">
-            <Spinner /> {loadingText}
-          </p>
+          <PageLoader size="block" label={loadingText} messages={[loadingText]} />
         )}
         {preview && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-center gap-2" aria-live="polite">

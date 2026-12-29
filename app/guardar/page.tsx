@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { ProfileGate } from "@/components/auth/profile-gate"
-import { ListSkeleton } from "@/components/common/list-skeleton"
+import { PageLoader } from "@/components/common/page-loader"
 import { PageShell } from "@/components/common/page-shell"
 import { SaveShared } from "@/components/offers/save-shared"
 import { sharedLink } from "@/lib/share-link"
@@ -18,7 +18,7 @@ export default function GuardarPage(props: PageProps<"/guardar">) {
   return (
     <ProfileGate>
       <PageShell width="narrow" title="Guardar oferta" back={{ href: "/" }} className="gap-6">
-        <Suspense fallback={<ListSkeleton />}>
+        <Suspense fallback={<PageLoader />}>
           <Shared searchParams={props.searchParams} />
         </Suspense>
       </PageShell>

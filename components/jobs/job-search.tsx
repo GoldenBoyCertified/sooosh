@@ -463,7 +463,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                 {!byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
                 {newSince > 0 && (
                   <li className="col-span-full min-w-0">
-                    <Button variant="secondary" className="w-full pointer-coarse:h-11" onClick={() => document.getElementById("visto-hasta-aqui")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
+                    <Button variant="secondary" className="w-full" onClick={() => document.getElementById("visto-hasta-aqui")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
                       {newSince} {newSince === 1 ? "nueva" : "nuevas"} desde tu última visita · Ver
                     </Button>
                   </li>

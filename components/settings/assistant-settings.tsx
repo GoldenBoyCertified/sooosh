@@ -46,15 +46,15 @@ export function AssistantSettings() {
         {status?.active && !key && <p className="text-xs text-muted-foreground">{status.lastUsedAt ? "Clave activa; ya se usó." : "Clave activa; aún sin usar."}</p>}
         <div className="flex flex-wrap gap-2">
           {key ? (
-            <Button className="pointer-coarse:h-11" onClick={() => copy(key, "Clave")}>Copiar clave</Button>
+            <Button onClick={() => copy(key, "Clave")}>Copiar clave</Button>
           ) : (
-            <Button className="pointer-coarse:h-11" disabled={busy} onClick={() => void call("POST")}>
+            <Button disabled={busy} onClick={() => void call("POST")}>
               {busy && <Spinner />}
               {status?.active ? "Crear otra clave" : "Crear clave"}
             </Button>
           )}
           {status?.active && (
-            <Button variant="ghost" className="pointer-coarse:h-11" disabled={busy} onClick={() => void call("DELETE")}>
+            <Button variant="ghost" disabled={busy} onClick={() => void call("DELETE")}>
               Anular clave
             </Button>
           )}
@@ -64,7 +64,7 @@ export function AssistantSettings() {
         <p className="text-sm font-medium">2. Conéctala</p>
         <p className="text-xs text-muted-foreground">En Claude Code, pega este comando. En otros asistentes, usa la dirección y la cabecera Authorization.</p>
         <p className="rounded-lg bg-muted p-3 text-xs break-all select-all">{command}</p>
-        <Button variant="secondary" className="w-fit pointer-coarse:h-11" onClick={() => copy(command, "Comando")}>
+        <Button variant="secondary" className="w-fit" onClick={() => copy(command, "Comando")}>
           Copiar comando
         </Button>
       </div>

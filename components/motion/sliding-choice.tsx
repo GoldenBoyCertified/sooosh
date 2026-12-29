@@ -91,7 +91,7 @@ export function SlidingChoice({ value, onValueChange, options, label, className 
           tabIndex={i === selected ? 0 : -1}
           onClick={() => onValueChange(o.value)}
           onKeyDown={(e) => onKeyDown(e, i)}
-          className="relative z-10 flex h-8 min-w-0 flex-1 items-center justify-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors duration-250 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset aria-checked:text-foreground pointer-coarse:h-11"
+          className="relative z-10 flex h-8 min-w-0 flex-1 items-center justify-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors duration-250 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset aria-checked:text-foreground pointer-coarse:h-12"
         >
           <span className="truncate">{o.label}</span>
         </button>
