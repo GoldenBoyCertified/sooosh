@@ -14,8 +14,8 @@ import { probeOfferLink, siteOf, type Verdict } from "@/lib/tracking/liveness"
  *  · LinkedIn e Indeed no se tocan (piden sesión y sus condiciones lo impiden): a esas fuentes las cierra su propio ciclo de lectura.
  */
 export const MIN_AGE_DAYS = 7
-export const BATCH = 400
-export const PER_SITE = 80
+export const BATCH = 800
+export const PER_SITE = 160
 export const RECHECK_DAYS = 6
 export const STRIKES_TO_CLOSE = 2
 const SKIP_SITES = new Set(["linkedin.com", "indeed.com", "indeed.es", "co.indeed.com", "himalayas.app"])
