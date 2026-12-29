@@ -17,7 +17,7 @@ import type { RankedJob } from "@/lib/jobs/rank"
  */
 /** «Argentina, Brazil, Canada, Colombia, Mexico, Uruguay» → «Argentina, Brazil +4»: la tarjeta no es el lugar de una lista larga (el detalle la trae completa). */
 const shortPlace = (p?: string | null) => {
-  const parts = (p ?? "").split(",").map((x) => x.trim()).filter(Boolean)
+  const parts = (p ?? "").split(/[,;·]/).map((x) => x.trim()).filter(Boolean)
   return parts.length > 2 ? `${parts.slice(0, 2).join(", ")} +${parts.length - 2}` : parts.join(", ") || undefined
 }
 

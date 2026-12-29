@@ -54,7 +54,9 @@ try {
       for (const el of ctl) { const r = el.getBoundingClientRect(); const k = `${Math.round(r.height)}`; (heights[k] ??= []).push(lab(el)) }
       const fonts = {}
       for (const el of document.querySelectorAll("body *")) { if (!vis(el)) continue; if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; const cs = getComputedStyle(el); const k = `${Math.round(parseFloat(cs.fontSize))}px/${cs.fontWeight}`; fonts[k] = (fonts[k] ?? 0) + 1 }
-      return { controles: ctl.length, alturas: Object.fromEntries(Object.entries(heights).map(([k, v]) => [k, v.length + ": " + [...new Set(v)].slice(0, 5).join(" | ")])), letras: fonts, scrollX: document.documentElement.scrollWidth > innerWidth + 1 }
+      const wide = [...document.querySelectorAll("body *")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(el).position !== "fixed" && !el.closest(".snap-x") }).slice(0, 6).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 70)} →${Math.round(el.getBoundingClientRect().right)} «${(el.textContent || "").trim().slice(0, 30)}»`)
+      const scrollers = [...document.querySelectorAll("*")].filter((el) => el.scrollWidth > el.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowX) && !String(el.className).includes("snap-x")).slice(0, 4).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 50)}`)
+      return { desborda: wide, scrollHorizontal: scrollers, controles: ctl.length, alturas: Object.fromEntries(Object.entries(heights).map(([k, v]) => [k, v.length + ": " + [...new Set(v)].slice(0, 5).join(" | ")])), letras: fonts, scrollX: document.documentElement.scrollWidth > innerWidth + 1 }
     })
     await page.screenshot({ path: `${OUT}/${name}.png` })
     report.push({ pantalla: name, ...m })

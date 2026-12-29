@@ -47,7 +47,7 @@ export type JobCard = {
 
 /** `tecnologia` = solo cargos de tecnología (desarrollo, datos, diseño digital, producto, infraestructura…); `todas` = sin filtro. */
 export type Area = "tecnologia" | "todas"
-export type SearchParams = { region: string; /** tipos de contrato (identificadores de `EMPLOYMENT_FILTERS`) */ types?: string[]; /** niveles (`LEVEL_FILTERS`) */ levels?: string[]; /** cualquiera de estas habilidades */ skills?: string[]; /** solo las que publican salario */ withSalary?: boolean; /** solo las de las últimas 48 horas */ fresh?: boolean; /** sin texto: desde qué posición seguir (paginación real) */ offset?: number; q?: string; /** solo las seleccionadas por Sooosh (cargadas y revisadas desde el panel) */ curated?: boolean; mode?: WorkMode; area?: Area; limit?: number; embedding?: number[]; /** vector del CV: sin texto de búsqueda, trae primero las ofertas más cercanas a la persona */ profileEmbedding?: number[] }
+export type SearchParams = { region: string; /** solo las que entraron a Sooosh después de esta fecha («nuevas desde tu última visita») */ createdAfter?: Date; /** tipos de contrato (identificadores de `EMPLOYMENT_FILTERS`) */ types?: string[]; /** niveles (`LEVEL_FILTERS`) */ levels?: string[]; /** cualquiera de estas habilidades */ skills?: string[]; /** solo las que publican salario */ withSalary?: boolean; /** solo las de las últimas 48 horas */ fresh?: boolean; /** sin texto: desde qué posición seguir (paginación real) */ offset?: number; q?: string; /** solo las seleccionadas por Sooosh (cargadas y revisadas desde el panel) */ curated?: boolean; mode?: WorkMode; area?: Area; limit?: number; embedding?: number[]; /** vector del CV: sin texto de búsqueda, trae primero las ofertas más cercanas a la persona */ profileEmbedding?: number[] }
 /** `total` = cuántas ofertas activas cumplen los filtros y el texto (no solo las de la página): es el número del distintivo «Ofertas encontradas». */
 export type SearchResult = { jobs: JobCard[]; semantic: boolean; total: number; /** con `offset`: cuántas filas de la base se han recorrido en total (para el «quedan N») */ consumed?: number }
 
@@ -114,6 +114,7 @@ const base = (p: SearchParams) =>
     p.skills?.length ? sql`${jobs.skills} && ARRAY[${sql.join(SKILL_FILTERS.filter((s) => p.skills?.includes(s)).map((s) => sql`${s}`), sql`, `)}]::text[]` : undefined,
     p.withSalary ? isNotNull(jobs.salary) : undefined,
     p.fresh ? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) > now() - interval '48 hours'` : undefined,
+    p.createdAfter ? sql`${jobs.createdAt} > ${p.createdAfter.toISOString()}` : undefined,
   )
 
 const countWhere = async (db: Db, where: SQL | undefined): Promise<number> => (await db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(where))[0]?.n ?? 0
@@ -162,7 +163,7 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
     // Paginación real: con `offset` se piden exactamente las filas de esa página (orden estable por fecha y id).
     if (p.offset !== undefined && !byProfile) {
       const [page, total] = await Promise.all([
-        db.select(jobCols).from(jobs).where(base(p)).orderBy(sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`, jobs.id).limit(limit).offset(p.offset),
+        db.select(jobCols).from(jobs).where(base(p)).orderBy(p.createdAfter ? sql`${jobs.createdAt} desc` : sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`, jobs.id).limit(limit).offset(p.offset),
         countWhere(db, base(p)),
       ])
       return { jobs: collapseSimilar(page.map(toCard)), semantic: false, total, consumed: p.offset + page.length }
@@ -220,6 +221,9 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
   // El conteo es el del texto; si el significado trajo más de lo que el texto encontró, no se muestra un total menor que lo que se ve.
   return { jobs: merged.map(toCard), semantic: !!p.embedding?.length, total: Math.max(lexicalTotal, merged.length) }
 }
+
+/** Cuántas ofertas que cumplen los filtros entraron a Sooosh después de `since` (el número de «N nuevas desde tu última visita»: cuenta en la base, no solo las que ya se cargaron). */
+export const countNewJobs = (db: Db, p: SearchParams, since: Date): Promise<number> => countWhere(db, base({ ...p, createdAfter: since }))
 
 /** Total de ofertas activas y vigentes de toda la plataforma (sin región, área ni modalidad): el número del distintivo antes de que alguien busque o filtre. */
 export const countPlatformJobs = (db: Db): Promise<number> => countWhere(db, base({ region: ALL_REGIONS, area: "todas" }))

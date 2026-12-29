@@ -38,6 +38,7 @@ Solo para `components/magic/*` (excepción documentada en `CLAUDE.md`); el resto
 | `flow-gray` | `oklch(0.8 0.02 250)` | gris azulado: el gris del mismo haz y el núcleo claro de su hilo |
 | `curated-pink` | `oklch(0.72 0.17 5)` | rosa de la insignia «Curated by Sooosh»: fondo al 14 % de opacidad; texto e icono mezclados al 75 % con el color del texto del tema (rosa claro en oscuro, rosa profundo en claro) |
 | `curated-size` | `0.625rem` | tamaño del texto y del icono de esa insignia (10 px; más pequeño que `text-xs`, el mínimo de la escala; pedido por Juan el 21-nov-2026) |
+| `gold` / `gold-shine` | `oklch(0.8 0.1 85)` / `oklch(0.95 0.07 90)` | dorado del aviso «N nuevas desde tu última visita» y su brillo (`components/magic/gold-shine.tsx`, utilidad `shimmer` de shadcn; sin movimiento con «reducir movimiento»); pedido por Juan el 29-dic-2026 |
 | `success` | `oklch(0.6 0.16 150)` | verde de «hecho» del panel de la extensión de formularios (botones de grupo ya completados, inactivos y sin opacidad; pedido por Juan el 8-dic-2026). Solo lo usa `extension/panel/*`, que lo recibe de `extension/scripts/tokens.mjs` |
 
 ## Anchos de página (30-nov-2026, pedido por Juan)

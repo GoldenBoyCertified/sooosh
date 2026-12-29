@@ -64,13 +64,13 @@ export function Tile({ glyph, kind, eyebrow, when, title, summary, detail, highl
             </Badge>
           )}
           {strong.map((t) => (
-            <Badge key={t} variant="secondary" className="bg-primary/15 px-1.5 font-medium text-primary">
-              {t}
+            <Badge key={t} variant="secondary" className="max-w-full bg-primary/15 px-1.5 font-medium text-primary">
+              <span className="truncate">{t}</span>
             </Badge>
           ))}
           {tags.map((t) => (
-            <Badge key={t} variant="secondary" className="bg-muted font-normal text-muted-foreground xl:bg-background">
-              {t}
+            <Badge key={t} variant="secondary" className="max-w-full bg-muted font-normal text-muted-foreground xl:bg-background">
+              <span className="truncate">{t}</span>
             </Badge>
           ))}
         </div>

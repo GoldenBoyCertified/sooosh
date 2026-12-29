@@ -1,5 +1,6 @@
 "use client"
 
+import { GoldShine } from "@/components/magic/gold-shine"
 import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
 import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
@@ -163,6 +164,11 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const [error, setError] = useState("")
   // «Reintentar» tras un error o una espera demasiado larga: cambia este número para repetir la misma búsqueda.
   const [attempt, setAttempt] = useState(0)
+  // «Desde tu última visita»: la hora en que la persona dejó la pantalla la vez anterior (solo en este navegador). Se lee una vez; la de esta visita se guarda al salir.
+  const [since] = useState<number | null>(() => (typeof window === "undefined" ? null : Number(window.localStorage.getItem("sooosh:lastVisit")) || null))
+  // «N nuevas»: cuántas entraron a Sooosh después (cuenta del servidor, no solo las ya cargadas) y si la lista muestra solo esas.
+  const [newCount, setNewCount] = useState(0)
+  const [onlyNew, setOnlyNew] = useState(false)
   // Jalar hacia abajo (app instalada): vuelve a pedir la búsqueda actual.
   useEffect(() => onPullRefresh(() => (setAttempt((n) => n + 1), new Promise((r) => setTimeout(r, 900)))), [])
   // Altas, bajas y cambios de orden de la lista (búsqueda en vivo, descartar una oferta) se animan solos; respeta «reducir movimiento».
@@ -248,7 +254,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const commit = () => setSearch({ q: typed.trim(), fast: false })
 
   const effectiveSort: Sort = sort === "encaje" && !cv ? "relevancia" : sort
-  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, types.join(","), levels.join(","), skills.join(","), marks.saved.join(",")].join("|")
+  const baseKey = [region, q, fast, mode, area, effectiveSort, onlyMatches, !!cv, onlySaved, onlyCurated, withSalary, types.join(","), levels.join(","), skills.join(","), marks.saved.join(","), onlyNew].join("|")
   // «Ver más» pide la tanda siguiente; cualquier cambio de búsqueda o filtro vuelve a la primera.
   const page = paging.key === baseKey ? paging.n : 1
   const requestKey = `${baseKey}|${page}`
@@ -260,7 +266,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
     fetch("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined }),
+      body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined, since: since && !onlySaved && !q ? since : undefined, onlyNew: onlyNew || undefined }),
       // Si el servidor no responde en 20 s se avisa (con «Reintentar») en vez de dejar el cargador para siempre.
       signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
     })
@@ -278,6 +284,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
           track("search", { region, area, mode: (mode || null) as "remoto" | "hibrido" | "presencial" | null, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, q: q || null, results: d.jobs.length })
           if (d.jobs.length > 0) track("impressions", { jobIds: d.jobs.slice(0, 60).map((j: { id: string }) => j.id) })
         }
+        setNewCount(typeof d.newCount === "number" ? d.newCount : 0)
         setError("")
       })
       .catch((e: Error) => {
@@ -290,7 +297,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
         }
       })
     return () => ctrl.abort()
-  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, types, levels, skills, marks.saved, requestKey, attempt, page])
+  }, [region, q, fast, mode, area, effectiveSort, onlyMatches, cv, anonId, onlySaved, onlyCurated, withSalary, types, levels, skills, marks.saved, requestKey, attempt, page, since, onlyNew])
 
   // Búsquedas populares de la región (solo las que hicieron 5 o más personas distintas que aceptaron «Para todos»; casi siempre vacío al inicio).
   useEffect(() => {
@@ -325,7 +332,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
     else window.history.replaceState(null, "", url)
   }
 
-  const mine = mode || onlyCurated || onlySaved || (cv && onlyMatches) ? [] : mineFor(added, typed)
+  const mine = mode || onlyCurated || onlySaved || onlyNew || (cv && onlyMatches) ? [] : mineFor(added, typed)
 
   const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
   // Escritorio: siempre hay una oferta a la vista. Si la persona no ha elegido (o la elegida ya no está en la lista), se muestra la primera.
@@ -345,8 +352,6 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // Separadores por antigüedad solo cuando la lista va de la más nueva a la más vieja (sin texto de búsqueda, sin orden por encaje ni «Para mí»).
   const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
 
-  // «Desde tu última visita»: la hora en que la persona dejó la pantalla la vez anterior (solo en este navegador). Se lee una vez; la de esta visita se guarda al salir.
-  const [since] = useState<number | null>(() => (typeof window === "undefined" ? null : Number(window.localStorage.getItem("sooosh:lastVisit")) || null))
   useEffect(() => {
     const mark = () => window.localStorage.setItem("sooosh:lastVisit", String(Date.now()))
     const onHide = () => document.visibilityState === "hidden" && mark()
@@ -358,8 +363,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       mark()
     }
   }, [])
-  const newSince = byDate && since ? rows.filter((r) => r.kind === "job" && Date.parse(r.at) > since).length : 0
-  const seenAt = byDate && since && newSince > 0 ? rows.findIndex((r) => Date.parse(r.at) <= since) : -1
+  const newSince = byDate && since && !onlyNew ? newCount : 0
 
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
@@ -467,17 +471,19 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
                 {!desktop && shown !== null && <li role="status" className="col-span-full px-3 text-sm text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</li>}
                 {!byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
-                {newSince > 0 && (
+                {(newSince > 0 || onlyNew) && (
                   <li className="col-span-full min-w-0">
-                    <Button variant="secondary" className="w-full" onClick={() => document.getElementById("visto-hasta-aqui")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
-                      {newSince} {newSince === 1 ? "nueva" : "nuevas"} desde tu última visita · Ver
-                    </Button>
+                    {/* Solo texto dorado con brillo; al tocarlo la lista pasa a mostrar solo las nuevas (con la animación de altas y bajas de la lista) y vuelve con «Ver todas». */}
+                    <button type="button" className="flex min-h-11 w-full min-w-0 items-center px-3 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => setOnlyNew((v) => !v)} aria-pressed={onlyNew}>
+                      <GoldShine className="truncate">
+                        {onlyNew ? `Viendo ${shown ?? 0} ${shown === 1 ? "nueva" : "nuevas"} · Ver todas` : `${newSince} ${newSince === 1 ? "nueva" : "nuevas"} desde tu última visita`}
+                      </GoldShine>
+                    </button>
                   </li>
                 )}
                 {rows.flatMap((r, k) => {
                   const label = byDate && desktop ? ageGroup(r.at) : ""
                   const head = [
-                    ...(k === seenAt ? [<li key="visto" id="visto-hasta-aqui" className="col-span-full flex items-center gap-2 text-xs text-muted-foreground" aria-label="Visto hasta aquí"><span className="h-px flex-1 bg-border" />Visto hasta aquí<span className="h-px flex-1 bg-border" /></li>] : []),
                     ...(label && label !== (k > 0 ? ageGroup(rows[k - 1].at) : "") ? [<DateLabel key={`d-${label}-${k}`}>{label}</DateLabel>] : []),
                   ]
                   if (r.kind === "saved")
