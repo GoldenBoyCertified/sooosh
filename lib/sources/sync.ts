@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import { isTechFamily } from "@/lib/jobs/classify"
+import { normalizeSourceUrl } from "@/lib/jobs/url"
 import { queueEnrichment } from "@/lib/enrich/queue"
 import { embedMissing } from "@/lib/jobs/embed"
 import { fetchBreezy } from "./adapters/breezy"
@@ -43,6 +44,14 @@ async function rememberSkipped(db: Db, sourceKey: string, items: IngestItem[]) {
     .onConflictDoNothing()
 }
 
+const normalizeUrl = (u: string) => {
+  try {
+    return normalizeSourceUrl(u).url
+  } catch {
+    return u
+  }
+}
+
 /** Lee una fuente, la normaliza, descarta lo que no es de Latinoamérica o no es del sector (tecnología, diseño, datos, desarrollo, IA) y guarda el resto. Nunca lanza: el error va en el informe. */
 async function run(db: Db, source: string, sourceKey: string, fetcher: () => Promise<FetchResult>): Promise<SyncReport> {
   const t0 = Date.now()
@@ -54,6 +63,7 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     if (prefiltered) report.prefiltered = prefiltered
     const items: IngestItem[] = []
     const skipped: IngestItem[] = []
+    const keepOpen: string[] = []
     const texts: { draft: JobDraft; text: string }[] = []
     for (const j of jobs) {
       // Una oferta con datos raros se descarta sola y se cuenta; jamás tira la lectura de las demás (el 29-dic-2026 una cifra de años absurda dejó a Magneto365 y Chiletrabajos en 0).
@@ -62,6 +72,7 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
         n = externalToDraft(j)
       } catch (e) {
         report.invalid = (report.invalid ?? 0) + 1
+        keepOpen.push(normalizeUrl(j.url))
         report.invalidSample ??= `${j.url}: ${(e as Error).message.replace(/\s+/g, " ").slice(0, 160)}`
         continue
       }
@@ -77,7 +88,7 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
       }
     }
     // Una lectura vacía no cierra nada (podría ser un fallo de la fuente, no que no haya ofertas).
-    const r = await ingest(db, sourceKey, items, { closeMissing: complete && jobs.length > 0, startedAt })
+    const r = await ingest(db, sourceKey, items, { closeMissing: complete && jobs.length > 0, startedAt, keepOpen })
     Object.assign(report, r)
     if (REMEMBER_SKIPPED.has(sourceKey)) await rememberSkipped(db, sourceKey, skipped)
     // Las ofertas pobres (sin requisitos ni tareas) se encolan para que la IA las estructure; si la cola falla, la sincronización sigue.
@@ -90,9 +101,9 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
 }
 
 /** Portal sin API (Fase L4): lee solo ofertas nuevas de tecnología, hasta `maxPages` por corrida. */
-export async function syncPortal(db: Db, cfg: PortalConfig, maxPages = 100, refresh = false): Promise<SyncReport> {
+export async function syncPortal(db: Db, cfg: PortalConfig, maxPages = cfg.maxPages ?? 100, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, `portal:${cfg.key}`))).map((r) => r.u))
-  const report = await run(db, cfg.name, `portal:${cfg.key}`, () => fetchPortal(cfg, { known, maxPages, onlyTech: cfg.scope !== "all", techFirst: cfg.scope === "all", doubtful: 25 }))
+  const report = await run(db, cfg.name, `portal:${cfg.key}`, () => fetchPortal(cfg, { known, maxPages, onlyTech: cfg.scope !== "all", techFirst: cfg.scope === "all", doubtful: 40 }))
   return report
 }
 

@@ -49,6 +49,8 @@ const cleanYears = (y: { min?: number; max?: number } | undefined): { min?: numb
 }
 
 export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: string; text: string } | null {
+  // Sin cargo no hay tarjeta (el esquema lo rechazaría con un error): se descarta aquí, sin ruido. Lo encontró la prueba de fuerza de la ingesta (30-dic-2026).
+  if (typeof e.title !== "string" || !e.title.trim()) return null
   // `description` ya es texto plano con las listas como «• elemento» (los adaptadores convierten su HTML con `htmlToLines`).
   const plainLines = e.description.split("\n").map((l) => l.trim()).filter(Boolean)
   const text = plainLines.map((l) => l.replace(/^• /, "- ")).join("\n")

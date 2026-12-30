@@ -96,3 +96,22 @@ Se midió antes de cambiar (`scripts/qa/health-report.mjs`, `expiry-sample.mjs`,
 - Pendiente (siguiente etapa): conjunto de títulos etiquetados para medir precisión y cobertura, y desempate por significado (`bge-m3`) para los títulos que las reglas no resuelven.
 - **Reglas de cargos editables (Juan, 30-dic-2026):** tabla `role_rules` (migración 0059) y panel en la administración. Cada regla es una lista de palabras (1 a 8) que el título debe llevar TODAS (por defecto) o CUALQUIERA, y «incluye» en una familia o «excluye» de la app; la vista previa dice cuántas ofertas activas encontraría hoy. La sincronización las carga al iniciar (`loadRoleRules`) y `classifyRole` las aplica: «excluir» manda sobre todo, «incluir» solo si las reglas fijas no ubicaron el título. Una regla afecta lo que se lea desde ese momento, no reclasifica lo ya guardado. Siguiente etapa: filtros por persona en Ajustes.
 - **Acceso de administrador por cuenta (Juan, 30-dic-2026):** `ADMIN_EMAILS` (correos separados por comas, solo en `.env.local` y en Vercel; el repositorio es público) deja entrar al panel de administración a quien tenga sesión verificada con ese correo, sin la clave. La clave `ADMIN_TOKEN` sigue valiendo como respaldo. Todas las rutas de administración usan `requireAdminAccess` (`lib/jobs/admin.ts`).
+
+## QA de la ingesta y cobertura de portales (30-dic-2026)
+Medido leyendo los sitemaps reales y comparando con la base (solo lectura):
+| Portal | Avisos en el sitemap | De tecnología/diseño por título | Faltaban en la base |
+|---|---|---|---|
+| Magneto365 | 34.932 (35 países) | 1.054 | 745 |
+| Chiletrabajos | 35.712 | 1.412 | 491 |
+| Luk (Buk) | 5.850 | 390 | 127 |
+| Trabajando | 10.845 | 474 | 92 |
+| Infoempleo | 8.475 | 151 | 57 |
+| Hireline | 296 | 199 | 55 |
+Causas y arreglos:
+- **Diseñadores sin reconocer**: «diseñador/a gráfico/a» llega de la dirección como «disenador a grafico a» (la «a» suelta) y «diseñador» solo, «director creativo», «ilustrador», «animador 3D», «arquitecto BIM»… caían en «dudosos» y solo se abrían 25 por corrida. Ahora `classifyRole` junta la «a» suelta y reconoce esos cargos (Magneto: diseño digital 82→111, interiores/arquitectónico 5→15). «Diseñador» de ingeniería (energía, HVAC, estructuras, producción) queda fuera.
+- **Tope de páginas por corrida**: 100 por portal. Magneto y Chiletrabajos pasan a 250 y Luk a 150 (`PortalConfig.maxPages`), siempre con la misma pausa de 1,2 s; los avisos dudosos que se abren por corrida suben de 25 a 40.
+- **Magneto de otros países**: solo se leía `/co/`; ahora todos los países de su sitemap (≈ 440 avisos: Honduras, México, Guatemala, Perú…), con el país tomado de la ruta.
+- **Freno de cierres en masa** (`ingest`): si una lectura «completa» fuera a cerrar ≥ 10 ofertas y más del 80 % de las activas de la fuente, no cierra y lo anota (`closeSkipped`). Las ofertas que la fuente trajo pero no se pudieron guardar (datos inválidos) tampoco se cierran por no haberse actualizado (`keepOpen`).
+- Una oferta sin título se descarta sin error (la prueba de fuerza la encontró).
+- Pruebas de fuerza: `tests/ingest-stress.test.ts` (20.000 ofertas hostiles, textos que podrían colgar las expresiones regulares, páginas con JSON-LD roto) y `tests/ingest-db-stress.test.ts` (1.200 ofertas, lecturas simultáneas, cierres y reaperturas, duplicados entre fuentes).
+- Sectores que **no** hacen falta en Magneto: de sus 34.466 avisos de Colombia, ~96 % son operaciones, ventas, administración, finanzas, atención al cliente, RR. HH., salud y construcción: no se abren.

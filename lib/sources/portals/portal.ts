@@ -34,6 +34,10 @@ export type PortalConfig = {
   childFilter?: RegExp
   /** la dirección es de una oferta (y no de otra cosa) */
   jobUrl: RegExp
+  /** país de la oferta según su dirección (portales de varios países que lo ponen en la ruta: `/co/`, `/mx/`…); manda sobre `country` cuando la oferta no declara lugar */
+  countryFromUrl?: (url: string) => string | undefined
+  /** páginas por corrida (por defecto 100): los portales con mucho atraso de ofertas nuevas leen más, siempre con la misma pausa entre peticiones */
+  maxPages?: number
   /** el cargo, sacado de la dirección (los portales ponen el título en el enlace): sirve para elegir cuáles leer sin descargarlas todas */
   titleFromUrl: (url: string) => string
 }
@@ -44,6 +48,7 @@ export const CHILETRABAJOS: PortalConfig = {
   origin: "https://www.chiletrabajos.cl",
   country: "CL",
   sitemaps: ["https://www.chiletrabajos.cl/sitemap.xml"],
+  maxPages: 250,
   jobUrl: /\/trabajo\/[^/]+-\d+$/,
   titleFromUrl: (u) => decodeURIComponent(u.split("/").pop() ?? "").replace(/-\d+$/, "").replace(/-/g, " "),
 }
@@ -70,7 +75,10 @@ export const MAGNETO: PortalConfig = {
   origin: "https://www.magneto365.com",
   country: "CO",
   sitemaps: ["https://sitemaps.magneto365.com/sitemap-jobs.xml"],
-  jobUrl: /\/co\/empleos\/[^/?]+-\d+$/,
+  // Todos los países que publica (Colombia ≈ 99 %; también Honduras, México, Guatemala, Perú…): el país sale de la ruta. Antes solo `/co/` y ~440 avisos de los demás nunca se abrían (30-dic-2026).
+  jobUrl: /\/[a-z]{2}\/empleos\/[^/?]+-\d+$/,
+  countryFromUrl: (u) => u.match(/magneto365\.com\/([a-z]{2})\/empleos\//)?.[1]?.toUpperCase(),
+  maxPages: 250,
   titleFromUrl: (u) => decodeURIComponent(u.split("/").pop() ?? "").replace(/-\d+$/, "").replace(/-/g, " "),
 }
 
@@ -111,6 +119,7 @@ export const LUK: PortalConfig = {
   name: "Luk (Buk)",
   origin: "https://www.takealuk.com",
   sitemaps: ["https://www.takealuk.com/sitemap.xml"],
+  maxPages: 150,
   jobUrl: /\/job_offers\/[^/?]+$/,
   titleFromUrl: (u) => decodeURIComponent(u.split("/").pop() ?? "").replace(/-/g, " "),
 }
@@ -168,7 +177,7 @@ async function getText(url: string, f: typeof fetch, accept: string): Promise<{ 
 }
 
 /** De la página de una oferta (su JSON-LD) a una oferta común. null si la página no publica una oferta legible. */
-export function jobFromPage(cfg: Pick<PortalConfig, "key" | "country">, url: string, html: string): ExternalJob | null {
+export function jobFromPage(cfg: Pick<PortalConfig, "key" | "country" | "countryFromUrl">, url: string, html: string): ExternalJob | null {
   const jp = jobPostingFromPage(html)
   if (!jp?.title) return null
   // «… en Alemania»: aviso de reclutamiento internacional; el trabajo no es en un país que atendemos aunque el portal liste provincias españolas.
@@ -183,7 +192,7 @@ export function jobFromPage(cfg: Pick<PortalConfig, "key" | "country">, url: str
     title: jp.title.trim(),
     company: jp.company,
     locationText: ld.location,
-    countries: ld.location ? [ld.location.split(",").at(-1)!.trim()] : cfg.country ? [cfg.country] : undefined,
+    countries: ld.location ? [ld.location.split(",").at(-1)!.trim()] : (cfg.countryFromUrl?.(url) ?? cfg.country) ? [(cfg.countryFromUrl?.(url) ?? cfg.country)!] : undefined,
     workMode: ld.remote ? WORK.TELECOMMUTE : undefined,
     remote: ld.remote,
     employmentType: detectEmploymentType("", ld),

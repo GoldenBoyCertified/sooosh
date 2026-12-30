@@ -62,6 +62,8 @@ export type SyncReport = {
   created: number
   updated: number
   closed: number
+  /** cierre en masa sospechoso que se frenó (ver `ingest`) */
+  closeSkipped?: number
   /** ofertas pobres puestas en la cola de enriquecimiento con IA */
   queued?: number
   /** ofertas descartadas por datos inválidos (la lectura de las demás sigue) y un ejemplo para diagnosticar */

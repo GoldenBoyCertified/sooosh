@@ -50,6 +50,8 @@ const OUT_OF_SCOPE: [Family, RegExp][] = [
   // diseño instruccional (educación), de viajes y de eventos: no son diseño de producto ni gráfico (el resto del diseño SÍ entra desde el 30-dic-2026)
   // moda, textil, calzado y joyería: fuera (Juan, 30-dic-2026)
   ["otros", r("\\bdisen\\w* (de )?(modas?|vestuario|textil|calzado|joyas?|joyeria|accesorios)\\b|\\bfashion design|\\bpatronist[ao]|\\bpatronaje")],
+  // «diseñador» de ingeniería (energía, HVAC, estructuras, redes, producción): no es diseño visual ni de producto
+  ["otros", r("\\bdisenador(a)? (de )?(energia|sistemas? de|hvac|aire acondicionado|mecanic\\w*|electric\\w*|estructur\\w*|redes|dotaciones|obra|produccion|planta)\\b|\\bdisenos? (electric\\w*|estructural\\w*|hidraulic\\w*|mecanic\\w*)")],
   ["otros", r("\\b(travel|instructional)\\b.*\\bdesign|\\bdise(no|nador\\w*) (instruccional|de eventos|organizacional|de cargos|de viajes)")],
   ["otros", r("\\bdesarrollador(a)? (tat|comercial|de (negocios|mercado|zona))\\b|\\bdesarrollo (organizacional|de industria)\\b")],
 ]
@@ -58,10 +60,12 @@ const OUT_OF_SCOPE: [Family, RegExp][] = [
 const TITLE_RULES: [Family, RegExp][] = [
   // «sales engineer» y similares son ventas, no desarrollo
   ["ventas", r("\\b(sales|pre-?sales|ventas|vendas) ?(engineer|ingenier)|\\b(solutions?|sales) engineer\\b(?!.*(software|data))")],
+  // Creativos y visuales (30-dic-2026: Magneto los traía como «dudosos» y casi nunca se abrían): audiovisual, dirección creativa o de arte, ilustración, animación 3D, modelado y prácticas de diseño.
+  ["diseno-digital", r("\\b(disenador(a)? (audiovisual|multimedia|grafic\\w*|creativ\\w*)|director(a)? (creativ\\w*|de arte)|coordinador(a)? creativ\\w*|publicista creativ\\w*|creativ[oa] (senior|junior|publicidad)|artista (grafic\\w*|digital|conceptual)|ilustrador(a)?|animador(a)? (3d|2d|digital|grafic\\w*)|visualizador(a)? 3d|modelador(a)? (3d|bim)|art director|(practicante|aprendiz|auxiliar|asistente) (de )?diseno( grafico| digital)?)\\b|^disenador(a)?( (jr|junior|senior|sr|ssr|semi ?senior|de experiencia))*$|^disenador(a)? (en )?(medellin|bogota|cali|barranquilla)")],
   // diseño gráfico, de marca y de movimiento también es diseño (19-dic-2026); moda, interiores e industrial se descartan arriba
   ["diseno-digital", r("\\b(brand|graphic|grafico|grafica|visual|motion)\\b.*\\b(design|disen)|\\bdisenador(a)? (grafic|de marca|visual|multimedia)|\\bdiseno (grafico|visual)|\\bbrand design")],
   // diseño industrial, de interiores, de moda (30-dic-2026: «diseño de todo tipo»); van antes del diseño digital para que «diseño industrial» no caiga allí
-  ["diseno-espacios", r("\\b(disenador(a)?|diseno) (de )?(interiores|espacios|ambientes|exhibicion|stands?|paisaj\\w*|arquitectonic\\w*)|\\binterior design\\w*|\\binteriorista\\b|\\bpaisajista\\b|\\barquitect[oa] (disenador|de diseno|proyectista)|\\bproyectista arquitectonic\\w*")],
+  ["diseno-espacios", r("\\b(disenador(a)?|diseno) (de )?(interiores|espacios|ambientes|exhibicion|stands?|paisaj\\w*|arquitectonic\\w*)|\\binterior design\\w*|\\binteriorista\\b|\\bpaisajista\\b|\\barquitect[oa] (disenador|de diseno|diseno|proyectista|bim|de interiores|de espacios|paisajista)\\b|\\barquitect[oa]\\b.*\\b(interiorismo|remodelacion\\w*|acabados|diseno)\\b|\\bdibujante arquitectonic\\w*|\\bpracticante de arquitectura\\b|\\bvisualizador(a)? 3d arquitectonic\\w*|\\bproyectista arquitectonic\\w*")],
   ["diseno-industrial", r("\\bdisenador(a)? (industrial|de empaques?|de envases|de producto fisico)|\\bdiseno (industrial|de empaques?|de envases)\\b|\\bindustrial design\\w*|\\bpackaging design\\w*")],
   ["seguridad", r("\\b(cyber|ciberseguridad|seguridad (de la |informatica|de la informacion)|infosec|appsec|pentest|ethical hack|security (engineer|analyst|architect|specialist)|soc (analyst|l\\d)|siem|secops|sec ops|grc|gestor(a)? de accesos ti|identity (and|&) access)\\b")],
   ["calidad", r("\\b(qa|quality assurance|tester|testing|sdet|atqc|test automation|automation (engineer|tester|framework)|analista de pruebas|ingeniero de pruebas|control de calidad de software)\\b")],
@@ -111,7 +115,8 @@ export type Classification = { family: Family; tech: boolean; basis: "titulo" | 
 
 export function classifyRole(input: { title: string; department?: string | null; skills?: string[] }): Classification {
   // «Arquitecto/a», «Jefe(a)»: se quitan las marcas de género para que las reglas vean la palabra completa.
-  const title = fold(input.title).replace(/\(a\)|\(o\)|\/a\b|\/o\b/g, "")
+  // Los portales ponen el título en la dirección y «diseñador/a» llega como «disenador a»: se une la «a» suelta que sigue a un cargo en -o/-or/-er («disenador a grafico a» → «disenador grafico»).
+  const title = fold(input.title).replace(/\(a\)|\(o\)|\/a\b|\/o\b/g, "").replace(/\b(\w+(?:o|or|er)) a\b(?= |$)/g, "$1").replace(/ +/g, " ").trim()
   // Reglas editables (Juan): «excluir» manda sobre todo; «incluir» solo actúa cuando las reglas fijas no ubicaron el título.
   const extra = getRoleRules()
   if (extra.some((r) => r.kind === "excluir" && ruleMatches(r, title))) return { family: "otros", tech: false, basis: "titulo" }

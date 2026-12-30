@@ -1,4 +1,4 @@
-import { and, eq, inArray, lt, ne, or, isNull, sql } from "drizzle-orm"
+import { and, eq, inArray, lt, ne, notInArray, or, isNull, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import { classifyRole, isTechFamily } from "@/lib/jobs/classify"
@@ -6,7 +6,11 @@ import type { JobDraft } from "@/lib/jobs/draft"
 
 /** Guardado de ofertas por fuente. */
 export type IngestItem = { draft: JobDraft; dedupe: string; externalId: string }
-export type IngestResult = { created: number; updated: number; duplicates: number; closed: number }
+export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number }
+
+/** Cierre en masa sospechoso: cerrar al menos {MIN} ofertas y más de esta parte de las activas de la fuente en UNA corrida casi siempre es un fallo nuestro o de la fuente (30-dic-2026). */
+export const MASS_CLOSE_MIN = 10
+export const MASS_CLOSE_SHARE = 0.8
 
 const ex = (col: string) => sql.raw(`excluded."${col}"`)
 const CHUNK = 100
@@ -21,7 +25,7 @@ export const MAX_POSTED_DAYS = 45
  * - Lo que Juan ocultó sigue oculto; lo que estaba cerrado y reaparece se reactiva.
  * - Con `closeMissing` (la fuente se leyó completa), lo que ya no aparece se marca como cerrado.
  */
-export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opts: { closeMissing: boolean; startedAt: Date }): Promise<IngestResult> {
+export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opts: { closeMissing: boolean; startedAt: Date; /** direcciones que la fuente SÍ trajo pero no se pudieron guardar (datos inválidos): no se cierran por no haberse actualizado */ keepOpen?: string[] }): Promise<IngestResult> {
   const startedAt = opts.startedAt.toISOString()
   // Solo se consulta lo que esta fuente trae (por bloques): leer TODAS las claves de las demás fuentes en cada corrida movía ~10.000 filas por llamada y agotó el tráfico gratis de Supabase (11-dic-2026).
   const mine = new Set<string>()
@@ -128,13 +132,14 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   }
 
   let closed = 0
+  let closeSkipped: number | undefined
   if (opts.closeMissing && seenUrls.size > 0) {
-    const gone = await db
-      .update(jobs)
-      .set({ status: "cerrada", embedding: null })
-      .where(and(eq(jobs.sourceKey, sourceKey), eq(jobs.status, "activa"), or(isNull(jobs.lastSeenAt), lt(jobs.lastSeenAt, startedAt))))
-      .returning({ id: jobs.id })
-    closed = gone.length
+    const keep = opts.keepOpen?.length ? [notInArray(jobs.sourceUrl, opts.keepOpen)] : []
+    const stale = and(eq(jobs.sourceKey, sourceKey), eq(jobs.status, "activa"), or(isNull(jobs.lastSeenAt), lt(jobs.lastSeenAt, startedAt)), ...keep)
+    const candidates = (await db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(stale))[0]?.n ?? 0
+    const active = (await db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(and(eq(jobs.sourceKey, sourceKey), eq(jobs.status, "activa"))))[0]?.n ?? 0
+    if (candidates >= MASS_CLOSE_MIN && candidates > active * MASS_CLOSE_SHARE) closeSkipped = candidates
+    else closed = (await db.update(jobs).set({ status: "cerrada", embedding: null }).where(stale).returning({ id: jobs.id })).length
   }
-  return { created, updated, duplicates, closed }
+  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}) }
 }
