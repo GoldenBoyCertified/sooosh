@@ -17,7 +17,7 @@ async function Stories() {
 
 export default function HistoriasPage() {
   return (
-    <PageShell width="medium" title="Banco de historias" back={{ href: "/ajustes/perfil", text: "Perfil" }} className="gap-6">
+    <PageShell width="medium" title="Banco de historias" back={{ href: "/ajustes", text: "Ajustes" }} className="gap-6">
       <p className="text-sm text-muted-foreground">Tus logros reales, con tus palabras. Sirven para responder las preguntas abiertas de las postulaciones («tu mayor logro», «algo que construiste») sin inventar nada.</p>
       <Suspense fallback={<PageLoader />}>
         <Stories />
