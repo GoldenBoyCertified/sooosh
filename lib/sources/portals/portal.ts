@@ -155,6 +155,8 @@ export type PortalOptions = {
   techFirst?: boolean
   /** con `onlyTech`: cuántos avisos de título dudoso (el título no dice nada, pero tampoco es de otra área) se abren igual para decidir con la oferta delante; el resto se descarta por título */
   doubtful?: number
+  /** cuántos títulos descartados sin abrir se devuelven como muestra (por defecto 12; la auditoría de una fuente nueva pide más) */
+  sampleSize?: number
   pauseMs?: number
   fetchImpl?: typeof fetch
 }
@@ -248,7 +250,7 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
     candidates = [...tech, ...doubtful].slice(0, budget)
     prefiltered = fresh.length - candidates.length
     const chosen = new Set(candidates.map((c) => c.loc))
-    prefilteredSample = fresh.filter((u) => !chosen.has(u.loc)).sort(order).slice(0, 12).map((u) => cfg.titleFromUrl(u.loc))
+    prefilteredSample = fresh.filter((u) => !chosen.has(u.loc)).sort(order).slice(0, opts.sampleSize ?? 12).map((u) => cfg.titleFromUrl(u.loc))
   } else {
     candidates = fresh.map((u) => ({ ...u, tech: opts.techFirst ? u.role.tech : false })).sort((a, b) => Number(b.tech) - Number(a.tech) || order(a, b)).slice(0, budget)
   }

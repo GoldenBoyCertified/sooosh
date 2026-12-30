@@ -221,3 +221,21 @@ Con la identidad `SoooshBot`: robots.txt, sitemap, una oferta de muestra y térm
 | JobStreet | `robots.txt` responde 403 |
 
 **Lectura:** en los portales generales de LATAM que quedan, lo de tecnología es poco (decenas por país) y los grandes bloquean. El volumen que falta está en LinkedIn (solo por la persona) y en portales que requieren un acuerdo.
+
+## 22. Lista de control para una fuente nueva (30-dic-2026)
+
+Nacida de «estamos perdiendo ofertas valiosas por culpa de nuestra lógica» (Wompi, Magneto, diseñadores). Antes de activar una fuente, TODO esto:
+
+1. **Permiso y lectura**: `robots.txt` abierto y, si hace falta, el permiso escrito archivado en `docs/PERMISOS-FUENTES.md`. Identificador propio y pausa entre peticiones.
+2. **Medir contra la base**: ¿cuántos avisos tiene (sitemap o API) y cuántos son del sector? `node --env-file-if-exists=.env.local scripts/qa/audit-source.mjs <portal> 50` lee solo el sitemap y dice «del sector N de M» y lista los títulos que descarta pero mencionan algo del sector.
+3. **Revisar los 50 sospechosos** que imprime ese script: ninguno debe ser una oferta valiosa. Cada uno que sí lo sea se agrega a `tests/fixtures/gold-titles.json` (solo el título y su familia; el repositorio es público) y se corrige la regla de `lib/jobs/classify.ts` hasta que `tests/gold-titles.test.ts` pase. Con la auditoría de este día (Hireline, Luk, Trabajando, Chiletrabajos, Magneto) salieron: consultores SAP, ingeniería/modelado de datos, seguridad TI, auditor TI, practicantes de TI, scrum coach, project manager TI.
+4. **Probar con 20 ofertas reales**: leer 20 páginas y comprobar título, empresa, país, modalidad, enlace de postulación e idioma.
+5. **Decidir sus filtros** y escribirlos aquí: tope de antigüedad (45 días solo en portales y feeds remotos; las empresas con tablero propio no), cuántos títulos dudosos abrir (`doubtful`), páginas por corrida (`maxPages`) y si lee completo (`complete: true` cierra lo que desaparece; los portales por sitemap NO).
+6. **Calidad de fuente** para duplicados: `sourceRank` en `lib/sources/ingest.ts` (empresa directo > feeds remotos > portales).
+7. **Tras activarla**: mirar «Qué descartamos hoy» (Ajustes → Administración) tras la primera corrida y la cola «Descartadas sospechosas»; y que `pnpm sync --check` no marque «⚠ RINDE POCO».
+
+### Filtros por fuente hoy
+- **Portales por sitemap** (Magneto, Chiletrabajos, Trabajando, Gallito, Infoempleo, Luk, Hireline): título de la dirección → tecnología + hasta 40 dudosos; tope 45 días; nunca cierran por ausencia; ofertas leídas por corrida: 100 (Magneto y Chiletrabajos 250, Luk 150).
+- **Buk y sitios de empresas**: todos los cargos con tecnología primero; sin tope de 45 días; Buk relee sus tableros y reabre lo publicado.
+- **ATS de empresas** (Greenhouse, Lever, Ashby…): sin tope de 45 días; leen completo y cierran lo que ya no aparece (con el freno de cierres en masa).
+- **Feeds remotos y Get on Board**: tope de 45 días.
