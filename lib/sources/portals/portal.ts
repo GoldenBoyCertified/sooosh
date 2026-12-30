@@ -144,6 +144,8 @@ export type PortalOptions = {
   onlyTech?: boolean
   /** con todos los cargos: los de tecnología van primero dentro del tope de páginas */
   techFirst?: boolean
+  /** con `onlyTech`: cuántos avisos de título dudoso (el título no dice nada, pero tampoco es de otra área) se abren igual para decidir con la oferta delante; el resto se descarta por título */
+  doubtful?: number
   pauseMs?: number
   fetchImpl?: typeof fetch
 }
@@ -219,15 +221,26 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
   }
 
   // 2) cuáles leer: ofertas nuevas, de tecnología si se pidió, las más recientes primero
-  const candidates = urls
+  const fresh = urls
     .filter((u) => cfg.jobUrl.test(u.loc))
     .filter((u) => !opts.known?.has(norm(u.loc)))
     .filter((u) => isAllowed(robots, new URL(u.loc).pathname + new URL(u.loc).search))
-    .filter((u) => !opts.onlyTech || classifyRole({ title: cfg.titleFromUrl(u.loc) }).tech)
-    .map((u) => ({ ...u, tech: opts.techFirst ? classifyRole({ title: cfg.titleFromUrl(u.loc) }).tech : false }))
-    .sort((a, b) => Number(b.tech) - Number(a.tech) || (b.lastmod ?? "").localeCompare(a.lastmod ?? "") || urlNumericId(b.loc) - urlNumericId(a.loc))
-    .slice(0, opts.maxPages ?? 100)
-  notes.push(`${urls.length} avisos en el sitemap; ${candidates.length} candidatos nuevos${opts.onlyTech ? " de tecnología" : ""}`)
+    .map((u) => ({ ...u, role: classifyRole({ title: cfg.titleFromUrl(u.loc) }) }))
+  const order = (a: (typeof fresh)[number], b: (typeof fresh)[number]) => (b.lastmod ?? "").localeCompare(a.lastmod ?? "") || urlNumericId(b.loc) - urlNumericId(a.loc)
+  const budget = opts.maxPages ?? 100
+  let candidates: (typeof fresh)[number][]
+  let prefiltered = 0
+  if (opts.onlyTech) {
+    // Solo tecnología por el título de la dirección, PERO los títulos que no dicen nada («analista», «coordinador»…, `basis: ninguna`) se abren hasta un tope para decidir con la oferta delante;
+    // lo que el título ya ubica en otra área (ventas, finanzas…) se descarta sin abrir. Lo descartado se cuenta (embudo).
+    const tech = fresh.filter((u) => u.role.tech).sort(order)
+    const doubtful = fresh.filter((u) => !u.role.tech && u.role.basis === "ninguna").sort(order).slice(0, Math.min(opts.doubtful ?? 0, Math.max(0, budget - tech.length)))
+    candidates = [...tech, ...doubtful].slice(0, budget)
+    prefiltered = fresh.length - candidates.length
+  } else {
+    candidates = fresh.map((u) => ({ ...u, tech: opts.techFirst ? u.role.tech : false })).sort((a, b) => Number(b.tech) - Number(a.tech) || order(a, b)).slice(0, budget)
+  }
+  notes.push(`${urls.length} avisos en el sitemap; ${candidates.length} candidatos nuevos${opts.onlyTech ? ` (tecnología y títulos dudosos; ${prefiltered} descartados por el título)` : ""}`)
 
   // 3) una página por vez, con pausa; ante un bloqueo, se detiene
   const jobs: ExternalJob[] = []
@@ -242,5 +255,5 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
     if (j) jobs.push(j)
   }
   // Un sitemap de decenas de miles de avisos no se lee completo en una corrida: no se cierra nada por «no aparecer».
-  return { jobs, complete: false, notes }
+  return { jobs, complete: false, notes, prefiltered: prefiltered || undefined }
 }

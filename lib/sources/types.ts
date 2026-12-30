@@ -45,7 +45,12 @@ export type FetchResult = {
   jobs: ExternalJob[]
   /** true si se leyó TODO lo que la fuente tiene: solo entonces se cierra lo que ya no aparece */
   complete: boolean
+  /** avisos que el portal descartó ANTES de abrirlos (el título de la dirección no parecía de tecnología) */
+  prefiltered?: number
 }
+
+/** Embudo de una lectura: de lo leído a lo guardado, con el motivo de cada descarte. */
+export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string }
 
 export type SyncReport = {
   source: string
@@ -61,6 +66,8 @@ export type SyncReport = {
   queued?: number
   /** ofertas descartadas por datos inválidos (la lectura de las demás sigue) y un ejemplo para diagnosticar */
   invalid?: number; invalidSample?: string
+  /** avisos que el portal ni abrió por el título de su dirección */
+  prefiltered?: number
   error?: string
   ms: number
 }

@@ -221,6 +221,8 @@ export const syncRuns = pgTable(
     updated: integer("updated").notNull().default(0),
     closed: integer("closed").notNull().default(0),
     error: text("error"),
+    /** embudo de la lectura: cuántas se descartaron y por qué (ver `Funnel` en lib/sources/types.ts) */
+    funnel: jsonb("funnel"),
   },
   (t) => [index("sync_runs_target_idx").on(t.target, t.startedAt)],
 )

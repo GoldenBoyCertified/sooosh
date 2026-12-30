@@ -1,0 +1,43 @@
+# Vigilante de la ingesta (docs/DIAGNOSTICO-INGESTA-2026-12-30.md, punto 1).
+# La ingesta depende de UN disparador: `pg_cron` de Supabase con un token de GitHub guardado en Vault. Si el token vence o el cron se detiene, nadie se entera.
+# Cada 2 horas este trabajo mira cuándo fue la última lectura exitosa; si pasaron más de 8 h, lanza la sincronización él mismo y falla para que GitHub avise por correo.
+# Si ya hay una corrida en curso, el candado de la base de datos (`acquireLock`) impide que dos corran a la vez.
+name: Vigilante de la ingesta
+
+on:
+  schedule:
+    - cron: "47 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ¿Está al día la ingesta?
+        id: watch
+        run: |
+          if pnpm sync --watch; then echo "stale=false" >> "$GITHUB_OUTPUT"; else echo "stale=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Lanzar la sincronización
+        if: steps.watch.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run sync.yml --ref main
+      - name: Avisar
+        if: steps.watch.outputs.stale == 'true'
+        run: |
+          echo "::error::La ingesta de ofertas lleva más de 8 h sin una lectura exitosa. Se lanzó la sincronización; revisa el cron de Supabase y el token github_dispatch_token."
+          exit 1

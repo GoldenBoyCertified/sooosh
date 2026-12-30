@@ -20,7 +20,7 @@ import { verifyJobs, type VerifySummary } from "@/lib/sources/verify"
 import { checkDueOffers, type CheckSummary } from "@/lib/tracking/store"
 import { snapshotSourceStats } from "./snapshots"
 import { PORTALS, REMOTE_SOURCES, syncAllCompanies, syncBuk, syncEmpresas, syncGetOnBoard, syncPortal, syncRemote } from "./sync"
-import type { SyncReport } from "./types"
+import type { Funnel, SyncReport } from "./types"
 
 /**
  * Sincronización automática. Corre desde GitHub Actions (cada 3 h, solo la fase «fetch» y los vectores) y desde el Mac (launchd, todo).
@@ -39,6 +39,12 @@ export const BACKOFF_HOURS = 12
 
 /** `home` = solo desde una conexión residencial (el Mac): Get on Board responde 403 al cliente de Node desde GitHub y no se rodea ese bloqueo. */
 export type Runner = "cloud" | "home"
+/** Suma los informes de una fuente en su embudo (de lo leído a lo guardado, con el motivo de cada descarte). */
+export function funnelOf(reports: SyncReport[]): Funnel {
+  const sum = (f: (r: SyncReport) => number | undefined) => reports.reduce((n, r) => n + (f(r) ?? 0), 0)
+  return { leidas: sum((r) => r.fetched), prefiltradas: sum((r) => r.prefiltered), invalidas: sum((r) => r.invalid), fueraDeRegion: sum((r) => r.outOfRegion), noTech: sum((r) => r.outOfScope), duplicadas: sum((r) => r.duplicates), nuevas: sum((r) => r.created), actualizadas: sum((r) => r.updated), cerradas: sum((r) => r.closed), ejemploInvalida: reports.find((r) => r.invalidSample)?.invalidSample }
+}
+
 export type Target = { id: string; label: string; everyHours: number; runner?: "home"; run: (db: Db) => Promise<SyncReport[]> }
 
 export const TARGETS: Target[] = [
@@ -63,6 +69,13 @@ export function isDue(everyHours: number, recent: { ok: boolean; at: Date }[], n
 async function recentRuns(db: Db, target: string) {
   const rows = await db.select({ ok: syncRuns.ok, at: syncRuns.finishedAt }).from(syncRuns).where(eq(syncRuns.target, target)).orderBy(desc(syncRuns.finishedAt)).limit(FAILURES_BEFORE_BACKOFF)
   return rows.filter((r) => r.at).map((r) => ({ ok: r.ok, at: new Date(r.at as string) }))
+}
+
+/** Horas sin una lectura exitosa de las fuentes que corren en CADA ciclo (Get on Board y empresas). `null` = nunca. Lo usa el vigilante (`pnpm sync --watch`). */
+export const INGEST_MAX_SILENCE_HOURS = 8
+export async function hoursSinceIngest(db: Db, now = new Date()): Promise<number | null> {
+  const row = (await db.select({ at: sql<string | null>`max(${syncRuns.finishedAt})` }).from(syncRuns).where(and(eq(syncRuns.ok, true), sql`${syncRuns.target} in ('getonboard', 'companies')`)))[0]
+  return row?.at ? (now.getTime() - new Date(row.at).getTime()) / 3_600_000 : null
 }
 
 export type Health = { id: string; label: string; everyHours: number; active: boolean; lastOkAt: string | null; agoHours: number | null; lastError: string | null; failing: boolean; stale: boolean }
@@ -154,8 +167,10 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
         for (const r of reports) if (r.invalid) log(`⚠ ${r.source}: ${r.invalid} ofertas descartadas por datos inválidos (ej.: ${r.invalidSample ?? "—"})`)
         // «Con éxito» = al menos una lectura sin error (una empresa caída no invalida a las demás).
         const ok = reports.length > 0 && errors.length < reports.length
-        await db.insert(syncRuns).values({ target: t.id, startedAt: startedAt.toISOString(), finishedAt: now().toISOString(), ok, fetched: sum("fetched"), created: sum("created"), updated: sum("updated"), closed: sum("closed"), error: errors.join(" | ").slice(0, 500) || null })
+        const funnel = funnelOf(reports)
+        await db.insert(syncRuns).values({ target: t.id, startedAt: startedAt.toISOString(), finishedAt: now().toISOString(), ok, fetched: sum("fetched"), created: sum("created"), updated: sum("updated"), closed: sum("closed"), error: errors.join(" | ").slice(0, 500) || null, funnel })
         log(`${ok ? "✓" : "✗"} ${t.label}: ${sum("created")} nuevas, ${sum("updated")} actualizadas, ${sum("closed")} cerradas${errors.length ? ` · ${errors.length} con error` : ""}`)
+        if (funnel.leidas + funnel.prefiltradas > 0) log(`  embudo: ${funnel.prefiltradas} descartadas por el título sin abrir · ${funnel.leidas} leídas → ${funnel.invalidas} inválidas, ${funnel.fueraDeRegion} fuera de región o en portugués, ${funnel.noTech} no son de tecnología, ${funnel.duplicadas} duplicadas → ${funnel.nuevas} nuevas`)
         summary.targets.push({ id: t.id, ok, created: sum("created"), updated: sum("updated"), closed: sum("closed"), error: errors[0] })
       }
       summary.expired = await expireStale(db).catch(() => summary.expired)

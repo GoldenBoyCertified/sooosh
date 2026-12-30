@@ -49,8 +49,9 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
   const startedAt = new Date()
   const report: SyncReport = { source, fetched: 0, outOfRegion: 0, duplicates: 0, created: 0, updated: 0, closed: 0, ms: 0 }
   try {
-    const { jobs, complete } = await fetcher()
+    const { jobs, complete, prefiltered } = await fetcher()
     report.fetched = jobs.length
+    if (prefiltered) report.prefiltered = prefiltered
     const items: IngestItem[] = []
     const skipped: IngestItem[] = []
     const texts: { draft: JobDraft; text: string }[] = []
@@ -89,7 +90,7 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
 /** Portal sin API (Fase L4): lee solo ofertas nuevas de tecnología, hasta `maxPages` por corrida. */
 export async function syncPortal(db: Db, cfg: PortalConfig, maxPages = 100, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, `portal:${cfg.key}`))).map((r) => r.u))
-  const report = await run(db, cfg.name, `portal:${cfg.key}`, () => fetchPortal(cfg, { known, maxPages, onlyTech: cfg.scope !== "all", techFirst: cfg.scope === "all" }))
+  const report = await run(db, cfg.name, `portal:${cfg.key}`, () => fetchPortal(cfg, { known, maxPages, onlyTech: cfg.scope !== "all", techFirst: cfg.scope === "all", doubtful: 25 }))
   return report
 }
 

@@ -7,6 +7,7 @@
 //   pnpm sync --runner=cloud       → omite las fuentes que solo se pueden leer desde casa (lo usa GitHub Actions)
 //   pnpm sync --pending            → imprime cuántas ofertas activas no tienen vector
 //   pnpm sync --pending-enrich     → imprime cuántas ofertas activas esperan a la IA que estructura
+//   pnpm sync --watch              → vigilante: sale con 3 si no hubo lectura exitosa en 8 h
 //   pnpm sync --check              → solo revisa la salud: sale con error si una fuente lleva demasiado sin sincronizar
 // No necesita el servidor de desarrollo: habla directo con Supabase y con Ollama usando .env.local.
 import "./ts-alias.mjs"
@@ -21,7 +22,7 @@ const log = (line) => {
 }
 
 const { getDb } = await import("../lib/db/index.ts")
-const { runDaily, syncHealth, pendingVectors } = await import("../lib/sources/schedule.ts")
+const { runDaily, syncHealth, pendingVectors, hoursSinceIngest, INGEST_MAX_SILENCE_HOURS } = await import("../lib/sources/schedule.ts")
 const { queueDepth } = await import("../lib/enrich/queue.ts")
 const { failingCompanies } = await import("../lib/sources/companies.ts")
 try {
@@ -34,6 +35,13 @@ try {
     // Para el workflow: imprime cuántas ofertas activas no tienen vector (0 = no hace falta instalar Ollama).
     console.log(await pendingVectors(getDb()))
     process.exit(0)
+  }
+  if (process.argv.includes("--watch")) {
+    // Vigilante (workflow vigilante.yml): sale con 3 si la ingesta lleva demasiado sin una lectura exitosa (el cron de Supabase o su token pudieron fallar).
+    const h = await hoursSinceIngest(getDb())
+    const stale = h === null || h > INGEST_MAX_SILENCE_HOURS
+    log(`${stale ? "✗ SIN INGESTA" : "✓"} última lectura exitosa: ${h === null ? "nunca" : `hace ${h.toFixed(1)} h`} (máximo ${INGEST_MAX_SILENCE_HOURS} h)`)
+    process.exit(stale ? 3 : 0)
   }
   if (process.argv.includes("--check")) {
     const h = (await syncHealth(getDb()))
