@@ -101,6 +101,26 @@ describe("ingest: pruebas de fuerza con base de datos", () => {
     expect(r.created).toBe(0)
   })
 
+  it("si la misma oferta llega primero de un portal y luego de la empresa, queda UNA copia: la de la empresa, en la misma fila", async () => {
+    await ingest(db, "portal:magneto", items([ext(9, { title: "Desarrollador Backend" })]), { closeMissing: false, startedAt: new Date() }) // portal: calidad 1
+    const idBefore = (await db.select({ id: jobs.id }).from(jobs))[0]
+    const r = await ingest(db, "greenhouse:acme", items([ext(1, { sourceKey: "greenhouse:acme", url: "https://boards.greenhouse.io/acme/jobs/1", title: "Desarrollador Backend" })]), { closeMissing: false, startedAt: new Date() })
+    expect(r.duplicates).toBe(0)
+    expect(r.updated).toBe(1)
+    const rows = (await db.select({ id: jobs.id, source_key: jobs.sourceKey, status: jobs.status }).from(jobs))
+    expect(rows).toHaveLength(1)
+    expect(rows[0].id).toBe(idBefore.id)
+    expect(rows[0].source_key).toBe("greenhouse:acme")
+    expect(rows[0].status).toBe("activa")
+  })
+
+  it("al revés (primero la empresa, luego el portal) la copia de la empresa se conserva", async () => {
+    await ingest(db, "greenhouse:acme", items([ext(1, { sourceKey: "greenhouse:acme", url: "https://boards.greenhouse.io/acme/jobs/1", title: "Desarrollador Backend" })]), { closeMissing: false, startedAt: new Date() })
+    const r = await ingest(db, "portal:magneto", items([ext(9, { title: "Desarrollador Backend" })]), { closeMissing: false, startedAt: new Date() })
+    expect(r.duplicates).toBe(1)
+    expect((await db.select({ source_key: jobs.sourceKey }).from(jobs))).toEqual([{ source_key: "greenhouse:acme" }])
+  })
+
   it("C++, C# y C son tres puestos distintos y no se tapan entre sí", async () => {
     const r = await run(db, items([ext(1, { title: "Desarrollador C++" }), ext(2, { title: "Desarrollador C#" }), ext(3, { title: "Desarrollador C" })]), false)
     expect(r.created).toBe(3)

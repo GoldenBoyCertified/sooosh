@@ -21,6 +21,18 @@ export const MAX_POSTED_DAYS = 45
  * Empresas con tablero propio (Greenhouse, Lever, Ashby…, y los tableros de Buk): mientras la oferta sigue en su tablero, sigue abierta aunque la hayan publicado hace meses
  * (Juan, 30-dic-2026: Wompi perdía ofertas vivas por esta regla). El tope de 45 días queda para los portales y las fuentes remotas, que sí acumulan avisos viejos.
  */
+/**
+ * Calidad de una fuente para conservar UNA copia cuando la misma oferta llega por varias: la empresa directo (tablero propio, ATS, Buk) > feeds remotos > portales y agregadores.
+ * La copia de mejor fuente reemplaza a la peor en su misma fila (se conservan los guardados y las notas de las personas).
+ */
+export const sourceRank = (sourceKey: string | null | undefined): number => {
+  if (!sourceKey) return 0
+  if (sourceKey === "portal:buk" || sourceKey === "portal:empresas") return 3
+  if (sourceKey.startsWith("remote:")) return 2
+  if (sourceKey.startsWith("portal:")) return 1
+  return sourceKey.includes(":") ? 3 : 2
+}
+
 export const ignoresAgeCap = (sourceKey: string | null | undefined): boolean => !!sourceKey && (sourceKey === "portal:buk" || (sourceKey.includes(":") && !sourceKey.startsWith("portal:") && !sourceKey.startsWith("remote:")))
 
 /**
@@ -34,7 +46,7 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   const startedAt = opts.startedAt.toISOString()
   // Solo se consulta lo que esta fuente trae (por bloques): leer TODAS las claves de las demás fuentes en cada corrida movía ~10.000 filas por llamada y agotó el tráfico gratis de Supabase (11-dic-2026).
   const mine = new Set<string>()
-  const others = new Set<string>()
+  const others = new Map<string, { id: string; sourceKey: string | null; origin: string | null }>()
   const urls = [...new Set(items.map((it) => it.draft.sourceUrl))]
   const keys = [...new Set(items.map((it) => it.dedupe))]
   for (let i = 0; i < urls.length; i += LOOKUP) {
@@ -43,14 +55,18 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   }
   for (let i = 0; i < keys.length; i += LOOKUP) {
     const rows = await db
-      .select({ k: jobs.dedupeKey })
+      .select({ k: jobs.dedupeKey, id: jobs.id, sk: jobs.sourceKey, origin: jobs.origin })
       .from(jobs)
       .where(and(eq(jobs.status, "activa"), inArray(jobs.dedupeKey, keys.slice(i, i + LOOKUP)), or(isNull(jobs.sourceKey), ne(jobs.sourceKey, sourceKey))))
-    for (const r of rows) others.add(r.k as string)
+    for (const r of rows) {
+      const prev = others.get(r.k as string)
+      if (!prev || sourceRank(r.sk) > sourceRank(prev.sourceKey)) others.set(r.k as string, { id: r.id, sourceKey: r.sk, origin: r.origin })
+    }
   }
   const oldest = Date.now() - MAX_POSTED_DAYS * 86_400_000
   const seenUrls = new Set<string>()
   const fresh: IngestItem[] = []
+  const upgrades: { id: string; item: IngestItem }[] = []
   let duplicates = 0
   let tooOld = 0
   const tooOldSample: string[] = []
@@ -64,7 +80,12 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       if (tooOldSample.length < 12) tooOldSample.push(`${label(it.draft)} · ${it.draft.postedAt!.slice(0, 10)}`)
       continue // demasiado antigua: no se guarda
     }
-    if (!mine.has(it.draft.sourceUrl) && others.has(it.dedupe)) {
+    const twin = mine.has(it.draft.sourceUrl) ? undefined : others.get(it.dedupe)
+    if (twin && twin.origin === "feed" && sourceRank(sourceKey) > sourceRank(twin.sourceKey)) {
+      upgrades.push({ id: twin.id, item: it }) // la misma oferta llegó de una fuente mejor: reemplaza a la copia anterior
+      continue
+    }
+    if (twin) {
       duplicates++
       if (duplicateSample.length < 12) duplicateSample.push(label(it.draft))
       continue
@@ -72,10 +93,9 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     fresh.push(it)
   }
 
-  let created = 0
-  let updated = 0
-  for (let i = 0; i < fresh.length; i += CHUNK) {
-    const rows = fresh.slice(i, i + CHUNK).map(({ draft: d, dedupe, externalId }) => ({
+  const toRow = ({ draft: d, dedupe, externalId }: IngestItem) =>
+  ({
+
       sourceUrl: d.sourceUrl,
       sourceName: d.sourceName,
       title: d.title,
@@ -101,7 +121,17 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       dedupeKey: dedupe,
       origin: "feed",
       lastSeenAt: startedAt,
-    }))
+  })
+
+  let created = 0
+  let updated = 0
+  for (const { id, item } of upgrades) {
+    // la dirección también cambia: la oferta ahora se abre en la fuente directa; lo oculto sigue oculto
+    await db.update(jobs).set({ ...toRow(item), status: sql`case when ${jobs.status} = 'oculta' then 'oculta' else 'activa' end` as unknown as "activa", embedding: null }).where(eq(jobs.id, id))
+    updated++
+  }
+  for (let i = 0; i < fresh.length; i += CHUNK) {
+    const rows = fresh.slice(i, i + CHUNK).map(toRow)
     const res = await db
       .insert(jobs)
       .values(rows)

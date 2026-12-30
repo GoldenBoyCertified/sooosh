@@ -142,5 +142,26 @@ export function classifyRole(input: { title: string; department?: string | null;
   const deptFamily = dept ? DEPARTMENT_RULES.find(([, re]) => re.test(dept))?.[0] : undefined
   if (deptFamily) return { family: deptFamily, tech: isTechFamily(deptFamily), basis: "area" }
   if (generic && (input.skills?.length ?? 0) >= TECH_SKILLS && /\b(engineer|ingenier[oa]|developer)\b/.test(title)) return { family: "desarrollo", tech: true, basis: "habilidades" }
+  // Cargo ambiguo («Analista», «Especialista», «Líder», «Consultor»…) que ninguna regla del título ubicó: lo decide lo que la oferta pide.
+  // Con varias habilidades técnicas de una misma familia es de esa familia; con una o ninguna, se queda fuera (no se abre al azar).
+  if (generic && !OTHER_ENGINEERING.test(title)) {
+    const bySkills = familyBySkills(input.skills ?? [])
+    if (bySkills) return { family: bySkills, tech: true, basis: "habilidades" }
+  }
   return { family: "otros", tech: false, basis: "ninguna" }
+}
+
+const SKILL_FAMILIES: { family: Family; min: number; skills: Set<string> }[] = [
+  { family: "desarrollo", min: 2, skills: new Set(["javascript", "typescript", "java", "c#", "c++", "golang", "php", "ruby", "rust", "scala", "kotlin", "swift", "react", "angular", "vue", "next.js", "node.js", "django", "flask", "spring boot", ".net", "html/css", "tailwind css"]) },
+  { family: "datos", min: 3, skills: new Set(["sql", "python", "power bi", "tableau", "looker", "spark", "airflow", "dbt", "snowflake", "bigquery", "pandas", "numpy", "scikit-learn", "tensorflow", "pytorch", "r"]) },
+  { family: "infraestructura", min: 2, skills: new Set(["aws", "azure", "google cloud", "docker", "kubernetes", "terraform", "linux", "ci/cd"]) },
+]
+function familyBySkills(skills: string[]): Family | null {
+  const have = new Set(skills.map((x) => x.toLowerCase()))
+  let best: { family: Family; n: number } | null = null
+  for (const f of SKILL_FAMILIES) {
+    const n = [...f.skills].filter((x) => have.has(x)).length
+    if (n >= f.min && (!best || n > best.n)) best = { family: f.family, n }
+  }
+  return best?.family ?? null
 }

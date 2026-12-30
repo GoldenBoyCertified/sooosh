@@ -21,3 +21,21 @@ describe("conjunto de verdad de cargos", () => {
     expect(errors, errors.join("\n")).toEqual([])
   })
 })
+
+describe("cargos ambiguos: decide lo que la oferta pide", () => {
+  const c = (title: string, skills: string[]) => classifyRole({ title, skills })
+  it("con varias habilidades técnicas de una familia, es de esa familia", () => {
+    expect(c("Analista Senior", ["SQL", "Python", "Power BI"]).family).toBe("datos")
+    expect(c("Especialista", ["React", "TypeScript"]).family).toBe("desarrollo")
+    expect(c("Consultor Líder", ["AWS", "Docker", "Terraform"]).family).toBe("infraestructura")
+  })
+  it("con una o dos habilidades de ofimática o datos, no se abre", () => {
+    expect(c("Analista Senior", ["Excel", "SQL"]).tech).toBe(false)
+    expect(c("Analista", ["SQL", "Python"]).tech).toBe(false)
+    expect(c("Analista", []).tech).toBe(false)
+  })
+  it("no cambia lo que el título ya dice ni las otras ingenierías", () => {
+    expect(c("Analista contable", ["SQL", "Python", "Power BI"]).tech).toBe(false)
+    expect(c("Ingeniero civil", ["Python", "SQL", "Power BI"]).tech).toBe(false)
+  })
+})
