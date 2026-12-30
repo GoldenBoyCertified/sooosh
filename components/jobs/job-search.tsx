@@ -454,20 +454,21 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       <Tabs value={tab} onValueChange={(v) => changeTab(v as MTab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
-      <header className="flex flex-col">
+      <>
+      <header className="sticky top-0 z-20 bg-background px-2 pt-6 pb-6">
         <h1 role="status" className="sr-only">{MOBILE_TABS.find((v) => v.id === tab)?.label}</h1>
-        {/* La barra de títulos queda fija arriba en TODAS las pestañas (Juan, 30-dic-2026); el buscador debajo conserva su comportamiento (baja al pie al desplazarse). */}
-        <div className="sticky top-0 z-20 bg-background px-2 pt-6 pb-4">
-          <TitleRail tab={tab} onTab={changeTab} />
-        </div>
-        {tab !== "resume" && tab !== "ajustes" && (
-        <div className="px-2 pb-4">
-        <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
-          {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
-        </DockedSearch>
-        </div>
-        )}
+        {/* La barra de títulos queda fija arriba en TODAS las pestañas (Juan, 30-dic-2026). Es un hijo directo de la página: un sticky solo se pega dentro de su contenedor. */}
+        <TitleRail tab={tab} onTab={changeTab} />
       </header>
+      {/* El buscador va debajo, fuera de la barra fija, y conserva su comportamiento (baja al pie al desplazarse). */}
+      {tab !== "resume" && tab !== "ajustes" && (
+        <div className="px-2 pb-6">
+          <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
+            {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
+          </DockedSearch>
+        </div>
+      )}
+      </>
       )}
 
       <main id="contenido" className="relative flex flex-1 flex-col xl:min-h-0">
