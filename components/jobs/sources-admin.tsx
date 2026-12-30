@@ -21,7 +21,7 @@ type EnrichReport = { processed: number; improved: number; omitted: number; fail
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }) : "nunca")
 
 /** Fuentes de ofertas: Get on Board y el directorio de empresas con tablero en Greenhouse, Lever o Ashby. */
-export function SourcesAdmin({ api }: { api: Api }) {
+export function SourcesAdmin({ api, bare = false }: { api: Api; /** sin el título propio (cuando la hoja ya lo trae) */ bare?: boolean }) {
   const [companies, setCompanies] = useState<Company[]>([])
   const [busy, setBusy] = useState<string | null>(null)
   const [reports, setReports] = useState<SyncReport[]>([])
@@ -130,12 +130,14 @@ export function SourcesAdmin({ api }: { api: Api }) {
   const running = busy !== null
   return (
     <section className="flex flex-col gap-5" aria-labelledby="fuentes">
-      <div className="flex flex-col gap-1">
-        <h2 id="fuentes" className="text-lg font-medium">
-          Fuentes de ofertas
-        </h2>
-        <p className="text-sm text-muted-foreground">Ofertas que llegan solas desde APIs públicas. Solo entran las de Latinoamérica (y las remotas abiertas a la región); lo que desaparece de la fuente se marca como cerrado.</p>
-      </div>
+      {!bare && (
+        <div className="flex flex-col gap-1">
+          <h2 id="fuentes" className="text-lg font-medium">
+            Fuentes de ofertas
+          </h2>
+          <p className="text-sm text-muted-foreground">Ofertas que llegan solas desde APIs públicas. Solo entran las de Latinoamérica (y las remotas abiertas a la región); lo que desaparece de la fuente se marca como cerrado.</p>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">

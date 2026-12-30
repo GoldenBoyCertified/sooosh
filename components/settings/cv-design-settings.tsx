@@ -3,7 +3,6 @@
 import { useEffect } from "react"
 import { DesignDownload } from "@/components/settings/design-download"
 import { DesignStudio } from "@/components/settings/design-studio"
-import { SettingsSection } from "@/components/settings/settings-section"
 import { matchPreset } from "@/lib/ats/design"
 import { rememberCountry, useAtsDesign } from "@/lib/ats/design-store"
 
@@ -18,12 +17,12 @@ export function CvDesignSettings({ country }: { /** país de la persona (de su p
   }, [country])
   const current = matchPreset(d)
   return (
-    <SettingsSection id="diseno-cv" title="Diseño de tus CV" description="Se elige una vez y se aplica al PDF y al Word de todos tus CV. Cada opción mantiene el formato que piden los lectores de ATS.">
+    <>
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <DesignStudio />
         <DesignDownload />
       </div>
       <p className="text-xs text-muted-foreground">Diseño actual: {current?.name ?? "Personalizado"}</p>
-    </SettingsSection>
+    </>
   )
 }

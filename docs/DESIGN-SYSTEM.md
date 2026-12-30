@@ -231,3 +231,10 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 
 ## «Tu semana» en drawer (29-dic-2026)
 - Cada sección (Cierran pronto, Ya cerraron, Guardadas, Guardadas hace tiempo) es plegable (`Collapsible`): título + insignia con la cantidad a su lado y el chevron al extremo derecho. Dentro van las mismas tarjetas de oferta de la lista (`SavedOfferTile`); las cerradas con título rojo, tarjeta opaca y «Cerró hace N días».
+
+## Ajustes como lista de filas (Juan, 30-dic-2026: «carga cognitiva altísima»)
+- **Problema:** 13 secciones abiertas en un solo scroll (~30 controles), ordenadas por añadidura: lo de una sola vez (atajo, asistente, extensión) mezclado con lo diario, lo destructivo a la vista y la administración al final.
+- **Regla:** una pantalla de configuración es una **lista corta de filas agrupadas** (`components/common/grouped-list.tsx`, la misma receta del menú «Más»); nada está abierto. La fila muestra nombre y un dato a la derecha; al tocarla abre su contenido en `ResponsiveSheet` (ventana en escritorio, panel inferior en el móvil; `components/settings/settings-hub.tsx`). Una fila con `href` navega. Lo destructivo vive detrás de una fila y de una confirmación. Presupuesto: ≤ 6 grupos y ≤ 12 filas; una sección nueva es una fila nueva en el grupo que le toca, nunca un bloque abierto.
+- **Grupos:** Tú (perfil, salario, historias) · Tu CV · Conectar (extensión, atajo, asistente, LinkedIn) · Avisos · Cuenta y seguridad (sesión y dispositivos, tus datos) · Administración (solo si la cuenta está en `ADMIN_EMAILS`: fuentes, reglas de cargos, cargar ofertas).
+- **Guardado:** el perfil guarda con «Guardar cambios» pegado al pie de su hoja (dice «Sin cambios», «Cambios sin guardar» o «Guardando…»); cerrar la hoja descarta lo no guardado. Las demás hojas guardan al elegir, como antes.
+- Siguiente: aplicar el mismo criterio pestaña por pestaña (Your resume, Ofertas, Guardados…).

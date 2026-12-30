@@ -7,7 +7,7 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { NAV_VIEWS, type MobileTab } from "@/components/layout/nav-views"
 import { Badge } from "@/components/ui/badge"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
-import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { LIST_ICON as ICON, ListGroup as Group, ListRow as Row, ListSep as Sep } from "@/components/common/grouped-list"
 import { PALETTE_EVENT } from "@/lib/palette/commands"
 import type { Collection } from "@/lib/tracking/collections-shared"
 
@@ -17,42 +17,6 @@ import type { Collection } from "@/lib/tracking/collections-shared"
  * Espacios: 24 px entre grupos, 8 px entre el rótulo y su pastilla; radios concéntricos (pastilla `rounded-xl` con 4 px de relleno, fila `rounded-lg`).
  * Hecho con `Item` y `Drawer` de shadcn, sin CSS propio.
  */
-function Group({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h3 className="px-3 text-xs font-normal text-muted-foreground">{label}</h3>
-      <ItemGroup role="group" aria-label={label} className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>
-    </section>
-  )
-}
-
-/** Una fila: botón o enlace con la misma anatomía (ícono · nombre · dato a la derecha). */
-function Row({ icon, label, onClick, href, current, end }: { icon: ReactNode; label: string; onClick?: () => void; href?: string; current?: boolean; end?: ReactNode }) {
-  const body = (
-    <>
-      <ItemMedia variant="icon" className="text-muted-foreground">{icon}</ItemMedia>
-      <ItemContent>
-        <ItemTitle className="w-full">
-          <span className="min-w-0 truncate">{label}</span>
-        </ItemTitle>
-      </ItemContent>
-      {(end || current) && <ItemActions>{end}{current && <CheckIcon aria-hidden className="size-4 text-muted-foreground" />}</ItemActions>}
-    </>
-  )
-  const cls = "min-h-12 w-full cursor-pointer flex-nowrap rounded-lg text-left hover:bg-muted focus-visible:ring-inset"
-  return href ? (
-    <Item size="default" render={<Link href={href} />} className={cls}>{body}</Item>
-  ) : (
-    <Item size="default" render={<button type="button" aria-current={current ? "page" : undefined} onClick={onClick} />} className={cls}>{body}</Item>
-  )
-}
-
-const Sep = () => (
-  <div className="px-3" role="presentation">
-    <ItemSeparator className="my-0 bg-border/60" />
-  </div>
-)
-const ICON = "size-5"
 
 export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, categories, category, onCategory, onNewCategory, onAdd, onFilters, filtersActive = 0, unread = 0 }: {
   open: boolean

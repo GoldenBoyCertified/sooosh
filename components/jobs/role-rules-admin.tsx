@@ -15,7 +15,7 @@ type Api = (path: string, init?: RequestInit) => Promise<Record<string, unknown>
 type Preview = { total: number; examples: string[]; words: string[] }
 
 /** Reglas de cargos editables: palabras que incluyen un título en una familia o lo excluyen. Se leen en la próxima sincronización. */
-export function RoleRulesAdmin({ api }: { api: Api }) {
+export function RoleRulesAdmin({ api, bare = false }: { api: Api; /** sin el título propio (cuando la hoja ya lo trae) */ bare?: boolean }) {
   const [rules, setRules] = useState<RoleRule[]>([])
   const [families, setFamilies] = useState<Record<string, string>>({})
   const [kind, setKind] = useState<"incluir" | "excluir">("incluir")
@@ -82,12 +82,14 @@ export function RoleRulesAdmin({ api }: { api: Api }) {
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby="reglas-cargos">
-      <div className="flex flex-col gap-1">
-        <h2 id="reglas-cargos" className="text-lg font-medium">
-          Reglas de cargos
-        </h2>
-        <p className="text-sm text-muted-foreground">Palabras que ubican un título en una familia o lo sacan de la app. Se suman a las reglas fijas.</p>
-      </div>
+      {!bare && (
+        <div className="flex flex-col gap-1">
+          <h2 id="reglas-cargos" className="text-lg font-medium">
+            Reglas de cargos
+          </h2>
+          <p className="text-sm text-muted-foreground">Palabras que ubican un título en una familia o lo sacan de la app. Se suman a las reglas fijas.</p>
+        </div>
+      )}
 
       <form
         className="flex flex-col gap-2"
