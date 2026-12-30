@@ -108,3 +108,10 @@ describe("ingesta: pruebas de fuerza", () => {
     for (const t of ["disenador de modas", "disenador de energia fotovoltaica", "disenador mecanico", "auxiliar de cocina", "auxiliar de ruta bodega", "analista de nomina"]) expect(classifyRole({ title: t }).tech, t).toBe(false)
   })
 })
+
+describe("cargos de producto y datos (Wompi, 30-dic-2026)", () => {
+  it("«Analista de Producto», «Líder de Producto» e «Ingeniería de datos» son del sector; el producto de almacén no", () => {
+    for (const t of ["Analista de Producto", "Líder de Producto", "Gerente de Producto Senior", "Ingenieria de datos", "Ingeniería de Datos"]) expect(classifyRole({ title: t }).tech, t).toBe(true)
+    for (const t of ["analista de producto terminado", "especialista de producto sector oftalmologico", "ingenieria civil"]) expect(classifyRole({ title: t }).tech, t).toBe(false)
+  })
+})

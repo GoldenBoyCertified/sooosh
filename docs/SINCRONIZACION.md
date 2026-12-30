@@ -115,3 +115,10 @@ Causas y arreglos:
 - Una oferta sin título se descarta sin error (la prueba de fuerza la encontró).
 - Pruebas de fuerza: `tests/ingest-stress.test.ts` (20.000 ofertas hostiles, textos que podrían colgar las expresiones regulares, páginas con JSON-LD roto) y `tests/ingest-db-stress.test.ts` (1.200 ofertas, lecturas simultáneas, cierres y reaperturas, duplicados entre fuentes).
 - Sectores que **no** hacen falta en Magneto: de sus 34.466 avisos de Colombia, ~96 % son operaciones, ventas, administración, finanzas, atención al cliente, RR. HH., salud y construcción: no se abren.
+
+### Caso Wompi en Buk (30-dic-2026)
+Wompi SÍ está en la lista de tableros (`wompi.buk.co`, 20 vacantes vivas, 12 de tecnología). En la base solo había 7 activas (por Luk) y las 13 de Buk estaban cerradas. Causas y arreglos:
+- **Tope de 45 días** (`MAX_POSTED_DAYS`): cerraba ofertas vivas de empresas con tablero propio (ej. «Desarrollador Full Stack Senior», publicada el 10-nov, seguía en el tablero). Decisión de Juan: no aplica a Greenhouse/Lever/Ashby…/Buk (`ignoresAgeCap`); sigue para portales y remotas.
+- **Buk solo leía vacantes nuevas**: una cerrada nunca se reabría aunque siguiera publicada. Ahora relee todos los tableros en cada corrida (`rereadKnown`), reactiva lo que reaparece y cierra lo que salió del tablero solo si TODOS los tableros se leyeron enteros; sin lectura en 10 días se cierra (`expire.ts`).
+- **Clasificación**: «Analista de Producto», «Líder de Producto» e «Ingeniería de datos» caían en «otros» y la limpieza del 19-dic las cerró. Ya cuentan como producto y datos.
+- Las ofertas que Luk y Buk comparten se muestran una vez (la clave de duplicados): es lo esperado.

@@ -108,9 +108,9 @@ export async function syncPortal(db: Db, cfg: PortalConfig, maxPages = cfg.maxPa
 }
 
 /** Tableros de empleo de empresas que usan Buk (Nequi, Cotrafa…): lee solo ofertas nuevas, todos los cargos (tecnología primero). Ver `portals/buk.ts` (identidad acordada con Buk). */
-export async function syncBuk(db: Db, maxPages = 100, refresh = false): Promise<SyncReport> {
+export async function syncBuk(db: Db, maxPages = 400, refresh = false): Promise<SyncReport> {
   const known = refresh ? new Set<string>() : new Set((await db.select({ u: jobs.sourceUrl }).from(jobs).where(eq(jobs.sourceKey, "portal:buk"))).map((r) => r.u))
-  return run(db, "Buk (tableros de empresas)", "portal:buk", () => fetchBuk({ known, maxPages, onlyTech: false, techFirst: true }))
+  return run(db, "Buk (tableros de empresas)", "portal:buk", () => fetchBuk({ known, maxPages, onlyTech: false, techFirst: true, rereadKnown: true }))
 }
 
 /** Sitios de empleo de empresas colombianas (Terpel, Ecopetrol, ISA, Colsubsidio, Choucair, Sofka…): solo ofertas nuevas, todos los cargos. Ver `portals/empresas.ts`. */

@@ -17,6 +17,11 @@ const CHUNK = 100
 const LOOKUP = 500
 /** Ofertas publicadas hace más de este plazo no se guardan (y las que ya están se cierran): ahorra espacio en la base gratuita. */
 export const MAX_POSTED_DAYS = 45
+/**
+ * Empresas con tablero propio (Greenhouse, Lever, Ashby…, y los tableros de Buk): mientras la oferta sigue en su tablero, sigue abierta aunque la hayan publicado hace meses
+ * (Juan, 30-dic-2026: Wompi perdía ofertas vivas por esta regla). El tope de 45 días queda para los portales y las fuentes remotas, que sí acumulan avisos viejos.
+ */
+export const ignoresAgeCap = (sourceKey: string | null | undefined): boolean => !!sourceKey && (sourceKey === "portal:buk" || (sourceKey.includes(":") && !sourceKey.startsWith("portal:") && !sourceKey.startsWith("remote:")))
 
 /**
  * Guarda las ofertas de UNA fuente en bloques (una sola consulta por 100 ofertas: la base está lejos y una por oferta tardaría minutos).
@@ -50,7 +55,7 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   for (const it of items) {
     if (seenUrls.has(it.draft.sourceUrl)) continue
     seenUrls.add(it.draft.sourceUrl)
-    if (it.draft.postedAt && new Date(it.draft.postedAt).getTime() < oldest) continue // demasiado antigua: no se guarda
+    if (!ignoresAgeCap(sourceKey) && it.draft.postedAt && new Date(it.draft.postedAt).getTime() < oldest) continue // demasiado antigua: no se guarda
     if (!mine.has(it.draft.sourceUrl) && others.has(it.dedupe)) {
       duplicates++
       continue
