@@ -35,7 +35,7 @@ export function ResumeProgress() {
   }
 
   const complete = missing.length === 0
-  const falta = complete || !next ? "Ya tienes todo lo esencial." : `Continúa con ${next.label}${missing.length > 1 ? ` y ${missing.length - 1} más` : ""}`
+  const falta = complete || !next ? "Tienes lo esencial." : `Continúa con ${next.label}${missing.length > 1 ? ` y ${missing.length - 1} más` : ""}`
   return (
     // Ancho fijo (14 rem en pantallas anchas; en móvil, de margen a margen): el contenido cambia, la tarjeta no.
     <div className="pointer-events-none fixed inset-x-4 bottom-4 z-20 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-56">

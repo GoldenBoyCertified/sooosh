@@ -274,50 +274,50 @@ export function ResumeForm() {
         {aiDown && <AiUnavailable className="mt-6" />}
 
         <div className="flex flex-col gap-10 pt-8">
-          <ListGroup label="Quién eres" description="Lo básico para que te encuentren y te contacten.">
-            <ResumeSection id="datos" title="Datos personales" description="Tu nombre y tu título profesional. El nombre es lo único obligatorio.">
+          <ListGroup label="Información personal" description="Identidad y contacto.">
+            <ResumeSection id="datos" title="Datos personales" description="Nombre y título profesional.">
               <PersonalFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="titulares" title="Titulares" description="Frases que complementan tu título. Puedes guardar varios grupos y elegir cuál usa tu CV.">
+            <ResumeSection id="titulares" title="Titulares" description="Frases que complementan tu título.">
               <TaglineGroupsField />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="contacto" title="Contacto" description="Cómo te contactan las empresas.">
+            <ResumeSection id="contacto" title="Contacto" description="Correo, teléfono y enlaces.">
               <ContactFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="resumen" title="Resumen profesional" description="Dos o tres líneas con quién eres y qué haces mejor.">
+            <ResumeSection id="resumen" title="Resumen profesional" description="Dos o tres líneas sobre tu perfil.">
               <SummaryFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="disponibilidad" title="Disponibilidad" description="Cuándo puedes empezar y bajo qué condiciones. Solo se imprime lo que elijas.">
+            <ResumeSection id="disponibilidad" title="Disponibilidad" description="Inicio, modalidad y condiciones.">
               <AvailabilityFields />
             </ResumeSection>
           </ListGroup>
-          <ListGroup label="Tu trayectoria" description="Dónde has trabajado, qué estudiaste y qué sabes hacer.">
-            <ResumeSection id="experiencia" title="Experiencia laboral" description="Tus empresas y los cargos de cada una, con logros medibles.">
+          <ListGroup label="Trayectoria" description="Experiencia, estudios y habilidades.">
+            <ResumeSection id="experiencia" title="Experiencia laboral" description="Empresas, cargos y logros.">
               <CompanyExperienceFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="educacion" title="Educación" description="Estudios formales y su fecha.">
+            <ResumeSection id="educacion" title="Educación" description="Estudios y fechas.">
               <EducationFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="habilidades" title="Habilidades" description="Herramientas y conocimientos, agrupados por categoría.">
+            <ResumeSection id="habilidades" title="Habilidades" description="Herramientas y conocimientos.">
               <SkillsFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="idiomas" title="Idiomas" description="Los que hablas y tu nivel.">
+            <ResumeSection id="idiomas" title="Idiomas" description="Idioma y nivel.">
               <LanguagesFields />
             </ResumeSection>
             <ListSep />
-            <ResumeSection id="proyectos" title="Proyectos" description="Trabajos destacados o casos de estudio, con enlace si lo tienen.">
+            <ResumeSection id="proyectos" title="Proyectos" description="Trabajos destacados y enlaces.">
               <ProjectsFields />
             </ResumeSection>
           </ListGroup>
           {visible.length > 0 && (
-            <ListGroup label="Más secciones" description="Opcionales: las que agregaste.">
+            <ListGroup label="Secciones adicionales" description="Las que agregaste.">
               {visible.map(({ key, title, description, Fields }, i) => (
                 <div key={key} className="contents">
                   {i > 0 && <ListSep />}

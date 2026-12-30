@@ -19,3 +19,10 @@ Un texto de ayuda se escribe según el espacio que hay, no según lo que se podr
 6. «El de siempre» basta para la opción por defecto.
 
 Una prueba (`tests/content-design.test.ts`) falla si una descripción de opción de diseño pasa de 60 caracteres.
+
+## Nombres de secciones y filas (Juan, 30-dic-2026)
+- **El nombre dice qué es, en términos que un profesional reconoce**: «Perfil», «CV», «Conexiones», «Cuenta»; nunca pronombres sueltos («Tú», «Tu») ni frases poéticas.
+- **Título: 1–3 palabras** (≤ 28 caracteres). **Descripción: una idea, ≤ 45 caracteres en filas de Ajustes**, sin punto de más y sin «puedes…/te…» cuando basta un sustantivo («Estilo del PDF y del Word.»).
+- Sustantivo para lo que se configura («Plantilla del CV»), verbo en infinitivo o imperativo solo para acciones («Completa tu perfil»).
+- Un mismo concepto tiene UN nombre en toda la app (no «Avisos» aquí y «Notificaciones» allá para lo mismo; «Avisos» = pestaña de alertas dentro de la app, «Notificaciones push» = avisos del dispositivo).
+- Ajustes: Perfil · CV · Conexiones · Notificaciones · Cuenta · Administración.

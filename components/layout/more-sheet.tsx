@@ -48,7 +48,7 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
         <DrawerTitle className="sr-only">Menú</DrawerTitle>
         <DrawerDescription className="sr-only">Vistas, acciones, tu perfil y tus categorías.</DrawerDescription>
         <div className={DRAWER_BODY}>
-          <Group label="Ir a" description="Las vistas de la app.">
+          <Group label="Navegación" description="Secciones de la app.">
             {NAV_VIEWS.map((v, i) => (
               <div key={v.id} className="contents">
                 {i > 0 && <Sep />}
@@ -61,7 +61,7 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
               </div>
             ))}
           </Group>
-          <Group label="Acciones" description="Lo que puedes hacer ahora.">
+          <Group label="Acciones" description="Atajos de esta vista.">
             {actions.map((a, i) => (
               <div key={i} className="contents">
                 {i > 0 && <Sep />}
@@ -69,14 +69,14 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
               </div>
             ))}
           </Group>
-          <Group label="Tu perfil" description="Tu perfil, tu CV y tus ajustes.">
+          <Group label="Cuenta" description="Perfil, CV y ajustes.">
             <Row label="Your resume" current={tab === "resume"} onClick={close(() => onTab("resume"))} />
             <Sep />
             <Row label={hasCv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={close(onOpenCv)} />
             <Sep />
             <Row label="Ajustes" current={tab === "ajustes"} onClick={close(() => onTab("ajustes"))} />
           </Group>
-          <Group label="Categorías" description="Tus ofertas guardadas, por tema.">
+          <Group label="Categorías" description="Organiza tus guardados.">
             {categories.slice(0, 8).map((c) => (
               <div key={c.id} className="contents">
                 <Row label={c.name} current={tab === "guardados" && category === c.id} onClick={close(() => onCategory(c.id))} />

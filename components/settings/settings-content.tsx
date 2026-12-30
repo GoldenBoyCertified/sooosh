@@ -60,49 +60,49 @@ export async function SettingsContent() {
     <SettingsHub
       groups={[
         {
-          label: "Tú", description: "Tus datos y cómo te presentas.",
+          label: "Perfil", description: "Datos que usamos en tus postulaciones.",
           rows: [
-            { id: "perfil", title: "Tu perfil", description: "Lo que nos contaste al registrarte. Cámbialo cuando quieras.", summary: countryName(profile.country), panel: <ProfilePanel key={JSON.stringify(profile)} form={form} /> },
-            { id: "salario", title: "Expectativa salarial", description: "Para las preguntas de salario de los formularios. Tú la defines.", panel: <SalarySettings initial={accountSalary} /> },
-            { id: "historias", title: "Banco de historias", description: "Tus logros reales para las preguntas abiertas.", summary: `${stories.length}`, panel: <StoriesManager initial={stories} /> },
+            { id: "perfil", title: "Datos personales", description: "Nombre, país y cargos de interés.", summary: countryName(profile.country), panel: <ProfilePanel key={JSON.stringify(profile)} form={form} /> },
+            { id: "salario", title: "Expectativa salarial", description: "Se usa en los formularios que la piden.", panel: <SalarySettings initial={accountSalary} /> },
+            { id: "historias", title: "Banco de historias", description: "Logros para responder preguntas abiertas.", summary: `${stories.length}`, panel: <StoriesManager initial={stories} /> },
           ],
         },
         {
-          label: "Tu CV", description: "Cómo se ve tu CV al descargarlo.",
-          rows: [{ id: "diseno-cv", title: "Diseño de tus CV", description: "Se elige una vez y se aplica al PDF y al Word de todos tus CV.", panel: <CvDesignSettings country={profile.country} /> }],
+          label: "CV", description: "Cómo se ve al exportarlo.",
+          rows: [{ id: "diseno-cv", title: "Plantilla del CV", description: "Estilo del PDF y del Word.", panel: <CvDesignSettings country={profile.country} /> }],
         },
         {
-          label: "Conectar", description: "Lleva Sooosh a donde ya buscas trabajo.",
+          label: "Conexiones", description: "Usa Sooosh fuera de la app.",
           rows: [
             {
-              id: "integraciones", title: "Integraciones", description: "Extensión, «Compartir», asistente de IA y alertas de LinkedIn.",
+              id: "integraciones", title: "Integraciones", description: "Extensión, Compartir, IA y LinkedIn.",
               panel: (
                 <>
-                  <IntegrationBlock title="Extensión de formularios" description="Prellena postulaciones en Chrome o Safari."><ExtensionSettings initial={extensionPrefs} /></IntegrationBlock>
-                  <IntegrationBlock title="Guardar desde «Compartir»" description="En iPhone o Mac: comparte una oferta y llega a Sooosh."><ShortcutSettings /></IntegrationBlock>
-                  <IntegrationBlock title="Asistente de IA" description="Claude y otros asistentes buscan y guardan ofertas por ti."><AssistantSettings /></IntegrationBlock>
-                  <IntegrationBlock title="Alertas de LinkedIn" description="Alertas y publicaciones de LinkedIn entran solas."><AlertsScript /><LinkedinImport /></IntegrationBlock>
+                  <IntegrationBlock title="Extensión de formularios" description="Prellena postulaciones en Chrome y Safari."><ExtensionSettings initial={extensionPrefs} /></IntegrationBlock>
+                  <IntegrationBlock title="Guardar desde Compartir" description="Guarda ofertas desde iPhone o Mac."><ShortcutSettings /></IntegrationBlock>
+                  <IntegrationBlock title="Asistente de IA" description="Conecta Claude u otro asistente."><AssistantSettings /></IntegrationBlock>
+                  <IntegrationBlock title="Alertas de LinkedIn" description="Importa alertas y publicaciones."><AlertsScript /><LinkedinImport /></IntegrationBlock>
                 </>
               ),
             },
           ],
         },
-        { label: "Avisos", description: "Cuándo y dónde te avisamos.", rows: [{ id: "notificaciones", title: "Notificaciones", description: "Avisos de Sooosh en este dispositivo.", panel: <PushSettings /> }] },
+        { label: "Notificaciones", description: "Dónde recibes avisos.", rows: [{ id: "notificaciones", title: "Notificaciones push", description: "Avisos en este dispositivo.", panel: <PushSettings /> }] },
         {
-          label: "Cuenta y seguridad", description: "Tu sesión y tus datos.",
+          label: "Cuenta", description: "Acceso y datos personales.",
           rows: [
-            { id: "sesion", title: "Sesión y dispositivos", description: `Entras con Google como ${user.email}. En un dispositivo nuevo siempre se pide entrar.`, summary: `${devices.length} ${devices.length === 1 ? "dispositivo" : "dispositivos"}`, panel: (<><RememberSwitch initial={user.remember} /><DevicesList devices={devices} /><LogoutButton /></>) },
-            { id: "datos", title: "Tus datos", description: "Llévate todo lo que guardamos de ti, o elimina tu cuenta.", panel: <DataControls /> },
+            { id: "sesion", title: "Sesión y dispositivos", description: `Google · ${user.email}`, summary: `${devices.length} ${devices.length === 1 ? "dispositivo" : "dispositivos"}`, panel: (<><RememberSwitch initial={user.remember} /><DevicesList devices={devices} /><LogoutButton /></>) },
+            { id: "datos", title: "Exportar y eliminar datos", description: "Descarga tu información o borra la cuenta.", panel: <DataControls /> },
           ],
         },
         ...(admin
           ? [
               {
-                label: "Administración", description: "Solo tú ves esto.",
+                label: "Administración", description: "Solo visible para administradores.",
                 rows: [
-                  { id: "admin-fuentes", title: "Fuentes de ofertas", description: "De dónde llegan las ofertas y cuándo se leyeron por última vez.", panel: <AdminSourcesPanel /> },
-                  { id: "admin-reglas", title: "Reglas de cargos", description: "Palabras que ubican un título en una familia o lo sacan de la app.", panel: <AdminRulesPanel /> },
-                  { id: "admin-ofertas", title: "Cargar y revisar ofertas", description: "Pega un enlace o un texto y administra las ofertas guardadas.", panel: <AdminOffersPanel /> },
+                  { id: "admin-fuentes", title: "Fuentes de ofertas", description: "Estado y última lectura de cada fuente.", panel: <AdminSourcesPanel /> },
+                  { id: "admin-reglas", title: "Clasificación de cargos", description: "Palabras que incluyen o excluyen títulos.", panel: <AdminRulesPanel /> },
+                  { id: "admin-ofertas", title: "Ofertas manuales", description: "Carga desde enlace o texto y edita.", panel: <AdminOffersPanel /> },
                 ],
               },
             ]
