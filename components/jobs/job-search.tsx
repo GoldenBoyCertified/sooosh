@@ -454,13 +454,18 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       <Tabs value={tab} onValueChange={(v) => changeTab(v as MTab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
-      <header className="flex flex-col gap-4 border-b border-foreground/10 px-2 pt-6 pb-4">
+      <header className="flex flex-col">
         <h1 role="status" className="sr-only">{MOBILE_TABS.find((v) => v.id === tab)?.label}</h1>
-        <TitleRail tab={tab} onTab={changeTab} />
+        {/* La barra de títulos queda fija arriba en TODAS las pestañas (Juan, 30-dic-2026); el buscador debajo conserva su comportamiento (baja al pie al desplazarse). */}
+        <div className="sticky top-0 z-20 bg-background px-2 pt-6 pb-4">
+          <TitleRail tab={tab} onTab={changeTab} />
+        </div>
         {tab !== "resume" && tab !== "ajustes" && (
+        <div className="px-2 pb-4">
         <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
           {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
         </DockedSearch>
+        </div>
         )}
       </header>
       )}
