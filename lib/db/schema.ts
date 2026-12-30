@@ -465,3 +465,15 @@ export const pushSubscriptions = pgTable(
   },
   (t) => [index("push_subscriptions_user_idx").on(t.userId)],
 )
+
+/** Reglas de cargos editables (migración 0059): palabras que incluyen un título en una familia o lo excluyen del alcance. */
+export const roleRules = pgTable("role_rules", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: text("kind").notNull(),
+  family: text("family"),
+  words: text("words").array().notNull(),
+  matchAll: boolean("match_all").notNull().default(true),
+  note: text("note"),
+  active: boolean("active").notNull().default(true),
+  createdAt: ts("created_at").notNull().defaultNow(),
+})

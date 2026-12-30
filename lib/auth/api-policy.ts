@@ -72,6 +72,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/jobs/[id]", access: "admin" },
   { route: "/api/jobs/analyze", access: "admin", pesada: true },
   { route: "/api/jobs/embed", access: "admin", pesada: true },
+  { route: "/api/role-rules", access: "admin" },
   { route: "/api/sources", access: "admin" },
   { route: "/api/sources/[id]", access: "admin" },
   { route: "/api/sources/catalog", access: "admin" },

@@ -11,6 +11,7 @@ import { BeamBadge } from "@/components/magic/beam-badge"
 import { BlurReveal } from "@/components/motion/blur-reveal"
 import { ResponsiveSheet } from "@/components/jobs/responsive-sheet"
 import { SourcesAdmin } from "@/components/jobs/sources-admin"
+import { RoleRulesAdmin } from "@/components/jobs/role-rules-admin"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -653,6 +654,7 @@ export function JobsAdmin() {
         </section>
 
         <SourcesAdmin api={sourcesApi} />
+        <RoleRulesAdmin api={sourcesApi} />
       </main>
     </div>
   )

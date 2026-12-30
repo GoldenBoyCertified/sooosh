@@ -11,6 +11,7 @@ import { expireStale } from "./expire"
 import { learnCompanies } from "./learn"
 import { effective, listCatalog, type CatalogRow } from "./catalog"
 import { acquireLock, releaseLock } from "./lock"
+import { loadRoleRules } from "@/lib/jobs/role-rules"
 import { RUN_LOG_DAYS } from "./run-log"
 import { purgeMatches, runAlerts, type AlertRunSummary } from "@/lib/alerts/engine"
 import { runRadar } from "@/lib/alerts/radar"
@@ -140,6 +141,8 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
     return { ...summary, locked: true, ms: Date.now() - t0 }
   }
   try {
+    // Reglas de cargos editables (panel de administración): se cargan una vez por corrida y las usa `classifyRole`.
+    if (phases.includes("fetch")) log(`Reglas de cargos editables: ${await loadRoleRules(db)}`)
     if (phases.includes("fetch")) {
       // Antes de leer, se suman las empresas nuevas vistas en enlaces de postulación: así se leen en esta misma corrida. Si falla, la sincronización sigue.
       const learned = await learnCompanies(db).catch(() => [] as string[])

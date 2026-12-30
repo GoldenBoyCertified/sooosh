@@ -1,4 +1,5 @@
 import { fold } from "@/lib/keywords/normalize"
+import { getRoleRules, ruleMatches } from "@/lib/jobs/role-rules-core"
 
 /**
  * Familia de cargo de una oferta, SIN IA: reglas sobre el título (lo más específico) y, si el título no alcanza, sobre el área que la
@@ -111,7 +112,12 @@ export type Classification = { family: Family; tech: boolean; basis: "titulo" | 
 export function classifyRole(input: { title: string; department?: string | null; skills?: string[] }): Classification {
   // «Arquitecto/a», «Jefe(a)»: se quitan las marcas de género para que las reglas vean la palabra completa.
   const title = fold(input.title).replace(/\(a\)|\(o\)|\/a\b|\/o\b/g, "")
+  // Reglas editables (Juan): «excluir» manda sobre todo; «incluir» solo actúa cuando las reglas fijas no ubicaron el título.
+  const extra = getRoleRules()
+  if (extra.some((r) => r.kind === "excluir" && ruleMatches(r, title))) return { family: "otros", tech: false, basis: "titulo" }
   for (const [family, re] of [...OUT_OF_SCOPE, ...TITLE_RULES]) if (re.test(title)) return { family, tech: isTechFamily(family), basis: "titulo" }
+  const added = extra.find((r) => r.kind === "incluir" && r.family && r.family in FAMILIES && ruleMatches(r, title))
+  if (added) return { family: added.family as Family, tech: isTechFamily(added.family as Family), basis: "titulo" }
   // «Ingeniero/Engineer» genérico: tecnología solo si hay otra señal (área o varias habilidades técnicas) y no es otra ingeniería.
   const dept = input.department ? fold(input.department) : ""
   const generic = /\b(engineer|ingenier[oa]|arquitect[oa]|analista|specialist|especialista|consultor\w*|lead|lider)\b/.test(title) && !OTHER_ENGINEERING.test(title)
