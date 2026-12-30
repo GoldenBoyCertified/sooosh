@@ -39,6 +39,7 @@ describe("falsos amigos que siguen fuera", () => {
     "auxiliar administrativo manejo base de datos",
     "analista de sistemas integrados de gestion para guarne",
     "docente de ingenieria de sistemas",
+    "ingeniero electricista sistemas fotovoltaicos",
   ])("«%s» no es de tecnología", (title) => {
     expect(classifyRole({ title }).tech).toBe(false)
   })

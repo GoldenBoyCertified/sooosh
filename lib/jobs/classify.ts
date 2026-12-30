@@ -11,8 +11,6 @@ export const FAMILIES = {
   "diseno-digital": "Diseño digital (UX/UI, producto)",
   "diseno-industrial": "Diseño industrial y de producto",
   "diseno-espacios": "Diseño de interiores y arquitectónico",
-  "diseno-moda": "Diseño de moda y textil",
-  "ingenieria-electronica": "Ingeniería electrónica, eléctrica y automatización",
   producto: "Producto",
   infraestructura: "Infraestructura y nube",
   calidad: "Calidad (QA)",
@@ -32,8 +30,8 @@ export const FAMILIES = {
 } as const
 export type Family = keyof typeof FAMILIES
 
-/** Familias DENTRO del alcance de la app. El nombre es histórico: desde el 30-dic-2026 también cubre el diseño de todo tipo (industrial, interiores, moda) y la ingeniería cercana a tecnología (Juan). */
-export const TECH_FAMILIES: ReadonlySet<Family> = new Set<Family>(["desarrollo", "datos", "diseno-digital", "diseno-industrial", "diseno-espacios", "diseno-moda", "ingenieria-electronica", "producto", "infraestructura", "calidad", "seguridad", "gestion-ti", "soporte-ti", "consultoria-ti"])
+/** Familias DENTRO del alcance de la app. El nombre es histórico: desde el 30-dic-2026 también cubre el diseño industrial y de interiores (Juan, 30-dic-2026; moda y las ingenierías eléctrica, electrónica y mecánica se quitaron el mismo día). */
+export const TECH_FAMILIES: ReadonlySet<Family> = new Set<Family>(["desarrollo", "datos", "diseno-digital", "diseno-industrial", "diseno-espacios", "producto", "infraestructura", "calidad", "seguridad", "gestion-ti", "soporte-ti", "consultoria-ti"])
 export const isTechFamily = (f: Family | null | undefined): boolean => !!f && TECH_FAMILIES.has(f)
 
 const r = (s: string) => new RegExp(s)
@@ -49,6 +47,8 @@ const OUT_OF_SCOPE: [Family, RegExp][] = [
   ["ventas", r("^(asesor(es)?|ejecutiv[oa]|vendedor(a)?|agente|teleoperador(a)?)\\b.*\\b(comercial(es)?|ventas|telecomunicaciones|negocios)\\b|\\bvendedor(a)?\\b|^asesor(a)?\\b.*\\b(interiores|diseno)\\b")],
   ["operaciones", r("\\b(qa|qc)\\b.*\\b(electric\\w*|mecanic\\w*|planta|plant|quimic\\w*|civil|obra|alimentos)\\b|\\b(electric\\w*|mecanic\\w*)\\b.*\\b(qa|qc)\\b")],
   // diseño instruccional (educación), de viajes y de eventos: no son diseño de producto ni gráfico (el resto del diseño SÍ entra desde el 30-dic-2026)
+  // moda, textil, calzado y joyería: fuera (Juan, 30-dic-2026)
+  ["otros", r("\\bdisen\\w* (de )?(modas?|vestuario|textil|calzado|joyas?|joyeria|accesorios)\\b|\\bfashion design|\\bpatronist[ao]|\\bpatronaje")],
   ["otros", r("\\b(travel|instructional)\\b.*\\bdesign|\\bdise(no|nador\\w*) (instruccional|de eventos|organizacional|de cargos|de viajes)")],
   ["otros", r("\\bdesarrollador(a)? (tat|comercial|de (negocios|mercado|zona))\\b|\\bdesarrollo (organizacional|de industria)\\b")],
 ]
@@ -60,11 +60,8 @@ const TITLE_RULES: [Family, RegExp][] = [
   // diseño gráfico, de marca y de movimiento también es diseño (19-dic-2026); moda, interiores e industrial se descartan arriba
   ["diseno-digital", r("\\b(brand|graphic|grafico|grafica|visual|motion)\\b.*\\b(design|disen)|\\bdisenador(a)? (grafic|de marca|visual|multimedia)|\\bdiseno (grafico|visual)|\\bbrand design")],
   // diseño industrial, de interiores, de moda (30-dic-2026: «diseño de todo tipo»); van antes del diseño digital para que «diseño industrial» no caiga allí
-  ["diseno-moda", r("\\bdisenador(a)? (de modas?|de moda|de vestuario|textil|de calzado|de joyas?|de joyeria|de accesorios)|\\bdiseno (de modas?|de moda|textil|de vestuario|de calzado|de joyeria)|\\bfashion design|\\bpatronist[ao]|\\bpatronaje")],
   ["diseno-espacios", r("\\b(disenador(a)?|diseno) (de )?(interiores|espacios|ambientes|exhibicion|stands?|paisaj\\w*|arquitectonic\\w*)|\\binterior design\\w*|\\binteriorista\\b|\\bpaisajista\\b|\\barquitect[oa] (disenador|de diseno|proyectista)|\\bproyectista arquitectonic\\w*")],
-  ["diseno-industrial", r("\\bdisenador(a)? (industrial|de empaques?|de envases|mecanic\\w*|de producto fisico)|\\bdiseno (industrial|de empaques?|de envases|mecanico)\\b|\\bindustrial design\\w*|\\bpackaging design\\w*|\\bmechanical design\\w*|\\bdisenador(a)? cad\\b")],
-  // ingeniería cercana a tecnología (electrónica, eléctrica, automatización, mecatrónica, instrumentación); «control operacional/de calidad/de obra» no son de aquí
-  ["ingenieria-electronica", r("\\b(ingenier[oa]|ingenieria|engineer)\\b.*\\b(electronic\\w*|electric\\w*|mecatronic\\w*|mechatronic\\w*|automatizacion|automation|instrumentacion|robotic\\w*|embebid\\w*|automatizacion y control|control y automatizacion)\\b|\\b(electronics?|electrical|mechatronics|automation|controls?) engineer|\\b(especialista|analista|disenador|lider|jefe) (de |en )?(electronic\\w*|automatizacion(?! (de )?(procesos )?(de )?(marketing|comercial|ventas))|instrumentacion)\\b|\\bingenier[oa] de control\\b(?! (de )?(calidad|gestion|costos?|obra|documentos?|inventarios?|operacional))")],
+  ["diseno-industrial", r("\\bdisenador(a)? (industrial|de empaques?|de envases|de producto fisico)|\\bdiseno (industrial|de empaques?|de envases)\\b|\\bindustrial design\\w*|\\bpackaging design\\w*")],
   ["seguridad", r("\\b(cyber|ciberseguridad|seguridad (de la |informatica|de la informacion)|infosec|appsec|pentest|ethical hack|security (engineer|analyst|architect|specialist)|soc (analyst|l\\d)|siem|secops|sec ops|grc|gestor(a)? de accesos ti|identity (and|&) access)\\b")],
   ["calidad", r("\\b(qa|quality assurance|tester|testing|sdet|atqc|test automation|automation (engineer|tester|framework)|analista de pruebas|ingeniero de pruebas|control de calidad de software)\\b")],
   ["datos", r("\\b(data|datos)\\b.*\\b(analyst|scientist|engineer|engineering|architect|steward|governance|analytics|ops|analista|cientifico|ingenier[oa]|arquitect[oa]|especialista|operational)|\\b(analista|ingenier[oa]|especialista|cientifico|arquitect[oa]|scientist|engineer|analyst) (de |en |of |in )?(data|datos|big data|bi\\b|business intelligence|machine learning|ia\\b|ai\\b)|\\bmachine ?learning\\b|\\bml ?(engineer|ops)\\b|\\b(mlops|llmops|dataops|aiops)\\b|\\bprompt engineer\\w*|\\b(ai|ia|llm)[- ](native )?(engineer|ingenier|developer)|\\bcientista de (dados|datos)\\b|\\bdata consultant\\b|\\bcientifico de datos\\b|\\binteligencia artificial\\b|\\bciencia de datos\\b|\\bbig ?data\\b|\\bbusiness intelligence\\b|\\b(analisis|analitica) de datos\\b|\\b(business|data|people|product) analytics\\b|\\bai (director|lead|architect|strategist)\\b|\\bconversational ai\\b|\\banalytics engineer\\b|\\bbi (developer|analyst|analista)\\b|\\betl\\b|\\bgobierno (de|del) datos?\\b|\\bestrategia de datos\\b|\\b(digital|technical) analytics\\b|\\banalitica digital\\b|\\bga4\\b|\\bai builder\\b|\\bia (y|e) analitica\\b|\\bia generativa\\b|\\b(analista|especialista|lider|jefe|cientifico) (de )?(informacion y )?analitica\\b")],

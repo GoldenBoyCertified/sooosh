@@ -1,21 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { classifyRole } from "@/lib/jobs/classify"
 
-// Alcance (Juan, 30-dic-2026): tecnología, datos, diseño de TODO tipo e ingeniería cercana a tecnología. Cada fila es un título real o una variante frecuente entre plataformas.
+// Alcance (Juan, 30-dic-2026): tecnología, datos y diseño (digital, gráfico, industrial, de interiores). Sin moda y sin ingenierías eléctrica, electrónica ni mecánica. Cada fila es un título real o una variante frecuente entre plataformas.
 const IN: [string, string][] = [
   // diseño de todo tipo
   ["Diseñador Industrial", "diseno-industrial"],
   ["Industrial Designer", "diseno-industrial"],
   ["Diseñador de empaques y envases", "diseno-industrial"],
-  ["Mechanical Design Engineer", "diseno-industrial"],
   ["Diseñador de Interiores", "diseno-espacios"],
   ["Interior Designer", "diseno-espacios"],
   ["Diseñador de espacios comerciales", "diseno-espacios"],
   ["Diseñadora Paisajista", "diseno-espacios"],
-  ["Diseñador de Modas", "diseno-moda"],
-  ["Fashion Designer", "diseno-moda"],
-  ["Diseñador textil", "diseno-moda"],
-  ["Patronista", "diseno-moda"],
   ["Diseñador Gráfico", "diseno-digital"],
   ["Graphic Designer", "diseno-digital"],
   ["Diseñador UX/UI", "diseno-digital"],
@@ -25,15 +20,6 @@ const IN: [string, string][] = [
   ["UX Researcher", "diseno-digital"],
   ["Diseñador de producto digital", "diseno-digital"],
   ["Motion Designer", "diseno-digital"],
-  // ingeniería cercana a tecnología
-  ["Ingeniero Electrónico", "ingenieria-electronica"],
-  ["Ingeniero Electricista", "ingenieria-electronica"],
-  ["Ingeniera Eléctrica de proyectos", "ingenieria-electronica"],
-  ["Ingeniero de Automatización y Control", "ingenieria-electronica"],
-  ["Ingeniero Mecatrónico", "ingenieria-electronica"],
-  ["Electrical Engineer", "ingenieria-electronica"],
-  ["Automation Engineer", "ingenieria-electronica"],
-  ["Especialista en instrumentación", "ingenieria-electronica"],
   // IA y datos: nombres distintos para el mismo rol
   ["AI Engineer", "datos"],
   ["Ingeniero de IA", "datos"],
@@ -63,6 +49,17 @@ describe("el alcance y las variantes de nombre de un mismo rol", () => {
 describe("lo que sigue fuera", () => {
   it.each([
     "Ingeniero Comercial",
+    "Diseñador de Modas",
+    "Fashion Designer",
+    "Diseñador textil",
+    "Patronista",
+    "Mechanical Design Engineer",
+    "Ingeniero Electrónico",
+    "Ingeniero Electricista",
+    "Ingeniero de Automatización y Control",
+    "Ingeniero Mecatrónico",
+    "Electrical Engineer",
+    "Ingeniero Mecánico",
     "Ingeniero Civil residente de obra",
     "Ingeniero Minero",
     "Ingeniero agrónomo comercial casanare",
