@@ -265,3 +265,5 @@ Todo lo demás está en `docs/PRINCIPIOS-UX.md` (léelo antes de diseñar). Regl
 
 ### Ajustes: la cuadrícula se descartó (Juan, 30-dic-2026)
 Se probó una cuadrícula de 3 tarjetas con URL por sección y no gustó: **Ajustes vuelve a ser lista de filas agrupadas en secciones** (cada fila abre su hoja). Se conserva de esa prueba: las listas (`ListGroup`/`ListRow`) **no llevan pastilla ni sangría lateral** (`px-0`, separadas por la línea gris tenue `bg-foreground/5`), y el contenido de una fila plegable de «Your resume» arranca en el mismo borde que su título.
+
+- **Feed de Ofertas: tope y tandas** (Juan, 30-dic-2026): arriba van como máximo las **3** ofertas agregadas por la persona más recientes («Agregadas por ti · 3 de N»; antes eran todas las de 14 días y empujaban «Encontradas hoy» fuera de la pantalla); buscando texto salen todas las que coinciden. La lista se dibuja **por tandas de 40** (`RENDER_STEP`) y suma otra al acercarse al final: con todo dibujado eran ~560 tarjetas y ~14.500 elementos. `JobCard` es `memo` y recibe funciones estables (`onOpen(job, position)`, `onSelect`), así escribir en el buscador no la vuelve a dibujar.

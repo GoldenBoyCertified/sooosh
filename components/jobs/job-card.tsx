@@ -1,5 +1,6 @@
 "use client"
 
+import { memo } from "react"
 import Link from "next/link"
 import { BookmarkIcon } from "@/components/icons"
 import { curatedMark, fitMark, ghostMark, mailMark, newMark } from "@/components/jobs/tile-marks"
@@ -22,7 +23,7 @@ const shortPlace = (p?: string | null) => {
   return parts.length > 2 ? `${parts.slice(0, 2).join(", ")} +${parts.length - 2}` : parts.join(", ") || undefined
 }
 
-export function JobCard({ job, saved, savedAt, onOpen, onSelect, active }: { job: RankedJob; saved?: boolean; /** cuándo la guardó la persona (ISO): en «Guardados» manda sobre la fecha de publicación */ savedAt?: string | null; onOpen?: () => void; /** escritorio: en vez de ir a otra pantalla, se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean }) {
+export const JobCard = memo(function JobCard({ job, saved, savedAt, onOpen, onSelect, active, position }: { job: RankedJob; saved?: boolean; /** cuándo la guardó la persona (ISO): en «Guardados» manda sobre la fecha de publicación */ savedAt?: string | null; /** se llama al abrirla, con la oferta y su posición en la lista (una función ESTABLE: así la tarjeta no se vuelve a dibujar con cada letra del buscador) */ onOpen?: (job: RankedJob, position: number) => void; /** escritorio: en vez de ir a otra pantalla, se abre el detalle al lado */ onSelect?: (id: string) => void; active?: boolean; position?: number }) {
   const facts = buildFacts(job)
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
@@ -33,7 +34,7 @@ export function JobCard({ job, saved, savedAt, onOpen, onSelect, active }: { job
       <SwipeToSave saved={!!saved} onToggle={() => saveAction(job.id, { undo: true })}>
       <Link href={`/ofertas/${job.id}`} aria-current={active || undefined}
         onClick={(e) => {
-          onOpen?.()
+          onOpen?.(job, position ?? 0)
           if (onSelect && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
             e.preventDefault()
             onSelect(job.id)
@@ -67,4 +68,4 @@ export function JobCard({ job, saved, savedAt, onOpen, onSelect, active }: { job
       </SwipeToSave>
     </li>
   )
-}
+})

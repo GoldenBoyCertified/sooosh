@@ -4,7 +4,7 @@ import { daySections, DAY_TITLES, type DaySection } from "@/lib/jobs/day-section
 import { ShineText } from "@/components/magic/shine-text"
 import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
-import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
+import { useCallback, useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
@@ -64,6 +64,15 @@ type MTab = Tab | "resume" | "ajustes"
 const MOBILE_ONLY = ["resume", "ajustes"] as const
 
 /** Separador de la lista («Últimos 7 días»): ocupa todo el ancho de la cuadrícula o de la columna. */
+/**
+ * La lista se dibuja por tandas mientras se baja (30-dic-2026): con «Encontradas hoy» y los tramos anteriores llegaban a ~560 tarjetas y ~14.500 elementos a la vez, y cada letra del
+ * buscador tardaba 65–325 ms en pintarse (la pantalla «se perdía» al escribir). Dibujando 40 y sumando 40 al llegar al final, escribir queda fluido y el resultado es el mismo.
+ */
+const RENDER_STEP = 40
+
+/** Cuántas ofertas agregadas por la persona se ven arriba del feed (el resto, en «Guardados»). */
+const MINE_PEEK = 3
+
 function DateLabel({ children }: { children: ReactNode }) {
   return (
     <li className="col-span-full pt-2 first:pt-0">
@@ -210,6 +219,8 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // Escritorio: la oferta que se ve en el panel derecho.
   const [selected, setSelected] = useState<Selected | null>(null)
   const [paging, setPaging] = useState({ key: "", n: 1 })
+  // Cuántas filas de la lista están dibujadas (por tandas; vuelve al principio al cambiar la búsqueda o los filtros).
+  const [rendered, setRendered] = useState({ key: "", n: RENDER_STEP })
   const [listRef] = useAutoAnimate({ duration: 180, easing: "ease-out" })
 
   // La región depende del navegador: se lee después de montar (en el servidor no existe).
@@ -371,7 +382,10 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
     else window.history.replaceState(null, "", url)
   }
 
-  const mine = mode || onlyCurated || onlySaved || onlyNew || (cv && onlyMatches) ? [] : mineFor(added, typed)
+  const mineAll = mode || onlyCurated || onlySaved || onlyNew || (cv && onlyMatches) ? [] : mineFor(added, typed)
+  // Las agregadas por la persona van arriba, pero solo las 3 más recientes: antes eran TODAS las de 14 días y empujaban «Encontradas hoy» y el resto del feed fuera de la pantalla
+  // (Juan, 30-dic-2026: «siempre veo primero las que vinculé yo»). Buscando texto salen todas las que coinciden; el resto vive en «Guardados».
+  const mine = typed.trim() ? mineAll : mineAll.slice(0, MINE_PEEK)
 
   const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
   const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
@@ -390,6 +404,19 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // Las agregadas por la persona (por enlace o con el Atajo) van SIEMPRE primero, la más reciente arriba: se ordenan por cuándo se guardaron, no por la fecha de publicación (que
   // es manual y poco fiable); el resto se ordena como siempre.
   if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && (!anonId || groups.length > 0)) rows.sort((a, b) => (a.kind === b.kind ? (a.kind === "job" && b.kind === "job" && a.group !== b.group ? (a.group < 0 ? 1 : b.group < 0 ? -1 : a.group - b.group) : Date.parse(b.at) - Date.parse(a.at)) : a.kind === "saved" ? -1 : 1))
+  const renderedNow = rendered.key === baseKey ? rendered.n : RENDER_STEP
+  // Funciones estables para las tarjetas: así no se vuelven a dibujar (memo) con cada letra que se escribe.
+  const selectJob = useCallback((id: string) => setSelected({ kind: "job", id }), [])
+  const trackOpen = useCallback((j: RankedJob, position: number) => track("open", { jobId: j.id, position, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null }), [])
+  const sentinelRef = useCallback(
+    (el: HTMLLIElement | null) => {
+      if (!el) return
+      const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setRendered({ key: baseKey, n: renderedNow + RENDER_STEP }), { rootMargin: "800px 0px" })
+      io.observe(el)
+      return () => io.disconnect()
+    },
+    [baseKey, renderedNow],
+  )
   const first: Selected | null = rows[0] ? (rows[0].kind === "saved" ? { kind: "saved", id: rows[0].o.id } : { kind: "job", id: rows[0].j.id }) : null
   const inList = selected && (selected.kind === "saved" ? mine.some((o) => o.id === selected.id) : shownJobs.some((j) => j.id === selected.id))
   const current = inList ? selected : first
@@ -520,7 +547,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
                 {!desktop && shown !== null && <li role="status" className="col-span-full px-3 text-sm text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</li>}
-                {!byDate && mine.length > 0 && <DateLabel>Agregadas por ti</DateLabel>}
+                {mine.length > 0 && <DateLabel>{mineAll.length > mine.length ? `Agregadas por ti · ${mine.length} de ${mineAll.length}` : "Agregadas por ti"}</DateLabel>}
                 {(newSince > 0 || onlyNew) && (
                   <li className="col-span-full min-w-0">
                     {/* Solo texto blanco con brillo; al tocarlo la lista pasa a mostrar solo las nuevas (con la animación de altas y bajas de la lista) y vuelve con «Ver todas». */}
@@ -531,7 +558,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                     </button>
                   </li>
                 )}
-                {rows.flatMap((r, k) => {
+                {rows.slice(0, renderedNow).flatMap((r, k) => {
                   const label = byDate && desktop && groups.length === 0 ? ageGroup(r.at) : ""
                   const gOf = (x: Row | undefined) => (x && x.kind === "job" ? x.group : -2)
                   const gNow = gOf(r)
@@ -561,12 +588,14 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
                       key={j.id}
                       job={j}
                       saved={marks.saved.includes(j.id)}
-                      onSelect={(id) => setSelected({ kind: "job", id })}
+                      onSelect={selectJob}
                       active={desktop && current?.kind === "job" && current.id === j.id}
-                      onOpen={() => track("open", { jobId: j.id, position: r.i, score: j.fit?.score ?? null, match: j.fit ? j.fit.match : null })}
+                      position={r.i}
+                      onOpen={trackOpen}
                     />,
                   ]
                 })}
+                {renderedNow < rows.length && <li key={`more-${renderedNow}`} ref={sentinelRef} aria-hidden className="col-span-full h-px" />}
               </ul>
             </Rise>
           )}
