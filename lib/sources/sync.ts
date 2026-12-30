@@ -58,7 +58,10 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
   const startedAt = new Date()
   const report: SyncReport = { source, fetched: 0, outOfRegion: 0, duplicates: 0, created: 0, updated: 0, closed: 0, ms: 0 }
   try {
-    const { jobs, complete, prefiltered, prefilteredSample } = await fetcher()
+    const { jobs, complete, prefiltered, prefilteredSample, notes } = await fetcher()
+    // Un portal que se detuvo por un error del sitio (504, 403…) sin traer nada NO es una lectura exitosa: queda registrado (30-dic-2026: Magneto respondió 504 y la corrida figuraba «✓ 0 nuevas»).
+    const stopped = notes?.find((n) => /se detuvo/.test(n))
+    if (stopped && jobs.length === 0) report.error = stopped.slice(0, 200)
     const samples: Record<string, string[]> = {}
     const note = (k: string, line: string) => {
       const list = (samples[k] ??= [])
