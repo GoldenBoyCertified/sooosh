@@ -32,6 +32,7 @@ export function DiscardsAdmin({ api }: { api: Api }) {
   const [runs, setRuns] = useState<Run[] | null>(null)
   const [families, setFamilies] = useState<Record<string, string>>({})
   const [family, setFamily] = useState("desarrollo")
+  const [suspicious, setSuspicious] = useState<string[]>([])
   const [done, setDone] = useState<Set<string>>(new Set())
 
   useEffect(() => {
@@ -44,6 +45,9 @@ export function DiscardsAdmin({ api }: { api: Api }) {
           toast.error(e.message)
         }
       })
+    api("/api/sources/suspicious")
+      .then((d) => alive && setSuspicious(d.items as string[]))
+      .catch(() => {})
     api("/api/role-rules")
       .then((d) => alive && setFamilies(d.families as Record<string, string>))
       .catch(() => {})
@@ -66,7 +70,7 @@ export function DiscardsAdmin({ api }: { api: Api }) {
   }
 
   if (!runs) return <Spinner />
-  if (!runs.length) return <p className="text-sm text-muted-foreground">Aún no hay corridas con detalle. Aparecen tras la próxima sincronización.</p>
+  if (!runs.length && !suspicious.length) return <p className="text-sm text-muted-foreground">Aún no hay corridas con detalle. Aparecen tras la próxima sincronización.</p>
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -82,6 +86,20 @@ export function DiscardsAdmin({ api }: { api: Api }) {
             ))}
         </NativeSelect>
       </div>
+      {suspicious.length > 0 && (
+        <section className="flex min-w-0 flex-col gap-2">
+          <h3 className="text-sm font-medium">Descartadas sospechosas</h3>
+          <p className="text-xs text-muted-foreground">Quedaron fuera, pero su título menciona algo del sector. Si alguna sí vale, toca «Era válida».</p>
+          {suspicious.map((line) => (
+            <div key={line} className="flex min-w-0 items-center justify-between gap-2">
+              <p className="min-w-0 break-words text-xs">{line}</p>
+              <Button variant="ghost" size="sm" disabled={done.has(line)} onClick={() => void rescue(line)}>
+                {done.has(line) ? "Guardada" : "Era válida"}
+              </Button>
+            </div>
+          ))}
+        </section>
+      )}
       {runs.map((run) => {
         const f = run.funnel
         const counts: Record<string, number> = { noTech: f.noTech, prefiltradas: f.prefiltradas, fueraDeRegion: f.fueraDeRegion - (f.portugues ?? 0), portugues: f.portugues ?? 0, antiguas: f.antiguas ?? 0, duplicadas: f.duplicadas }

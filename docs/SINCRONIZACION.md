@@ -136,3 +136,9 @@ Wompi SÍ está en la lista de tableros (`wompi.buk.co`, 20 vacantes vivas, 12 d
 - **Antigüedad**: el tope de 45 días solo rige para portales y fuentes remotas (ya hecho).
 - **Cierres**: freno de cierres en masa y protección de lo que la fuente trajo pero no se pudo guardar (ya hecho).
 - **Región e idioma**: el filtro de portugués es deliberadamente conservador (exige varias «ã/õ» y marcadores); `tests/language-guard.test.ts` fija que el español y el inglés no se descartan. Los descartes por región se revisan con las muestras de «Qué descartamos hoy» cuando haya corridas.
+
+## Fase 4: red de seguridad (30-dic-2026)
+
+- **Alerta de rendimiento**: `syncHealth` calcula `lowYield` por fuente: si la última lectura exitosa trajo menos del 30 % de la mediana de las 6 anteriores (y lo habitual era ≥ 20), `pnpm sync health` imprime «⚠ RINDE POCO» y la revisión de salud del workflow falla, así que llega el aviso de «Revisar salud».
+- **Descartadas sospechosas** (`lib/jobs/suspicious.ts`, `/api/sources/suspicious`): ofertas que quedaron fuera del sector pero cuyo título menciona algo del sector; se revisan en Ajustes → Administración → «Qué descartamos hoy» y «Era válida» crea la regla.
+- **Segunda opinión con IA local: pendiente de decisión.** Ollama solo corre en la máquina de Juan (no en GitHub Actions ni en Vercel), así que la segunda opinión solo puede ser una tarea «home» que sugiere, nunca decide sola. No se construyó hasta que Juan confirme que quiere esa tarea.

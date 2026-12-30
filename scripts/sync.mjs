@@ -45,7 +45,7 @@ try {
   }
   if (process.argv.includes("--check")) {
     const h = (await syncHealth(getDb()))
-    for (const x of h) log(`${x.stale ? "✗ ATRASADA" : "✓"} ${x.label}: último éxito ${x.lastOkAt ?? "nunca"}${x.lastError ? ` · error: ${x.lastError}` : ""}`)
+    for (const x of h) log(`${x.stale ? "✗ ATRASADA" : x.lowYield ? "⚠ RINDE POCO" : "✓"} ${x.label}: último éxito ${x.lastOkAt ?? "nunca"}${x.lastError ? ` · error: ${x.lastError}` : ""}${x.lowYield ? ` · leyó ${x.lowYield.last} (lo habitual: ${x.lowYield.usual})` : ""}`)
     const q = await queueDepth(getDb())
     log(`${q.alert ? "✗ AVISO" : "✓"} Cola de IA: ${q.pending} pendientes${q.oldestHours !== null ? `, la más antigua hace ${q.oldestHours} h` : ""}`)
     // Empresas con error: una suelta se anota; muchas a la vez (≥ 5 o ≥ 20 %) son una falla de sistema y SÍ hacen fallar la revisión.
@@ -54,7 +54,7 @@ try {
     log(`${c.alert ? "✗ ALERTA" : "✓"} Empresas con error: ${c.failing.length} de ${c.total}`)
     if (c.limited.length) log(`⚠ Empresas que pidieron esperar (429, se reintentan en la próxima lectura): ${c.limited.length}`)
     // Solo las fuentes clave hacen fallar la revisión (y con ello el aviso de GitHub): una remota caída no es una emergencia.
-    process.exit(h.some((x) => x.stale && ["getonboard", "companies"].includes(x.id)) || c.alert ? 1 : 0)
+    process.exit(h.some((x) => x.stale && ["getonboard", "companies"].includes(x.id)) || h.some((x) => x.lowYield) || c.alert ? 1 : 0)
   }
   const s = await runDaily(getDb(), { runner: arg("runner") === "cloud" ? "cloud" : "home", phases: arg("phase")?.split(","), force: process.argv.includes("--force"), only: arg("only")?.split(","), enrichMinutes: arg("minutes") ? Number(arg("minutes")) : undefined, log })
   log(`Listo en ${Math.round(s.ms / 1000)} s`)

@@ -92,15 +92,27 @@ export async function hoursSinceIngest(db: Db, now = new Date()): Promise<number
   return row?.at ? (now.getTime() - new Date(row.at).getTime()) / 3_600_000 : null
 }
 
-export type Health = { id: string; label: string; everyHours: number; active: boolean; lastOkAt: string | null; agoHours: number | null; lastError: string | null; failing: boolean; stale: boolean }
+export type Health = { id: string; label: string; everyHours: number; active: boolean; lastOkAt: string | null; agoHours: number | null; lastError: string | null; failing: boolean; stale: boolean; /** la última lectura trajo mucho menos de lo habitual (p. ej. de 40 a 5): algo cambió en la fuente o en nuestras reglas */ lowYield?: { last: number; usual: number } }
+
+/**
+ * ¿La última lectura exitosa rindió mucho menos que lo habitual? `history` = ofertas leídas por las corridas exitosas, la más reciente primero.
+ * Se compara con la mediana de las 6 anteriores; solo avisa si lo habitual es ≥ 20 (en fuentes chicas la variación es normal) y la última fue < 30 % de eso.
+ */
+export function lowYieldOf(history: number[]): { last: number; usual: number } | undefined {
+  if (history.length < 4) return undefined
+  const [last, ...before] = history
+  const sorted = before.slice(0, 6).sort((a, b) => a - b)
+  const usual = sorted[Math.floor(sorted.length / 2)]
+  return usual >= 20 && last < usual * 0.3 ? { last, usual } : undefined
+}
 /** Estado de cada fuente para el panel y para que el workflow falle si algo clave lleva demasiado sin sincronizar. */
 export async function syncHealth(db: Db, now = new Date(), catalog?: CatalogRow[]): Promise<Health[]> {
   const out: Health[] = []
   const cat = new Map((catalog ?? (await listCatalog(db))).map((r) => [r.key, r]))
   // Una sola consulta con el registro (se guardan solo ~15 días: unos cientos de filas) en vez de dos viajes a la base por fuente (eran ~13 s en total con decenas de fuentes).
-  const rows = await db.select({ target: syncRuns.target, ok: syncRuns.ok, at: syncRuns.finishedAt, error: syncRuns.error }).from(syncRuns).orderBy(desc(syncRuns.finishedAt))
-  const byTarget = new Map<string, { ok: boolean; at: Date; error: string | null }[]>()
-  for (const r of rows) if (r.at) byTarget.set(r.target, [...(byTarget.get(r.target) ?? []), { ok: r.ok, at: new Date(r.at as string), error: r.error }])
+  const rows = await db.select({ target: syncRuns.target, ok: syncRuns.ok, at: syncRuns.finishedAt, error: syncRuns.error, fetched: syncRuns.fetched }).from(syncRuns).orderBy(desc(syncRuns.finishedAt))
+  const byTarget = new Map<string, { ok: boolean; at: Date; error: string | null; fetched: number }[]>()
+  for (const r of rows) if (r.at) byTarget.set(r.target, [...(byTarget.get(r.target) ?? []), { ok: r.ok, at: new Date(r.at as string), error: r.error, fetched: r.fetched }])
   for (const t of TARGETS) {
     const eff = effective(cat.get(t.id), t.everyHours)
     const all = byTarget.get(t.id) ?? []
@@ -120,6 +132,7 @@ export async function syncHealth(db: Db, now = new Date(), catalog?: CatalogRow[
       failing: recent.length >= FAILURES_BEFORE_BACKOFF && recent.every((r) => !r.ok),
       // «Atrasada» = sin éxito en 3 ciclos de su cadencia (mínimo 12 h).
       // Una fuente pausada a propósito nunca se marca «atrasada».
+      lowYield: eff.active ? lowYieldOf(all.filter((r) => r.ok).map((r) => r.fetched)) : undefined,
       stale: eff.active && (!lastOk || now.getTime() - lastOk.at.getTime() > Math.max(12, eff.everyHours * 3) * 3_600_000),
     })
   }
