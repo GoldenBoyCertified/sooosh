@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { queueDepth } from "@/lib/enrich/queue"
 import { syncHealth } from "@/lib/sources/schedule"
 
 /** Estado de la sincronización automática por fuente (último éxito, error, atrasada). Solo administrador. */
 export async function GET(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   try {
     const db = getDb()

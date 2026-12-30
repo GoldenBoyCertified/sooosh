@@ -4,7 +4,7 @@ const generate = vi.fn()
 const resolve = vi.fn<(u: string) => Promise<string | undefined>>()
 vi.mock("@/lib/ai", async (orig) => ({ ...(await orig<typeof import("@/lib/ai")>()), getProvider: () => ({ name: "mock", generateStructured: (r: unknown) => generate(r) }) }))
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }))
-vi.mock("@/lib/jobs/admin", () => ({ requireAdmin: () => null }))
+vi.mock("@/lib/jobs/admin", () => ({ requireAdmin: () => null, requireAdminAccess: async () => null }))
 vi.mock("@/lib/jobs/store", () => ({ findJobByUrl: async () => null }))
 vi.mock("@/lib/offer/short-links", async (orig) => ({ ...(await orig<typeof import("@/lib/offer/short-links")>()), resolveShortLink: (u: string) => resolve(u) }))
 

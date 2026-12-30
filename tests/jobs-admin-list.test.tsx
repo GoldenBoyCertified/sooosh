@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 const listJobs = vi.fn<(db: unknown, filter: unknown) => Promise<unknown[]>>(async () => [{ id: "1", title: "Diseñadora UX/UI" }])
 const countJobs = vi.fn<(db: unknown, filter: unknown) => Promise<number>>(async () => 2627)
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }))
-vi.mock("@/lib/jobs/admin", () => ({ requireAdmin: () => null }))
+vi.mock("@/lib/jobs/admin", () => ({ requireAdmin: () => null, requireAdminAccess: async () => null }))
 vi.mock("@/lib/jobs/embed", () => ({ embedJob: vi.fn() }))
 vi.mock("@/lib/sources/companies", () => ({ addCompany: vi.fn(), parseAtsUrl: vi.fn() }))
 vi.mock("@/lib/jobs/store", () => ({ listJobs: (db: unknown, f: unknown) => listJobs(db, f), countJobs: (db: unknown, f: unknown) => countJobs(db, f), jobDraftSchema: { safeParse: vi.fn() }, upsertJob: vi.fn() }))

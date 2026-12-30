@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getDb } from "@/lib/db"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { listCompanies, type Ats } from "@/lib/sources/companies"
 import { embedAfterSync, PORTALS, REMOTE_SOURCES, syncAllCompanies, syncCompany, syncGetOnBoard, syncPortal, syncRemote } from "@/lib/sources/sync"
 
@@ -10,7 +10,7 @@ import { embedAfterSync, PORTALS, REMOTE_SOURCES, syncAllCompanies, syncCompany,
  * región, duplicadas, nuevas, actualizadas, cerradas). Solo administrador. Tarda: Get on Board ≈ 15–30 s; cada empresa 1–3 s.
  */
 export async function POST(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const body = z.object({ target: z.string().min(3).max(40) }).safeParse(await request.json().catch(() => null))
   if (!body.success) return NextResponse.json({ error: "Indica qué sincronizar." }, { status: 400 })

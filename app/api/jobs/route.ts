@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { embedJob } from "@/lib/jobs/embed"
 import { addCompany, parseAtsUrl } from "@/lib/sources/companies"
 import { countJobs, jobDraftSchema, listJobs, upsertJob, type JobListFilter } from "@/lib/jobs/store"
 
 /** Lista de tarjetas (todas, también ocultas y cerradas). Solo administrador. */
 export async function GET(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   try {
     const p = new URL(request.url).searchParams
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
 /** Guarda (o actualiza, si ya existe el enlace) una tarjeta revisada. Solo administrador. */
 export async function POST(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const parsed = jobDraftSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "La tarjeta tiene datos inválidos: revisa el título, la oferta y los campos." }, { status: 400 })

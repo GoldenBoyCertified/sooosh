@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getDb } from "@/lib/db"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { deleteJob, JOB_STATUSES, setJobStatus } from "@/lib/jobs/store"
 
 const idSchema = z.string().uuid()
 
 /** Cambia el estado de una tarjeta (activa, cerrada u oculta). Solo administrador. */
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const id = idSchema.safeParse((await ctx.params).id)
   const body = z.object({ status: z.enum(JOB_STATUSES) }).safeParse(await request.json().catch(() => null))
@@ -23,7 +23,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
 
 /** Elimina una tarjeta. Solo administrador. */
 export async function DELETE(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const id = idSchema.safeParse((await ctx.params).id)
   if (!id.success) return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 })

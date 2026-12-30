@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getDb } from "@/lib/db"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { listCatalog, setSourceActive, setSourceCadence } from "@/lib/sources/catalog"
 
 /** Catálogo de fuentes: lista y cambios de operación (pausar/reanudar y cadencia propia). Solo administrador. */
 export async function GET(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   try {
     return NextResponse.json({ sources: await listCatalog(getDb()) })
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 const patchSchema = z.object({ key: z.string().min(3).max(60), active: z.boolean().optional(), cadenceHours: z.number().int().min(1).max(168).nullable().optional() })
 
 export async function PATCH(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const p = patchSchema.safeParse(await request.json().catch(() => null))
   if (!p.success || (p.data.active === undefined && p.data.cadenceHours === undefined)) return NextResponse.json({ error: "Indica la fuente y qué cambiar (activa o cadencia de 1 a 168 horas)." }, { status: 400 })

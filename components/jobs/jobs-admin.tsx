@@ -115,10 +115,10 @@ export function JobsAdmin() {
     [load],
   )
 
-  // Si la pestaña ya tenía la clave guardada, entra sola (si ya no vale, muestra el formulario).
+  // Entra sola si la cuenta es de administrador o si la pestaña ya tenía la clave guardada (si ninguna vale, muestra el formulario).
   useEffect(() => {
-    const saved = readToken()
-    if (!saved) return
+    // Sin clave guardada también se intenta: si la cuenta con la que se entró es de administrador, el servidor deja pasar sin clave.
+    const saved = readToken() ?? ""
     let alive = true
     api("/api/jobs", saved)
       .then((data) => {

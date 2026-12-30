@@ -3,7 +3,7 @@ import { z } from "zod"
 import { eq } from "drizzle-orm"
 import { getDb } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { FAMILIES } from "@/lib/jobs/classify"
 import { addRoleRule, cleanWords, deleteRoleRule, listRoleRules, ruleMatches, setRoleRuleActive } from "@/lib/jobs/role-rules"
 import { fold } from "@/lib/keywords/normalize"
@@ -19,7 +19,7 @@ const ruleSchema = z.object({
 })
 
 export async function GET(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   try {
     return NextResponse.json({ rules: await listRoleRules(getDb()), families: FAMILIES })
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const body = (await request.json().catch(() => null)) as { preview?: boolean } | null
   const p = ruleSchema.safeParse(body)
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
 const patchSchema = z.object({ id: z.string().uuid(), active: z.boolean().optional(), remove: z.boolean().optional() })
 export async function PATCH(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const p = patchSchema.safeParse(await request.json().catch(() => null))
   if (!p.success) return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 })

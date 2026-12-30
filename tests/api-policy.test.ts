@@ -28,12 +28,12 @@ describe("quién puede llamar a cada ruta de /api", () => {
   it("lo ÚNICO público es la comprobación de salud", () => {
     expect(API_POLICY.filter((p) => p.access === "publica").map((p) => p.route)).toEqual(["/api/db/health", "/api/share", "/api/share/batch", "/api/mcp", "/api/discord"])
   })
-  it("las rutas de administrador de la tabla llaman a requireAdmin (y las demás no la necesitan)", async () => {
+  it("las rutas de administrador de la tabla llaman a requireAdmin/requireAdminAccess (y las demás no la necesitan)", async () => {
     const { readFileSync } = await import("node:fs")
     for (const p of API_POLICY) {
       const file = path.join(process.cwd(), "app", p.route, "route.ts")
       const src = readFileSync(file, "utf8")
-      expect(/requireAdmin\(/.test(src), `${p.route}: ${p.access}`).toBe(p.access === "admin")
+      expect(/requireAdmin(Access)?\(/.test(src), `${p.route}: ${p.access}`).toBe(p.access === "admin")
     }
   })
 

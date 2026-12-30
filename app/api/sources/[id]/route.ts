@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getDb } from "@/lib/db"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { removeCompany, setCompanyActive } from "@/lib/sources/companies"
 
 const idSchema = z.string().uuid()
 
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const id = idSchema.safeParse((await ctx.params).id)
   const body = z.object({ active: z.boolean() }).safeParse(await request.json().catch(() => null))
@@ -21,7 +21,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
 }
 
 export async function DELETE(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const id = idSchema.safeParse((await ctx.params).id)
   if (!id.success) return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 })

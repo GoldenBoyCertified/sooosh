@@ -3,12 +3,12 @@ import { z } from "zod"
 import { getDb } from "@/lib/db"
 import { enrichStats } from "@/lib/enrich/queue"
 import { enrichPending } from "@/lib/enrich/worker"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { embedMissing } from "@/lib/jobs/embed"
 
 /** Estado de la cola de enriquecimiento con IA (pendientes, hechas, omitidas, fallidas). Solo administrador. */
 export async function GET(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   try {
     return NextResponse.json(await enrichStats(getDb()))
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
  * unos minutos. Luego calcula los vectores de las que cambiaron. Solo administrador.
  */
 export async function POST(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const body = z.object({ limit: z.number().int().min(1).max(25).default(10) }).safeParse(await request.json().catch(() => ({})))
   if (!body.success) return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 })

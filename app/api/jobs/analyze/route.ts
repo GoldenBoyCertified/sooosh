@@ -5,7 +5,7 @@ import { sha256 } from "@/lib/cache/results"
 import { getDb } from "@/lib/db"
 import { buildDraft } from "@/lib/jobs/draft"
 import { buildEvidence } from "@/lib/jobs/evidence"
-import { requireAdmin } from "@/lib/jobs/admin"
+import { requireAdminAccess } from "@/lib/jobs/admin"
 import { findJobByUrl } from "@/lib/jobs/store"
 import { cleanOfferText } from "@/lib/offer/clean"
 import { splitPostHeader } from "@/lib/offer/header"
@@ -22,7 +22,7 @@ const OFFER_STATUS = { invalid_url: 400, blocked_host: 400, login_required: 422,
  * `{ url }` o `{ text, link? }`. Solo administrador.
  */
 export async function POST(request: Request) {
-  const denied = requireAdmin(request)
+  const denied = await requireAdminAccess(request)
   if (denied) return denied
   const body = (await request.json().catch(() => null)) as { url?: unknown; text?: unknown; link?: unknown; company?: unknown } | null
   try {
