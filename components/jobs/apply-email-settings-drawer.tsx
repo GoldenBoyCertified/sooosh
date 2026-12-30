@@ -8,7 +8,7 @@ import { WebUrlField } from "@/components/jobs/web-url-field"
 import { Switch } from "@/components/motion/motion-switch"
 import { SettingSelect, type SettingOption } from "@/components/setting-select"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DRAWER_BODY } from "@/components/ui/drawer"
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -87,8 +87,8 @@ export function ApplyEmailSettingsDrawer({ open, onOpenChange, email, sourceName
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right">
       <FloatingDrawerContent>
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto overflow-x-hidden px-4 pb-4">
-            <DrawerHeader className="flex flex-col gap-1 p-0 pt-4">
+          <div className={DRAWER_BODY}>
+            <DrawerHeader>
               <DrawerTitle>Ajustes de redacción</DrawerTitle>
               <DrawerDescription>El tono, el idioma, la longitud y el enfoque se aplican a las versiones que pidas con el botón de abajo; lo demás cambia al instante.</DrawerDescription>
             </DrawerHeader>

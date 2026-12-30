@@ -6,7 +6,7 @@ import { SavedFiltersBar } from "@/components/jobs/saved-filters-bar"
 import { Switch } from "@/components/motion/motion-switch"
 import { SettingSelect } from "@/components/setting-select"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerDescription, DrawerTitle, DRAWER_BODY } from "@/components/ui/drawer"
 import { Separator } from "@/components/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { EMPLOYMENT_FILTERS, LEVEL_FILTERS, SKILL_FILTERS } from "@/lib/jobs/filters"
@@ -65,11 +65,11 @@ export function FiltersPanel({ values, hasCv, savedCount, total, onChange, onApp
     ...(hasCv ? [{ value: "encaje", label: "Encaje con mi CV" }] : []),
   ]
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
-      <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto overflow-x-hidden">
-        <div className="flex flex-col gap-1">
-          <Title className="text-lg">Filtros</Title>
-          <Description className="text-xs">Las ofertas se actualizan mientras eliges.</Description>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className={DRAWER_BODY}>
+        <div className="flex flex-col gap-2">
+          <Title>Filtros</Title>
+          <Description>Las ofertas se actualizan mientras eliges.</Description>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -116,7 +116,7 @@ export function FiltersPanel({ values, hasCv, savedCount, total, onChange, onApp
 
         <SavedFiltersBar current={values} onApply={onApplySaved} />
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 px-4 pt-4 pb-6">
         <Button variant="secondary" className="flex-1" onClick={onClear}>
           Limpiar
         </Button>

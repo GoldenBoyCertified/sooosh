@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DRAWER_BODY } from "@/components/ui/drawer"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
@@ -353,8 +353,8 @@ export function AdaptDrawer({ adapt, offer }: { adapt: OfferAdapt; offer: Offer 
     <Drawer open={adapt.open} onOpenChange={adapt.setOpen} swipeDirection="right">
       <FloatingDrawerContent>
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto overflow-x-hidden px-4 pb-4">
-            <DrawerHeader className="flex flex-col gap-1 p-0 pt-4">
+          <div className={DRAWER_BODY}>
+            <DrawerHeader>
               <DrawerTitle>Detalle del análisis</DrawerTitle>
               <DrawerDescription>Lo que sabemos de tu CV frente a «{offer.title}» y lo que cambiamos. Solo se reordenó lo que ya decía tu CV.</DrawerDescription>
             </DrawerHeader>

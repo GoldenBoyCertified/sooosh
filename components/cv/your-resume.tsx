@@ -231,8 +231,7 @@ export function ResumeForm() {
         <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-hidden accept={ACCEPT_ATTR} onChange={(e) => (void onFile(e.target.files), (e.target.value = ""))} />
         <div className="flex flex-col gap-4 border-b border-foreground/10 pt-2 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-xl font-medium">Your resume</h1>
-            <p className="text-base text-muted-foreground">Tu perfil profesional, aparte del CV que subes.</p>
+            <h1 className="sr-only">Your resume</h1>
             <SaveState status={status} reading={reading} firstIssue={issues[0]?.label} onReview={() => void reviewFields()} />
           </div>
           <div className="flex shrink-0 items-center gap-2">

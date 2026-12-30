@@ -14,3 +14,6 @@ export const CONSENT_CLEARANCE = "pb-72"
  * lo soporta Safari. Se repite `dark:` porque los campos de shadcn fijan su fondo con esa variante.
  */
 export const GLASS = "bg-background/60 dark:bg-background/60 backdrop-blur-xl backdrop-saturate-150"
+
+/** El margen lateral ÚNICO de toda pantalla móvil (Juan, 30-dic-2026): lo que va en el borde (títulos, listas, tarjetas, campos) arranca en el mismo x. Ver `docs/PRINCIPIOS-UX.md`. */
+export const PAGE_GUTTER = "px-4"

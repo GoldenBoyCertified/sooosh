@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore, type ComponentType, type ReactNode } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 
 /** Piezas de cabecera que entrega la hoja (distintas en ventana y en panel inferior). */
 export type SheetShell = {
@@ -21,19 +21,21 @@ const subscribeWide = (cb: () => void) => {
 export const useIsWide = () => useSyncExternalStore(subscribeWide, wide, () => false)
 
 /**
- * Hoja de la app (filtros, CV, fuentes): MISMO tamaño en todas para que se sienta una sola familia. Escritorio: ventana de 3xl de ancho y
+ * Hoja de la app (filtros, CV, fuentes): MISMO tamaño y MISMA anatomía en todas (`docs/PRINCIPIOS-UX.md`): asa, zona con scroll con aire arriba y 40 px entre bloques, título grande. El contenido que se pasa NO lleva su propia zona con scroll. Escritorio: ventana de 3xl de ancho y
  * 3/4 de la altura; móvil: panel inferior de 4/5 de la altura. El contenido desplaza dentro; la cabecera no se mueve.
  */
 export function ResponsiveSheet({ open, onOpenChange, children }: { open: boolean; onOpenChange: (open: boolean) => void; children: (shell: SheetShell) => ReactNode }) {
   const isWide = useIsWide()
   return isWide ? (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-3/4 flex-col gap-4 sm:max-w-3xl">{children({ Header: DialogHeader, Title: DialogTitle, Description: DialogDescription })}</DialogContent>
+      <DialogContent className="flex h-3/4 flex-col gap-0 p-0 sm:max-w-3xl">
+        <div className="flex min-h-0 flex-1 flex-col gap-10 no-scrollbar overflow-x-hidden overflow-y-auto px-6 pt-8 pb-8">{children({ Header: DialogHeader, Title: DialogTitle, Description: DialogDescription })}</div>
+      </DialogContent>
     </Dialog>
   ) : (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-4/5">
-        <div className="flex min-h-0 flex-1 flex-col p-4 pt-0">{children({ Header: DrawerHeader, Title: DrawerTitle, Description: DrawerDescription })}</div>
+        <DrawerBody>{children({ Header: DrawerHeader, Title: DrawerTitle, Description: DrawerDescription })}</DrawerBody>
       </DrawerContent>
     </Drawer>
   )

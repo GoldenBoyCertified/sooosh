@@ -455,14 +455,14 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
       <>
-      <header className="sticky top-0 z-20 bg-background px-2 pt-6 pb-6">
+      <header className="sticky top-0 z-20 bg-background px-4 pt-6 pb-6">
         <h1 role="status" className="sr-only">{MOBILE_TABS.find((v) => v.id === tab)?.label}</h1>
         {/* La barra de títulos queda fija arriba en TODAS las pestañas (Juan, 30-dic-2026). Es un hijo directo de la página: un sticky solo se pega dentro de su contenedor. */}
         <TitleRail tab={tab} onTab={changeTab} />
       </header>
       {/* El buscador va debajo, fuera de la barra fija, y conserva su comportamiento (baja al pie al desplazarse). */}
       {tab !== "resume" && tab !== "ajustes" && (
-        <div className="px-2 pb-6">
+        <div className="px-4 pb-6">
           <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
             {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
           </DockedSearch>
@@ -474,31 +474,31 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       <main id="contenido" className="relative flex flex-1 flex-col xl:min-h-0">
         {desktop && <h1 className="sr-only">Buscar ofertas</h1>}
         {/* El buscador al centro y, debajo, las tres vistas; luego la cuadrícula. Buscar desde otra vista lleva a «Ofertas». */}
-        {!desktop && popular && <div className="px-2 pb-4">{popular}</div>}
-          <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+        {!desktop && popular && <div className="px-4 pb-4">{popular}</div>}
+          <TabsContent value="guardados" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-4 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <>
               <SavedTab key={savedVersion} query={find} desktop={desktop} category={category} categories={categories} onCategoriesChanged={() => (forgetShared("/api/collections"), setCategoriesVersion((n) => n + 1))} />
             </>
           </TabsContent>
-          <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+          <TabsContent value="avisos" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-4 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <NoticesTab query={find} desktop={desktop} onUnread={setUnreadNow} />
           </TabsContent>
-          <TabsContent value="resume" className={`w-full overflow-x-clip px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+          <TabsContent value="resume" className={`w-full overflow-x-clip px-4 ${FLOATING_CLEARANCE} ${ENTER}`}>
             {!desktop && tab === "resume" && <YourResume />}
           </TabsContent>
-          <TabsContent value="ajustes" className={`w-full overflow-x-clip px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+          <TabsContent value="ajustes" className={`w-full overflow-x-clip px-4 ${FLOATING_CLEARANCE} ${ENTER}`}>
             {!desktop && tab === "ajustes" && (settingsPending || !settings ? <SearchLoading /> : settings)}
           </TabsContent>
-          <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+          <TabsContent value="registros" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-4 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <RunsTab query={find} desktop={desktop} />
           </TabsContent>
-          <TabsContent value="fuentes" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-2 ${FLOATING_CLEARANCE} ${ENTER}`}>
+          <TabsContent value="fuentes" className={desktop ? "flex min-h-0 flex-1 flex-col" : `w-full px-4 ${FLOATING_CLEARANCE} ${ENTER}`}>
             <>
               <SourcesTab key={savedVersion} query={find} desktop={desktop} />
             </>
           </TabsContent>
           <TabsContent value="ofertas" className={`flex flex-col xl:min-h-0 xl:flex-1 ${ENTER}`}>
-        <div className={desktop ? MASTER_GRID : `flex w-full flex-col gap-6 px-2 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
+        <div className={desktop ? MASTER_GRID : `flex w-full flex-col gap-6 px-4 ${shouldAsk(consent) ? CONSENT_CLEARANCE : FLOATING_CLEARANCE}`}>
         {/* Escritorio: la lista (30 %) y su propio scroll; en móvil y tableta esta capa no existe y todo sigue como una sola columna. */}
         <div ref={desktop ? setScroller : undefined} className={desktop ? MASTER_LIST : "contents"}>
         <div className={desktop ? "flex flex-col gap-6" : "contents"}>

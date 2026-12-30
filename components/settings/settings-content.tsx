@@ -20,6 +20,8 @@ import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
 import { requireProfile } from "@/lib/auth/session"
 import { getExtensionPrefs } from "@/lib/extension/prefs-account"
 import { getAccountSalary } from "@/lib/extension/salary-account"
+import { getAccountStories } from "@/lib/stories/account"
+import { StoriesManager } from "@/components/stories/stories-manager"
 import { getDb } from "@/lib/db"
 import { trustedDevices } from "@/lib/db/schema"
 
@@ -37,6 +39,7 @@ export async function SettingsContent() {
 
   const extensionPrefs = await getExtensionPrefs(getDb(), user.id)
   const accountSalary = await getAccountSalary(getDb(), user.id)
+  const stories = await getAccountStories(getDb(), user.id)
 
   const admin = isAdminEmail(user.email)
   const form = { action: updateProfile, defaultName: profile.name, defaultCountry: profile.country, defaultCity: profile.city ?? "", defaultRoles: profile.roleInterests, countries }
@@ -49,7 +52,7 @@ export async function SettingsContent() {
           rows: [
             { id: "perfil", title: "Tu perfil", description: "Lo que nos contaste al registrarte. Cámbialo cuando quieras.", summary: countryName(profile.country), panel: <ProfilePanel key={JSON.stringify(profile)} form={form} /> },
             { id: "salario", title: "Expectativa salarial", description: "Para las preguntas de salario de los formularios. Tú la defines.", panel: <SalarySettings initial={accountSalary} /> },
-            { id: "historias", title: "Banco de historias", description: "Tus logros reales para las preguntas abiertas.", href: "/historias" },
+            { id: "historias", title: "Banco de historias", description: "Tus logros reales para las preguntas abiertas.", summary: `${stories.length}`, panel: <StoriesManager initial={stories} /> },
           ],
         },
         {

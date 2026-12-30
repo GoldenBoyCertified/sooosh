@@ -76,20 +76,20 @@ function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack?
   const { Header, Title, Description } = shell
   const st = s.stats
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-200">
-      <Header className="items-start gap-2 text-left">
+    <div className="flex flex-col gap-10 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-200">
+      <Header>
         {onBack && (
           <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={onBack}>
             <ArrowLeftIcon data-icon="inline-start" aria-hidden />
             Fuentes
           </Button>
         )}
-        <Title className="text-lg">{s.name}</Title>
+        <Title>{s.name}</Title>
         <Description>
           {s.kind} · se lee cada {s.everyHours} h
         </Description>
       </Header>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 no-scrollbar overflow-y-auto">
+      <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <StateBadge state={s.state} />
           {s.lastOkAt && <span className="text-sm text-muted-foreground">Última lectura con éxito {ago(s.lastOkAt, at)}</span>}

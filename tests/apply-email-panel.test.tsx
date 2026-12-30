@@ -9,7 +9,7 @@ async function render(profile: { cv: CV } | null, emails = ["candidatos@consulto
   vi.doMock("@/lib/profile/search-profile", () => ({ useSearchProfile: () => profile }))
   vi.doMock("@/components/ui/drawer", () => {
     const Pass = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
-    return { Drawer: Pass, DrawerContent: Pass, DrawerHeader: Pass, DrawerFooter: Pass, DrawerTitle: Pass, DrawerDescription: Pass }
+    return { Drawer: Pass, DrawerContent: Pass, DrawerHeader: Pass, DrawerFooter: Pass, DrawerTitle: Pass, DrawerDescription: Pass, DRAWER_BODY: "" }
   })
   const { ApplyEmailPanel } = await import("@/components/jobs/apply-email-panel")
   return renderToStaticMarkup(<ApplyEmailPanel open onOpenChange={() => {}} job={{ title: "Diseñador/a UX/UI", company: "Vos Consultora" }} emails={emails} covered={[]} />)

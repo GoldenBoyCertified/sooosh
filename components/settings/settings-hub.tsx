@@ -41,13 +41,13 @@ export function SettingsHub({ groups }: { groups: HubGroup[] }) {
       <ResponsiveSheet open={!!row?.panel} onOpenChange={(o) => !o && setOpen(null)}>
         {({ Header, Title, Description }) =>
           row?.panel ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto overflow-x-hidden py-1">
-              <Header className="gap-1 p-0 text-left">
-                <Title className="text-xl font-medium">{row.title}</Title>
-                <Description className="text-base">{row.description}</Description>
+            <>
+              <Header>
+                <Title>{row.title}</Title>
+                <Description>{row.description}</Description>
               </Header>
               {row.panel}
-            </div>
+            </>
           ) : null
         }
       </ResponsiveSheet>

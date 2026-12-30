@@ -44,7 +44,7 @@ describe("drawer de ajustes", () => {
     vi.resetModules()
     vi.doMock("@/components/ui/drawer", () => {
       const Pass = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
-      return { Drawer: Pass, DrawerContent: Pass, DrawerHeader: Pass, DrawerFooter: Pass, DrawerTitle: Pass, DrawerDescription: Pass }
+      return { Drawer: Pass, DrawerContent: Pass, DrawerHeader: Pass, DrawerFooter: Pass, DrawerTitle: Pass, DrawerDescription: Pass, DRAWER_BODY: "" }
     })
     const { ApplyEmailSettingsDrawer } = await import("@/components/jobs/apply-email-settings-drawer")
     const html = renderToStaticMarkup(<ApplyEmailSettingsDrawer open onOpenChange={() => {}} email={email()} />)

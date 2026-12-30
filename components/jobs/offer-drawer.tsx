@@ -14,7 +14,6 @@ export function OfferDrawer({ selected, userCountry, onClose, hideSave = false }
   return (
     <Drawer open={!!selected} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent className="bg-background!">
-        <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
         <DrawerTitle className="sr-only">Detalle de la oferta</DrawerTitle>
         <DrawerDescription className="sr-only">Todo lo que sabemos de esta oferta, cómo postular y cuánto encaja tu CV.</DrawerDescription>
         <div className="flex min-h-0 flex-1 flex-col no-scrollbar overflow-y-auto overflow-x-hidden pt-4">

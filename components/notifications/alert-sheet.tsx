@@ -73,7 +73,7 @@ export function AlertForm({ initial, onDone, onCancel }: { initial: Alert | null
 
   return (
     <>
-  <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto py-1">
+  <div className="flex flex-col gap-6">
     <FieldGroup className="gap-6">
       <Field data-invalid={!!error && !name.trim()}>
         <FieldLabel htmlFor="alert-name">Nombre</FieldLabel>
@@ -127,7 +127,7 @@ export function AlertSheet({ open, onOpenChange, initial }: { open: boolean; onO
     <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
       {({ Header, Title, Description }) => (
         <>
-          <Header className="p-0">
+          <Header>
             <Title>{initial ? "Editar alerta" : "Nueva alerta"}</Title>
             <Description>Te avisamos dentro de la app cuando aparezcan ofertas nuevas que cumplan TODAS las condiciones que elijas; dentro de cada una vale cualquiera de sus opciones.</Description>
           </Header>

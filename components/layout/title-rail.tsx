@@ -31,7 +31,7 @@ export function TitleRail({ tab, onTab }: { tab: MobileTab; onTab: (v: MobileTab
   }, [tab, reduce])
 
   return (
-    <nav aria-label="Secciones" className="-mx-2">
+    <nav aria-label="Secciones" className="-mx-4">
       <div ref={rail} className="no-scrollbar flex snap-x snap-proximity scroll-px-4 items-center gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4">
         {MOBILE_TABS.map((v) => {
           const on = v.id === tab

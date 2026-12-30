@@ -3,7 +3,7 @@
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NAV_VIEWS, type MobileTab } from "@/components/layout/nav-views"
 import { Badge } from "@/components/ui/badge"
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DRAWER_BODY } from "@/components/ui/drawer"
 import { ListGroup as Group, ListRow as Row, ListSep as Sep } from "@/components/common/grouped-list"
 import { PALETTE_EVENT } from "@/lib/palette/commands"
 import type { Collection } from "@/lib/tracking/collections-shared"
@@ -44,11 +44,10 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
-        {/* Asa de arrastre: el único adorno; el título existe para lectores de pantalla. */}
-        <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
+        {/* El asa de arrastre la pone DrawerContent; el título existe para lectores de pantalla. */}
         <DrawerTitle className="sr-only">Menú</DrawerTitle>
         <DrawerDescription className="sr-only">Vistas, acciones, tu perfil y tus categorías.</DrawerDescription>
-        <div className="flex min-h-0 flex-1 flex-col gap-10 no-scrollbar overflow-y-auto overflow-x-hidden p-4 pt-6 pb-6">
+        <div className={DRAWER_BODY}>
           <Group label="Ir a" description="Las vistas de la app.">
             {NAV_VIEWS.map((v, i) => (
               <div key={v.id} className="contents">

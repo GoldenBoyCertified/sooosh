@@ -7,7 +7,7 @@ import { cn } from "cn"
 type DrawerContextProps = {
   hasSnapPoints: boolean
   modal: DrawerPrimitive.Root.Props["modal"]
-  showSwipeHandle: boolean
+  showSwipeHandle: boolean | undefined
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>
 }
 
@@ -25,7 +25,7 @@ function useDrawer() {
 
 function Drawer({
   modal = true,
-  showSwipeHandle = false,
+  showSwipeHandle,
   snapPoints,
   swipeDirection = "down",
   ...props
@@ -148,7 +148,7 @@ function DrawerContent({
           )}
           {...props}
         >
-          {showSwipeHandle && <DrawerSwipeHandle />}
+          {(showSwipeHandle ?? swipeAxis === "y") && <DrawerSwipeHandle className="mt-2" />}
           <DrawerPrimitive.Content
             data-slot="drawer-content"
             className={cn(
@@ -168,9 +168,23 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 text-left md:gap-0.5",
+        "flex shrink-0 flex-col gap-2 p-0 text-left",
         className
       )}
+      {...props}
+    />
+  )
+}
+
+/** La zona con scroll estándar de toda hoja (Juan, 30-dic-2026; `docs/PRINCIPIOS-UX.md`): margen de 16 px, aire arriba bajo el asa, 40 px entre bloques, sin barras de scroll ni scroll horizontal. */
+/** Las clases de la zona con scroll estándar, para los pocos lugares donde el contenedor ya existe (un solo sitio las define). */
+const DRAWER_BODY = "flex min-h-0 flex-1 flex-col gap-10 no-scrollbar overflow-x-hidden overflow-y-auto px-4 pt-6 pb-6"
+
+function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="drawer-body"
+      className={cn(DRAWER_BODY, className)}
       {...props}
     />
   )
@@ -180,7 +194,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
+      className={cn("mt-auto flex shrink-0 flex-col gap-2 px-4 pt-4 pb-6", className)}
       {...props}
     />
   )
@@ -191,7 +205,7 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
     <DrawerPrimitive.Title
       data-slot="drawer-title"
       className={cn(
-        "font-heading text-base font-medium text-foreground",
+        "font-heading text-4xl leading-tight font-semibold tracking-tight text-balance break-words text-foreground",
         className
       )}
       {...props}
@@ -206,7 +220,7 @@ function DrawerDescription({
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn("text-sm text-balance text-muted-foreground", className)}
+      className={cn("text-base text-balance text-muted-foreground", className)}
       {...props}
     />
   )
@@ -217,6 +231,8 @@ export {
   DrawerPortal,
   DrawerOverlay,
   DrawerSwipeHandle,
+  DrawerBody,
+  DRAWER_BODY,
   DrawerTrigger,
   DrawerClose,
   DrawerContent,

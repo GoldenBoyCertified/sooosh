@@ -11,8 +11,8 @@ import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemSeparator, It
 export function ListGroup({ label, description, children }: { label: string; /** una línea bajo el título: toda sección lleva título grande y descripción (Juan, 30-dic-2026) */ description?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1 px-3">
-        <h3 className="text-xl font-medium">{label}</h3>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-4xl leading-tight font-semibold tracking-tight break-words">{label}</h3>
         {description && <p className="text-base text-muted-foreground">{description}</p>}
       </div>
       <ItemGroup role="group" aria-label={label} className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>

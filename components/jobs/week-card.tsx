@@ -86,10 +86,9 @@ export function WeekCard({ offers, onSelect }: { offers: SavedOffer[]; onSelect:
       </button>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent className="bg-background!">
-          <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
-          <div className="flex min-h-0 flex-1 flex-col gap-2 no-scrollbar overflow-y-auto overflow-x-hidden pt-4 pb-6">
-            <header className="flex flex-col gap-1 px-4 pb-2">
-              <DrawerTitle className="text-xl font-medium">Tu semana</DrawerTitle>
+          <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-x-hidden overflow-y-auto pt-6 pb-6">
+            <header className="flex flex-col gap-2 px-4">
+              <DrawerTitle>Tu semana</DrawerTitle>
               <DrawerDescription>Lo que cambió en tus ofertas guardadas.</DrawerDescription>
             </header>
             {sections.map((s) => (
