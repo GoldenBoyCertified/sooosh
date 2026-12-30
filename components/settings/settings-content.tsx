@@ -14,6 +14,8 @@ import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfileSettings } from "@/components/settings/profile-settings"
 import { PushSettings } from "@/components/settings/push-settings"
 import { SettingsSection } from "@/components/settings/settings-section"
+import { AdminSettings } from "@/components/settings/admin-settings"
+import { isAdminEmail } from "@/lib/auth/admin-emails"
 import { AssistantSettings } from "@/components/settings/assistant-settings"
 import { ShortcutSettings } from "@/components/settings/shortcut-settings"
 import { COUNTRY_CODES, countryName } from "@/lib/auth/profile-schema"
@@ -75,6 +77,11 @@ export async function SettingsContent() {
       <SettingsSection id="datos" title="Tus datos" description="Llévate todo lo que guardamos de ti en un archivo, o elimina tu cuenta con todos sus datos.">
         <DataControls />
       </SettingsSection>
+      {isAdminEmail(user.email) && (
+        <SettingsSection id="administracion" title="Administración" description="Solo la ves tú: fuentes de ofertas y reglas de cargos.">
+          <AdminSettings />
+        </SettingsSection>
+      )}
     </ProfileSettings>
   )
 }
