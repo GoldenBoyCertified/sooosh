@@ -12,7 +12,7 @@ import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfilePanel } from "@/components/settings/profile-panel"
 import { SettingsHub } from "@/components/settings/settings-hub"
 import { PushSettings } from "@/components/settings/push-settings"
-import { AdminRulesPanel, AdminSourcesPanel } from "@/components/settings/admin-settings"
+import { AdminRulesPanel, AdminOffersPanel, AdminSourcesPanel } from "@/components/settings/admin-settings"
 import { isAdminEmail } from "@/lib/auth/admin-emails"
 import { AssistantSettings } from "@/components/settings/assistant-settings"
 import { ShortcutSettings } from "@/components/settings/shortcut-settings"
@@ -26,6 +26,18 @@ import { getDb } from "@/lib/db"
 import { trustedDevices } from "@/lib/db/schema"
 
 /** El contenido de Ajustes (servidor): lo usan la página `/ajustes` y la pestaña «Ajustes» del móvil dentro de «Ofertas». */
+function IntegrationBlock({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+        <p className="text-base text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </section>
+  )
+}
+
 export async function SettingsContent() {
   const { user, profile } = await requireProfile()
   const [first, ...rest] = COUNTRY_CODES
@@ -62,10 +74,17 @@ export async function SettingsContent() {
         {
           label: "Conectar", description: "Lleva Sooosh a donde ya buscas trabajo.",
           rows: [
-            { id: "extension", title: "Extensión de formularios", description: "Prellena postulaciones en Chrome o Safari.", panel: <ExtensionSettings initial={extensionPrefs} /> },
-            { id: "atajo", title: "Guardar desde «Compartir»", description: "En iPhone o Mac: comparte una oferta y llega a Sooosh.", panel: <ShortcutSettings /> },
-            { id: "asistente", title: "Asistente de IA", description: "Claude y otros asistentes buscan y guardan ofertas por ti.", panel: <AssistantSettings /> },
-            { id: "alertas-linkedin", title: "Alertas de LinkedIn", description: "Alertas y publicaciones de LinkedIn entran solas.", panel: (<><AlertsScript /><LinkedinImport /></>) },
+            {
+              id: "integraciones", title: "Integraciones", description: "Extensión, «Compartir», asistente de IA y alertas de LinkedIn.",
+              panel: (
+                <>
+                  <IntegrationBlock title="Extensión de formularios" description="Prellena postulaciones en Chrome o Safari."><ExtensionSettings initial={extensionPrefs} /></IntegrationBlock>
+                  <IntegrationBlock title="Guardar desde «Compartir»" description="En iPhone o Mac: comparte una oferta y llega a Sooosh."><ShortcutSettings /></IntegrationBlock>
+                  <IntegrationBlock title="Asistente de IA" description="Claude y otros asistentes buscan y guardan ofertas por ti."><AssistantSettings /></IntegrationBlock>
+                  <IntegrationBlock title="Alertas de LinkedIn" description="Alertas y publicaciones de LinkedIn entran solas."><AlertsScript /><LinkedinImport /></IntegrationBlock>
+                </>
+              ),
+            },
           ],
         },
         { label: "Avisos", description: "Cuándo y dónde te avisamos.", rows: [{ id: "notificaciones", title: "Notificaciones", description: "Avisos de Sooosh en este dispositivo.", panel: <PushSettings /> }] },
@@ -83,7 +102,7 @@ export async function SettingsContent() {
                 rows: [
                   { id: "admin-fuentes", title: "Fuentes de ofertas", description: "De dónde llegan las ofertas y cuándo se leyeron por última vez.", panel: <AdminSourcesPanel /> },
                   { id: "admin-reglas", title: "Reglas de cargos", description: "Palabras que ubican un título en una familia o lo sacan de la app.", panel: <AdminRulesPanel /> },
-                  { id: "admin-ofertas", title: "Cargar y revisar ofertas", description: "Pega un enlace o un texto y administra las ofertas guardadas.", href: "/admin/ofertas" },
+                  { id: "admin-ofertas", title: "Cargar y revisar ofertas", description: "Pega un enlace o un texto y administra las ofertas guardadas.", panel: <AdminOffersPanel /> },
                 ],
               },
             ]

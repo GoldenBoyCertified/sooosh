@@ -55,7 +55,7 @@ const readToken = () => {
  * Panel de administración de ofertas (solo Juan, con la clave ADMIN_TOKEN): pega un enlace o el texto de una oferta, revisa la
  * tarjeta que se extrae (país, regiones, modalidad…), corrígela si hace falta y guárdala en Supabase.
  */
-export function JobsAdmin() {
+export function JobsAdmin({ bare = false }: { /** Dentro de una hoja (Ajustes): sin cabecera de página ni alto de pantalla. */ bare?: boolean } = {}) {
   const [token, setToken] = useState("")
   const [typed, setTyped] = useState("")
   const [authed, setAuthed] = useState(false)
@@ -219,7 +219,7 @@ export function JobsAdmin() {
   }
 
   // Misma cabecera que inicio y búsqueda: marca a la izquierda, acciones a la derecha, pegadas a los bordes.
-  const header = (
+  const header = bare ? null : (
     <header className="flex items-center justify-between px-4 py-3 sm:px-6">
       <Link href="/" className="flex items-center gap-2 text-sm font-medium">
         <Logo className="size-5" />
@@ -235,7 +235,7 @@ export function JobsAdmin() {
 
   if (!authed) {
     return (
-      <div className="flex min-h-dvh w-full flex-col">
+      <div className={bare ? "flex w-full flex-col" : "flex min-h-dvh w-full flex-col"}>
         {header}
         <form
           className="mx-auto flex w-full max-w-sm flex-col gap-4 px-4 py-16 sm:px-6"
@@ -265,9 +265,9 @@ export function JobsAdmin() {
   const kind = classifyEntry(entry)
   const canAnalyze = kind === "url" ? entry.trim().length > 8 : entry.trim().length >= 200
   return (
-    <div className="flex min-h-dvh w-full flex-col">
+    <div className={bare ? "flex w-full flex-col" : "flex min-h-dvh w-full flex-col"}>
       {header}
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-6 sm:px-6">
+      <main className={bare ? "flex w-full flex-col gap-10" : "mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-6 sm:px-6"}>
         <section className="flex flex-col gap-4" aria-label="Cargar una oferta">
           <Field>
             <FieldLabel htmlFor="job-entry" className="sr-only">

@@ -1,5 +1,6 @@
 "use client"
 
+import { JobsAdmin } from "@/components/jobs/jobs-admin"
 import { RoleRulesAdmin } from "@/components/jobs/role-rules-admin"
 import { SourcesAdmin } from "@/components/jobs/sources-admin"
 
@@ -16,3 +17,8 @@ async function api(path: string, init: RequestInit = {}) {
 
 export const AdminSourcesPanel = () => <SourcesAdmin api={api} bare />
 export const AdminRulesPanel = () => <RoleRulesAdmin api={api} bare />
+
+/** «Cargar y revisar ofertas»: el panel de ofertas dentro de una hoja de Ajustes (antes era la página /admin/ofertas). */
+export function AdminOffersPanel() {
+  return <JobsAdmin bare />
+}
