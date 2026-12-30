@@ -68,6 +68,8 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
       if (!n) report.outOfRegion++
       else if (!isTechFamily(n.draft.roleFamily)) {
         report.outOfScope = (report.outOfScope ?? 0) + 1
+        // Los que ninguna regla ubicó se anotan (muestra) para ampliar el diccionario de cargos: lo que no se ve no se puede mejorar.
+        if (n.draft.roleFamily === "otros" && (report.unclassified?.length ?? 0) < 15) (report.unclassified ??= []).push(n.draft.title.slice(0, 80))
         skipped.push({ draft: n.draft, dedupe: n.dedupe, externalId: j.externalId })
       } else {
         items.push({ draft: n.draft, dedupe: n.dedupe, externalId: j.externalId })

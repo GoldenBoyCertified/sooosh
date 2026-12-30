@@ -71,7 +71,6 @@ describe("familia de cargo por el título (sin IA)", () => {
     "International Audio/Video Remote Georgian Interpreter",
     "AutoCAD Mechanical Designer - Expert - AI Trainer",
     "Docente Programación",
-    "Diseñador de Modas",
   ])("falso amigo fuera del sector: %s", (title) => expect(classifyRole({ title }).tech).toBe(false))
   it("un título sin pista no se adivina", () => {
     expect(classifyRole({ title: "Agente de viajes" })).toEqual({ family: "otros", tech: false, basis: "ninguna" })

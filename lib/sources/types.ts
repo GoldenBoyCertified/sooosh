@@ -50,7 +50,7 @@ export type FetchResult = {
 }
 
 /** Embudo de una lectura: de lo leído a lo guardado, con el motivo de cada descarte. */
-export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string }
+export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string; /** títulos sin clasificar (máx. 15) */ sinClasificar?: string[] }
 
 export type SyncReport = {
   source: string
@@ -66,6 +66,8 @@ export type SyncReport = {
   queued?: number
   /** ofertas descartadas por datos inválidos (la lectura de las demás sigue) y un ejemplo para diagnosticar */
   invalid?: number; invalidSample?: string
+  /** títulos que ninguna regla ubicó (familia «otros»): muestra para ampliar el diccionario de cargos */
+  unclassified?: string[]
   /** avisos que el portal ni abrió por el título de su dirección */
   prefiltered?: number
   error?: string

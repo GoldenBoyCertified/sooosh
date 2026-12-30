@@ -44,7 +44,7 @@ export type Runner = "cloud" | "home"
 /** Suma los informes de una fuente en su embudo (de lo leído a lo guardado, con el motivo de cada descarte). */
 export function funnelOf(reports: SyncReport[]): Funnel {
   const sum = (f: (r: SyncReport) => number | undefined) => reports.reduce((n, r) => n + (f(r) ?? 0), 0)
-  return { leidas: sum((r) => r.fetched), prefiltradas: sum((r) => r.prefiltered), invalidas: sum((r) => r.invalid), fueraDeRegion: sum((r) => r.outOfRegion), noTech: sum((r) => r.outOfScope), duplicadas: sum((r) => r.duplicates), nuevas: sum((r) => r.created), actualizadas: sum((r) => r.updated), cerradas: sum((r) => r.closed), ejemploInvalida: reports.find((r) => r.invalidSample)?.invalidSample }
+  return { leidas: sum((r) => r.fetched), prefiltradas: sum((r) => r.prefiltered), invalidas: sum((r) => r.invalid), fueraDeRegion: sum((r) => r.outOfRegion), noTech: sum((r) => r.outOfScope), duplicadas: sum((r) => r.duplicates), nuevas: sum((r) => r.created), actualizadas: sum((r) => r.updated), cerradas: sum((r) => r.closed), ejemploInvalida: reports.find((r) => r.invalidSample)?.invalidSample, sinClasificar: reports.flatMap((r) => r.unclassified ?? []).slice(0, 15) }
 }
 
 export type Target = { id: string; label: string; everyHours: number; runner?: "home"; run: (db: Db) => Promise<SyncReport[]> }
