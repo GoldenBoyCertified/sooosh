@@ -63,13 +63,16 @@ export function splitSections(lines: string[], max = 12): Sections {
   return out
 }
 
-/** «5+ años», «entre 3 y 5 años», «3-5 years»: años de experiencia que piden los requisitos (solo si hay cifra explícita). */
+/** Nadie pide más de 30 años de experiencia: una cifra mayor es la edad de la empresa («más de 60 años de trayectoria») y no un requisito (el esquema de la oferta además rechaza > 50 y tiraba todo el lote). */
+const MAX_PLAUSIBLE_YEARS = 30
+
+/** «5+ años», «entre 3 y 5 años», «3-5 years»: años de experiencia que piden los requisitos (solo si hay cifra explícita y verosímil). */
 export function yearsFrom(lines: string[]): { min?: number; max?: number } | undefined {
   for (const l of lines) {
     const range = l.match(/(\d{1,2})\s*(?:-|–|a|y|to)\s*(\d{1,2})\s*\+?\s*(?:años|anos|years|yrs)/i)
-    if (range) return { min: Number(range[1]), max: Number(range[2]) }
+    if (range && Number(range[1]) <= Number(range[2]) && Number(range[2]) <= MAX_PLAUSIBLE_YEARS) return { min: Number(range[1]), max: Number(range[2]) }
     const one = l.match(/(?:m[ií]nimo\s*(?:de)?\s*|al menos\s*|more than\s*|m[aá]s de\s*)?(\d{1,2})\s*\+?\s*(?:años|anos|years|yrs)/i)
-    if (one) return { min: Number(one[1]) }
+    if (one && Number(one[1]) <= MAX_PLAUSIBLE_YEARS) return { min: Number(one[1]) }
   }
   return undefined
 }

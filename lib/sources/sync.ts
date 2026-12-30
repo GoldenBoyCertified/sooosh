@@ -55,7 +55,15 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     const skipped: IngestItem[] = []
     const texts: { draft: JobDraft; text: string }[] = []
     for (const j of jobs) {
-      const n = externalToDraft(j)
+      // Una oferta con datos raros se descarta sola y se cuenta; jamás tira la lectura de las demás (el 29-dic-2026 una cifra de años absurda dejó a Magneto365 y Chiletrabajos en 0).
+      let n: ReturnType<typeof externalToDraft>
+      try {
+        n = externalToDraft(j)
+      } catch (e) {
+        report.invalid = (report.invalid ?? 0) + 1
+        report.invalidSample ??= `${j.url}: ${(e as Error).message.replace(/\s+/g, " ").slice(0, 160)}`
+        continue
+      }
       if (!n) report.outOfRegion++
       else if (!isTechFamily(n.draft.roleFamily)) {
         report.outOfScope = (report.outOfScope ?? 0) + 1
@@ -129,7 +137,9 @@ export async function syncCompany(db: Db, c: { id: string; ats: Ats; token: stri
   }
   const r = await run(db, `${c.name ?? c.token} (${c.ats})`, `${c.ats}:${c.token}`, fetchers[c.ats])
   // Una fuente que pidió esperar (429) no es un error de la empresa: se anota como «Limitada» y no cuenta para la alerta de empresas con error.
-  const status = !r.error ? `Leídas ${r.fetched}; guardadas ${r.created + r.updated}` : isRateLimited(r.error) ? `Limitada: ${r.error}` : `Error: ${r.error}`
+  // Un tablero que ya no existe («No existe la empresa…») es normal —la empresa cerró o cambió de plataforma—: queda como «Sin tablero» y no cuenta para la alerta de salud (que llevaba rojo 2,5 días por eso).
+  const gone = !!r.error && /^No existe /.test(r.error)
+  const status = !r.error ? `Leídas ${r.fetched}; guardadas ${r.created + r.updated}` : isRateLimited(r.error) ? `Limitada: ${r.error}` : gone ? `Sin tablero: ${r.error}` : `Error: ${r.error}`
   await recordCompanySync(db, c.id, status, r.created + r.updated).catch(() => {})
   return r
 }

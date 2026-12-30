@@ -150,6 +150,8 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
         }
         const sum = (k: "created" | "updated" | "closed" | "fetched") => reports.reduce((n, r) => n + (r[k] ?? 0), 0)
         const errors = reports.filter((r) => r.error).map((r) => `${r.source}: ${r.error}`.slice(0, 160))
+        // Ofertas descartadas por datos inválidos: no hacen fallar la fuente, pero se dejan a la vista para diagnosticar.
+        for (const r of reports) if (r.invalid) log(`⚠ ${r.source}: ${r.invalid} ofertas descartadas por datos inválidos (ej.: ${r.invalidSample ?? "—"})`)
         // «Con éxito» = al menos una lectura sin error (una empresa caída no invalida a las demás).
         const ok = reports.length > 0 && errors.length < reports.length
         await db.insert(syncRuns).values({ target: t.id, startedAt: startedAt.toISOString(), finishedAt: now().toISOString(), ok, fetched: sum("fetched"), created: sum("created"), updated: sum("updated"), closed: sum("closed"), error: errors.join(" | ").slice(0, 500) || null })

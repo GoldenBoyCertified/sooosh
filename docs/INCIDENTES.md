@@ -177,3 +177,24 @@ Un hallazgo previo del mismo día: al llegar un CV leído **sin** las listas nue
 **Lo que no se sabe.** Cuánto durará el límite de Workday para la IP del runner ni si habrá tableros que casi nunca se alcancen (se verá en «⚠ Empresas que pidieron esperar»). Si pasa de unos días, opciones: leer Workday solo una vez al día, repartir los tableros por corrida o leerlos desde la Mac de Juan (`runner: home`).
 
 **Segunda parte (mismo día).** Además se quitó el `schedule` de `sync.yml` (dejaba dos disparadores por ciclo: `pg_cron` más el calendario de GitHub, unas 10 corridas al día y el doble de correos cuando fallaba). Queda solo `pg_cron` → `workflow_dispatch`.
+
+## 30-dic-2026 — Magneto365 y Chiletrabajos en 0 desde el 29-dic; alerta de salud en rojo 2,5 días
+
+**Síntoma.** «Ayer solo me aparecían 5 ofertas en el inicio cuando debían ser 40». Las corridas de «Sincronizar ofertas» llevaban 10 seguidas en rojo (desde el 28-dic 06:17 UTC).
+
+**Medido (Supabase, 30-dic).** La ingesta general SÍ corría (≈131 ofertas activas nuevas el 29-dic), pero de ellas solo ≈32 eran visibles para Colombia (el resto, Chile/México/España, se filtra bien por región) y llegaban en 4 tandas (cada 6 h, `pg_cron` `17 */6`). Magneto365 (portal colombiano) pasó de 170–200 ofertas/día (16–18-dic) a 0 y Chiletrabajos igual.
+
+**Causa (dos cosas).**
+1. **Una sola oferta con datos raros tiraba la lectura de la fuente completa.** `externalToDraft` llama `offerSchema.parse`, que rechaza `yearsExperience > 50` y elementos vacíos en las listas. Una oferta con «más de 60 años de trayectoria» (edad de la empresa, no requisito) o un `niceToHave` vacío (Ashby) lanzaba una excepción que `run()` atrapaba para TODA la fuente: «leídas 100, guardadas 0».
+2. **La revisión de salud fallaba por tableros que ya no existen** («No existe la empresa «clidrive» en Personio»…): 10 empresas con `Error` (≥ 5 = alerta) para siempre, así que el paso «Revisar salud» salía en rojo en cada ciclo y tapaba los fallos reales.
+
+**Arreglo.**
+- `lib/sources/sections.ts`: `yearsFrom` ignora cifras > 30 años.
+- `lib/sources/normalize.ts`: se sanean listas (vacías, > 300 caracteres) y años antes de validar.
+- `lib/sources/sync.ts`: una oferta inválida se descarta y se cuenta (`invalid`, `invalidSample`), jamás tira las demás; `schedule.ts` lo muestra como «⚠ … descartadas por datos inválidos». Un tablero inexistente queda como «Sin tablero: …» y no cuenta para la alerta.
+- `app/api/db/health/route.ts` (pública): caché de 10 s para que no se pueda agotar el pooler repitiendo la llamada.
+- Prueba de regresión: `tests/ingest-bad-data.test.ts`.
+
+**Verificado en producción.** Lectura manual con el código corregido: Chiletrabajos 89 nuevas (antes 0 con error), Magneto365 85 nuevas (antes 0 con error).
+
+**Pendiente / riesgos conocidos.** (a) Un solo disparador (`pg_cron` + token `github_dispatch_token` en Vault): si el token vence no hay corridas ni aviso. (b) El límite de peticiones de `/api/*` vive en memoria de cada instancia de Vercel: no es una cuota real con varias instancias. (c) Para quien busca desde Colombia entran ≈30 ofertas tech al día, concentradas en 2 tandas: para tener ≈40 al día hay que sumar fuentes colombianas o subir la frecuencia.

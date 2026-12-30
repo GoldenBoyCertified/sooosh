@@ -39,6 +39,15 @@ export const dedupeKey = (title: string, company: string | undefined, country: s
  * Oferta de una fuente → tarjeta, SIN IA. Devuelve null si la oferta no es para Latinoamérica ni remota abierta a la región
  * (el buscador es de Latinoamérica: una oferta de Madrid o de Texas de un tablero global no entra).
  */
+/** Lo que traen las fuentes es ajeno: un elemento vacío o larguísimo en una lista, o una cifra de años absurda, no puede tirar la lectura entera (el esquema los rechaza). */
+const cleanItems = (list: string[] | undefined): string[] => (list ?? []).map((x) => (typeof x === "string" ? x.trim().slice(0, 300).trim() : "")).filter(Boolean)
+const cleanYears = (y: { min?: number; max?: number } | undefined): { min?: number; max?: number } | undefined => {
+  if (!y) return undefined
+  const ok = (n: number | undefined) => (typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 50 ? n : undefined)
+  const out = { min: ok(y.min), max: ok(y.max) }
+  return out.min === undefined && out.max === undefined ? undefined : out
+}
+
 export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: string; text: string } | null {
   // `description` ya es texto plano con las listas como «• elemento» (los adaptadores convierten su HTML con `htmlToLines`).
   const plainLines = e.description.split("\n").map((l) => l.trim()).filter(Boolean)
@@ -76,15 +85,15 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
   const lang = e.language ?? (text.length > 80 ? (detectLanguage(text).lang as "es" | "en" | "otro") : "otro")
   const seniority = e.seniority ?? SENIORITY.find(([re]) => re.test(e.title))?.[1] ?? seniorityIn(refined.title)
   const offer = offerSchema.parse({
-    title: refined.title.slice(0, 200),
+    title: refined.title.slice(0, 200) || e.title.slice(0, 200),
     company: e.company?.slice(0, 200),
     language: lang === "es" || lang === "en" ? lang : "otro",
     seniority,
-    yearsExperience: years,
-    requirements: sections.requirements ?? [],
-    niceToHave: sections.niceToHave ?? [],
-    responsibilities: sections.responsibilities ?? [],
-    tools: skills.slice(0, 12),
+    yearsExperience: cleanYears(years),
+    requirements: cleanItems(sections.requirements),
+    niceToHave: cleanItems(sections.niceToHave),
+    responsibilities: cleanItems(sections.responsibilities),
+    tools: cleanItems(skills.slice(0, 12)),
   })
 
   const url = (() => {

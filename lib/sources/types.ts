@@ -59,6 +59,8 @@ export type SyncReport = {
   closed: number
   /** ofertas pobres puestas en la cola de enriquecimiento con IA */
   queued?: number
+  /** ofertas descartadas por datos inválidos (la lectura de las demás sigue) y un ejemplo para diagnosticar */
+  invalid?: number; invalidSample?: string
   error?: string
   ms: number
 }
