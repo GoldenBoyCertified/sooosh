@@ -37,6 +37,7 @@ Solo para `components/magic/*` (excepción documentada en `CLAUDE.md`); el resto
 | `flow-slate` | `oklch(0.62 0.03 255)` | pizarra: gris azulado oscuro del mismo haz |
 | `flow-gray` | `oklch(0.8 0.02 250)` | gris azulado: el gris del mismo haz y el núcleo claro de su hilo |
 | `curated-pink` | `oklch(0.72 0.17 5)` | rosa de la insignia «Curated by Sooosh»: fondo al 14 % de opacidad; texto e icono mezclados al 75 % con el color del texto del tema (rosa claro en oscuro, rosa profundo en claro) |
+| `brand-red` | `oklch(0.63 0.26 25)` | el rojo del ícono de la app (#ff0022): insignia «Nueva» de las tarjetas (Juan, 30-dic-2026): fondo al 16 % de opacidad y texto e ícono en el rojo pleno |
 | `curated-size` | `0.625rem` | tamaño del texto y del icono de esa insignia (10 px; más pequeño que `text-xs`, el mínimo de la escala; pedido por Juan el 21-nov-2026) |
 | `success` | `oklch(0.6 0.16 150)` | verde de «hecho» del panel de la extensión de formularios (botones de grupo ya completados, inactivos y sin opacidad; pedido por Juan el 8-dic-2026). Solo lo usa `extension/panel/*`, que lo recibe de `extension/scripts/tokens.mjs` |
 

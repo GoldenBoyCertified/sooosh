@@ -15,20 +15,22 @@ export type TileBadge = {
   /** una frase que explica la marca (sale en el detalle) */
   detail?: string
   icon: AppIcon
-  tone: "pink" | "accent" | "strong" | "danger" | "neutral"
+  tone: "pink" | "red" | "accent" | "strong" | "danger" | "neutral"
   /** texto corto visible junto al ícono (p. ej. «85 %»); sin él, solo ícono */
   text?: string
 }
 
 const PINK = EFFECT_COLORS["curated-pink"]
 const PINK_STYLE = { backgroundColor: `color-mix(in oklab, ${PINK} 14%, transparent)`, color: `color-mix(in oklab, ${PINK} 75%, var(--foreground))` }
-const TONE: Record<Exclude<TileBadge["tone"], "pink">, string> = {
+const RED = EFFECT_COLORS["brand-red"]
+const RED_STYLE = { backgroundColor: `color-mix(in oklab, ${RED} 16%, transparent)`, color: RED }
+const TONE: Record<Exclude<TileBadge["tone"], "pink" | "red">, string> = {
   accent: "bg-primary/15 text-primary",
   strong: "bg-primary text-primary-foreground",
   danger: "bg-destructive/15 text-destructive",
   neutral: "bg-secondary text-secondary-foreground",
 }
-const toneOf = (b: TileBadge) => ({ className: b.tone === "pink" ? undefined : TONE[b.tone], style: b.tone === "pink" ? PINK_STYLE : undefined })
+const toneOf = (b: TileBadge) => ({ className: b.tone === "pink" || b.tone === "red" ? undefined : TONE[b.tone], style: b.tone === "pink" ? PINK_STYLE : b.tone === "red" ? RED_STYLE : undefined })
 
 /**
  * Las marcas «de estado» de una tarjeta (cerrada, fantasma, tuya, selección, nueva…), en la fila de ARRIBA del título (Juan, 28-dic-2026: el recuadro con ícono se cambió por

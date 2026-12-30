@@ -16,6 +16,8 @@ export const TOKENS = {
 
 /** Colores de efectos (solo para `components/magic/*`); el resto de la app usa únicamente los colores del tema. */
 export const EFFECT_COLORS = {
+  /** el rojo del ícono de la app (#ff0022): la insignia «Nueva» de las tarjetas (Juan, 30-dic-2026) */
+  "brand-red": "oklch(0.63 0.26 25)",
   /** azul hielo: el color con el que arranca el haz del distintivo «Ofertas encontradas» */
   "beam-ice": "oklch(0.82 0.09 235)",
   /** lila pálido: el color con el que termina (la cabeza) del haz */

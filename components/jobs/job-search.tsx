@@ -4,12 +4,13 @@ import { daySections, DAY_TITLES, type DaySection } from "@/lib/jobs/day-section
 import { ShineText } from "@/components/magic/shine-text"
 import { onPullRefresh } from "@/lib/client/pull-refresh"
 import { forgetShared, sharedGet } from "@/lib/client/shared-get"
-import { useCallback, useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
+import { ArrowUpIcon } from "@/components/icons"
 import { MoreSheet } from "@/components/layout/more-sheet"
 import { addCollection } from "@/app/mis-ofertas/actions"
 import { CollectionDialog } from "@/components/tracking/tracked-offers"
@@ -70,8 +71,8 @@ const MOBILE_ONLY = ["resume", "ajustes"] as const
  */
 const RENDER_STEP = 40
 
-/** Cuántas ofertas agregadas por la persona se ven arriba del feed (el resto, en «Guardados»). */
-const MINE_PEEK = 3
+/** Las ofertas agregadas por la persona se ven arriba del feed solo el primer día (el resto, en «Guardados»); cada una lleva su insignia «Agregada por ti», sin rótulo aparte. */
+const MINE_FRESH_MS = 86_400_000
 
 function DateLabel({ children }: { children: ReactNode }) {
   return (
@@ -177,11 +178,14 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // «Desde tu última visita»: la hora en que la persona dejó la pantalla la vez anterior (solo en este navegador). Se lee una vez; la de esta visita se guarda al salir.
   const [since] = useState<number | null>(() => (typeof window === "undefined" ? null : Number(window.localStorage.getItem("sooosh:lastVisit")) || null))
   // «N nuevas»: cuántas entraron a Sooosh después (cuenta del servidor, no solo las ya cargadas) y si la lista muestra solo esas.
-  const [newCount, setNewCount] = useState(0)
+  const [, setNewCount] = useState(0)
   // «Encontradas hoy»: TODO lo que entró a Sooosh desde que empezó el día de la persona hasta este instante. Se pide aparte (sin memoria del servidor) y se repite al volver a la app, al
   // recuperar el foco, al jalar para recargar y cada 5 minutos con la pantalla a la vista, así nunca queda con datos viejos.
   const [today, setToday] = useState<{ groups: { key: DaySection["key"]; jobs: RankedJob[] }[]; asOf: number } | null>(null)
   const [todayTick, setTodayTick] = useState(0)
+  // Lo que llegó con la app abierta (otra lectura de «hoy»): no mueve la lista sola; la píldora «N nuevas ofertas» lo suma cuando la persona toca.
+  const [incoming, setIncoming] = useState<typeof today>(null)
+  const todayKey = useRef("")
   useEffect(() => {
     const bump = () => document.visibilityState === "visible" && setTodayTick((n) => n + 1)
     const timer = window.setInterval(bump, 5 * 60_000)
@@ -203,7 +207,8 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // Altas, bajas y cambios de orden de la lista (búsqueda en vivo, descartar una oferta) se animan solos; respeta «reducir movimiento».
   const desktop = useDesktop()
   // El elemento que hace scroll en escritorio (la columna de la lista o la vista de «Guardados»/«Fuentes»); en móvil y tableta es la ventana.
-  const [, setScroller] = useState<HTMLElement | null>(null)
+  const [openedAt] = useState(() => Date.now())
+  const [scroller, setScroller] = useState<HTMLElement | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
   const [newCategory, setNewCategory] = useState(false)
   const [bellCount, setBellCount] = useState(0)
@@ -343,7 +348,16 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
     })
       .then(async (r) => {
         const d = await r.json()
-        if (r.ok && Array.isArray(d.groups)) setToday({ groups: d.groups as { key: DaySection["key"]; jobs: RankedJob[] }[], asOf: typeof d.asOf === "number" ? d.asOf : Date.now() })
+        if (r.ok && Array.isArray(d.groups)) {
+          const next = { groups: d.groups as { key: DaySection["key"]; jobs: RankedJob[] }[], asOf: typeof d.asOf === "number" ? d.asOf : Date.now() }
+          // Con otros filtros la lista se reemplaza; con el mismo filtro (volver a la app, cada 5 minutos) lo nuevo queda esperando en la píldora.
+          const key = [region, mode, area, onlyCurated, onlySaved, types.join(), levels.join(), skills.join(), withSalary, !!cv].join("|")
+          if (todayKey.current !== key) {
+            todayKey.current = key
+            setToday(next)
+            setIncoming(null)
+          } else setIncoming(next)
+        }
       })
       .catch(() => {})
     return () => ctrl.abort()
@@ -385,7 +399,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const mineAll = mode || onlyCurated || onlySaved || onlyNew || (cv && onlyMatches) ? [] : mineFor(added, typed)
   // Las agregadas por la persona van arriba, pero solo las 3 más recientes: antes eran TODAS las de 14 días y empujaban «Encontradas hoy» y el resto del feed fuera de la pantalla
   // (Juan, 30-dic-2026: «siempre veo primero las que vinculé yo»). Buscando texto salen todas las que coinciden; el resto vive en «Guardados».
-  const mine = typed.trim() ? mineAll : mineAll.slice(0, MINE_PEEK)
+  const mine = typed.trim() ? mineAll : mineAll.filter((o) => openedAt - Date.parse(o.savedAt) < MINE_FRESH_MS)
 
   const byDate = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !anonId
   const shownJobs = jobs?.filter((j) => onlySaved || !marks.dismissed.includes(j.id)) ?? []
@@ -393,6 +407,14 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const sectioned = !q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && !onlyNew
   const groups = sectioned && today ? today.groups.map((g) => ({ ...g, jobs: g.jobs.filter((j) => !marks.dismissed.includes(j.id)) })).filter((g) => g.jobs.length > 0) : []
   const groupOf = new Map<string, number>(groups.flatMap((g, gi) => g.jobs.map((j): [string, number] => [j.id, gi])))
+  const seenToday = new Set((today?.groups ?? []).flatMap((g) => g.jobs.map((j) => j.id)))
+  const incomingCount = sectioned && incoming ? incoming.groups.flatMap((g) => g.jobs).filter((j) => !seenToday.has(j.id) && !marks.dismissed.includes(j.id)).length : 0
+  const showIncoming = () => {
+    setToday(incoming)
+    setIncoming(null)
+    if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" })
+    else window.scrollTo({ top: 0, behavior: "smooth" })
+  }
   const mergedJobs = [...groups.flatMap((g) => g.jobs), ...shownJobs.filter((j) => !groupOf.has(j.id))]
   // Escritorio: siempre hay una oferta a la vista. Si la persona no ha elegido (o la elegida ya no está en la lista), se muestra la primera.
   // Una sola lista: con orden por fecha las agregadas por la persona se mezclan con el resto por su fecha de publicación (o de guardado); si no, van primero.
@@ -434,7 +456,6 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       mark()
     }
   }, [])
-  const newSince = byDate && since && !onlyNew ? newCount : 0
 
   const applyFilters = (f: Omit<SavedFilters, "auto">) => {
     changeRegion(f.region)
@@ -485,7 +506,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       <header className="sticky top-0 z-20 bg-background px-4 pt-6 pb-6">
         <h1 role="status" className="sr-only">{MOBILE_TABS.find((v) => v.id === tab)?.label}</h1>
         {/* La barra de títulos queda fija arriba en TODAS las pestañas (Juan, 30-dic-2026). Es un hijo directo de la página: un sticky solo se pega dentro de su contenedor. */}
-        <TitleRail tab={tab} onTab={changeTab} />
+        <TitleRail tab={tab} onTab={changeTab} offers={typeof platformTotal === "number" ? platformTotal : null} />
       </header>
       {/* El buscador va debajo, fuera de la barra fija, y conserva su comportamiento (baja al pie al desplazarse). */}
       {tab !== "resume" && tab !== "ajustes" && (
@@ -546,16 +567,13 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
           ) : (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
-                {!desktop && shown !== null && <li role="status" className="col-span-full px-3 text-sm text-muted-foreground">{shown.toLocaleString("es-CO")} {shown === 1 ? "oferta" : "ofertas"}</li>}
-                {mine.length > 0 && <DateLabel>{mineAll.length > mine.length ? `Agregadas por ti · ${mine.length} de ${mineAll.length}` : "Agregadas por ti"}</DateLabel>}
-                {(newSince > 0 || onlyNew) && (
-                  <li className="col-span-full min-w-0">
-                    {/* Solo texto blanco con brillo; al tocarlo la lista pasa a mostrar solo las nuevas (con la animación de altas y bajas de la lista) y vuelve con «Ver todas». */}
-                    <button type="button" className="flex min-h-11 w-full min-w-0 items-center px-3 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => setOnlyNew((v) => !v)} aria-pressed={onlyNew}>
-                      <ShineText className="truncate">
-                        {onlyNew ? `Viendo ${shown ?? 0} ${shown === 1 ? "nueva" : "nuevas"} · Ver todas` : `${newSince} ${newSince === 1 ? "nueva" : "nuevas"} desde tu última visita`}
-                      </ShineText>
-                    </button>
+                {incomingCount > 0 && (
+                  <li className="sticky top-28 z-10 col-span-full flex justify-center xl:top-2">
+                    {/* Llegaron ofertas con la app abierta: la píldora las suma arriba, en «Encontradas hoy», y sube la lista (Juan, 30-dic-2026). */}
+                    <Button type="button" size="sm" className="rounded-full" onClick={showIncoming}>
+                      <ArrowUpIcon aria-hidden className="size-4" />
+                      <span className="truncate">{incomingCount.toLocaleString("es-CO")} {incomingCount === 1 ? "nueva oferta" : "nuevas ofertas"}</span>
+                    </Button>
                   </li>
                 )}
                 {rows.slice(0, renderedNow).flatMap((r, k) => {
