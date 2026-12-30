@@ -18,10 +18,10 @@ export function ListGroup({ label, children }: { label: string; children: ReactN
 }
 
 /** Una fila: botón o enlace con la misma anatomía (ícono · nombre · dato a la derecha). */
-export function ListRow({ icon, label, onClick, href, current, end }: { icon: ReactNode; label: string; onClick?: () => void; href?: string; current?: boolean; end?: ReactNode }) {
+export function ListRow({ id, icon, label, onClick, href, current, end, expanded, controls }: { id?: string; /** sin ícono, la fila arranca con el nombre */ icon?: ReactNode; label: string; onClick?: () => void; href?: string; current?: boolean; end?: ReactNode; /** fila que despliega algo debajo: dice si está abierto */ expanded?: boolean; controls?: string }) {
   const body = (
     <>
-      <ItemMedia variant="icon" className="text-muted-foreground">{icon}</ItemMedia>
+      {icon && <ItemMedia variant="icon" className="text-muted-foreground">{icon}</ItemMedia>}
       <ItemContent>
         <ItemTitle className="w-full">
           <span className="min-w-0 truncate">{label}</span>
@@ -34,7 +34,7 @@ export function ListRow({ icon, label, onClick, href, current, end }: { icon: Re
   return href ? (
     <Item size="default" render={<Link href={href} />} className={cls}>{body}</Item>
   ) : (
-    <Item size="default" render={<button type="button" aria-current={current ? "page" : undefined} onClick={onClick} />} className={cls}>{body}</Item>
+    <Item size="default" render={<button type="button" id={id} aria-current={current ? "page" : undefined} aria-expanded={expanded} aria-controls={controls} onClick={onClick} />} className={cls}>{body}</Item>
   )
 }
 

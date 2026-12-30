@@ -8,7 +8,8 @@ import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/c
 import { toast } from "sonner"
 import { PageLoader } from "@/components/common/page-loader"
 import { AvailabilityFields } from "@/components/cv/availability-fields"
-import { SettingsSection, SettingsSections } from "@/components/settings/settings-section"
+import { ListGroup, ListSep } from "@/components/common/grouped-list"
+import { ResumeSection } from "@/components/cv/resume-section"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
@@ -273,49 +274,68 @@ export function ResumeForm() {
         )}
         {aiDown && <AiUnavailable className="mt-6" />}
 
-        <SettingsSections>
-          <SettingsSection id="datos" title="Datos personales" description="Tu nombre y tu título profesional. El nombre es lo único obligatorio.">
-            <PersonalFields />
-          </SettingsSection>
-          <SettingsSection id="titulares" title="Titulares" description="Frases que complementan tu título. Puedes guardar varios grupos y elegir cuál usa tu CV.">
-            <TaglineGroupsField />
-          </SettingsSection>
-          <SettingsSection id="contacto" title="Contacto" description="Cómo te contactan las empresas.">
-            <ContactFields />
-          </SettingsSection>
-          <SettingsSection id="resumen" title="Resumen profesional" description="Dos o tres líneas con quién eres y qué haces mejor.">
-            <SummaryFields />
-          </SettingsSection>
-          <SettingsSection id="disponibilidad" title="Disponibilidad" description="Cuándo puedes empezar y bajo qué condiciones. Solo se imprime lo que elijas.">
-            <AvailabilityFields />
-          </SettingsSection>
-          <SettingsSection id="experiencia" title="Experiencia laboral" description="Tus empresas y los cargos de cada una, con logros medibles.">
-            <CompanyExperienceFields />
-          </SettingsSection>
-          <SettingsSection id="educacion" title="Educación" description="Estudios formales y su fecha.">
-            <EducationFields />
-          </SettingsSection>
-          <SettingsSection id="habilidades" title="Habilidades" description="Herramientas y conocimientos, agrupados por categoría.">
-            <SkillsFields />
-          </SettingsSection>
-          <SettingsSection id="idiomas" title="Idiomas" description="Los que hablas y tu nivel.">
-            <LanguagesFields />
-          </SettingsSection>
-          <SettingsSection id="proyectos" title="Proyectos" description="Trabajos destacados o casos de estudio, con enlace si lo tienen.">
-            <ProjectsFields />
-          </SettingsSection>
-          {visible.map(({ key, title, description, Fields }) => (
-            <SettingsSection key={key} id={key} title={title} description={description}>
-              <Fields />
-              <Button type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => removeSection(key)}>
-                <Trash2Icon data-icon="inline-start" aria-hidden /> Quitar sección
-              </Button>
-            </SettingsSection>
-          ))}
-        </SettingsSections>
+        <div className="flex flex-col gap-6 pt-6">
+          <ListGroup label="Quién eres">
+            <ResumeSection id="datos" title="Datos personales" description="Tu nombre y tu título profesional. El nombre es lo único obligatorio.">
+              <PersonalFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="titulares" title="Titulares" description="Frases que complementan tu título. Puedes guardar varios grupos y elegir cuál usa tu CV.">
+              <TaglineGroupsField />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="contacto" title="Contacto" description="Cómo te contactan las empresas.">
+              <ContactFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="resumen" title="Resumen profesional" description="Dos o tres líneas con quién eres y qué haces mejor.">
+              <SummaryFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="disponibilidad" title="Disponibilidad" description="Cuándo puedes empezar y bajo qué condiciones. Solo se imprime lo que elijas.">
+              <AvailabilityFields />
+            </ResumeSection>
+          </ListGroup>
+          <ListGroup label="Tu trayectoria">
+            <ResumeSection id="experiencia" title="Experiencia laboral" description="Tus empresas y los cargos de cada una, con logros medibles.">
+              <CompanyExperienceFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="educacion" title="Educación" description="Estudios formales y su fecha.">
+              <EducationFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="habilidades" title="Habilidades" description="Herramientas y conocimientos, agrupados por categoría.">
+              <SkillsFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="idiomas" title="Idiomas" description="Los que hablas y tu nivel.">
+              <LanguagesFields />
+            </ResumeSection>
+            <ListSep />
+            <ResumeSection id="proyectos" title="Proyectos" description="Trabajos destacados o casos de estudio, con enlace si lo tienen.">
+              <ProjectsFields />
+            </ResumeSection>
+          </ListGroup>
+          {visible.length > 0 && (
+            <ListGroup label="Más secciones">
+              {visible.map(({ key, title, description, Fields }, i) => (
+                <div key={key} className="contents">
+                  {i > 0 && <ListSep />}
+                  <ResumeSection id={key} title={title} description={description}>
+                    <Fields />
+                    <Button type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => removeSection(key)}>
+                      <Trash2Icon data-icon="inline-start" aria-hidden /> Quitar sección
+                    </Button>
+                  </ResumeSection>
+                </div>
+              ))}
+            </ListGroup>
+          )}
+        </div>
 
         {hidden.length > 0 && (
-          <div className="flex flex-col items-start gap-2 border-t border-foreground/10 py-8">
+          <div className="flex flex-col items-start gap-2 pt-6">
             <p className="text-xs text-muted-foreground">No todos los perfiles las necesitan: agrega solo las que apliquen.</p>
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button type="button" variant="outline" />}>

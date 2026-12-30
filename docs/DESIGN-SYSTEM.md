@@ -238,3 +238,8 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 - **Grupos:** Tú (perfil, salario, historias) · Tu CV · Conectar (extensión, atajo, asistente, LinkedIn) · Avisos · Cuenta y seguridad (sesión y dispositivos, tus datos) · Administración (solo si la cuenta está en `ADMIN_EMAILS`: fuentes, reglas de cargos, cargar ofertas).
 - **Guardado:** el perfil guarda con «Guardar cambios» pegado al pie de su hoja (dice «Sin cambios», «Cambios sin guardar» o «Guardando…»); cerrar la hoja descarta lo no guardado. Las demás hojas guardan al elegir, como antes.
 - Siguiente: aplicar el mismo criterio pestaña por pestaña (Your resume, Ofertas, Guardados…).
+
+### «Your resume» en filas plegables (Juan, 30-dic-2026)
+- Las 10 secciones eran un formulario larguísimo siempre abierto. Ahora son **filas plegables** en 3 grupos (`ListGroup`: «Quién eres», «Tu trayectoria», «Más secciones»); cerrada, cada fila muestra su nombre y una línea de resumen (`lib/cv/section-summary.ts`: «3 cargos · 2 empresas», «Falta tu nombre»); abierta, su descripción y sus campos (`components/cv/resume-section.tsx`).
+- Por construcción los campos **siguen montados** al cerrar (`Collapse`, `inert`): guardan sus valores y la tarjeta de avance, el guardado automático y la validación llegan a ellos. La fila escucha `resume-reveal` (el evento de `revealField`) y se abre sola si el campo pedido está dentro.
+- Por defecto todo cerrado; la tarjeta «Continúa con…» abre la fila que toca.
