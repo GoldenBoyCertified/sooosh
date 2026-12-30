@@ -45,7 +45,7 @@ export function SaveShared({ link, list = false }: { link: string | null; /** ll
     return (
       <div className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground">No llegó ningún enlace. El Atajo se prepara en Ajustes.</p>
-        <Link href="/ajustes#atajo" className={buttonVariants({ variant: "secondary", className: "w-fit self-center" })}>
+        <Link href="/ajustes/conexiones#atajo" className={buttonVariants({ variant: "secondary", className: "w-fit self-center" })}>
           <span className="truncate">Ir a Ajustes</span>
         </Link>
       </div>

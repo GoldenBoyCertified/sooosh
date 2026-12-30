@@ -48,7 +48,7 @@ export function ResumeSection({ id, title, description, children }: { id: string
       />
       <div id={panelId} ref={body}>
         <Collapse open={open}>
-          <div className="flex flex-col gap-6 px-3 pt-2 pb-6">
+          <div className="flex flex-col gap-6 pt-2 pb-6">
             <p className="text-base text-muted-foreground">{description}</p>
             {children}
           </div>

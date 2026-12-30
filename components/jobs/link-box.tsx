@@ -167,7 +167,7 @@ export function AddLink({ onChange, sidebar = false, open, onOpenChange, hideTri
           <DialogDescription>De una oferta o de la página de empleo de una empresa.</DialogDescription>
         </DialogHeader>
         <LinkBox onChange={onChange} />
-        <Link href="/ajustes#atajo" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center" })}>
+        <Link href="/ajustes/conexiones#atajo" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit self-center" })}>
           <span className="truncate">Guardar desde el teléfono</span>
         </Link>
       </DialogContent>

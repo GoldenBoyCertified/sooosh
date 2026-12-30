@@ -15,7 +15,7 @@ export function ListGroup({ label, description, children }: { label: string; /**
         <h3 className="text-4xl leading-tight font-semibold tracking-tight break-words">{label}</h3>
         {description && <p className="text-base text-muted-foreground">{description}</p>}
       </div>
-      <ItemGroup role="group" aria-label={label} className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>
+      <ItemGroup role="group" aria-label={label} className="gap-0">{children}</ItemGroup>
     </section>
   )
 }
@@ -33,7 +33,7 @@ export function ListRow({ id, icon, label, onClick, href, current, end, expanded
       {(end || current) && <ItemActions>{end}{current && <CheckIcon aria-hidden className="size-4 text-muted-foreground" />}</ItemActions>}
     </>
   )
-  const cls = "min-h-12 w-full cursor-pointer flex-nowrap rounded-lg text-left hover:bg-muted focus-visible:ring-inset"
+  const cls = "min-h-14 w-full cursor-pointer flex-nowrap rounded-none px-0 text-left hover:bg-transparent hover:text-foreground/70 focus-visible:ring-inset"
   return href ? (
     <Item size="default" render={<Link href={href} />} className={cls}>{body}</Item>
   ) : (
@@ -42,8 +42,8 @@ export function ListRow({ id, icon, label, onClick, href, current, end, expanded
 }
 
 export const ListSep = () => (
-  <div className="px-3" role="presentation">
-    <ItemSeparator className="my-0 bg-border/60" />
+  <div role="presentation">
+    <ItemSeparator className="my-0 bg-foreground/5" />
   </div>
 )
 export const LIST_ICON = "size-5"
