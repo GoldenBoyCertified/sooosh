@@ -23,7 +23,10 @@ export type TileBadge = {
 const PINK = EFFECT_COLORS["curated-pink"]
 const PINK_STYLE = { backgroundColor: `color-mix(in oklab, ${PINK} 14%, transparent)`, color: `color-mix(in oklab, ${PINK} 75%, var(--foreground))` }
 const RED = EFFECT_COLORS["brand-red"]
-const RED_STYLE = { backgroundColor: `color-mix(in oklab, ${RED} 16%, transparent)`, color: RED }
+const RED_TINT = `color-mix(in oklab, ${RED} 16%, transparent)`
+const RED_STYLE = { backgroundColor: RED_TINT, color: RED }
+/** El mismo rojo de «Nueva» pero sobre un fondo sólido (la insignia del total del título: no deja ver el texto que tiene detrás). */
+export const RED_SOLID_STYLE = { backgroundColor: "var(--background)", backgroundImage: `linear-gradient(${RED_TINT}, ${RED_TINT})`, color: RED }
 const TONE: Record<Exclude<TileBadge["tone"], "pink" | "red">, string> = {
   accent: "bg-primary/15 text-primary",
   strong: "bg-primary text-primary-foreground",

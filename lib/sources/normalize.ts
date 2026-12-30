@@ -128,7 +128,7 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
     offer,
     skills,
     roleFamily: classifyRole({ title: offer.title, department: e.department, skills }).family,
-    apply: detectApply({ sourceUrl: url, applyUrl: e.applyUrl }),
+    apply: detectApply({ sourceUrl: url, applyUrl: e.applyUrl, text }),
     salary: e.salary ?? detectSalary(text) ?? undefined,
     postedAt: e.postedAt,
     description: extractDescription(text, offer, { hasTitle: false }),

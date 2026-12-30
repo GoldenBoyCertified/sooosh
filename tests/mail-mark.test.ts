@@ -12,6 +12,6 @@ describe("marca «Por correo»", () => {
   it("el detalle dice a qué correo(s)", () => {
     expect(mailMark(["rh@acme.co"]).detail).toContain("rh@acme.co")
     expect(mailMark(["a@x.co", "b@x.co"]).detail).toContain("2 direcciones")
-    expect(mailMark(["a@x.co"])).toMatchObject({ key: "mail", label: "Por correo" })
+    expect(mailMark(["a@x.co"])).toMatchObject({ key: "mail", label: "Aplica vía mail" })
   })
 })

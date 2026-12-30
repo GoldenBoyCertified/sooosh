@@ -4,10 +4,8 @@ import { useEffect, useRef } from "react"
 import { motion, useReducedMotion } from "motion/react"
 import { MOBILE_TABS, type MobileTab } from "@/components/layout/nav-views"
 import { cn } from "cn"
-import { EFFECT_COLORS } from "@/lib/design-tokens"
+import { RED_SOLID_STYLE } from "@/components/magic/tile-badges"
 import { MOTION, TRANSITION_IN } from "@/lib/motion"
-
-const RED = EFFECT_COLORS["brand-red"]
 
 const TITLE = "relative flex min-h-11 shrink-0 snap-start items-center text-4xl font-semibold tracking-tight whitespace-nowrap transition-colors duration-200 outline-none focus-visible:text-foreground sm:text-5xl"
 
@@ -43,12 +41,12 @@ export function TitleRail({ tab, onTab, offers }: { tab: MobileTab; onTab: (v: M
             <button key={v.id} ref={on ? active : undefined} type="button" aria-current={on ? "page" : undefined} onClick={() => !on && onTab(v.id)} className={cn(TITLE, on ? "text-foreground" : "text-foreground/30")}>
               {v.label}
               {v.id === "ofertas" && typeof offers === "number" && (
-                // Insignia (Juan, 30-dic-2026): fondo rojo del ícono de la app y borde del color del fondo, para que «recorte» el título. Entra con movimiento y desenfoque; si el número cambia, vuelve a entrar.
+                // Insignia (Juan, 30-dic-2026): mismo rojo que «Nueva» (fondo suave y letras rojas) sobre fondo sólido y borde del color del fondo, en la esquina inferior derecha. Entra con movimiento y desenfoque; si el número cambia, vuelve a entrar.
                 <motion.span
                   key={offers}
                   aria-label={`${offers.toLocaleString("es-CO")} ofertas`}
-                  className="absolute top-0 right-0 translate-x-1/2 rounded-full border-2 border-background px-1.5 text-xs leading-5 font-medium tracking-normal text-foreground tabular-nums"
-                  style={{ backgroundColor: RED }}
+                  className="absolute right-0 bottom-0 translate-x-1/2 rounded-full border-2 border-background px-1.5 text-xs leading-5 font-medium tracking-normal tabular-nums"
+                  style={RED_SOLID_STYLE}
                   initial={reduce ? { opacity: 0 } : { opacity: 0, y: MOTION.offset, filter: `blur(${MOTION.blur}px)` }}
                   animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={TRANSITION_IN}
