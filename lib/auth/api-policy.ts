@@ -76,6 +76,7 @@ export const API_POLICY: ApiRule[] = [
   { route: "/api/sources", access: "admin" },
   { route: "/api/sources/[id]", access: "admin" },
   { route: "/api/sources/catalog", access: "admin" },
+  { route: "/api/sources/discards", access: "admin" },
   { route: "/api/sources/health", access: "admin" },
   { route: "/api/sources/sync", access: "admin", pesada: true },
 ]

@@ -1,0 +1,826 @@
+[
+{
+"t": "Ingenieria de datos",
+"f": "datos"
+},
+{
+"t": "Ingeniero de IA",
+"f": "datos"
+},
+{
+"t": "Científico de datos",
+"f": "datos"
+},
+{
+"t": "Líder IA y Analítica",
+"f": "datos"
+},
+{
+"t": "Analista de Analítica",
+"f": "datos"
+},
+{
+"t": "Analista de Analitica & Business insight",
+"f": "datos"
+},
+{
+"t": "administrador a base de datos",
+"f": "datos"
+},
+{
+"t": "administrador de base de datos",
+"f": "datos"
+},
+{
+"t": "administradora de base de datos",
+"f": "datos"
+},
+{
+"t": "administrador power bi",
+"f": "datos"
+},
+{
+"t": "analista power bi",
+"f": "datos"
+},
+{
+"t": "analista de bases de datos informix",
+"f": "datos"
+},
+{
+"t": "analista de inteligencia de negocio",
+"f": "datos"
+},
+{
+"t": "analista de inteligencia de negocios y control de gestion",
+"f": "datos"
+},
+{
+"t": "analista de ingenieria de datos think us",
+"f": "datos"
+},
+{
+"t": "analista de gestion de datos",
+"f": "datos"
+},
+{
+"t": "becarioa bi consultant",
+"f": "datos"
+},
+{
+"t": "bi trainee cumplo chile spa chile",
+"f": "datos"
+},
+{
+"t": "consultor senior power bi y power platform",
+"f": "datos"
+},
+{
+"t": "cientificoa de datos",
+"f": "datos"
+},
+{
+"t": "data science ssr modelos de marketing stgo",
+"f": "datos"
+},
+{
+"t": "data reporting specialist omnicom global solutions colombia sas",
+"f": "datos"
+},
+{
+"t": "director de datos y analitica",
+"f": "datos"
+},
+{
+"t": "ceid ingenieroa de bases de datos",
+"f": "datos"
+},
+{
+"t": "analista soluciones ia",
+"f": "datos"
+},
+{
+"t": "arquitectoa de soluciones ia banca hibrido hmx",
+"f": "datos"
+},
+{
+"t": "alumno en practica inteligencia de negocios",
+"f": "datos"
+},
+{
+"t": "analista senior en arquitectura y gestion de datos sede central instituto nacional de capacitacion profesional inacap",
+"f": "datos"
+},
+{
+"t": "Desarrollador de Software Full Stack Senior",
+"f": "desarrollo"
+},
+{
+"t": "Líder Técnico",
+"f": "desarrollo"
+},
+{
+"t": "Desarrollador de Software Full Stack Semisenior",
+"f": "desarrollo"
+},
+{
+"t": "analista de desarrollo de ti",
+"f": "desarrollo"
+},
+{
+"t": "analista de automatizacion y desarrollo",
+"f": "desarrollo"
+},
+{
+"t": "analista de desarrollo y soporte",
+"f": "desarrollo"
+},
+{
+"t": "analista de soluciones web ii",
+"f": "desarrollo"
+},
+{
+"t": "arquitecto de softwarre e inteligencia artifical",
+"f": "desarrollo"
+},
+{
+"t": "coordinadora de desarrollo it 6",
+"f": "desarrollo"
+},
+{
+"t": "ceid auxiliar de desarrollo agentes ia 13",
+"f": "desarrollo"
+},
+{
+"t": "aprendiz web scraping",
+"f": "desarrollo"
+},
+{
+"t": "analista de desarrollo tecnologico",
+"f": "desarrollo"
+},
+{
+"t": "automatizador de pruebas funcionales devco",
+"f": "calidad"
+},
+{
+"t": "Ingeniero Cloud y Devops",
+"f": "infraestructura"
+},
+{
+"t": "administrador ti",
+"f": "infraestructura"
+},
+{
+"t": "administrador ti eyc ingenieros sas",
+"f": "infraestructura"
+},
+{
+"t": "arquitecto ti",
+"f": "infraestructura"
+},
+{
+"t": "arquitecto senior de tecnologia empresaria",
+"f": "infraestructura"
+},
+{
+"t": "arquitecto a de tecnologia corporativa industria transporte",
+"f": "infraestructura"
+},
+{
+"t": "Analista de Ciberseguridad",
+"f": "seguridad"
+},
+{
+"t": "analista de seguridad ti banco mercantil santa cruz",
+"f": "seguridad"
+},
+{
+"t": "analista de seguridad ti desarrollo seguro de aplicaciones",
+"f": "seguridad"
+},
+{
+"t": "analista de seguridad digital",
+"f": "seguridad"
+},
+{
+"t": "auditor ti",
+"f": "seguridad"
+},
+{
+"t": "auditor a ti",
+"f": "seguridad"
+},
+{
+"t": "auditor seguridad ti",
+"f": "seguridad"
+},
+{
+"t": "analista de inteligencia de amenazas cti",
+"f": "seguridad"
+},
+{
+"t": "analista de soporte nivel 1 5",
+"f": "soporte-ti"
+},
+{
+"t": "analista de soporte it applus norcontrol colombia ltda colombia",
+"f": "soporte-ti"
+},
+{
+"t": "analista soporte tic",
+"f": "soporte-ti"
+},
+{
+"t": "coordinador de soporte tic",
+"f": "soporte-ti"
+},
+{
+"t": "tecnico informatico",
+"f": "soporte-ti"
+},
+{
+"t": "tecnico ti ancud",
+"f": "soporte-ti"
+},
+{
+"t": "tecnicoa de soporte it",
+"f": "soporte-ti"
+},
+{
+"t": "auxiliar ti para personas con o sin discapacidad 1",
+"f": "soporte-ti"
+},
+{
+"t": "auxiliar de ti para personas con o sin discapacidad",
+"f": "soporte-ti"
+},
+{
+"t": "asistente de ti",
+"f": "soporte-ti"
+},
+{
+"t": "asistente ti santiago",
+"f": "soporte-ti"
+},
+{
+"t": "alumno en practica de ti",
+"f": "soporte-ti"
+},
+{
+"t": "alumno en practica ti",
+"f": "soporte-ti"
+},
+{
+"t": "alumno en practica de informatica",
+"f": "soporte-ti"
+},
+{
+"t": "alumno en practica para el area ti providencia",
+"f": "soporte-ti"
+},
+{
+"t": "aprendiz de sistemas",
+"f": "soporte-ti"
+},
+{
+"t": "aprendiz de sistemas y tecnologia",
+"f": "soporte-ti"
+},
+{
+"t": "aprendiza it con o sin discapacidad",
+"f": "soporte-ti"
+},
+{
+"t": "analista de informatica",
+"f": "soporte-ti"
+},
+{
+"t": "analista de operaciones ti",
+"f": "soporte-ti"
+},
+{
+"t": "analista de monitoreo ti",
+"f": "soporte-ti"
+},
+{
+"t": "dispatcher ti coordinador de tecnicos en terreno",
+"f": "soporte-ti"
+},
+{
+"t": "analista soporte en sitio",
+"f": "soporte-ti"
+},
+{
+"t": "coordinador de servicios ti",
+"f": "gestion-ti"
+},
+{
+"t": "coordinador a de proyectos ti",
+"f": "gestion-ti"
+},
+{
+"t": "coordinador de planeacion ti y seguridad electronica bogota",
+"f": "gestion-ti"
+},
+{
+"t": "directora de desarrollo tecnologico",
+"f": "gestion-ti"
+},
+{
+"t": "chief operating officer coo ti",
+"f": "gestion-ti"
+},
+{
+"t": "analista funcional erp microsoft dynamics f o finanzas",
+"f": "consultoria-ti"
+},
+{
+"t": "analista tecnico erp microsoft dynamics f o x",
+"f": "consultoria-ti"
+},
+{
+"t": "analista de soporte funcional erp dynamics",
+"f": "consultoria-ti"
+},
+{
+"t": "consultor a funcional ti modalidad hibrida",
+"f": "consultoria-ti"
+},
+{
+"t": "consultora erp para personas con o sin discapacidad",
+"f": "consultoria-ti"
+},
+{
+"t": "analista funcional it",
+"f": "consultoria-ti"
+},
+{
+"t": "configurador itsm gestion de servicios ti",
+"f": "consultoria-ti"
+},
+{
+"t": "Líder de Producto",
+"f": "producto"
+},
+{
+"t": "Analista de Producto",
+"f": "producto"
+},
+{
+"t": "Analista de Producto wompi sas",
+"f": "producto"
+},
+{
+"t": "analista producto",
+"f": "producto"
+},
+{
+"t": "director de producto de medios de pago",
+"f": "producto"
+},
+{
+"t": "disenador a grafico a",
+"f": "diseno-digital"
+},
+{
+"t": "disenador a grafico",
+"f": "diseno-digital"
+},
+{
+"t": "disennadora graficoa",
+"f": "diseno-digital"
+},
+{
+"t": "disenador",
+"f": "diseno-digital"
+},
+{
+"t": "disenador ra",
+"f": "diseno-digital"
+},
+{
+"t": "buscamos disenador a",
+"f": "diseno-digital"
+},
+{
+"t": "busco disenador practica",
+"f": "diseno-digital"
+},
+{
+"t": "director creativo",
+"f": "diseno-digital"
+},
+{
+"t": "ilustrador",
+"f": "diseno-digital"
+},
+{
+"t": "animador 3d",
+"f": "diseno-digital"
+},
+{
+"t": "alumno en practica de diseno para limache",
+"f": "diseno-digital"
+},
+{
+"t": "analista de contenidos digitales y diseno para las condes",
+"f": "diseno-digital"
+},
+{
+"t": "disenador tecnico preprensa digital para materiales rigidos",
+"f": "diseno-digital"
+},
+{
+"t": "disenador a gerencia de marketing",
+"f": "diseno-digital"
+},
+{
+"t": "disenador a youtopia isidora spa",
+"f": "diseno-digital"
+},
+{
+"t": "aprendiz disenador mercadeo satrack s a s",
+"f": "diseno-digital"
+},
+{
+"t": "disenador de comunicaciones internas concepcion coca cola embonor",
+"f": "diseno-digital"
+},
+{
+"t": "arquitecto bim",
+"f": "diseno-espacios"
+},
+{
+"t": "coordinador bim building information modeling",
+"f": "diseno-espacios"
+},
+{
+"t": "coordinador bim rancagua",
+"f": "diseno-espacios"
+},
+{
+"t": "coordinador a bim proyecto metro",
+"f": "diseno-espacios"
+},
+{
+"t": "dibujante de estructuras bim",
+"f": "diseno-espacios"
+},
+{
+"t": "arquitecto a de diseno e interiorismo",
+"f": "diseno-espacios"
+},
+{
+"t": "disenadora de interiores",
+"f": "diseno-espacios"
+},
+{
+"t": "disenador industrial",
+"f": "diseno-industrial"
+},
+{
+"t": "disenador de muebles a medida sketchup",
+"f": "diseno-industrial"
+},
+{
+"t": "dibujante cad diseno y planos trabajo remoto mtt optalent",
+"f": "diseno-industrial"
+},
+{
+"t": "Auxiliar Transaccional",
+"f": null
+},
+{
+"t": "Analista de Estrategia Comercial",
+"f": null
+},
+{
+"t": "Líder de Operaciones Red Integral de Servicios",
+"f": null
+},
+{
+"t": "Analista de Evolución de Servicios",
+"f": null
+},
+{
+"t": "Analista Voz del Cliente",
+"f": null
+},
+{
+"t": "Auxiliar Ofimática",
+"f": null
+},
+{
+"t": "auxiliar de cocina",
+"f": null
+},
+{
+"t": "auxiliar de ruta bodega logistico cargue o descargue",
+"f": null
+},
+{
+"t": "analista de nomina",
+"f": null
+},
+{
+"t": "cajero sin experienia tecnico tecnologos profesionales recien graduado",
+"f": null
+},
+{
+"t": "promotor de servicio",
+"f": null
+},
+{
+"t": "montacarguista",
+"f": null
+},
+{
+"t": "soldador",
+"f": null
+},
+{
+"t": "tecnico electricista",
+"f": null
+},
+{
+"t": "tecnico de refrigeracion",
+"f": null
+},
+{
+"t": "enfermero profesional especialista sst",
+"f": null
+},
+{
+"t": "analista de sst",
+"f": null
+},
+{
+"t": "analista de calidad",
+"f": null
+},
+{
+"t": "analista de costos",
+"f": null
+},
+{
+"t": "analista de mercadeo",
+"f": null
+},
+{
+"t": "analista de marketing digital",
+"f": null
+},
+{
+"t": "asistente de marketing digital y contenidos",
+"f": null
+},
+{
+"t": "analista de proteccion de datos personales",
+"f": null
+},
+{
+"t": "abogado a proteccion de datos",
+"f": null
+},
+{
+"t": "analista de sistemas integrados de gestion",
+"f": null
+},
+{
+"t": "analista de sistema de gestion sst",
+"f": null
+},
+{
+"t": "auxiliar sistemas integrados de gestion",
+"f": null
+},
+{
+"t": "coordinador a de sistema de gestion integrado sgi",
+"f": null
+},
+{
+"t": "asesor integral de telecomunicaciones bucaramanga",
+"f": null
+},
+{
+"t": "asesor digital de seguros las condes",
+"f": null
+},
+{
+"t": "ato soporte en caminos y taludes",
+"f": null
+},
+{
+"t": "ato soporte spci minera los pelambres",
+"f": null
+},
+{
+"t": "almacenista de producto terminado la estrella antioquia",
+"f": null
+},
+{
+"t": "analista de abastecimiento producto terminado",
+"f": null
+},
+{
+"t": "especialista de producto sector oftalmologico",
+"f": null
+},
+{
+"t": "analista de ingenieria textil desarrollo de producto medellin",
+"f": null
+},
+{
+"t": "analista de gestion de averias y novedades de producto",
+"f": null
+},
+{
+"t": "docente area de informatica y ciberseguridad sede renca",
+"f": null
+},
+{
+"t": "disenadora de modas patronista para rionegro",
+"f": null
+},
+{
+"t": "disenador modas junior",
+"f": null
+},
+{
+"t": "disenador a de vestuario",
+"f": null
+},
+{
+"t": "disenador instruccional e learning bogota",
+"f": null
+},
+{
+"t": "analista de diseno instruccional",
+"f": null
+},
+{
+"t": "analista de diseno organizacional",
+"f": null
+},
+{
+"t": "especialista en diseno de eventos",
+"f": null
+},
+{
+"t": "disenador de energia fotovoltaica",
+"f": null
+},
+{
+"t": "disennadora de moldes de inyeccion y medios de fabricacion",
+"f": null
+},
+{
+"t": "desarrollador a de negocios concepcion",
+"f": null
+},
+{
+"t": "desarrolladora tat con moto y licencia para personas con o sin discapacidad",
+"f": null
+},
+{
+"t": "ayudante de impresion offset plana industria grafica cimagraf s a c peru",
+"f": null
+},
+{
+"t": "carretilleroa frontal sector artes graficas",
+"f": null
+},
+{
+"t": "cotizador artes graficas",
+"f": null
+},
+{
+"t": "asistente de compras artes graficas",
+"f": null
+},
+{
+"t": "coordinador de tecnologos en imagenes diagnosticas",
+"f": null
+},
+{
+"t": "analista de soporte administrativo y control documental",
+"f": null
+},
+{
+"t": "administrativo a soporte",
+"f": null
+},
+{
+"t": "agente de soporte a pacientes",
+"f": null
+},
+{
+"t": "contador agente de soporte contalink sapi de cv",
+"f": null
+},
+{
+"t": "tecnologo medico laboratorio clinica",
+"f": null
+},
+{
+"t": "aprendiz tecnico o tecnologo administrativo bogota",
+"f": null
+},
+{
+"t": "analista tecnologo cartera",
+"f": null
+},
+{
+"t": "director a de carreras de area informatica jornada completa vespertina ip cft sede valdivia oferta inclusiva",
+"f": null
+},
+{
+"t": "arquitecto residente de obra construccion",
+"f": null
+},
+{
+"t": "ingeniero civil con especializacion en diseno estructural",
+"f": null
+},
+{
+"t": "analista abastecimiento retail digital",
+"f": null
+},
+{
+"t": "category manager digital",
+"f": null
+},
+{
+"t": "analista de comunicacion digital",
+"f": null
+},
+{
+"t": "analista de contenido digital",
+"f": null
+},
+{
+"t": "community manager",
+"f": null
+},
+{
+"t": "analista contable sap",
+"f": null
+},
+{
+"t": "auxiliar logistico de sede sap y despachos",
+"f": null
+},
+{
+"t": "encargado de bodega sap",
+"f": null
+},
+{
+"t": "jefe de bodega logistica y sap bucaramanga",
+"f": null
+},
+{
+"t": "gestor de novedades de nomina sap bogota",
+"f": null
+},
+{
+"t": "administrativo comercial con experiencia en sap nunoa",
+"f": null
+},
+{
+"t": "liquidadora hibrido con manejo sap",
+"f": null
+},
+{
+"t": "analista de nomina sap y seguridad social tocancipa",
+"f": null
+},
+{
+"t": "asistente de cuentas por pagar sap",
+"f": null
+},
+{
+"t": "consultor sap fi semi senior",
+"f": "consultoria-ti"
+},
+{
+"t": "desarrollador abap senior semi senior sap s 4hana",
+"f": "consultoria-ti"
+},
+{
+"t": "sap successfactors consultant",
+"f": "consultoria-ti"
+},
+{
+"t": "consultora preventa sap s4hana",
+"f": "consultoria-ti"
+},
+{
+"t": "programadora sap",
+"f": "consultoria-ti"
+},
+{
+"t": "gerente de proyecto sap",
+"f": "consultoria-ti"
+}
+]

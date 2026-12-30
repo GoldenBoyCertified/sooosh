@@ -47,10 +47,12 @@ export type FetchResult = {
   complete: boolean
   /** avisos que el portal descartó ANTES de abrirlos (el título de la dirección no parecía de tecnología) */
   prefiltered?: number
+  /** ejemplos de esos títulos descartados sin abrir (los más recientes primero) */
+  prefilteredSample?: string[]
 }
 
 /** Embudo de una lectura: de lo leído a lo guardado, con el motivo de cada descarte. */
-export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string; /** títulos sin clasificar (máx. 15) */ sinClasificar?: string[] }
+export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string; /** títulos sin clasificar (máx. 15) */ sinClasificar?: string[]; /** de las fueraDeRegion, cuántas eran en portugués */ portugues?: number; /** publicadas hace más de 45 días (no se guardan) */ antiguas?: number; /** hasta 12 ejemplos («título · empresa · lugar») por motivo de descarte, para revisar qué se pierde */ muestras?: Record<string, string[]> }
 
 export type SyncReport = {
   source: string
@@ -64,6 +66,10 @@ export type SyncReport = {
   closed: number
   /** cierre en masa sospechoso que se frenó (ver `ingest`) */
   closeSkipped?: number
+  /** descartadas por estar en portugués (cuentan también en `outOfRegion`) y por antigüedad */
+  portuguese?: number; tooOld?: number
+  /** ejemplos de cada descarte (máx. 12 por motivo): «título · empresa · lugar» */
+  samples?: Record<string, string[]>
   /** ofertas pobres puestas en la cola de enriquecimiento con IA */
   queued?: number
   /** ofertas descartadas por datos inválidos (la lectura de las demás sigue) y un ejemplo para diagnosticar */

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
-import { isTechFamily } from "@/lib/jobs/classify"
+import { FAMILIES, isTechFamily } from "@/lib/jobs/classify"
 import { normalizeSourceUrl } from "@/lib/jobs/url"
 import { queueEnrichment } from "@/lib/enrich/queue"
 import { embedMissing } from "@/lib/jobs/embed"
@@ -27,7 +27,7 @@ import { fetchPortal, PORTALS, type PortalConfig } from "./portals/portal"
 import { listCompanies, recordCompanySync, type Ats } from "./companies"
 import type { JobDraft } from "@/lib/jobs/draft"
 import { ingest, type IngestItem } from "./ingest"
-import { externalToDraft } from "./normalize"
+import { externalToDraft, whyDiscarded } from "./normalize"
 import { isRateLimited, sleep, type FetchResult, type SyncReport } from "./types"
 
 /**
@@ -58,7 +58,13 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
   const startedAt = new Date()
   const report: SyncReport = { source, fetched: 0, outOfRegion: 0, duplicates: 0, created: 0, updated: 0, closed: 0, ms: 0 }
   try {
-    const { jobs, complete, prefiltered } = await fetcher()
+    const { jobs, complete, prefiltered, prefilteredSample } = await fetcher()
+    const samples: Record<string, string[]> = {}
+    const note = (k: string, line: string) => {
+      const list = (samples[k] ??= [])
+      if (list.length < 12) list.push(line.slice(0, 160))
+    }
+    if (prefilteredSample?.length) samples.prefiltradas = prefilteredSample
     report.fetched = jobs.length
     if (prefiltered) report.prefiltered = prefiltered
     const items: IngestItem[] = []
@@ -76,9 +82,15 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
         report.invalidSample ??= `${j.url}: ${(e as Error).message.replace(/\s+/g, " ").slice(0, 160)}`
         continue
       }
-      if (!n) report.outOfRegion++
+      if (!n) {
+        report.outOfRegion++
+        const why = whyDiscarded(j)
+        if (why === "portugues") report.portuguese = (report.portuguese ?? 0) + 1
+        note(why === "portugues" ? "portugues" : why === "sin-titulo" ? "sinTitulo" : "fueraDeRegion", `${j.title || "(sin título)"} · ${j.company ?? "—"} · ${j.locationText ?? j.countries?.join(", ") ?? "sin lugar"}`)
+      }
       else if (!isTechFamily(n.draft.roleFamily)) {
         report.outOfScope = (report.outOfScope ?? 0) + 1
+        note("noTech", `${n.draft.title} · ${n.draft.company ?? "—"} → ${FAMILIES[n.draft.roleFamily as keyof typeof FAMILIES] ?? n.draft.roleFamily}`)
         // Los que ninguna regla ubicó se anotan (muestra) para ampliar el diccionario de cargos: lo que no se ve no se puede mejorar.
         if (n.draft.roleFamily === "otros" && (report.unclassified?.length ?? 0) < 15) (report.unclassified ??= []).push(n.draft.title.slice(0, 80))
         skipped.push({ draft: n.draft, dedupe: n.dedupe, externalId: j.externalId })
@@ -90,6 +102,9 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     // Una lectura vacía no cierra nada (podría ser un fallo de la fuente, no que no haya ofertas).
     const r = await ingest(db, sourceKey, items, { closeMissing: complete && jobs.length > 0, startedAt, keepOpen })
     Object.assign(report, r)
+    if (r.duplicateSample?.length) samples.duplicadas = r.duplicateSample
+    if (r.tooOldSample?.length) samples.antiguas = r.tooOldSample
+    if (Object.keys(samples).length) report.samples = samples
     if (REMEMBER_SKIPPED.has(sourceKey)) await rememberSkipped(db, sourceKey, skipped)
     // Las ofertas pobres (sin requisitos ni tareas) se encolan para que la IA las estructure; si la cola falla, la sincronización sigue.
     report.queued = (await queueEnrichment(db, texts).catch(() => ({ queued: 0 }))).queued

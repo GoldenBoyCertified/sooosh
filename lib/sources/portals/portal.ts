@@ -239,6 +239,7 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
   const budget = opts.maxPages ?? 100
   let candidates: (typeof fresh)[number][]
   let prefiltered = 0
+  let prefilteredSample: string[] | undefined
   if (opts.onlyTech) {
     // Solo tecnología por el título de la dirección, PERO los títulos que no dicen nada («analista», «coordinador»…, `basis: ninguna`) se abren hasta un tope para decidir con la oferta delante;
     // lo que el título ya ubica en otra área (ventas, finanzas…) se descarta sin abrir. Lo descartado se cuenta (embudo).
@@ -246,6 +247,8 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
     const doubtful = fresh.filter((u) => !u.role.tech && u.role.basis === "ninguna").sort(order).slice(0, Math.min(opts.doubtful ?? 0, Math.max(0, budget - tech.length)))
     candidates = [...tech, ...doubtful].slice(0, budget)
     prefiltered = fresh.length - candidates.length
+    const chosen = new Set(candidates.map((c) => c.loc))
+    prefilteredSample = fresh.filter((u) => !chosen.has(u.loc)).sort(order).slice(0, 12).map((u) => cfg.titleFromUrl(u.loc))
   } else {
     candidates = fresh.map((u) => ({ ...u, tech: opts.techFirst ? u.role.tech : false })).sort((a, b) => Number(b.tech) - Number(a.tech) || order(a, b)).slice(0, budget)
   }
@@ -264,5 +267,5 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
     if (j) jobs.push(j)
   }
   // Un sitemap de decenas de miles de avisos no se lee completo en una corrida: no se cierra nada por «no aparecer».
-  return { jobs, complete: false, notes, prefiltered: prefiltered || undefined }
+  return { jobs, complete: false, notes, prefiltered: prefiltered || undefined, prefilteredSample }
 }

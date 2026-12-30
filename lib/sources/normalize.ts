@@ -48,6 +48,13 @@ const cleanYears = (y: { min?: number; max?: number } | undefined): { min?: numb
   return out.min === undefined && out.max === undefined ? undefined : out
 }
 
+/** Por qué `externalToDraft` devolvió null (para el embudo): sin cargo, en portugués o fuera de la región atendida. */
+export function whyDiscarded(e: ExternalJob): "sin-titulo" | "portugues" | "region" {
+  if (typeof e.title !== "string" || !e.title.trim()) return "sin-titulo"
+  const text = e.description.split("\n").map((l) => l.trim()).filter(Boolean).join("\n")
+  return looksPortuguese(`${e.title}\n${text}`) ? "portugues" : "region"
+}
+
 export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: string; text: string } | null {
   // Sin cargo no hay tarjeta (el esquema lo rechazaría con un error): se descarta aquí, sin ruido. Lo encontró la prueba de fuerza de la ingesta (30-dic-2026).
   if (typeof e.title !== "string" || !e.title.trim()) return null

@@ -12,7 +12,7 @@ import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfilePanel } from "@/components/settings/profile-panel"
 import { SettingsHub } from "@/components/settings/settings-hub"
 import { PushSettings } from "@/components/settings/push-settings"
-import { AdminRulesPanel, AdminOffersPanel, AdminSourcesPanel } from "@/components/settings/admin-settings"
+import { AdminDiscardsPanel, AdminRulesPanel, AdminOffersPanel, AdminSourcesPanel } from "@/components/settings/admin-settings"
 import { isAdminEmail } from "@/lib/auth/admin-emails"
 import { AssistantSettings } from "@/components/settings/assistant-settings"
 import { ShortcutSettings } from "@/components/settings/shortcut-settings"
@@ -102,6 +102,7 @@ export async function SettingsContent() {
                 rows: [
                   { id: "admin-fuentes", title: "Fuentes de ofertas", description: "Estado y última lectura de cada fuente.", panel: <AdminSourcesPanel /> },
                   { id: "admin-reglas", title: "Clasificación de cargos", description: "Palabras que incluyen o excluyen títulos.", panel: <AdminRulesPanel /> },
+                  { id: "admin-descartes", title: "Qué descartamos hoy", description: "Ofertas que quedan fuera, por motivo.", panel: <AdminDiscardsPanel /> },
                   { id: "admin-ofertas", title: "Ofertas manuales", description: "Carga desde enlace o texto y edita.", panel: <AdminOffersPanel /> },
                 ],
               },

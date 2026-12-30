@@ -6,7 +6,7 @@ import type { JobDraft } from "@/lib/jobs/draft"
 
 /** Guardado de ofertas por fuente. */
 export type IngestItem = { draft: JobDraft; dedupe: string; externalId: string }
-export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number }
+export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number; /** publicadas hace más de 45 días: no se guardan, con ejemplos */ tooOld?: number; tooOldSample?: string[]; /** repetidas de otra fuente, con ejemplos */ duplicateSample?: string[] }
 
 /** Cierre en masa sospechoso: cerrar al menos {MIN} ofertas y más de esta parte de las activas de la fuente en UNA corrida casi siempre es un fallo nuestro o de la fuente (30-dic-2026). */
 export const MASS_CLOSE_MIN = 10
@@ -52,12 +52,21 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   const seenUrls = new Set<string>()
   const fresh: IngestItem[] = []
   let duplicates = 0
+  let tooOld = 0
+  const tooOldSample: string[] = []
+  const duplicateSample: string[] = []
+  const label = (d: JobDraft) => `${d.title} · ${d.company ?? "—"}`
   for (const it of items) {
     if (seenUrls.has(it.draft.sourceUrl)) continue
     seenUrls.add(it.draft.sourceUrl)
-    if (!ignoresAgeCap(sourceKey) && it.draft.postedAt && new Date(it.draft.postedAt).getTime() < oldest) continue // demasiado antigua: no se guarda
+    if (!ignoresAgeCap(sourceKey) && it.draft.postedAt && new Date(it.draft.postedAt).getTime() < oldest) {
+      tooOld++
+      if (tooOldSample.length < 12) tooOldSample.push(`${label(it.draft)} · ${it.draft.postedAt!.slice(0, 10)}`)
+      continue // demasiado antigua: no se guarda
+    }
     if (!mine.has(it.draft.sourceUrl) && others.has(it.dedupe)) {
       duplicates++
+      if (duplicateSample.length < 12) duplicateSample.push(label(it.draft))
       continue
     }
     fresh.push(it)
@@ -146,5 +155,5 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     if (candidates >= MASS_CLOSE_MIN && candidates > active * MASS_CLOSE_SHARE) closeSkipped = candidates
     else closed = (await db.update(jobs).set({ status: "cerrada", embedding: null }).where(stale).returning({ id: jobs.id })).length
   }
-  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}) }
+  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}), ...(tooOld ? { tooOld, tooOldSample } : {}), ...(duplicateSample.length ? { duplicateSample } : {}) }
 }
