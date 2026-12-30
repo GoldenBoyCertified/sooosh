@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { LogOutIcon } from "@/components/icons"
 import { clearLocalAccountData } from "@/lib/auth/local-data"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -21,7 +20,7 @@ export function LogoutButton() {
         window.location.assign("/login") // recarga completa a propósito: no debe quedar estado de la sesión anterior
       }}
     >
-      {busy ? <Spinner /> : <LogOutIcon aria-hidden />}
+      {busy && <Spinner />}
       Cerrar sesión
     </Button>
   )

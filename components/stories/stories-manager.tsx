@@ -141,7 +141,7 @@ export function StoriesManager({ initial }: { initial: Story[] }) {
       )}
 
       <Dialog open={draft !== null} onOpenChange={(o) => !o && setDraft(null)}>
-        <DialogContent className="max-h-dvh overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-dvh no-scrollbar overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{draft && stories.some((s) => s.id === draft.id) ? "Editar historia" : "Nueva historia"}</DialogTitle>
             <DialogDescription>Cuéntala con tus palabras y con hechos reales. Lo que no recuerdes con certeza, déjalo vacío.</DialogDescription>
@@ -194,7 +194,7 @@ export function StoriesManager({ initial }: { initial: Story[] }) {
       </Dialog>
 
       <Dialog open={suggestions !== null} onOpenChange={(o) => !o && setSuggestions(null)}>
-        <DialogContent className="max-h-dvh overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-dvh no-scrollbar overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Sugeridas desde tu experiencia</DialogTitle>
             <DialogDescription>Son viñetas de «Your resume», tal cual. Elige las que cuenten un logro tuyo y complétalas con el contexto y el resultado.</DialogDescription>

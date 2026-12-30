@@ -70,7 +70,7 @@ export function LearningDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             Es <strong>memoria de preferencias, no entrenamiento del modelo</strong>: el modelo no cambia. Guardamos tus decisiones y unas reglas, y las incluimos en las instrucciones de cada reescritura. Todo se queda en este equipo.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-96 flex-col gap-3 overflow-y-auto">
+        <div className="flex max-h-96 flex-col gap-3 no-scrollbar overflow-y-auto">
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {data && (
             <>

@@ -16,7 +16,7 @@ export function FillConfirmDialog({ plan, onConfirm, onCancel }: { plan: { fills
           <DialogTitle>Esto es lo que vamos a completar</DialogTitle>
           <DialogDescription>Esto es lo que detectamos en el CV que subiste y le falta a tu perfil. Solo se completa lo vacío: lo que ya escribiste no se cambia ni se borra.</DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-80 flex-col gap-6 overflow-y-auto">
+        <div className="flex max-h-80 flex-col gap-6 no-scrollbar overflow-y-auto">
           {plan && plan.fills.length > 0 && (
             <section aria-label="Se completará" className="flex flex-col gap-2">
               <h3 className="text-sm font-medium">Se completará</h3>

@@ -300,7 +300,7 @@ export function StepProfile({
             <DialogTitle>Corregir tus datos</DialogTitle>
             <DialogDescription>Lo que agregues aquí lo escribes tú: la IA solo podrá usar tus datos, nunca inventar otros.</DialogDescription>
           </DialogHeader>
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-96 no-scrollbar overflow-y-auto">
             {data && (
               <CvForm
                 initial={data.cv}

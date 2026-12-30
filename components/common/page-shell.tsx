@@ -8,18 +8,14 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "cn"
 
 /**
- * Los TRES anchos de página (Juan, 30-nov-2026; documentados en `docs/DESIGN-TOKENS.md`). Una pantalla elige UNO y la barra superior y el contenido salen del mismo contenedor, así que el botón de
+ * **Desde el 30-dic-2026 (Juan) el contenido usa TODO el ancho disponible: los tres nombres se conservan pero valen `max-w-none`** (ver «Criterios generales» en `docs/DESIGN-SYSTEM.md`). Historia: los TRES anchos de página (Juan, 30-nov-2026; documentados en `docs/DESIGN-TOKENS.md`). Una pantalla elige UNO y la barra superior y el contenido salen del mismo contenedor, así que el botón de
  * volver y el contenido comparten el borde izquierdo POR CONSTRUCCIÓN. El ancho es el del CONTENIDO (el relleno lateral va en un contenedor de afuera: antes el ancho incluía el relleno y el
  * contenido medía ~48 px menos de lo que decía el nombre).
  * · `narrow` (560 px): tareas cortas y enfocadas (optimizar para ATS). **Es el mínimo: ninguna pantalla de página es más angosta** (416 se veía «en extremo delgado»).
  * · `medium` (672 px): listas (notificaciones, alertas, mis ofertas).
  * · `wide` (896 px): pantallas de dos columnas (ajustes).
  */
-export const PAGE_WIDTH = { narrow: "max-w-140", medium: "max-w-2xl", wide: "max-w-4xl" } as const
-/** Los mismos anchos en píxeles (para documentar y para la prueba del mínimo). */
-export const PAGE_WIDTH_PX = { narrow: 560, medium: 672, wide: 896 } as const
-/** Ancho mínimo de una pantalla de página: el de `narrow`. */
-export const MIN_PAGE_WIDTH_PX = PAGE_WIDTH_PX.narrow
+export const PAGE_WIDTH = { narrow: "max-w-none", medium: "max-w-none", wide: "max-w-none" } as const
 export type PageWidth = keyof typeof PAGE_WIDTH
 
 /** `text`: palabras visibles junto a la flecha (p. ej. «Volver al inicio»); con él, el título pasa a ser solo para lectores de pantalla (el título grande de la pantalla ya lo dice). */

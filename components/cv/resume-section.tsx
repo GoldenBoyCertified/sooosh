@@ -41,7 +41,7 @@ export function ResumeSection({ id, title, description, children }: { id: string
         onClick={() => setOpen((o) => !o)}
         end={
           <>
-            <span className={`max-w-40 truncate text-xs ${summary.empty ? "text-muted-foreground" : "text-foreground/70"}`}>{summary.text}</span>
+            <span className={`max-w-40 truncate text-sm ${summary.empty ? "text-muted-foreground" : "text-foreground/70"}`}>{summary.text}</span>
             {open ? <ChevronUpIcon aria-hidden className={`${LIST_ICON} text-muted-foreground`} /> : <ChevronDownIcon aria-hidden className={`${LIST_ICON} text-muted-foreground`} />}
           </>
         }
@@ -49,7 +49,7 @@ export function ResumeSection({ id, title, description, children }: { id: string
       <div id={panelId} ref={body}>
         <Collapse open={open}>
           <div className="flex flex-col gap-6 px-3 pt-2 pb-6">
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <p className="text-base text-muted-foreground">{description}</p>
             {children}
           </div>
         </Collapse>

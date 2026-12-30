@@ -454,7 +454,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       <Tabs value={tab} onValueChange={(v) => changeTab(v as MTab)} className="flex-1 gap-0 xl:min-h-0">
       {/* Cabecera móvil (Juan, 28-dic-2026): título grande, el súper buscador (que al desplazarse baja al pie) y, en «Ofertas», «Nuevas ofertas» / «Todo». Sin logo ni botón «+»: agregar y filtros viven en el panel de los tres puntos. */}
       {!desktop && (
-      <header className="flex flex-col gap-4 px-2 pt-6 pb-4">
+      <header className="flex flex-col gap-4 border-b border-foreground/10 px-2 pt-6 pb-4">
         <h1 role="status" className="sr-only">{MOBILE_TABS.find((v) => v.id === tab)?.label}</h1>
         <TitleRail tab={tab} onTab={changeTab} />
         {tab !== "resume" && tab !== "ajustes" && (

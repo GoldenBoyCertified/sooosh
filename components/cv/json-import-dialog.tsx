@@ -15,7 +15,7 @@ export function JsonImportDialog({ plan, onConfirm, onCancel }: { plan: JsonPlan
           <DialogTitle>Importar CV desde JSON</DialogTitle>
           <DialogDescription>Esto reemplaza todo lo que tienes ahora en el formulario. {plan?.source}</DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-80 flex-col gap-6 overflow-y-auto">
+        <div className="flex max-h-80 flex-col gap-6 no-scrollbar overflow-y-auto">
           <section aria-label="Se importará" className="flex flex-col gap-2">
             <h3 className="text-sm font-medium">Se importará</h3>
             <ul className="flex flex-col gap-1">

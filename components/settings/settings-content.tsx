@@ -11,8 +11,6 @@ import { ExtensionSettings } from "@/components/settings/extension-settings"
 import { CvDesignSettings } from "@/components/settings/cv-design-settings"
 import { ProfilePanel } from "@/components/settings/profile-panel"
 import { SettingsHub } from "@/components/settings/settings-hub"
-import { LIST_ICON } from "@/components/common/grouped-list"
-import { BellIcon, BriefcaseBusinessIcon, DownloadIcon, FileTextIcon, LinkIcon, PlugIcon, ScrollTextIcon, ShieldCheckIcon, SlidersHorizontalIcon, SparklesIcon, UploadIcon, UserRoundPenIcon, UsersIcon } from "@/components/icons"
 import { PushSettings } from "@/components/settings/push-settings"
 import { AdminRulesPanel, AdminSourcesPanel } from "@/components/settings/admin-settings"
 import { isAdminEmail } from "@/lib/auth/admin-emails"
@@ -40,7 +38,6 @@ export async function SettingsContent() {
   const extensionPrefs = await getExtensionPrefs(getDb(), user.id)
   const accountSalary = await getAccountSalary(getDb(), user.id)
 
-  const icon = (I: typeof BellIcon) => <I className={LIST_ICON} />
   const admin = isAdminEmail(user.email)
   const form = { action: updateProfile, defaultName: profile.name, defaultCountry: profile.country, defaultCity: profile.city ?? "", defaultRoles: profile.roleInterests, countries }
 
@@ -48,42 +45,42 @@ export async function SettingsContent() {
     <SettingsHub
       groups={[
         {
-          label: "Tú",
+          label: "Tú", description: "Tus datos y cómo te presentas.",
           rows: [
-            { id: "perfil", title: "Tu perfil", description: "Lo que nos contaste al registrarte. Cámbialo cuando quieras.", icon: icon(UserRoundPenIcon), summary: countryName(profile.country), panel: <ProfilePanel key={JSON.stringify(profile)} form={form} /> },
-            { id: "salario", title: "Expectativa salarial", description: "Para las preguntas de salario de los formularios. Tú la defines.", icon: icon(BriefcaseBusinessIcon), panel: <SalarySettings initial={accountSalary} /> },
-            { id: "historias", title: "Banco de historias", description: "Tus logros reales para las preguntas abiertas.", icon: icon(ScrollTextIcon), href: "/historias" },
+            { id: "perfil", title: "Tu perfil", description: "Lo que nos contaste al registrarte. Cámbialo cuando quieras.", summary: countryName(profile.country), panel: <ProfilePanel key={JSON.stringify(profile)} form={form} /> },
+            { id: "salario", title: "Expectativa salarial", description: "Para las preguntas de salario de los formularios. Tú la defines.", panel: <SalarySettings initial={accountSalary} /> },
+            { id: "historias", title: "Banco de historias", description: "Tus logros reales para las preguntas abiertas.", href: "/historias" },
           ],
         },
         {
-          label: "Tu CV",
-          rows: [{ id: "diseno-cv", title: "Diseño de tus CV", description: "Se elige una vez y se aplica al PDF y al Word de todos tus CV.", icon: icon(FileTextIcon), panel: <CvDesignSettings country={profile.country} /> }],
+          label: "Tu CV", description: "Cómo se ve tu CV al descargarlo.",
+          rows: [{ id: "diseno-cv", title: "Diseño de tus CV", description: "Se elige una vez y se aplica al PDF y al Word de todos tus CV.", panel: <CvDesignSettings country={profile.country} /> }],
         },
         {
-          label: "Conectar",
+          label: "Conectar", description: "Lleva Sooosh a donde ya buscas trabajo.",
           rows: [
-            { id: "extension", title: "Extensión de formularios", description: "Prellena postulaciones en Chrome o Safari.", icon: icon(PlugIcon), panel: <ExtensionSettings initial={extensionPrefs} /> },
-            { id: "atajo", title: "Guardar desde «Compartir»", description: "En iPhone o Mac: comparte una oferta y llega a Sooosh.", icon: icon(UploadIcon), panel: <ShortcutSettings /> },
-            { id: "asistente", title: "Asistente de IA", description: "Claude y otros asistentes buscan y guardan ofertas por ti.", icon: icon(SparklesIcon), panel: <AssistantSettings /> },
-            { id: "alertas-linkedin", title: "Alertas de LinkedIn", description: "Alertas y publicaciones de LinkedIn entran solas.", icon: icon(LinkIcon), panel: (<><AlertsScript /><LinkedinImport /></>) },
+            { id: "extension", title: "Extensión de formularios", description: "Prellena postulaciones en Chrome o Safari.", panel: <ExtensionSettings initial={extensionPrefs} /> },
+            { id: "atajo", title: "Guardar desde «Compartir»", description: "En iPhone o Mac: comparte una oferta y llega a Sooosh.", panel: <ShortcutSettings /> },
+            { id: "asistente", title: "Asistente de IA", description: "Claude y otros asistentes buscan y guardan ofertas por ti.", panel: <AssistantSettings /> },
+            { id: "alertas-linkedin", title: "Alertas de LinkedIn", description: "Alertas y publicaciones de LinkedIn entran solas.", panel: (<><AlertsScript /><LinkedinImport /></>) },
           ],
         },
-        { label: "Avisos", rows: [{ id: "notificaciones", title: "Notificaciones", description: "Avisos de Sooosh en este dispositivo.", icon: icon(BellIcon), panel: <PushSettings /> }] },
+        { label: "Avisos", description: "Cuándo y dónde te avisamos.", rows: [{ id: "notificaciones", title: "Notificaciones", description: "Avisos de Sooosh en este dispositivo.", panel: <PushSettings /> }] },
         {
-          label: "Cuenta y seguridad",
+          label: "Cuenta y seguridad", description: "Tu sesión y tus datos.",
           rows: [
-            { id: "sesion", title: "Sesión y dispositivos", description: `Entras con Google como ${user.email}. En un dispositivo nuevo siempre se pide entrar.`, icon: icon(UsersIcon), summary: `${devices.length} ${devices.length === 1 ? "dispositivo" : "dispositivos"}`, panel: (<><RememberSwitch initial={user.remember} /><DevicesList devices={devices} /><LogoutButton /></>) },
-            { id: "datos", title: "Tus datos", description: "Llévate todo lo que guardamos de ti, o elimina tu cuenta.", icon: icon(DownloadIcon), panel: <DataControls /> },
+            { id: "sesion", title: "Sesión y dispositivos", description: `Entras con Google como ${user.email}. En un dispositivo nuevo siempre se pide entrar.`, summary: `${devices.length} ${devices.length === 1 ? "dispositivo" : "dispositivos"}`, panel: (<><RememberSwitch initial={user.remember} /><DevicesList devices={devices} /><LogoutButton /></>) },
+            { id: "datos", title: "Tus datos", description: "Llévate todo lo que guardamos de ti, o elimina tu cuenta.", panel: <DataControls /> },
           ],
         },
         ...(admin
           ? [
               {
-                label: "Administración",
+                label: "Administración", description: "Solo tú ves esto.",
                 rows: [
-                  { id: "admin-fuentes", title: "Fuentes de ofertas", description: "De dónde llegan las ofertas y cuándo se leyeron por última vez.", icon: icon(ShieldCheckIcon), panel: <AdminSourcesPanel /> },
-                  { id: "admin-reglas", title: "Reglas de cargos", description: "Palabras que ubican un título en una familia o lo sacan de la app.", icon: icon(SlidersHorizontalIcon), panel: <AdminRulesPanel /> },
-                  { id: "admin-ofertas", title: "Cargar y revisar ofertas", description: "Pega un enlace o un texto y administra las ofertas guardadas.", icon: icon(LinkIcon), href: "/admin/ofertas" },
+                  { id: "admin-fuentes", title: "Fuentes de ofertas", description: "De dónde llegan las ofertas y cuándo se leyeron por última vez.", panel: <AdminSourcesPanel /> },
+                  { id: "admin-reglas", title: "Reglas de cargos", description: "Palabras que ubican un título en una familia o lo sacan de la app.", panel: <AdminRulesPanel /> },
+                  { id: "admin-ofertas", title: "Cargar y revisar ofertas", description: "Pega un enlace o un texto y administra las ofertas guardadas.", href: "/admin/ofertas" },
                 ],
               },
             ]

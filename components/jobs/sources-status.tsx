@@ -89,7 +89,7 @@ function Detail({ s, at, onBack, shell }: { s: SourceStatus; at: number; onBack?
           {s.kind} · se lee cada {s.everyHours} h
         </Description>
       </Header>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 no-scrollbar overflow-y-auto">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <StateBadge state={s.state} />
           {s.lastOkAt && <span className="text-sm text-muted-foreground">Última lectura con éxito {ago(s.lastOkAt, at)}</span>}

@@ -2,22 +2,15 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { MIN_PAGE_WIDTH_PX, PAGE_WIDTH, PAGE_WIDTH_PX, PageShell } from "@/components/common/page-shell"
+import { PAGE_WIDTH, PageShell } from "@/components/common/page-shell"
 
 const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8")
 
 describe("PageShell: la barra superior y el contenido salen del mismo ancho, por construcción", () => {
-  it("hay solo tres anchos con nombre: narrow (416), medium (672) y wide (896)", () => {
-    expect(PAGE_WIDTH).toEqual({ narrow: "max-w-140", medium: "max-w-2xl", wide: "max-w-4xl" })
+  it("desde el 30-dic-2026 (Juan) el contenido usa TODO el ancho: los tres nombres valen max-w-none", () => {
+    expect(PAGE_WIDTH).toEqual({ narrow: "max-w-none", medium: "max-w-none", wide: "max-w-none" })
   })
-  it("hay un ancho MÍNIMO: ninguna pantalla de página es más angosta que `narrow` (560 px)", () => {
-    expect(MIN_PAGE_WIDTH_PX).toBe(560)
-    for (const px of Object.values(PAGE_WIDTH_PX)) expect(px).toBeGreaterThanOrEqual(MIN_PAGE_WIDTH_PX)
-    expect(PAGE_WIDTH.narrow).toBe("max-w-140") // 140 × 0,25 rem = 35 rem = 560 px
-    expect(PAGE_WIDTH_PX.medium).toBe(672) // max-w-2xl
-    expect(PAGE_WIDTH_PX.wide).toBe(896) // max-w-4xl
-  })
-  it.each(["narrow", "medium", "wide"] as const)("%s: la barra y el contenido llevan la MISMA clase de ancho", (w) => {
+  it.each(["narrow", "medium", "wide"] as const)("%s: la barra y el contenido llevan la MISMA clase de ancho y el mismo relleno lateral", (w) => {
     const html = renderToStaticMarkup(
       <PageShell width={w} title="Título" back={{ href: "/" }}>
         <p>contenido</p>
@@ -27,11 +20,6 @@ describe("PageShell: la barra superior y el contenido salen del mismo ancho, por
     const main = html.slice(html.indexOf("<main"))
     expect(bar).toContain(PAGE_WIDTH[w])
     expect(main).toContain(PAGE_WIDTH[w])
-    for (const other of Object.values(PAGE_WIDTH).filter((x) => x !== PAGE_WIDTH[w])) {
-      expect(bar).not.toContain(other)
-      expect(main).not.toContain(other)
-    }
-    // el mismo relleno lateral en los dos, en un contenedor de afuera
     expect(bar).toContain("px-4")
     expect(bar).toContain("sm:px-6")
     expect(main.slice(0, main.indexOf(">"))).toContain("px-4")

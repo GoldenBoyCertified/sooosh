@@ -1,13 +1,10 @@
 "use client"
 
-import type { ReactNode } from "react"
-import Link from "next/link"
-import { ArrowUpIcon, CheckIcon, FolderIcon, PlusIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserRoundPenIcon } from "@/components/icons"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { NAV_VIEWS, type MobileTab } from "@/components/layout/nav-views"
 import { Badge } from "@/components/ui/badge"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
-import { LIST_ICON as ICON, ListGroup as Group, ListRow as Row, ListSep as Sep } from "@/components/common/grouped-list"
+import { ListGroup as Group, ListRow as Row, ListSep as Sep } from "@/components/common/grouped-list"
 import { PALETTE_EVENT } from "@/lib/palette/commands"
 import type { Collection } from "@/lib/tracking/collections-shared"
 
@@ -38,11 +35,11 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
 }) {
   const close = (fn: () => void) => () => (onOpenChange(false), fn())
   const actions = [
-    onAdd && <Row key="add" icon={<PlusIcon className={ICON} aria-hidden />} label="Agregar enlace" onClick={close(onAdd)} />,
+    onAdd && <Row key="add" label="Agregar enlace" onClick={close(onAdd)} />,
     onFilters && (
-      <Row key="filters" icon={<SlidersHorizontalIcon className={ICON} aria-hidden />} label="Filtros" onClick={close(onFilters)} end={filtersActive > 0 ? <Badge variant="secondary">{filtersActive}</Badge> : undefined} />
+      <Row key="filters" label="Filtros" onClick={close(onFilters)} end={filtersActive > 0 ? <Badge variant="secondary">{filtersActive}</Badge> : undefined} />
     ),
-    <Row key="search" icon={<SearchIcon className={ICON} aria-hidden />} label="Buscar en Sooosh" onClick={close(() => window.dispatchEvent(new Event(PALETTE_EVENT)))} />,
+    <Row key="search" label="Buscar en Sooosh" onClick={close(() => window.dispatchEvent(new Event(PALETTE_EVENT)))} />,
   ].filter(Boolean)
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -51,13 +48,12 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
         <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
         <DrawerTitle className="sr-only">Menú</DrawerTitle>
         <DrawerDescription className="sr-only">Vistas, acciones, tu perfil y tus categorías.</DrawerDescription>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden p-4 pt-6 pb-6">
-          <Group label="Ir a">
+        <div className="flex min-h-0 flex-1 flex-col gap-10 no-scrollbar overflow-y-auto overflow-x-hidden p-4 pt-6 pb-6">
+          <Group label="Ir a" description="Las vistas de la app.">
             {NAV_VIEWS.map((v, i) => (
               <div key={v.id} className="contents">
                 {i > 0 && <Sep />}
                 <Row
-                  icon={<v.icon className={ICON} aria-hidden />}
                   label={v.label}
                   current={tab === v.id}
                   onClick={close(() => onTab(v.id))}
@@ -66,7 +62,7 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
               </div>
             ))}
           </Group>
-          <Group label="Acciones">
+          <Group label="Acciones" description="Lo que puedes hacer ahora.">
             {actions.map((a, i) => (
               <div key={i} className="contents">
                 {i > 0 && <Sep />}
@@ -74,21 +70,21 @@ export function MoreSheet({ open, onOpenChange, tab, onTab, hasCv, onOpenCv, cat
               </div>
             ))}
           </Group>
-          <Group label="Tu perfil">
-            <Row icon={<UserRoundPenIcon className={ICON} aria-hidden />} label="Your resume" current={tab === "resume"} onClick={close(() => onTab("resume"))} />
+          <Group label="Tu perfil" description="Tu perfil, tu CV y tus ajustes.">
+            <Row label="Your resume" current={tab === "resume"} onClick={close(() => onTab("resume"))} />
             <Sep />
-            <Row icon={hasCv ? <CheckIcon className={ICON} aria-hidden /> : <ArrowUpIcon className={ICON} aria-hidden />} label={hasCv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={close(onOpenCv)} />
+            <Row label={hasCv ? "Mi CV (cargado)" : "Subir mi CV"} onClick={close(onOpenCv)} />
             <Sep />
-            <Row icon={<SettingsIcon className={ICON} aria-hidden />} label="Ajustes" current={tab === "ajustes"} onClick={close(() => onTab("ajustes"))} />
+            <Row label="Ajustes" current={tab === "ajustes"} onClick={close(() => onTab("ajustes"))} />
           </Group>
-          <Group label="Categorías">
+          <Group label="Categorías" description="Tus ofertas guardadas, por tema.">
             {categories.slice(0, 8).map((c) => (
               <div key={c.id} className="contents">
-                <Row icon={<FolderIcon className={ICON} aria-hidden />} label={c.name} current={tab === "guardados" && category === c.id} onClick={close(() => onCategory(c.id))} />
+                <Row label={c.name} current={tab === "guardados" && category === c.id} onClick={close(() => onCategory(c.id))} />
                 <Sep />
               </div>
             ))}
-            <Row icon={<PlusIcon className={ICON} aria-hidden />} label="Nueva categoría" onClick={close(onNewCategory)} />
+            <Row label="Nueva categoría" onClick={close(onNewCategory)} />
           </Group>
           <AccountMenu wide />
         </div>

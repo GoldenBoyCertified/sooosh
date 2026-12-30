@@ -309,7 +309,7 @@ export function JobsAdmin() {
                 <Title className="text-lg">Revisa la oferta</Title>
                 <Description className="sr-only">Revisa cada dato antes de guardar la tarjeta.</Description>
               </Header>
-              <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+              <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto">
           {analysis.existing && (
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
               <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />

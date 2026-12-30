@@ -73,7 +73,7 @@ export function AlertForm({ initial, onDone, onCancel }: { initial: Alert | null
 
   return (
     <>
-  <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto py-1">
+  <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto py-1">
     <FieldGroup className="gap-6">
       <Field data-invalid={!!error && !name.trim()}>
         <FieldLabel htmlFor="alert-name">Nombre</FieldLabel>

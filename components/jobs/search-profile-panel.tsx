@@ -134,7 +134,7 @@ export function SearchProfilePanel({ shell }: { shell: PanelShell }) {
     <div className="relative flex min-h-0 flex-1 flex-col" {...dnd}>
       {picker}
       <motion.div
-        className={`flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden ${profile || busy ? "p-4" : "p-0"}`}
+        className={`flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto overflow-x-hidden ${profile || busy ? "p-4" : "p-0"}`}
         animate={dragging && !reduce ? { opacity: 0.4, filter: `blur(${MOTION.blur}px)` } : { opacity: 1, filter: "blur(0px)" }}
         transition={dragging ? TRANSITION_IN : TRANSITION_OUT}
       >

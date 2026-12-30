@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { DownloadIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "sonner"
 import { deleteMyAccount } from "@/app/cuenta/actions"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
@@ -31,11 +30,9 @@ export function DataControls() {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <a href="/auth/exportar" download className={buttonVariants({ variant: "outline" })}>
-          <DownloadIcon aria-hidden />
           Descargar mis datos
         </a>
         <Button variant="destructive" onClick={() => setOpen(true)}>
-          <Trash2Icon aria-hidden />
           Eliminar mi cuenta
         </Button>
       </div>

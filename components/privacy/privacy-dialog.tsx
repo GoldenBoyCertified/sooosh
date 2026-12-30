@@ -45,7 +45,7 @@ export function PrivacyDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <DialogTitle>Privacidad y medición</DialogTitle>
           <DialogDescription>Tú decides si medimos cómo usas el buscador. Puedes cambiarlo o borrarlo cuando quieras.</DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-96 flex-col gap-5 overflow-y-auto text-sm">
+        <div className="flex max-h-96 flex-col gap-5 no-scrollbar overflow-y-auto text-sm">
           <div className="flex flex-col gap-3">
             <label className="flex items-start justify-between gap-3">
               <span className="flex flex-col gap-0.5">

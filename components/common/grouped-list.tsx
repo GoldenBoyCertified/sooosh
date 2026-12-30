@@ -5,13 +5,16 @@ import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemSeparator, It
 
 /**
  * Lista agrupada al estilo de Ajustes de iOS (Juan, 28-dic-2026): la usan el menú «Más» y Ajustes. Cada grupo es una pastilla de fondo sólido con filas de 48 px
- * (ícono · nombre · dato a la derecha), 8 px entre el rótulo y su pastilla y radios concéntricos (pastilla `rounded-xl` con 4 px de relleno, fila `rounded-lg`).
+ * (nombre · dato a la derecha; el ícono es opcional y por defecto no se usa), 16 px entre el título de sección y su pastilla y radios concéntricos (pastilla `rounded-xl` con 4 px de relleno, fila `rounded-lg`).
  * Hecho con `Item` de shadcn, sin CSS propio. Una pantalla con grupos de filas usa ESTOS componentes; no copia sus clases.
  */
-export function ListGroup({ label, children }: { label: string; children: ReactNode }) {
+export function ListGroup({ label, description, children }: { label: string; /** una línea bajo el título: toda sección lleva título grande y descripción (Juan, 30-dic-2026) */ description?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="px-3 text-xs font-normal text-muted-foreground">{label}</h3>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1 px-3">
+        <h3 className="text-xl font-medium">{label}</h3>
+        {description && <p className="text-base text-muted-foreground">{description}</p>}
+      </div>
       <ItemGroup role="group" aria-label={label} className="gap-0 rounded-xl bg-background p-1">{children}</ItemGroup>
     </section>
   )
@@ -24,7 +27,7 @@ export function ListRow({ id, icon, label, onClick, href, current, end, expanded
       {icon && <ItemMedia variant="icon" className="text-muted-foreground">{icon}</ItemMedia>}
       <ItemContent>
         <ItemTitle className="w-full">
-          <span className="min-w-0 truncate">{label}</span>
+          <span className="min-w-0 truncate text-base">{label}</span>
         </ItemTitle>
       </ItemContent>
       {(end || current) && <ItemActions>{end}{current && <CheckIcon aria-hidden className="size-4 text-muted-foreground" />}</ItemActions>}

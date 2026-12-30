@@ -243,3 +243,14 @@ Método: capturas a 375 px de 12 pantallas con datos de prueba + `AXE=1 pnpm aud
 - Las 10 secciones eran un formulario larguísimo siempre abierto. Ahora son **filas plegables** en 3 grupos (`ListGroup`: «Quién eres», «Tu trayectoria», «Más secciones»); cerrada, cada fila muestra su nombre y una línea de resumen (`lib/cv/section-summary.ts`: «3 cargos · 2 empresas», «Falta tu nombre»); abierta, su descripción y sus campos (`components/cv/resume-section.tsx`).
 - Por construcción los campos **siguen montados** al cerrar (`Collapse`, `inert`): guardan sus valores y la tarjeta de avance, el guardado automático y la validación llegan a ellos. La fila escucha `resume-reveal` (el evento de `revealField`) y se abre sola si el campo pedido está dentro.
 - Por defecto todo cerrado; la tarjeta «Continúa con…» abre la fila que toca.
+
+## Criterios generales (Juan, 30-dic-2026): minimalismo en elementos, maximalismo en tamaños y espacios
+Dos principios que mandan sobre cualquier pantalla. Se aplican pestaña por pestaña (primero Ajustes y Your resume).
+1. **Minimalismo en la cantidad de elementos.** Solo lo básico y vital: si algo no es estrictamente necesario, se quita (no se «llena» una pantalla por si acaso). Antes de agregar un elemento: ¿qué pierde la persona si no está?
+2. **Maximalismo en tamaños y espacios.** Pocos elementos, grandes y con aire: texto de cuerpo 16 px, filas y botones de 48 px (`min-h-12`), títulos de sección de 20 px (`text-xl font-medium`), 40 px (`gap-10`) entre secciones.
+- **Ancho:** el contenido usa **todo el ancho disponible** (junto a la barra lateral, con solo el margen lateral). Los tres anchos de `PageShell` (`narrow`/`medium`/`wide`) pasan a ser `max-w-none`; los campos ocupan todo el ancho de su columna.
+- **Secciones:** toda sección lleva **título grande (`text-xl font-medium`) y una descripción** (`text-base text-muted-foreground`, una línea). Lo da `ListGroup` (`label` + `description`).
+- **Línea divisora** bajo la barra superior (cabecera de las pantallas con «volver» y cabecera móvil con la fila de títulos): siempre visible, `border-b border-foreground/10`, para que se entienda que arriba está el menú y el resultado de tocarlo aparece debajo.
+- **Drawers y hojas:** sin barras de scroll (`no-scrollbar` en toda zona con `overflow-y-auto`) y **todo alineado a la izquierda** (la cabecera del `Drawer` ya no se centra).
+- **Íconos:** solo los esenciales: cerrar (X), volver, buscar, el chevron de una fila que abre algo y los de estado (check, alerta, cargando). Nada de íconos decorativos en filas, botones con texto ni encabezados.
+- Pendiente de aplicar pestaña por pestaña: cuerpo de 16 px en controles de shadcn (hoy `text-sm`), íconos de la barra lateral y de los demás menús.

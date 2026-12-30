@@ -87,7 +87,7 @@ export function ApplyEmailSettingsDrawer({ open, onOpenChange, email, sourceName
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right">
       <FloatingDrawerContent>
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden px-4 pb-4">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 no-scrollbar overflow-y-auto overflow-x-hidden px-4 pb-4">
             <DrawerHeader className="flex flex-col gap-1 p-0 pt-4">
               <DrawerTitle>Ajustes de redacción</DrawerTitle>
               <DrawerDescription>El tono, el idioma, la longitud y el enfoque se aplican a las versiones que pidas con el botón de abajo; lo demás cambia al instante.</DrawerDescription>

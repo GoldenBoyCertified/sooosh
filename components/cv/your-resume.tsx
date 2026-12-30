@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType }
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { useReducedMotion } from "motion/react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CheckIcon, EllipsisIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons"
+import { CheckIcon, EllipsisIcon } from "@/components/icons"
 import { toast } from "sonner"
 import { PageLoader } from "@/components/common/page-loader"
 import { AvailabilityFields } from "@/components/cv/availability-fields"
@@ -231,8 +231,8 @@ export function ResumeForm() {
         <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-hidden accept={ACCEPT_ATTR} onChange={(e) => (void onFile(e.target.files), (e.target.value = ""))} />
         <div className="flex flex-col gap-4 border-b border-foreground/10 pt-2 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-base font-medium">Your resume</h1>
-            <p className="text-xs text-muted-foreground">Tu perfil profesional, aparte del CV que subes.</p>
+            <h1 className="text-xl font-medium">Your resume</h1>
+            <p className="text-base text-muted-foreground">Tu perfil profesional, aparte del CV que subes.</p>
             <SaveState status={status} reading={reading} firstIssue={issues[0]?.label} onReview={() => void reviewFields()} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -242,7 +242,7 @@ export function ResumeForm() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => void fill()}>
-                  <SparklesIcon aria-hidden /> Llenar con tu CV
+                  Llenar con tu CV
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => jsonInput.current?.click()}>Importar JSON</DropdownMenuItem>
                 <DropdownMenuItem onClick={exportJson}>Exportar JSON</DropdownMenuItem>
@@ -274,8 +274,8 @@ export function ResumeForm() {
         )}
         {aiDown && <AiUnavailable className="mt-6" />}
 
-        <div className="flex flex-col gap-6 pt-6">
-          <ListGroup label="Quién eres">
+        <div className="flex flex-col gap-10 pt-8">
+          <ListGroup label="Quién eres" description="Lo básico para que te encuentren y te contacten.">
             <ResumeSection id="datos" title="Datos personales" description="Tu nombre y tu título profesional. El nombre es lo único obligatorio.">
               <PersonalFields />
             </ResumeSection>
@@ -296,7 +296,7 @@ export function ResumeForm() {
               <AvailabilityFields />
             </ResumeSection>
           </ListGroup>
-          <ListGroup label="Tu trayectoria">
+          <ListGroup label="Tu trayectoria" description="Dónde has trabajado, qué estudiaste y qué sabes hacer.">
             <ResumeSection id="experiencia" title="Experiencia laboral" description="Tus empresas y los cargos de cada una, con logros medibles.">
               <CompanyExperienceFields />
             </ResumeSection>
@@ -318,14 +318,14 @@ export function ResumeForm() {
             </ResumeSection>
           </ListGroup>
           {visible.length > 0 && (
-            <ListGroup label="Más secciones">
+            <ListGroup label="Más secciones" description="Opcionales: las que agregaste.">
               {visible.map(({ key, title, description, Fields }, i) => (
                 <div key={key} className="contents">
                   {i > 0 && <ListSep />}
                   <ResumeSection id={key} title={title} description={description}>
                     <Fields />
                     <Button type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => removeSection(key)}>
-                      <Trash2Icon data-icon="inline-start" aria-hidden /> Quitar sección
+                      Quitar sección
                     </Button>
                   </ResumeSection>
                 </div>
@@ -339,7 +339,7 @@ export function ResumeForm() {
             <p className="text-xs text-muted-foreground">No todos los perfiles las necesitan: agrega solo las que apliquen.</p>
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button type="button" variant="outline" />}>
-                <PlusIcon data-icon="inline-start" aria-hidden /> Agregar sección
+                Agregar sección
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 {hidden.map((o) => (
