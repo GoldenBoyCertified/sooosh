@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { BookmarkIcon } from "@/components/icons"
-import { curatedMark, fitMark, ghostMark, newMark } from "@/components/jobs/tile-marks"
+import { curatedMark, fitMark, ghostMark, mailMark, newMark } from "@/components/jobs/tile-marks"
 import type { TileBadge } from "@/components/magic/tile-badges"
 import { SwipeToSave } from "@/components/motion/swipe-to-save"
 import { saveAction } from "@/lib/profile/job-actions"
 import { Tile, TILE_TRIGGER } from "@/components/tile"
 import { badgeDate, buildFacts, postedWhen, savedWhen, companyLine, sourceLabel } from "@/lib/jobs/facts"
+import { emailsOf } from "@/lib/jobs/apply"
 import { cardSummary } from "@/lib/jobs/snippet"
 import type { RankedJob } from "@/lib/jobs/rank"
 
@@ -25,7 +26,8 @@ export function JobCard({ job, saved, savedAt, onOpen, onSelect, active }: { job
   const facts = buildFacts(job)
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
-  const badges = [job.fit && fitMark(job.fit), job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level), job.origin === "manual" && curatedMark, job.isNew && newMark].filter((b): b is TileBadge => !!b)
+  const emails = emailsOf(job.apply)
+  const badges = [job.fit && fitMark(job.fit), job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level), job.origin === "manual" && curatedMark, emails.length > 0 && mailMark(emails), job.isNew && newMark].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">
       <SwipeToSave saved={!!saved} onToggle={() => saveAction(job.id, { undo: true })}>

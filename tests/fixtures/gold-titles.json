@@ -942,5 +942,165 @@
 {
 "t": "profesor a de tecnologia",
 "f": null
+},
+{
+"t": "design lead",
+"f": "diseno-digital"
+},
+{
+"t": "design manager",
+"f": "diseno-digital"
+},
+{
+"t": "design director",
+"f": "diseno-digital"
+},
+{
+"t": "director de diseño",
+"f": "diseno-digital"
+},
+{
+"t": "head of design",
+"f": "diseno-digital"
+},
+{
+"t": "design principal",
+"f": "diseno-digital"
+},
+{
+"t": "chief design officer",
+"f": "diseno-digital"
+},
+{
+"t": "vp design",
+"f": "diseno-digital"
+},
+{
+"t": "creative director",
+"f": "diseno-digital"
+},
+{
+"t": "investigadora de usuarios",
+"f": "diseno-digital"
+},
+{
+"t": "investigador de experiencia de usuario",
+"f": "diseno-digital"
+},
+{
+"t": "especialista en experiencia de usuario",
+"f": "diseno-digital"
+},
+{
+"t": "arquitecto de información",
+"f": "diseno-digital"
+},
+{
+"t": "líder de diseño",
+"f": "diseno-digital"
+},
+{
+"t": "jefe de diseño",
+"f": "diseno-digital"
+},
+{
+"t": "gerente de diseño",
+"f": "diseno-digital"
+},
+{
+"t": "design technologist",
+"f": "diseno-digital"
+},
+{
+"t": "concept artist",
+"f": "diseno-digital"
+},
+{
+"t": "illustrator",
+"f": "diseno-digital"
+},
+{
+"t": "animator",
+"f": "diseno-digital"
+},
+{
+"t": "experiencia de usuario",
+"f": "diseno-digital"
+},
+{
+"t": "vp of product",
+"f": "producto"
+},
+{
+"t": "dueño de producto",
+"f": "producto"
+},
+{
+"t": "product strategist",
+"f": "producto"
+},
+{
+"t": "estratega de producto",
+"f": "producto"
+},
+{
+"t": "gestión de producto",
+"f": "producto"
+},
+{
+"t": "product discovery",
+"f": "producto"
+},
+{
+"t": "discovery lead",
+"f": "producto"
+},
+{
+"t": "cpo",
+"f": "producto"
+},
+{
+"t": "especialista en producto digital",
+"f": "producto"
+},
+{
+"t": "product",
+"f": "producto"
+},
+{
+"t": "product marketing manager",
+"f": null
+},
+{
+"t": "community manager",
+"f": null
+},
+{
+"t": "editor de video",
+"f": null
+},
+{
+"t": "fotografo",
+"f": null
+},
+{
+"t": "gerente de diseno de modas",
+"f": null
+},
+{
+"t": "director de diseno de vestuario",
+"f": null
+},
+{
+"t": "jefe de diseno mecanico",
+"f": null
+},
+{
+"t": "lider de diseno instruccional",
+"f": null
+},
+{
+"t": "coordinador de diseno curricular",
+"f": null
 }
 ]

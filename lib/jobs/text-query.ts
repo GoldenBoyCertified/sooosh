@@ -22,6 +22,8 @@ const CLASSES: string[][] = [
   ["datos", "data"],
   ["gerente", "manager", "jefe"],
   ["producto", "product"],
+  ["ux", "user experience", "experiencia de usuario", "experiencia del usuario"],
+  ["ui", "user interface", "interfaz de usuario", "interfaz", "interfaces"],
   ["soporte", "support", "help desk", "mesa de ayuda"],
   ["seguridad", "security", "ciberseguridad", "cybersecurity", "cyber"],
   ["calidad", "quality", "qa", "pruebas", "testing", "tester"],
@@ -56,7 +58,7 @@ const lex = (m: string): string => {
 export function buildTextQuery(raw: string): TextQuery {
   let mode: TextQuery["mode"]
   // «front end», «full stack», «ui/ux»: se unen o se separan antes de partir por palabras
-  const text = clean(raw).replace(/\bfront[\s-]+end\b/g, "frontend").replace(/\bback[\s-]+end\b/g, "backend").replace(/\bfull[\s-]+stack\b/g, "fullstack").replace(/\//g, " ")
+  const text = clean(raw).replace(/\bfront[\s-]+end\b/g, "frontend").replace(/\bback[\s-]+end\b/g, "backend").replace(/\bfull[\s-]+stack\b/g, "fullstack").replace(/\b(user experience|experiencia (de|del) usuario)\b/g, "ux").replace(/\b(user interface|interfaz de usuario)\b/g, "ui").replace(/\//g, " ")
   const tokens: string[] = []
   for (const t of text.split(/\s+/).filter(Boolean)) {
     if (MODES[t]) {

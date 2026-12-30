@@ -18,6 +18,13 @@ describe("consulta de texto de la búsqueda", () => {
   it("ui/ux y ux/ui son un solo grupo", () => {
     expect(buildTextQuery("ui/ux").strict).toBe("('ux' | 'ui')")
   })
+  it("«user experience» y «experiencia de usuario» son UX; «user interface» es UI (Juan, product designer)", () => {
+    expect(buildTextQuery("experiencia de usuario").strict).toContain("'user' <-> 'experience'")
+    expect(buildTextQuery("user experience designer").strict).toContain("'experiencia' <-> 'de' <-> 'usuario'")
+    expect(buildTextQuery("user interface").strict).toContain("'user' <-> 'interface'")
+    expect(buildTextQuery("ux designer").strict).toContain("'user' <-> 'experience'")
+    expect(buildTextQuery("user experience user interface").strict).toBe("('ux' | 'ui')")
+  })
   it("front end = frontend = front-end", () => {
     expect(buildTextQuery("front end").strict).toContain("('front' <-> 'end')")
   })

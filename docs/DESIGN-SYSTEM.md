@@ -123,6 +123,8 @@ En escritorio las tres vistas son lista vertical a la izquierda y detalle a la d
 - **Marcas de las tarjetas** (Juan, 21-dic-2026): siempre en la esquina superior derecha (`TileBadges`, dentro de `Tile`), en fila, con fondo de color y SIN borde; se ven hasta 3 y, si hay más, un «+N»; al pasar el cursor (o enfocar) se abre encima de la tarjeta el detalle de todas. Las agregadas a mano (por ti, mano que ofrece; por Sooosh, apretón de manos) van en rosa pálido (tokens `curated-*`). Las marcas se definen una vez en `components/jobs/tile-marks.ts` (ícono, tono y explicación); una marca nueva se añade ahí. La fecha de la tarjeta pasó abajo a la derecha, junto a la fuente, para dejar libre la esquina.
 
 
+- **Marca «Por correo»** (Juan, 30-dic-2026): la oferta que se postula enviando el CV a un correo (uno o varios; `emailsOf` de `lib/jobs/apply.ts`) lleva la insignia `mailMark` (ícono de sobre, tono fuerte) en la fila de insignias de arriba del título. Va **antes** de «Nueva» (para que la vean primero: son las que se revisan más rápido) y después de las de estado (cerrada, fantasma, tuya, selección). Una sola definición en `components/jobs/tile-marks.ts`; el detalle dice a qué correo(s). Sin texto en la tarjeta: «Por correo».
+
 ## Receta móvil (auditoría del 21-dic-2026, a 375 px en WebKit)
 - Pensar primero en 375 px: lo que no cabe en una fila **se desliza** (`overflow-x-auto no-scrollbar scroll-fade-x`) en vez de centrarse y recortarse por los dos lados. Ejemplo: las cinco vistas de `/ofertas`.
 - **Un solo aviso a la vez en el pie.** La franja de privacidad manda; el aviso «¿Es tu equipo personal?» espera a que se responda. Cualquier aviso fijo nuevo se coordina con esos dos.
