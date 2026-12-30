@@ -11,6 +11,7 @@ import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { Rise } from "@/components/motion/rise"
 import { Button } from "@/components/ui/button"
 import { ArrowUpIcon } from "@/components/icons"
+import { RED_SOLID_STYLE } from "@/components/magic/tile-badges"
 import { MoreSheet } from "@/components/layout/more-sheet"
 import { addCollection } from "@/app/mis-ofertas/actions"
 import { CollectionDialog } from "@/components/tracking/tracked-offers"
@@ -409,6 +410,8 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   const groupOf = new Map<string, number>(groups.flatMap((g, gi) => g.jobs.map((j): [string, number] => [j.id, gi])))
   const seenToday = new Set((today?.groups ?? []).flatMap((g) => g.jobs.map((j) => j.id)))
   const incomingCount = sectioned && incoming ? incoming.groups.flatMap((g) => g.jobs).filter((j) => !seenToday.has(j.id) && !marks.dismissed.includes(j.id)).length : 0
+  // Móvil: la barra roja «N nuevas ofertas» va pegada al borde de abajo, de lado a lado; el buscador, cuando baja al pie, se sube sobre ella (44 px de la barra + 16 px de margen = `bottom-15`).
+  const incomingBar = incomingCount > 0 && !desktop && tab === "ofertas"
   const showIncoming = () => {
     setToday(incoming)
     setIncoming(null)
@@ -511,12 +514,19 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       {/* El buscador va debajo, fuera de la barra fija, y conserva su comportamiento (baja al pie al desplazarse). */}
       {tab !== "resume" && tab !== "ajustes" && (
         <div className="px-4 pb-6">
-          <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab}>
+          <DockedSearch keep={!!searchProps.value.trim()} resetKey={tab} bottomClass={incomingBar ? "bottom-15" : "bottom-4"}>
             {(where) => <SuperSearch id={`buscar-${where}`} glass={where === "bottom"} {...searchProps} onMore={() => setMoreOpen(true)} moreBadge={(tab === "ofertas" ? activeFilters : 0) + (unreadNow ?? bellCount)} />}
           </DockedSearch>
         </div>
       )}
       </>
+      )}
+
+      {incomingBar && (
+        <Button type="button" onClick={showIncoming} style={RED_SOLID_STYLE} className="fixed inset-x-0 bottom-0 z-30 h-11 w-full max-w-none rounded-none text-base font-medium motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 hover:opacity-90">
+          <ArrowUpIcon aria-hidden className="size-4" />
+          <span className="truncate">{incomingCount.toLocaleString("es-CO")} {incomingCount === 1 ? "nueva oferta" : "nuevas ofertas"}</span>
+        </Button>
       )}
 
       <main id="contenido" className="relative flex flex-1 flex-col xl:min-h-0">
@@ -567,8 +577,8 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
           ) : (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
-                {incomingCount > 0 && (
-                  <li className="sticky top-28 z-10 col-span-full flex justify-center xl:top-2">
+                {incomingCount > 0 && desktop && (
+                  <li className="sticky top-2 z-10 col-span-full flex justify-center xl:top-2">
                     {/* Llegaron ofertas con la app abierta: la píldora las suma arriba, en «Encontradas hoy», y sube la lista (Juan, 30-dic-2026). */}
                     <Button type="button" size="sm" className="rounded-full" onClick={showIncoming}>
                       <ArrowUpIcon aria-hidden className="size-4" />
