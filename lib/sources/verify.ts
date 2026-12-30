@@ -14,6 +14,9 @@ import { probeOfferLink, siteOf, type Verdict } from "@/lib/tracking/liveness"
  *  · LinkedIn e Indeed no se tocan (piden sesión y sus condiciones lo impiden): a esas fuentes las cierra su propio ciclo de lectura.
  */
 export const MIN_AGE_DAYS = 7
+/** Los portales (Magneto, Luk, Infoempleo…) no cierran por ausencia y sus avisos viven poco (mediana 6,5–9 días y el 25 % muere antes de 3,6–4,8; medido el 30-dic-2026): se revisan desde los 2 días y cada 3. */
+export const PORTAL_MIN_AGE_DAYS = 2
+export const PORTAL_RECHECK_DAYS = 3
 export const BATCH = 800
 export const PER_SITE = 160
 export const RECHECK_DAYS = 6
@@ -37,9 +40,9 @@ export async function verifyJobs(
     select j.id, coalesce(nullif(j.apply->>'url', ''), j.source_url) as url
     from public.jobs j
     where j.status = 'activa'
-      and (j.link_checked_at is null or j.link_checked_at < now() - make_interval(days => ${RECHECK_DAYS}) or (j.link_strikes > 0 and j.link_checked_at < now() - interval '6 hours'))
+      and (j.link_checked_at is null or j.link_checked_at < now() - make_interval(days => case when j.source_key like 'portal:%' then ${PORTAL_RECHECK_DAYS}::int else ${RECHECK_DAYS}::int end) or (j.link_strikes > 0 and j.link_checked_at < now() - interval '6 hours'))
       and (
-        coalesce(j.posted_at, j.created_at) < now() - make_interval(days => ${MIN_AGE_DAYS})
+        coalesce(j.posted_at, j.created_at) < now() - make_interval(days => case when j.source_key like 'portal:%' then ${PORTAL_MIN_AGE_DAYS}::int else ${MIN_AGE_DAYS}::int end)
         or j.link_strikes > 0
         or exists (select 1 from public.jobs c where c.status = 'cerrada' and c.dedupe_key = j.dedupe_key and c.id <> j.id)
       )

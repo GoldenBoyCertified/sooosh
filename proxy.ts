@@ -4,6 +4,7 @@ import { RATE_PER_MINUTE, policyFor } from "@/lib/auth/api-policy"
 import { DEVICE_COOKIE, verifyDevice } from "@/lib/auth/device"
 import { LAST_USER_COOKIE, LAST_USER_MAX_AGE, encodeLastUser } from "@/lib/auth/last-user"
 import { createLimiter } from "@/lib/auth/rate-limit"
+import { createSharedLimiter } from "@/lib/auth/shared-limit"
 import { createAuthClient } from "@/lib/auth/supabase"
 
 /**
@@ -15,6 +16,8 @@ import { createAuthClient } from "@/lib/auth/supabase"
  * (en producción no está definida y esa vía queda cerrada).
  */
 const limiter = createLimiter()
+/** Rutas pesadas: la cuota se cuenta entre TODAS las instancias (tabla `rate_limits`); el resto, por instancia. */
+const sharedLimiter = createSharedLimiter()
 const json401 = () => NextResponse.json({ error: "Inicia sesión para usar esta función." }, { status: 401 })
 
 function benchAllowed(request: NextRequest): boolean {
@@ -52,7 +55,7 @@ export async function proxy(request: NextRequest) {
   if (api) {
     if (!signedIn && !bench) return json401()
     const key = bench ? "bench" : (data?.claims?.sub ?? "?")
-    const r = limiter(`${key}:${rule?.pesada ? "pesada" : "general"}`, rule?.pesada ? RATE_PER_MINUTE.pesada : RATE_PER_MINUTE.general)
+    const r = rule?.pesada ? await sharedLimiter(`${key}:pesada`, RATE_PER_MINUTE.pesada) : limiter(`${key}:general`, RATE_PER_MINUTE.general)
     if (!r.ok) return NextResponse.json({ error: "Demasiadas peticiones seguidas. Espera un momento y vuelve a intentar." }, { status: 429, headers: { "Retry-After": String(r.retryAfterSeconds) } })
     return response
   }

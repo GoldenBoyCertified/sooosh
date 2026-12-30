@@ -1,6 +1,6 @@
 import { after } from "next/server"
 import { RATE_PER_MINUTE } from "@/lib/auth/api-policy"
-import { createLimiter } from "@/lib/auth/rate-limit"
+import { createSharedLimiter } from "@/lib/auth/shared-limit"
 import { getDb } from "@/lib/db"
 import { linkDiscord, userOfDiscord } from "@/lib/discord/links"
 import { handleInteraction, type DiscordDeps, type Interaction } from "@/lib/discord/interactions"
@@ -10,12 +10,12 @@ import { summarizeAdd } from "@/lib/offer/add-summary"
 
 export const maxDuration = 60
 
-const limiter = createLimiter()
+const limiter = createSharedLimiter()
 
 /** La dirección de interacciones de la app de Discord «Guardar en Sooosh». Sin sesión: toda petición se valida con la firma de Discord (Ed25519) ANTES de mirar el contenido. */
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?"
-  if (!limiter(`ip:${ip}`, RATE_PER_MINUTE.general).ok) return new Response("Demasiadas peticiones.", { status: 429 })
+  if (!(await limiter(`ip:${ip}`, RATE_PER_MINUTE.general)).ok) return new Response("Demasiadas peticiones.", { status: 429 })
   const raw = await request.text()
   if (raw.length > 100_000 || !verifyDiscord(process.env.DISCORD_PUBLIC_KEY, request.headers.get("x-signature-ed25519"), request.headers.get("x-signature-timestamp"), raw)) {
     return new Response("Firma no válida.", { status: 401 })

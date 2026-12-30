@@ -112,3 +112,23 @@ jobs:
       - name: Estructurar ofertas con IA
         if: steps.pending.outputs.n != '0'
         run: pnpm sync --phase=enrich --minutes=35 --runner=cloud
+
+  # Empresas candidatas (docs/DIAGNOSTICO-INGESTA-2026-12-30.md, punto 5): busca el dominio y el tablero de empleo de las ≈640 candidatas sin revisar (Colombia primero) y promueve al directorio
+  # las que tienen ofertas del sector. Antes solo corría a mano. Es independiente de la lectura (no usa su candado) y no necesita IA.
+  descubrir:
+    needs: sync
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Revisar empresas candidatas
+        run: pnpm sync --phase=candidates --minutes=15

@@ -17,6 +17,8 @@ import { runRadar } from "@/lib/alerts/radar"
 import { purgeNotifications } from "@/lib/alerts/notifications"
 import { probeOfferLink } from "@/lib/tracking/liveness"
 import { verifyJobs, type VerifySummary } from "@/lib/sources/verify"
+import { probeDue } from "./candidates"
+import { purgeRateLimits } from "@/lib/auth/shared-limit"
 import { checkDueOffers, type CheckSummary } from "@/lib/tracking/store"
 import { snapshotSourceStats } from "./snapshots"
 import { PORTALS, REMOTE_SOURCES, syncAllCompanies, syncBuk, syncEmpresas, syncGetOnBoard, syncPortal, syncRemote } from "./sync"
@@ -27,7 +29,7 @@ import type { Funnel, SyncReport } from "./types"
  * Cada fuente tiene su propia cadencia —respetuosa con ella— y se omite si se leyó con éxito hace menos de ese tiempo; así el cron puede
  * pasar cada 3 h sin que ninguna fuente se lea de más (Remotive pide ≤ 4 lecturas al día; Jobicy responde 429 si se abusa).
  */
-export type Phase = "fetch" | "vectors" | "enrich" | "track" | "verify" | "alerts"
+export type Phase = "fetch" | "vectors" | "enrich" | "track" | "verify" | "alerts" | "candidates"
 export const ALL_PHASES: Phase[] = ["fetch", "track", "verify", "alerts", "vectors", "enrich"]
 /** Un cron nunca cae exacto: una fuente «toca» si pasaron su cadencia menos esta tolerancia. */
 export const SLACK_MINUTES = 20
@@ -49,13 +51,14 @@ export type Target = { id: string; label: string; everyHours: number; runner?: "
 
 export const TARGETS: Target[] = [
   { id: "getonboard", label: "Get on Board", everyHours: 3, run: async (db) => [await syncGetOnBoard(db)] },
-  { id: "companies", label: "Empresas (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio)", everyHours: 6, run: (db) => syncAllCompanies(db) },
-  ...PORTALS.map((p): Target => ({ id: `portal:${p.key}`, label: p.name, everyHours: 12, run: async (db) => [await syncPortal(db, p)] })),
+  { id: "companies", label: "Empresas (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio)", everyHours: 3, run: (db) => syncAllCompanies(db) },
+  ...PORTALS.map((p): Target => ({ id: `portal:${p.key}`, label: p.name, everyHours: 6, run: async (db) => [await syncPortal(db, p)] })),
   { id: "portal:buk", label: "Buk (tableros de empresas)", everyHours: 12, run: async (db) => [await syncBuk(db)] },
   { id: "portal:empresas", label: "Sitios de empleo de empresas", everyHours: 12, run: async (db) => [await syncEmpresas(db)] },
   ...REMOTE_SOURCES.map((s): Target => ({ id: `remote:${s.key}`, label: s.name, everyHours: 12, run: async (db) => [await syncRemote(db, s.key)] })),
 ]
 
+// Cadencias (30-dic-2026): los avisos de los portales viven poco (mediana 6,5–9 días en Magneto, Luk e Infoempleo), por eso se leen cada 6 h y las empresas cada 3 h; las remotas siguen cada 12 h (sus términos).
 /** ¿Toca leer esta fuente? Pura (se prueba). `recent` = sus últimas corridas, la más nueva primero. */
 export function isDue(everyHours: number, recent: { ok: boolean; at: Date }[], now: Date, force = false): boolean {
   if (force) return true
@@ -180,6 +183,7 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
       await drainByRules(db).then((r) => r.resolved > 0 && log(`Cola de IA: ${r.resolved} de ${r.checked} resueltas por reglas, sin modelo`)).catch(() => {})
       log(`Vencimiento: ${summary.expired.vencidas} por vigencia, ${summary.expired.remotas} remotas sin verse, ${summary.expired.portales} de portales muy antiguas, ${summary.expired.fuentes} de fuentes sin leerse en ${10} días, ${summary.expired.borradas} cerradas borradas por más de 14 días`)
       summary.purgedEvents = await purgeOld(db, true).catch(() => 0)
+      await purgeRateLimits(db).catch(() => {})
       // Foto diaria por fuente (idempotente: la última lectura del día queda como la foto); se conserva 400 días.
       const snap = await snapshotSourceStats(db).catch(() => 0)
       log(`Foto diaria: ${snap} fuentes`)
@@ -220,6 +224,15 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
   }
 
   // Alertas de las personas: ofertas nuevas del buscador que cumplen sus condiciones → avisos dentro de la app. Va DESPUÉS de leer las fuentes.
+  // Empresas candidatas: busca su dominio y su tablero de empleo y promueve las que tienen ofertas del sector. No necesita el candado principal (solo toca `company_candidates` y el directorio).
+  if (phases.includes("candidates")) {
+    const r = await probeDue(db, { minutes: opts.enrichMinutes ?? 12, log }).catch((e) => {
+      log(`Candidatas: error (${(e as Error).message})`)
+      return undefined
+    })
+    if (r) log(`Candidatas: ${r.checked} revisadas, ${r.promoted} pasaron al directorio, ${r.pages} con página de empleo, ${r.none} sin tablero`)
+  }
+
   if (phases.includes("alerts")) {
     summary.alerts = await runAlerts(db, now(), log).catch((e) => {
       log(`Alertas: error (${(e as Error).message})`)

@@ -102,7 +102,8 @@ export async function dueCandidates(db: Db, limit: number, weekMs = 7 * 86_400_0
     .select()
     .from(companyCandidates)
     .where(and(sql`${companyCandidates.status} not in ('activa','descartada','ats_detectado')`, or(isNull(companyCandidates.checkedAt), sql`${companyCandidates.checkedAt} < ${cutoff}`)))
-    .orderBy(sql`${companyCandidates.checkedAt} asc nulls first`, asc(companyCandidates.createdAt))
+    // Colombia primero (es el país donde falta oferta), luego las nunca revisadas y las que llevan más sin revisarse.
+    .orderBy(sql`(${companyCandidates.country} = 'CO') desc nulls last`, sql`${companyCandidates.checkedAt} asc nulls first`, asc(companyCandidates.createdAt))
     .limit(limit)
 }
 
@@ -126,6 +127,35 @@ export async function saveProbe(db: Db, id: string, name: string, p: Probe, prom
     .set({ status, domain: p.domain ?? sql`${companyCandidates.domain}`, careersUrl: p.careersUrl ?? null, ats, token, platform: p.platform ?? null, note: p.note ?? null, checkedAt: sql`now()` })
     .where(eq(companyCandidates.id, id))
   return status
+}
+
+/**
+ * Revisa candidatas por tandas hasta agotar el tiempo (lo corre la fase `candidates` de `pnpm sync`; antes solo corría a mano y 641 llevaban sin revisarse desde el 28-dic).
+ * Una candidata que cuelga se corta a los 60 s y queda para la semana siguiente. Las que tienen un tablero con ofertas del sector se promueven al directorio y se leen en la
+ * próxima lectura de empresas.
+ */
+export async function probeDue(db: Db, opts: { minutes: number; pauseMs?: number; log?: (line: string) => void }): Promise<{ checked: number; promoted: number; pages: number; none: number }> {
+  const deadline = Date.now() + opts.minutes * 60_000
+  const out = { checked: 0, promoted: 0, pages: 0, none: 0 }
+  const pause = opts.pauseMs ?? 1000
+  while (Date.now() < deadline) {
+    const due = await dueCandidates(db, 10)
+    if (!due.length) break
+    for (const row of due) {
+      if (Date.now() >= deadline) break
+      await new Promise((r) => setTimeout(r, pause))
+      const probe = await Promise.race([
+        probeCandidate(row.name, row.domain),
+        new Promise<Probe>((r) => setTimeout(() => r({ status: "descubierta", note: "Se agotó el tiempo al revisarla" }), 60_000)),
+      ]).catch((e): Probe => ({ status: "descubierta", note: String((e as Error).message ?? e).slice(0, 120) }))
+      const status = await saveProbe(db, row.id, row.name, probe, true)
+      out.checked++
+      if (status === "activa") (out.promoted++, opts.log?.(`  + ${row.name}${probe.board ? ` → ${probe.board.ats}:${probe.board.token} (${probe.board.sector} del sector)` : ""}`))
+      else if (status === "pagina_hallada") out.pages++
+      else if (status === "sin_tablero") out.none++
+    }
+  }
+  return out
 }
 
 export async function candidateStats(db: Db): Promise<{ status: string; n: number }[]> {

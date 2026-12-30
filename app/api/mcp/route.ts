@@ -1,13 +1,13 @@
 import { API_KEY_FORMAT, userOfApiKey } from "@/lib/api-key"
 import { RATE_PER_MINUTE } from "@/lib/auth/api-policy"
-import { createLimiter } from "@/lib/auth/rate-limit"
+import { createSharedLimiter } from "@/lib/auth/shared-limit"
 import { getDb } from "@/lib/db"
 import { realBackend } from "@/lib/mcp/backend"
 import { handleRpc } from "@/lib/mcp/server"
 
 export const maxDuration = 60
 
-const limiter = createLimiter()
+const limiter = createSharedLimiter()
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } })
 
 /**
@@ -17,11 +17,11 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 export async function POST(request: Request) {
   const key = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ?? ""
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?"
-  if (!limiter(`ip:${ip}`, RATE_PER_MINUTE.pesada).ok) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Demasiadas peticiones; espera un minuto." } }, 429, { "Retry-After": "60" })
+  if (!(await limiter(`ip:${ip}`, RATE_PER_MINUTE.pesada)).ok) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Demasiadas peticiones; espera un minuto." } }, 429, { "Retry-After": "60" })
   const db = getDb()
   const userId = API_KEY_FORMAT.test(key) ? await userOfApiKey(db, key) : null
   if (!userId) return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "La clave no vale. Crea otra en Sooosh, en Ajustes." } }, 401, { "WWW-Authenticate": "Bearer" })
-  if (!limiter(`key:${userId}`, RATE_PER_MINUTE.general).ok) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Demasiadas peticiones; espera un minuto." } }, 429, { "Retry-After": "60" })
+  if (!(await limiter(`key:${userId}`, RATE_PER_MINUTE.general)).ok) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Demasiadas peticiones; espera un minuto." } }, 429, { "Retry-After": "60" })
 
   const body = await request.json().catch(() => undefined)
   if (body === undefined) return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "El cuerpo no es JSON." } }, 400)

@@ -12,10 +12,10 @@ const unknown: Verdict = { state: "unknown", reason: "login" }
 describe("verificación automática de ofertas", () => {
   let db: Db
   let client: Client
-  const add = (url: string, o: { age?: number; status?: string; strikes?: number; checked?: string | null; dedupe?: string } = {}) =>
+  const add = (url: string, o: { age?: number; status?: string; strikes?: number; checked?: string | null; dedupe?: string; source?: string } = {}) =>
     client.query<{ id: string }>(
-      `insert into public.jobs (source_url, title, status, posted_at, link_strikes, link_checked_at, dedupe_key) values ($1, 'Diseñador', $2, now() - make_interval(days => $3), $4, ${o.checked ? `'${o.checked}'` : "null"}, $5) returning id`,
-      [url, o.status ?? "activa", o.age ?? 20, o.strikes ?? 0, o.dedupe ?? url],
+      `insert into public.jobs (source_url, title, status, posted_at, link_strikes, link_checked_at, dedupe_key, source_key) values ($1, 'Diseñador', $2, now() - make_interval(days => $3), $4, ${o.checked ? `'${o.checked}'` : "null"}, $5, $6) returning id`,
+      [url, o.status ?? "activa", o.age ?? 20, o.strikes ?? 0, o.dedupe ?? url, o.source ?? null],
     ).then((r) => r.rows[0].id)
   const status = async (id: string) => (await client.query<{ status: string; link_strikes: number; link_checked_at: string | null }>("select status, link_strikes, link_checked_at from public.jobs where id = $1", [id])).rows[0]
   const run = (probe: (u: string) => Promise<Verdict>) => verifyJobs(db, { probe, sleep: async () => {} })
@@ -23,7 +23,7 @@ describe("verificación automática de ofertas", () => {
   beforeEach(async () => {
     db = await createTestDb()
     client = (db as unknown as { $client: Client }).$client
-    await client.exec("create table public.jobs (id uuid primary key default gen_random_uuid(), source_url text not null unique, title text not null, status text not null default 'activa', posted_at timestamptz, created_at timestamptz not null default now(), apply jsonb, dedupe_key text, embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0)")
+    await client.exec("create table public.jobs (id uuid primary key default gen_random_uuid(), source_url text not null unique, title text not null, status text not null default 'activa', posted_at timestamptz, created_at timestamptz not null default now(), apply jsonb, dedupe_key text, source_key text, embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0)")
   })
 
   it("una señal de cierre no basta: la primera suma un aviso y la segunda cierra", async () => {
@@ -69,5 +69,18 @@ describe("verificación automática de ofertas", () => {
     const seen2: string[] = []
     await run(async (u) => (seen2.push(u), alive))
     expect(seen2).toEqual(["https://x.com/jobs/nuevo"])
+  })
+  it("los portales se revisan desde los 2 días y cada 3; el resto, desde los 7 y cada 6", async () => {
+    const portalJoven = await add("https://www.magneto365.com/co/empleos/a-1", { age: 3, source: "portal:magneto" })
+    const portalNuevo = await add("https://www.magneto365.com/co/empleos/b-2", { age: 1, source: "portal:magneto" })
+    const otroJoven = await add("https://empresa.com/jobs/3", { age: 3, source: "greenhouse:acme" })
+    const seen: string[] = []
+    await run(async (u) => (seen.push(u), alive))
+    expect(seen).toContain("https://www.magneto365.com/co/empleos/a-1")
+    expect(seen).not.toContain("https://www.magneto365.com/co/empleos/b-2")
+    expect(seen).not.toContain("https://empresa.com/jobs/3")
+    expect((await status(portalJoven)).link_checked_at).not.toBeNull()
+    expect((await status(portalNuevo)).link_checked_at).toBeNull()
+    expect((await status(otroJoven)).link_checked_at).toBeNull()
   })
 })
