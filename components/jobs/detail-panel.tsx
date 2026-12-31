@@ -55,5 +55,5 @@ export function DetailPanel({ selected, userCountry, onClose, hideSave = false }
         </Button>
       </div>
     )
-  return loaded.job ? <JobDetail key={key} job={loaded.job} userCountry={userCountry} onClose={onClose} hideSave={hideSave} /> : loaded.saved ? <SavedOfferView key={key} r={loaded.saved.result} url={loaded.saved.url} onClose={onClose} /> : null
+  return loaded.job ? <JobDetail key={key} job={loaded.job} userCountry={userCountry} onClose={onClose} hideSave={hideSave} /> : loaded.saved ? <SavedOfferView key={key} r={loaded.saved.result} url={loaded.saved.url} onClose={onClose} userCountry={userCountry} /> : null
 }

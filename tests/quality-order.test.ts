@@ -18,8 +18,8 @@ describe("orden por calidad en el buscador (etapa 2)", () => {
       dedupe_key text, role_family text, is_tech boolean not null default false, origin text not null default 'manual', status text not null default 'activa', hidden_reason text, hidden_at timestamptz, quality smallint, quality_why text[], embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0,
       created_at timestamptz not null default now(), updated_at timestamptz not null default now())`)
   })
-  const add = (n: string, quality: number | null, h: number, family = "desarrollo") =>
-    db.insert(jobs).values({ sourceUrl: `https://x.test/${n}`, title: n, company: "Acme", regions: ["CO"], country: "CO", offer: { title: n } as never, origin: "feed", sourceKey: "greenhouse:acme", roleFamily: family, quality, postedAt: hoursAgo(h) })
+  const add = (n: string, quality: number | null, h: number, family = "desarrollo", origin = "feed") =>
+    db.insert(jobs).values({ sourceUrl: `https://x.test/${n}`, title: n, company: "Acme", regions: ["CO"], country: "CO", offer: { title: n } as never, origin, sourceKey: "greenhouse:acme", roleFamily: family, quality, postedAt: hoursAgo(h) })
   const titles = async (p: Partial<Parameters<typeof searchJobs>[1]> = {}) => (await searchJobs(db, { region: "CO", area: "todas", limit: 20, offset: 0, ...p } as never)).jobs.map((j) => j.title)
 
   it("el interruptor está encendido", () => expect(QUALITY_ORDER).toBe(true))
@@ -37,6 +37,11 @@ describe("orden por calidad en el buscador (etapa 2)", () => {
     await add("diseno-bueno", 80, 3, "diseno-digital")
     await add("dev-bueno", 80, 2)
     expect(await titles({ preferFamilies: ["diseno-digital"], offset: undefined })).toEqual(["diseno-bueno", "diseno-pobre", "dev-bueno"])
+  })
+  it("lo cargado por Sooosh (manual, ya revisado por una persona) nunca baja aunque su puntaje sea bajo", async () => {
+    await add("curada-reciente", 10, 1, "desarrollo", "manual")
+    await add("feed-buena", 80, 2)
+    expect(await titles()).toEqual(["curada-reciente", "feed-buena"])
   })
   it("la señal visible: completa desde 70, poca información bajo 40, nada en medio; la bolsa de talento no es «poca información»", () => {
     expect(qualitySignal(70, "Dev")).toBe("complete")

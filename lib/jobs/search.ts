@@ -128,8 +128,8 @@ const base = (p: SearchParams) =>
     p.createdBefore ? sql`${jobs.createdAt} < ${p.createdBefore.toISOString()}` : undefined,
   )
 
-/** Orden por calidad: las de «Poca información» (puntaje bajo) al final de su tramo; las sin puntaje cuentan como normales. Vacío si el interruptor está apagado. */
-const weakLast = (): SQL[] => (QUALITY_ORDER ? [sql`case when coalesce(${jobs.quality}, 100) < ${QUALITY_POOR_BELOW} then 1 else 0 end`] : [])
+/** Orden por calidad: las de «Poca información» (puntaje bajo) al final de su tramo; las sin puntaje cuentan como normales y las cargadas por Sooosh (`manual`, ya revisadas por una persona) nunca bajan. Vacío si el interruptor está apagado. */
+const weakLast = (): SQL[] => (QUALITY_ORDER ? [sql`case when ${jobs.origin} <> 'manual' and coalesce(${jobs.quality}, 100) < ${QUALITY_POOR_BELOW} then 1 else 0 end`] : [])
 
 const countWhere = async (db: Db, where: SQL | undefined): Promise<number> => (await db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(where))[0]?.n ?? 0
 

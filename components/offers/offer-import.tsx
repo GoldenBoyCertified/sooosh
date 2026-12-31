@@ -7,6 +7,9 @@ import { trackOffer } from "@/app/mis-ofertas/actions"
 import { StagesTrace } from "@/components/ats/ats-stages"
 import { ApplyIcon } from "@/components/jobs/apply-icon"
 import { OfferFacts, OfferList, OfferSkills } from "@/components/offers/offer-summary"
+import { GhostNote } from "@/components/jobs/ghost-note"
+import { assessGhost } from "@/lib/jobs/ghost"
+import { eligibility, languageIssues, languageMessage } from "@/lib/jobs/gates"
 import { OfferDescription, OfferHeader, OfferPage, OfferToolbar } from "@/components/offers/offer-page"
 import { AdaptDrawer, AdaptPanel, CvChoice, useOfferAdapt } from "@/components/offers/offer-adapt"
 import { UploadCvPrompt } from "@/components/offers/upload-cv-prompt"
@@ -35,7 +38,7 @@ import { readNdjson } from "@/lib/util/ndjson"
 /** Las etapas REALES del análisis (el servidor avisa en cuál va; ver `/api/offer` con `stream`). */
 const STAGES = ["Leyendo y limpiando la oferta", "Separando requisitos y funciones", "Armando el resumen"] as const
 
-type Result = { offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string }; card: OfferCard }
+type Result = { offer: Offer; text: string; dropped: string[]; cleaning: { removed: number; warning?: string }; card: OfferCard; /** cuándo se publicó (solo en lo guardado): sirve para el aviso de «oferta fantasma» */ postedAt?: string | null }
 type Event = ({ t: "result" } & Result) | { t: "stage"; i: number } | { t: "error"; error: string }
 type Phase = { k: "empty" } | { k: "working"; stage: number } | { k: "ready"; r: Result } | { k: "error"; message: string }
 type Source = { url?: string; label?: string; /** empresa y lugar de la cabecera de la página */ company?: string; where?: string; /** destino directo del botón «Postularse» del sitio */ apply?: string }
@@ -208,11 +211,11 @@ function Manual({ error, onRun }: { error: string; onRun: (text: string, url: st
 }
 
 /** La vista de una oferta ya guardada (se abre desde «Guardados»): la de una oferta leída, marcada como guardada. */
-export function SavedOfferView({ r, url, onClose }: { r: Result; url: string; /** dentro del panel del buscador (escritorio) */ onClose?: () => void }) {
-  return <Ready r={r} source={{ url }} alreadySaved onClose={onClose} />
+export function SavedOfferView({ r, url, onClose, userCountry }: { r: Result; url: string; /** dentro del panel del buscador (escritorio) */ onClose?: () => void; /** país de la persona, para el aviso «Antes de postular» */ userCountry?: string }) {
+  return <Ready r={r} source={{ url }} alreadySaved onClose={onClose} userCountry={userCountry} />
 }
 
-function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source: Source; alreadySaved?: boolean; onClose?: () => void }) {
+function Ready({ r, source, alreadySaved = false, onClose, userCountry }: { r: Result; source: Source; alreadySaved?: boolean; onClose?: () => void; userCountry?: string }) {
   const profile = useSearchProfile()
   const profileCv = profile?.cv ?? null
   const { offer, card } = r
@@ -234,6 +237,22 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
       alive = false
     }
   }, [profileCv, offer])
+
+  // Las mismas reglas que el detalle del buscador (sin IA, sin ocultar nada): posible oferta fantasma y «Antes de postular» (país e idioma).
+  const [openedAt] = useState(() => Date.now())
+  const ghost = useMemo(() => {
+    const t = r.postedAt ? Date.parse(r.postedAt) : NaN
+    return assessGhost({ ageDays: Number.isFinite(t) ? Math.max(0, Math.floor((openedAt - t) / 86_400_000)) : null, closedCopies: 0, company: offer.company ?? null })
+  }, [r.postedAt, offer.company, openedAt])
+  const notices = useMemo(() => {
+    const out: string[] = []
+    if (card.regions) {
+      const e = eligibility(userCountry, { regions: card.regions, country: card.country ?? null })
+      if (!e.ok) out.push(e.message)
+    }
+    if (profileCv) for (const i of languageIssues(profileCv.languages, offer.languagesRequired ?? [], offer.language)) out.push(languageMessage(i))
+    return out
+  }, [card.regions, card.country, userCountry, profileCv, offer.languagesRequired, offer.language])
 
   const covered = useMemo(() => new Set([...(fit?.covered ?? []), ...(fit?.related ?? [])].map((x) => x.toLowerCase())), [fit])
   const facts = buildFacts({ offer, workMode: card.workMode ?? null, remoteScope: card.remoteScope ?? null, employmentType: card.employmentType ?? null, seniority: card.seniority ?? null, postedAt: null, salary: card.salary ?? null }, new Date(), { compact: true })
@@ -319,6 +338,7 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
             {card.remoteScope && <p className="text-sm text-muted-foreground">{card.remoteScope}</p>}
           </div>
           <OfferFacts facts={facts} />
+          <GhostNote ghost={ghost} />
           <section className="flex items-start gap-3" aria-label="Cómo se postula">
             <ApplyIcon method={apply?.method} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="flex flex-col gap-0.5">
@@ -326,6 +346,18 @@ function Ready({ r, source, alreadySaved = false, onClose }: { r: Result; source
               <p className="text-sm text-muted-foreground">{applyHint(apply)}</p>
             </div>
           </section>
+          {notices.length > 0 && (
+            <section className="flex flex-col gap-1.5" aria-label="Antes de postular">
+              <h2 className="text-sm font-medium">Antes de postular</h2>
+              <ul className="flex flex-col gap-1.5">
+                {notices.map((n) => (
+                  <li key={n} className="text-sm text-muted-foreground">
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {fit && profileCv && (
             <section className="flex flex-col gap-1.5" aria-label="Encaje con tu CV">
               <h2 className="text-sm font-medium">Encaje con tu CV: {fit.score} %</h2>

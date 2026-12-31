@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       // Una oferta guardada con datos viejos o incompletos no debe dejar el panel sin salida: se abre con lo que sí tiene (título, empresa y texto).
       const parsed = offerSchema.safeParse(o.offer)
       const offer = parsed.success ? parsed.data : offerSchema.parse({ title: o.title || "Oferta guardada", company: o.company ?? undefined, language: "es" })
-      return NextResponse.json({ result: { offer, text: o.text, dropped: [], cleaning: { removed: 0 }, card: offerCardFor(offer, o.text, o.sourceUrl) }, url: o.sourceUrl })
+      return NextResponse.json({ result: { offer, text: o.text, dropped: [], cleaning: { removed: 0 }, card: offerCardFor(offer, o.text, o.sourceUrl), postedAt: o.postedAt }, url: o.sourceUrl })
     }
     const offers = all
       .map((o) => ({ origin: o.origin, collectionId: o.collectionId, note: o.note, id: o.id, title: o.title, company: o.company, url: o.sourceUrl, status: o.status, savedAt: o.savedAt, postedAt: o.postedAt, validThrough: o.validThrough, closedDetectedAt: o.closedDetectedAt, text: o.text.slice(0, 4000), offer: o.offer }))

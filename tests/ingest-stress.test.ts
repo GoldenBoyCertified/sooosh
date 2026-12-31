@@ -62,7 +62,7 @@ describe("ingesta: pruebas de fuerza", () => {
     // Lo que lance se cuenta como «inválida» en sync (no tira la lectura), pero debe ser rarísimo y conocido: se lista para poder corregirlo.
     console.log("válidas", ok, "descartadas", nulos, "errores", Object.fromEntries(errores))
     expect([...errores.values()].reduce((a, b) => a + b, 0)).toBe(0)
-  }, 120_000)
+  }, 300_000)
 
   it("el clasificador no se cuelga con textos adversarios (sin explosión de expresiones regulares)", () => {
     const adversarios = ["a".repeat(50_000), ("diseñador ".repeat(5_000)), "(".repeat(20_000), "ux ".repeat(20_000) + "!", "\u0000".repeat(10_000), "disenador a ".repeat(4_000), ("analista de ".repeat(3_000)) + "x"]

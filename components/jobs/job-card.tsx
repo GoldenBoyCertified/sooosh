@@ -29,7 +29,9 @@ export const JobCard = memo(function JobCard({ job, saved, savedAt, onOpen, onSe
   const value = (key: string) => facts.find((f) => f.key === key)?.value
   const mode = value("modalidad")
   const emails = emailsOf(job.apply)
-  const quality = qualitySignal(job.quality, job.title)
+  // Una oferta que revisó y cargó una persona de Sooosh nunca se marca «Poca información».
+  const q = qualitySignal(job.quality, job.title)
+  const quality = q === "poor" && job.origin === "manual" ? null : q
   const badges = [job.fit && fitMark(job.fit), job.ghost && job.ghost.level !== "none" && ghostMark(job.ghost.level), job.origin === "manual" && curatedMark, isTalentPool(job.title) && talentPoolMark, emails.length > 0 && mailMark(emails), job.isNew && newMark, ...(quality ? [qualityMark(quality, job.qualityWhy)] : [])].filter((b): b is TileBadge => !!b)
   return (
     <li className="min-w-0">

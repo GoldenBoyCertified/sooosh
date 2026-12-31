@@ -17,6 +17,9 @@ export type OfferCard = {
   seniority?: string
   salary?: Salary
   skills: string[]
+  /** países/regiones donde se puede postular y país de la oferta (para el aviso «Antes de postular») */
+  regions?: string[]
+  country?: string | null
   /** cómo se postula (por el enlace de la oferta o por el texto): «Se aplica en Indeed», por correo… */
   apply?: Apply
   /** la descripción de la oferta (párrafos literales del texto): siempre se muestra en la columna izquierda */
@@ -27,7 +30,7 @@ export function offerCardFor(offer: Offer, text: string, url?: string): OfferCar
   // Una oferta guardada con datos incompletos (versiones viejas, importaciones raras) no debe tumbar la lista entera: se muestra solo con lo que tenga.
   try {
     const d = buildDraft({ offer, text, url, fallbackHash: "wizard" })
-    return { locationText: d.locationText, workMode: d.workMode, remoteScope: d.remoteScope, employmentType: d.employmentType, seniority: d.seniority, salary: d.salary, skills: d.skills, apply: d.apply, description: extractDescription(text, offer) }
+    return { locationText: d.locationText, workMode: d.workMode, remoteScope: d.remoteScope, employmentType: d.employmentType, seniority: d.seniority, salary: d.salary, skills: d.skills, regions: d.regions, country: d.country ?? null, apply: d.apply, description: extractDescription(text, offer) }
   } catch {
     return { skills: [] }
   }
