@@ -13,6 +13,13 @@ export const CONSENT_CLEARANCE = "pb-72"
  * para que el texto se lea sin importar lo que pase por detrás. Solo `backdrop-filter` con `blur` y `saturate` (funciona en Safari y Chrome); el efecto de refracción con filtros SVG no
  * lo soporta Safari. Se repite `dark:` porque los campos de shadcn fijan su fondo con esa variante.
  */
+/**
+ * El velo de TODO panel que se abre encima de la pantalla (Drawer, Dialog, Sheet y AlertDialog): oscurece y DESENFOCA lo de atrás. Una sola definición (Juan, 31-dic-2026:
+ * «cuando sale un drawer no se pone el blur por detrás, se daña constantemente»); `tests/overlay-blur.test.ts` falla si algún velo no la usa. Ver «Velo detrás de los paneles» en
+ * `docs/DESIGN-SYSTEM.md` antes de tocar cualquiera de los cuatro.
+ */
+export const OVERLAY_BLUR = "bg-black/10 supports-backdrop-filter:backdrop-blur-sm"
+
 export const GLASS = "bg-background/60 dark:bg-background/60 backdrop-blur-xl backdrop-saturate-150"
 
 /** El margen lateral ÚNICO de toda pantalla móvil (Juan, 30-dic-2026): lo que va en el borde (títulos, listas, tarjetas, campos) arranca en el mismo x. Ver `docs/PRINCIPIOS-UX.md`. */

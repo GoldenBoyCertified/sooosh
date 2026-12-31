@@ -62,7 +62,9 @@ export type Target = { id: string; label: string; everyHours: number; runner?: "
 
 export const TARGETS: Target[] = [
   { id: "getonboard", label: "Get on Board", everyHours: 3, run: async (db) => [await syncGetOnBoard(db)] },
-  { id: "companies", label: "Empresas (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio)", everyHours: 3, run: (db) => syncAllCompanies(db) },
+  // Workday limita (429) las direcciones de GitHub: desde allí casi nunca se leía y sus empresas se perdían (31-dic-2026). Tiene su propio turno, solo desde el Mac (conexión residencial), y las demás empresas no esperan por él.
+  { id: "companies", label: "Empresas (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Personio)", everyHours: 3, run: (db) => syncAllCompanies(db, undefined, undefined, { exclude: ["workday"] }) },
+  { id: "workday", label: "Empresas en Workday (desde tu Mac)", everyHours: 6, runner: "home", run: (db) => syncAllCompanies(db, undefined, undefined, { only: ["workday"] }) },
   ...PORTALS.map((p): Target => ({ id: `portal:${p.key}`, label: p.name, everyHours: 6, run: async (db) => [await syncPortal(db, p)] })),
   { id: "portal:buk", label: "Buk (tableros de empresas)", everyHours: 12, run: async (db) => [await syncBuk(db)] },
   { id: "portal:empresas", label: "Sitios de empleo de empresas", everyHours: 12, run: async (db) => [await syncEmpresas(db)] },
@@ -134,7 +136,8 @@ export async function syncHealth(db: Db, now = new Date(), catalog?: CatalogRow[
       // Una fuente pausada a propósito nunca se marca «atrasada».
       // «Empresas» lee ~400 tableros por turnos (cada uno con su cadencia y sus esperas por 429): lo leído por corrida varía por diseño (57 vs 16.166) y no es una señal de fallo.
       lowYield: eff.active && t.id !== "companies" ? lowYieldOf(all.filter((r) => r.ok).map((r) => r.fetched)) : undefined,
-      stale: eff.active && (!lastOk || now.getTime() - lastOk.at.getTime() > Math.max(12, eff.everyHours * 3) * 3_600_000),
+      // Lo que solo se puede leer desde el Mac (`runner: "home"`) no se marca atrasado por una noche con el Mac apagado: a los 7 días sí.
+      stale: eff.active && (!lastOk || now.getTime() - lastOk.at.getTime() > (t.runner === "home" ? 7 * 24 : Math.max(12, eff.everyHours * 3)) * 3_600_000),
     })
   }
   return out

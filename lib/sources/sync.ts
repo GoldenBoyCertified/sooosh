@@ -183,11 +183,14 @@ export const COMPANIES_MINUTES = 15
  * Las empresas activas del directorio, una tras otra con una pausa corta (cortesía con cada servicio), empezando por las que llevan más sin leerse.
  * Al agotar el tiempo se detiene: las que faltan quedan de primeras en la siguiente corrida.
  */
-export async function syncAllCompanies(db: Db, pauseMs = process.env.VITEST ? 0 : 1200, minutes = COMPANIES_MINUTES): Promise<SyncReport[]> {
+/** ¿Esta plataforma entra en la lectura? `only` = solo esas; `exclude` = todas menos esas (Workday tiene su propio turno desde el Mac). */
+export const passesCompanyFilter = (ats: Ats, f: { only?: Ats[]; exclude?: Ats[] }) => (!f.only || f.only.includes(ats)) && !f.exclude?.includes(ats)
+
+export async function syncAllCompanies(db: Db, pauseMs = process.env.VITEST ? 0 : 1200, minutes = COMPANIES_MINUTES, filter: { only?: Ats[]; exclude?: Ats[] } = {}): Promise<SyncReport[]> {
   const out: SyncReport[] = []
   const limited: Partial<Record<string, number>> = {} // lecturas seguidas que pidieron esperar (429), por plataforma
   const deadline = Date.now() + minutes * 60_000
-  const oldestFirst = (await listCompanies(db)).filter((x) => x.active).sort((a, b) => (a.lastSyncedAt ? Date.parse(a.lastSyncedAt) : 0) - (b.lastSyncedAt ? Date.parse(b.lastSyncedAt) : 0))
+  const oldestFirst = (await listCompanies(db)).filter((x) => x.active && passesCompanyFilter(x.ats as Ats, filter)).sort((a, b) => (a.lastSyncedAt ? Date.parse(a.lastSyncedAt) : 0) - (b.lastSyncedAt ? Date.parse(b.lastSyncedAt) : 0))
   for (const c of oldestFirst) {
     if (Date.now() >= deadline) break
     // Workday y Workable limitan por dirección (varias empresas a la vez): tras 3 seguidas limitadas se deja el resto para la próxima lectura, en vez de esperar por cada una.

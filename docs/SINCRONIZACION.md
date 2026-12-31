@@ -146,3 +146,6 @@ Wompi SÍ está en la lista de tableros (`wompi.buk.co`, 20 vacantes vivas, 12 d
 
 ## «Rinde poco» y las empresas (31-dic-2026)
 `companies` (≈400 tableros por turnos, con esperas por 429) NO entra en la alerta «RINDE POCO»: lo leído por corrida varía por diseño (57 frente a 16.166) y la dejaba en rojo sin fallo real. Las empresas que ya no existen («Sin tablero») se desactivan (`source_companies.active = false`), no se borran.
+
+## Workday desde el Mac (31-dic-2026)
+Workday responde 429 a las direcciones de GitHub (20 empresas sin leer desde el 22-dic) y bien a una conexión residencial. Por eso `workday` es su propia fuente (`runner: "home"`, cada 6 h): la nube la omite y la lee el Mac (launchd `app.sooosh.sync`, cada 3 h). «Empresas» (`companies`) ya no incluye Workday. Si el Mac está apagado, Workday queda sin leerse (se marca atrasada a los 7 días). Probar una empresa: `node --env-file-if-exists=.env.local scripts/qa/probe-workday.mjs <token>`.

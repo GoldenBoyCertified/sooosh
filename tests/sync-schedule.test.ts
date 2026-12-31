@@ -25,8 +25,10 @@ describe("sincronización automática", () => {
     expect(ids[0]).toBe("getonboard")
     expect(ids).toEqual(expect.arrayContaining(["companies", "portal:chiletrabajos", "portal:trabajando", "remote:remotive", "remote:jobicy", "remote:himalayas"]))
     expect(new Set(ids).size).toBe(ids.length)
-    // Todas las fuentes pueden correr en la nube (Get on Board con el reintento por curl que Juan autorizó)
-    expect(TARGETS.filter((t) => t.runner === "home")).toEqual([])
+    // Todas las fuentes pueden correr en la nube (Get on Board con el reintento por curl que Juan autorizó), salvo Workday, que limita (429) las direcciones de GitHub y se lee solo desde el Mac (31-dic-2026)
+    expect(TARGETS.filter((t) => t.runner === "home").map((t) => t.id)).toEqual(["workday"])
+    // y «Empresas» ya no lo incluye: el resto de las empresas no espera por él
+    expect(ids).toContain("workday")
     // Remotive permite ≤ 4 lecturas al día: nunca más de 24/cadencia
     expect(24 / TARGETS.find((t) => t.id === "remote:remotive")!.everyHours).toBeLessThanOrEqual(4)
   })
