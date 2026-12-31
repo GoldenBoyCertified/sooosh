@@ -12,6 +12,8 @@ import { withDb } from "@/lib/db/resilient"
 import { countNewJobs, getJobCards, searchJobs } from "@/lib/jobs/search"
 import { cvSchema } from "@/lib/schemas/cv"
 import { createMemo } from "@/lib/util/memo"
+import { getCurrentUser, getProfile } from "@/lib/auth/session"
+import { familiesOfInterests } from "@/lib/jobs/interests"
 
 const bodySchema = z.object({
   region: z.string().refine(isRegion, "Región desconocida"),
@@ -71,10 +73,15 @@ export async function POST(request: Request) {
     // «Encontradas hoy», «Ayer», «Esta semana»…: tramos de lo que entró a Sooosh, siempre al instante (sin memoria) y nunca más de 70 días atrás (por si el reloj del aparato está mal).
     const floor = Date.now() - 70 * 86_400_000
     try {
+      // Los cargos que la persona dijo que le interesan (Ajustes) van primero dentro de cada tramo (Juan, 31-dic-2026: un diseñador abría el feed con «Senior Backend Engineer»).
+      const user = await getCurrentUser().catch(() => null)
+      const interests = user ? await getProfile(user.id).catch(() => null) : null
+      const preferFamilies = familiesOfInterests(interests?.roleInterests ?? [])
       const groups = await Promise.all(
         ranges.map(async (g) => {
-          const { jobs } = await withDb((db) => searchJobs(db, { region, q: undefined, mode, area, curated, types, levels, skills, withSalary, createdAfter: new Date(Math.max(g.from, floor)), createdBefore: g.to ? new Date(g.to) : undefined, limit: g.limit }))
-          return { key: g.key, jobs: rankByFit(jobs, profile, "recientes") }
+          const { jobs } = await withDb((db) => searchJobs(db, { region, q: undefined, mode, area, curated, types, levels, skills, withSalary, preferFamilies, createdAfter: new Date(Math.max(g.from, floor)), createdBefore: g.to ? new Date(g.to) : undefined, limit: g.limit }))
+          // Con cargos de interés se respeta el orden de la base (los suyos primero); sin ellos, por fecha de entrada como siempre.
+          return { key: g.key, jobs: rankByFit(jobs, profile, preferFamilies.length ? "relevancia" : "recientes") }
         }),
       )
       return NextResponse.json({ groups, asOf: Date.now() }, { headers: { "Cache-Control": "no-store" } })

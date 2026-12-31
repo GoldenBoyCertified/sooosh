@@ -24,6 +24,11 @@ export type OfferCard = {
 }
 
 export function offerCardFor(offer: Offer, text: string, url?: string): OfferCard {
-  const d = buildDraft({ offer, text, url, fallbackHash: "wizard" })
-  return { locationText: d.locationText, workMode: d.workMode, remoteScope: d.remoteScope, employmentType: d.employmentType, seniority: d.seniority, salary: d.salary, skills: d.skills, apply: d.apply, description: extractDescription(text, offer) }
+  // Una oferta guardada con datos incompletos (versiones viejas, importaciones raras) no debe tumbar la lista entera: se muestra solo con lo que tenga.
+  try {
+    const d = buildDraft({ offer, text, url, fallbackHash: "wizard" })
+    return { locationText: d.locationText, workMode: d.workMode, remoteScope: d.remoteScope, employmentType: d.employmentType, seniority: d.seniority, salary: d.salary, skills: d.skills, apply: d.apply, description: extractDescription(text, offer) }
+  } catch {
+    return { skills: [] }
+  }
 }

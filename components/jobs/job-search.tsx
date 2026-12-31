@@ -187,6 +187,8 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   // Lo que llegó con la app abierta (otra lectura de «hoy»): no mueve la lista sola; la píldora «N nuevas ofertas» lo suma cuando la persona toca.
   const [incoming, setIncoming] = useState<typeof today>(null)
   const todayKey = useRef("")
+  // «Encontradas hoy» no cargó (red caída o espera larga): antes fallaba en silencio y la sección simplemente no aparecía.
+  const [todayFailed, setTodayFailed] = useState(false)
   useEffect(() => {
     const bump = () => document.visibilityState === "visible" && setTodayTick((n) => n + 1)
     const timer = window.setInterval(bump, 5 * 60_000)
@@ -358,9 +360,12 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
             setToday(next)
             setIncoming(null)
           } else setIncoming(next)
-        }
+          setTodayFailed(false)
+        } else setTodayFailed(true)
       })
-      .catch(() => {})
+      .catch((e) => {
+        if (!(e instanceof DOMException && e.name === "AbortError" && ctrl.signal.aborted)) setTodayFailed(true)
+      })
     return () => ctrl.abort()
   }, [region, mode, area, onlyCurated, onlySaved, types, levels, skills, withSalary, cv, attempt, todayTick])
 
@@ -428,7 +433,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
   ]
   // Las agregadas por la persona (por enlace o con el Atajo) van SIEMPRE primero, la más reciente arriba: se ordenan por cuándo se guardaron, no por la fecha de publicación (que
   // es manual y poco fiable); el resto se ordena como siempre.
-  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && (!anonId || groups.length > 0)) rows.sort((a, b) => (a.kind === b.kind ? (a.kind === "job" && b.kind === "job" && a.group !== b.group ? (a.group < 0 ? 1 : b.group < 0 ? -1 : a.group - b.group) : Date.parse(b.at) - Date.parse(a.at)) : a.kind === "saved" ? -1 : 1))
+  if (!q && effectiveSort !== "encaje" && !onlyMatches && !onlySaved && (!anonId || groups.length > 0)) rows.sort((a, b) => (a.kind === b.kind ? (a.kind === "job" && b.kind === "job" && a.group !== b.group ? (a.group < 0 ? 1 : b.group < 0 ? -1 : a.group - b.group) : a.kind === "job" && b.kind === "job" && a.group >= 0 ? 0 : Date.parse(b.at) - Date.parse(a.at)) : a.kind === "saved" ? -1 : 1))
   const renderedNow = rendered.key === baseKey ? rendered.n : RENDER_STEP
   // Funciones estables para las tarjetas: así no se vuelven a dibujar (memo) con cada letra que se escribe.
   const selectJob = useCallback((id: string) => setSelected({ kind: "job", id }), [])
@@ -577,6 +582,14 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
           ) : (
             <Rise step={1}>
               <ul ref={listRef} className={desktop ? "flex flex-col gap-2" : TILE_GRID}>
+                {todayFailed && !today && sectioned && (
+                  <li className="col-span-full flex flex-wrap items-center gap-x-2 gap-y-1 px-3 text-sm text-muted-foreground">
+                    <span>No pudimos cargar lo de hoy.</span>
+                    <Button variant="ghost" size="sm" onClick={() => setTodayTick((n) => n + 1)}>
+                      Reintentar
+                    </Button>
+                  </li>
+                )}
                 {incomingCount > 0 && desktop && (
                   <li className="sticky top-2 z-10 col-span-full flex justify-center xl:top-2">
                     {/* Llegaron ofertas con la app abierta: la píldora las suma arriba, en «Encontradas hoy», y sube la lista (Juan, 30-dic-2026). */}

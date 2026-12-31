@@ -47,7 +47,7 @@ export type JobCard = {
 
 /** `tecnologia` = solo cargos de tecnología (desarrollo, datos, diseño digital, producto, infraestructura…); `todas` = sin filtro. */
 export type Area = "tecnologia" | "todas"
-export type SearchParams = { region: string; /** solo las que entraron a Sooosh después de esta fecha («nuevas desde tu última visita») */ createdAfter?: Date; /** con `createdAfter`: tope superior (exclusivo) del tramo */ createdBefore?: Date; /** tipos de contrato (identificadores de `EMPLOYMENT_FILTERS`) */ types?: string[]; /** niveles (`LEVEL_FILTERS`) */ levels?: string[]; /** cualquiera de estas habilidades */ skills?: string[]; /** solo las que publican salario */ withSalary?: boolean; /** solo las de las últimas 48 horas */ fresh?: boolean; /** sin texto: desde qué posición seguir (paginación real) */ offset?: number; q?: string; /** solo las seleccionadas por Sooosh (cargadas y revisadas desde el panel) */ curated?: boolean; mode?: WorkMode; area?: Area; limit?: number; embedding?: number[]; /** vector del CV: sin texto de búsqueda, trae primero las ofertas más cercanas a la persona */ profileEmbedding?: number[] }
+export type SearchParams = { region: string; /** sin texto: las ofertas de estas familias de cargo van primero (los cargos de interés de la persona), y dentro de cada grupo, por fecha */ preferFamilies?: string[];  /** solo las que entraron a Sooosh después de esta fecha («nuevas desde tu última visita») */ createdAfter?: Date; /** con `createdAfter`: tope superior (exclusivo) del tramo */ createdBefore?: Date; /** tipos de contrato (identificadores de `EMPLOYMENT_FILTERS`) */ types?: string[]; /** niveles (`LEVEL_FILTERS`) */ levels?: string[]; /** cualquiera de estas habilidades */ skills?: string[]; /** solo las que publican salario */ withSalary?: boolean; /** solo las de las últimas 48 horas */ fresh?: boolean; /** sin texto: desde qué posición seguir (paginación real) */ offset?: number; q?: string; /** solo las seleccionadas por Sooosh (cargadas y revisadas desde el panel) */ curated?: boolean; mode?: WorkMode; area?: Area; limit?: number; embedding?: number[]; /** vector del CV: sin texto de búsqueda, trae primero las ofertas más cercanas a la persona */ profileEmbedding?: number[] }
 /** `total` = cuántas ofertas activas cumplen los filtros y el texto (no solo las de la página): es el número del distintivo «Ofertas encontradas». */
 export type SearchResult = { jobs: JobCard[]; semantic: boolean; total: number; /** con `offset`: cuántas filas de la base se han recorrido en total (para el «quedan N») */ consumed?: number }
 
@@ -170,7 +170,7 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
       return { jobs: collapseSimilar(page.map(toCard)), semantic: false, total, consumed: p.offset + page.length }
     }
     const [rows, total] = await Promise.all([
-      db.select(jobCols).from(jobs).where(base(p)).orderBy(byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
+      db.select(jobCols).from(jobs).where(base(p)).orderBy(...(p.preferFamilies?.length ? [sql`case when ${inArray(jobs.roleFamily, p.preferFamilies)} then 0 else 1 end`] : []), byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
       countWhere(db, base(p)),
     ])
     return { jobs: collapseSimilar(rows.map(toCard)).slice(0, limit), semantic: false, total }

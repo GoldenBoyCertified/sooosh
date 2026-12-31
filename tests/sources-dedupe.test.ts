@@ -13,7 +13,7 @@ const gob = JSON.parse(readFileSync(path.join(__dirname, "fixtures/sources/geton
 /** Una oferta de la fuente de prueba con otro título y otro enlace (misma empresa y país). */
 function item(title: string, n: number): IngestItem {
   const base = externalToDraft(mapGetOnBoardJob(gob.data[0])!)!
-  const draft = { ...base.draft, title, sourceUrl: `https://example.com/oferta-${n}` }
+  const draft = { ...base.draft, title, sourceUrl: `https://example.com/oferta-${n}`, postedAt: new Date().toISOString() } // fecha de hoy: con la del archivo de prueba el tope de 45 días la descartaba
   return { draft, dedupe: dedupeKey(title, draft.company, draft.country), externalId: String(n) }
 }
 const opts = () => ({ closeMissing: false, startedAt: new Date() })

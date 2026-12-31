@@ -142,3 +142,7 @@ Wompi SÍ está en la lista de tableros (`wompi.buk.co`, 20 vacantes vivas, 12 d
 - **Alerta de rendimiento**: `syncHealth` calcula `lowYield` por fuente: si la última lectura exitosa trajo menos del 30 % de la mediana de las 6 anteriores (y lo habitual era ≥ 20), `pnpm sync health` imprime «⚠ RINDE POCO» y la revisión de salud del workflow falla, así que llega el aviso de «Revisar salud».
 - **Descartadas sospechosas** (`lib/jobs/suspicious.ts`, `/api/sources/suspicious`): ofertas que quedaron fuera del sector pero cuyo título menciona algo del sector; se revisan en Ajustes → Administración → «Qué descartamos hoy» y «Era válida» crea la regla.
 - **Segunda opinión con IA local: pendiente de decisión.** Ollama solo corre en la máquina de Juan (no en GitHub Actions ni en Vercel), así que la segunda opinión solo puede ser una tarea «home» que sugiere, nunca decide sola. No se construyó hasta que Juan confirme que quiere esa tarea.
+
+
+## «Rinde poco» y las empresas (31-dic-2026)
+`companies` (≈400 tableros por turnos, con esperas por 429) NO entra en la alerta «RINDE POCO»: lo leído por corrida varía por diseño (57 frente a 16.166) y la dejaba en rojo sin fallo real. Las empresas que ya no existen («Sin tablero») se desactivan (`source_companies.active = false`), no se borran.

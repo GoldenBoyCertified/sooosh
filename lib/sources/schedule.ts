@@ -132,7 +132,8 @@ export async function syncHealth(db: Db, now = new Date(), catalog?: CatalogRow[
       failing: recent.length >= FAILURES_BEFORE_BACKOFF && recent.every((r) => !r.ok),
       // «Atrasada» = sin éxito en 3 ciclos de su cadencia (mínimo 12 h).
       // Una fuente pausada a propósito nunca se marca «atrasada».
-      lowYield: eff.active ? lowYieldOf(all.filter((r) => r.ok).map((r) => r.fetched)) : undefined,
+      // «Empresas» lee ~400 tableros por turnos (cada uno con su cadencia y sus esperas por 429): lo leído por corrida varía por diseño (57 vs 16.166) y no es una señal de fallo.
+      lowYield: eff.active && t.id !== "companies" ? lowYieldOf(all.filter((r) => r.ok).map((r) => r.fetched)) : undefined,
       stale: eff.active && (!lastOk || now.getTime() - lastOk.at.getTime() > Math.max(12, eff.everyHours * 3) * 3_600_000),
     })
   }
