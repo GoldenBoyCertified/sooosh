@@ -26,10 +26,53 @@ Objetivo (Juan): una base **nutrida y de valor**, no un número grande de oferta
 5. **Duplicado** (ya existe): clave título+empresa+país y mejor fuente conservada en la misma fila.
 6. **Utilidad para la persona** (ya existe en parte): las de sus cargos de interés van primero; falta usar el encaje con el CV como desempate.
 
-## Puntaje de calidad (opcional, siguiente paso)
-En vez de reglas sueltas, un número 0–100 calculado al guardar (`jobs.quality`): +descripción larga, +requisitos/responsabilidades, +salario, +habilidades, +empresa conocida, +país, −fantasma, −antigüedad sin confirmar. Se usa para ordenar dentro del tramo y para un umbral de ocultar (p. ej. < 25). Ventaja: un solo lugar para ajustar, y el panel «Qué descartamos hoy» puede mostrar el motivo.
+## Hecho el 31-dic-2026 (decidido por Juan)
+- **Ocultas con motivo** (`status = 'oculta'`, `hidden_reason`, `hidden_at`; migración 0061): 52 «sin contenido» y 207 «antigua sin ver» (portales con más de 40 días y sin verse hace 3 días). Solo del feed: nunca lo agregado a mano ni tableros de empresas. Se les quitó el vector. Para devolver una: `update jobs set status = 'activa', hidden_reason = null, hidden_at = null where id = …`.
+- **Filtro de 90 días siempre encendido** en el buscador (`MAX_AGE_DAYS` en `lib/jobs/search.ts`, dentro de `base()`): no toca la fila, solo la consulta; lo agregado a mano (`origin = 'manual'`) queda fuera del corte. También baja el número total que se ve.
 
-## Decisiones que necesito de Juan
-- ¿Oculto las **52 casi vacías** y las **214 antiguas no vistas**? (reversible)
-- ¿Quieres un filtro «Incluir antiguas (> 90 días)» apagado por defecto en el buscador?
-- ¿Hacemos el puntaje de calidad (cambio de base de datos + ingesta)?
+## Ocultar o borrar: qué pasa con la base de datos
+| | Ocultar (`oculta`) | Cerrar (`cerrada`) | Borrar |
+|---|---|---|---|
+| La fila ocupa espacio | **Sí** (≈3,7 KB: 1,5 KB de texto + 2 KB de vector) | Sí, 14 días y luego se borra sola | **No** |
+| La fuente la vuelve a traer | **No se reactiva** (sirve de «lápida») | Se reabre sola | **Vuelve a entrar** como nueva, y otra vez habría que filtrarla |
+| Se puede devolver | Sí, un cambio de estado | Sí (14 días) | No |
+| Alivia la base | Solo si además se le quita el vector y el texto | Sí, a los 14 días | Sí (el archivo no se achica hasta un `VACUUM`, pero el espacio se reutiliza) |
+Conclusión: **ocultar protege la calidad, no el espacio**; **borrar protege el espacio, pero sin una lápida la oferta regresa en la siguiente lectura**. Por eso el diseño es por etapas:
+1. **Filtro en la entrada** (lo ideal): lo que no pasa el mínimo **ni se guarda**; se cuenta en el embudo («Qué descartamos hoy») con su motivo. No ocupa espacio y no hay vuelta.
+2. **Ocultar con motivo y sin carga** (lo histórico y lo dudoso): se conserva una fila delgada (enlace, motivo, fechas; ≈0,4 KB) y se le quita el vector y el texto. La fuente no la reactiva. Si la persona o Juan marca «Era válida», se vuelve a leer completa.
+3. **Borrar la lápida** a los 30 días solo si la fuente ya no lista esa oferta (si la sigue listando, se queda para que no regrese).
+4. **Lo cerrado** ya se borra a los 14 días y pierde el vector al cerrar. Hoy hay 15.523 cerradas (el pico viene de las reglas nuevas de antigüedad del 30-dic); bajarán solas. Se les quitó el vector hoy (≈9 MB).
+Presupuesto: plan gratis = 500 MB. Hoy 143 MB (29 %). Meta: no pasar de 250 MB (50 %) y avisar al llegar a 350 MB (70 %).
+
+## El puntaje de calidad: cómo funcionaría
+Un número de 0 a 100 por oferta, **igual para todas las personas** (la calidad de la oferta), separado del **encaje personal** (qué tanto le sirve a ESTA persona). La app ordena con las dos cosas; la persona ve una señal sencilla que le ayuda a decidir si entra.
+
+### Las cinco familias de señales (100 puntos)
+| Familia | Puntos | Qué mide | Ejemplos de señales |
+|---|---|---|---|
+| **Contenido** | 30 | ¿Se entiende qué hay que hacer? | descripción ≥ 400 caracteres (+10), tiene requisitos (+6), responsabilidades (+6), habilidades detectadas (+4), cargo reconocido por el clasificador y nivel (+4) |
+| **Transparencia** | 25 | ¿Dice lo que la persona necesita para decidir? | empresa con nombre real (+8), salario publicado (+8), modalidad y ubicación (+5), tipo de contrato (+2), vía de postulación clara: enlace directo o correo (+2) |
+| **Frescura** | 20 | ¿Sigue vigente? | 0–14 días: 20; 15–45: 14; 46–90: 6; > 90: 0; visto en la última lectura de su fuente (+0, sin verse: −10); fecha de cierre futura |
+| **Confianza** | 15 | ¿Es de fiar? | fuente directa de la empresa (+8) > portal (+4) > agregador (+2); sin señales de «oferta fantasma» (+4); enlace verificado vivo (+3) |
+| **Uso real** | 10 | ¿Qué hace la gente con ella? (solo cuando hay datos) | tasa de apertura y de guardado frente a descarte, por tipo de oferta (tabla `events`) |
+**Penalizaciones duras** (restan, no ocultan solas): «TBD»/texto de relleno, título solo con signos, enlace con señal de cierre, empresa «confidencial» sin otra información.
+
+### Cómo se usa
+- **Ordenar:** dentro de cada tramo de fecha, primero lo de sus cargos de interés, luego por `calidad × encaje`. Un empate de fecha lo desempata la calidad.
+- **Decidir a cuál entrar (lo que ve la persona):** una señal discreta en la tarjeta, no un número: «Completa» (≥ 70), nada (40–69) o «Poca información» (25–39). Al abrirla, el detalle dice por qué en dos o tres frases («Publica salario y requisitos; reciente»). Nada de números sueltos que parezcan una nota sobre la empresa.
+- **Embudo (ocultar):** solo por debajo de 25 **y** sin ninguna protección.
+
+### Protecciones (lo que impide ocultar algo valioso por error)
+Nunca se oculta: lo agregado a mano o «Curated by Sooosh»; lo guardado por alguien; lo que coincide con los cargos de interés de una persona con encaje alto; tableros de empresas confirmados vivos que tengan contenido mínimo; cualquier oferta de una fuente que hoy está fallando (no se ve por culpa de la fuente, no de la oferta). Y todo lo oculto lleva su motivo y se puede devolver («Era válida»).
+
+### Cómo se pone en marcha sin riesgo (cuatro pasos)
+1. **Sombra (1 semana):** se calcula y se guarda `jobs.quality` y `jobs.quality_why` (las 3 señales que más pesaron), **sin cambiar nada** de lo que se ve. Se mira la distribución: cuántas caen en cada franja, de qué fuentes.
+2. **Revisión a mano:** se leen 100 ofertas de la franja < 25 y 100 de 25–39. Si más de 3 de cada 100 son valiosas, se ajustan los pesos antes de seguir (igual que el conjunto de títulos de verdad).
+3. **Orden:** la calidad solo desempata y baja lo débil al final del tramo. Reversible con una bandera.
+4. **Embudo en la entrada:** lo < 25 y sin protección ya no se guarda (queda contado, con motivo, en «Qué descartamos hoy»), y lo histórico < 25 se oculta con motivo.
+Cambios de código y de base: columnas `quality` y `quality_why`, un módulo puro `lib/jobs/quality.ts` con pruebas (tabla de casos), el cálculo en la ingesta y el barrido de lo ya guardado.
+
+## Decisiones pendientes de Juan
+- ¿Hacemos el puntaje, empezando por la etapa «sombra»?
+- ¿La señal en la tarjeta («Completa» / «Poca información») sí o no? (cada marca extra pesa en una tarjeta ya cargada)
+- ¿Bajamos el tiempo de lo cerrado de 14 a 7 días? (libera ≈ 15 MB y no pierde nada que se use)

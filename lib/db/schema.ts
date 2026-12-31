@@ -90,6 +90,9 @@ export const jobs = pgTable("jobs", {
   /** manual = cargada en el panel; feed = traída por una fuente */
   origin: text("origin").notNull().default("manual"),
   status: text("status").notNull().default("activa"),
+  /** por qué quedó oculta por calidad (`oculta` sin motivo = la ocultó una persona) y cuándo; se puede devolver cambiando el estado a «activa» */
+  hiddenReason: text("hidden_reason"),
+  hiddenAt: ts("hidden_at"),
   // media precisión (migración 0042): la mitad de espacio con resultados prácticamente iguales
   embedding: halfvec("embedding", { dimensions: 1024 }),
   /** última revisión automática del enlace de la oferta (fase `verify`) y cuántas veces seguidas dio señal de cierre */

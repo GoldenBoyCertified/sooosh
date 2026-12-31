@@ -24,7 +24,7 @@ describe("ingest: pruebas de fuerza con base de datos", () => {
       id uuid primary key default gen_random_uuid(), source_url text not null unique, source_name text not null default 'manual', title text not null, company text, location_text text,
       country text, regions text[] not null default '{}', work_mode text, remote_scope text, employment_type text, seniority text, language text, offer jsonb not null,
       skills text[] not null default '{}', posted_at timestamptz, valid_through timestamptz, apply jsonb, salary jsonb, source_key text, external_id text, last_seen_at timestamptz,
-      dedupe_key text, role_family text, is_tech boolean not null default false, origin text not null default 'manual', status text not null default 'activa', embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0,
+      dedupe_key text, role_family text, is_tech boolean not null default false, origin text not null default 'manual', status text not null default 'activa', hidden_reason text, hidden_at timestamptz, embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0,
       created_at timestamptz not null default now(), updated_at timestamptz not null default now())`)
   })
 
@@ -140,7 +140,7 @@ describe("empresas con tablero propio: sin tope de 45 días (Wompi, 30-dic-2026)
       id uuid primary key default gen_random_uuid(), source_url text not null unique, source_name text not null default 'manual', title text not null, company text, location_text text,
       country text, regions text[] not null default '{}', work_mode text, remote_scope text, employment_type text, seniority text, language text, offer jsonb not null,
       skills text[] not null default '{}', posted_at timestamptz, valid_through timestamptz, apply jsonb, salary jsonb, source_key text, external_id text, last_seen_at timestamptz,
-      dedupe_key text, role_family text, is_tech boolean not null default false, origin text not null default 'manual', status text not null default 'activa', embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0,
+      dedupe_key text, role_family text, is_tech boolean not null default false, origin text not null default 'manual', status text not null default 'activa', hidden_reason text, hidden_at timestamptz, embedding text, link_checked_at timestamptz, link_strikes smallint not null default 0,
       created_at timestamptz not null default now(), updated_at timestamptz not null default now())`)
     const old = new Date(Date.now() - 100 * 86_400_000).toISOString()
     const a = await ingest(db, "greenhouse:acme", items([ext(1, { postedAt: old })]), { closeMissing: false, startedAt: new Date() })

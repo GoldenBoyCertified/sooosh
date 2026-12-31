@@ -53,6 +53,8 @@ export type SearchResult = { jobs: JobCard[]; semantic: boolean; total: number; 
 
 /** Distancia coseno máxima para que un resultado semántico cuente como relacionado (bge-m3). Calibrado con 5 ofertas y 12 consultas (docs/BENCHMARKS.md): lo relevante queda en 0,39–0,52 y lo que no tiene relación en ≥ 0,57. Reajustar con ofertas reales. */
 export const MAX_SEMANTIC_DISTANCE = 0.54
+/** Antigüedad máxima (días desde que se publicó, o entró a Sooosh si la fuente no da fecha) de lo que muestra el buscador. */
+export const MAX_AGE_DAYS = 90
 const RRF_K = 60
 
 export const jobCols = {
@@ -105,6 +107,8 @@ const base = (p: SearchParams) =>
   and(
     eq(jobs.status, "activa"),
     or(isNull(jobs.validThrough), gt(jobs.validThrough, sql`now()`)),
+    // Nada de más de 90 días en el buscador (Juan, 31-dic-2026; `MAX_AGE_DAYS`), salvo lo que la persona agregó a mano. Es un filtro de la consulta: la fila no se toca.
+    or(eq(jobs.origin, "manual"), sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) > now() - make_interval(days => ${MAX_AGE_DAYS})`),
     regionFilter(p.region),
     p.mode && (WORK_MODES as readonly string[]).includes(p.mode) ? eq(jobs.workMode, p.mode) : undefined,
     p.area === "tecnologia" ? eq(jobs.isTech, true) : undefined,
