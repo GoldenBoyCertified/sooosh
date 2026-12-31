@@ -8,6 +8,7 @@ import { embedMissing } from "@/lib/jobs/embed"
 import { dropClosedFromQueue } from "@/lib/enrich/queue"
 import { drainByRules } from "@/lib/enrich/rules"
 import { expireStale } from "./expire"
+import { refreshQuality } from "@/lib/jobs/quality-refresh"
 import { learnCompanies } from "./learn"
 import { effective, listCatalog, type CatalogRow } from "./catalog"
 import { acquireLock, releaseLock } from "./lock"
@@ -55,7 +56,7 @@ function mergeSamples(reports: SyncReport[]): Record<string, string[]> | undefin
 
 export function funnelOf(reports: SyncReport[]): Funnel {
   const sum = (f: (r: SyncReport) => number | undefined) => reports.reduce((n, r) => n + (f(r) ?? 0), 0)
-  return { leidas: sum((r) => r.fetched), prefiltradas: sum((r) => r.prefiltered), invalidas: sum((r) => r.invalid), fueraDeRegion: sum((r) => r.outOfRegion), noTech: sum((r) => r.outOfScope), duplicadas: sum((r) => r.duplicates), nuevas: sum((r) => r.created), actualizadas: sum((r) => r.updated), cerradas: sum((r) => r.closed), ejemploInvalida: reports.find((r) => r.invalidSample)?.invalidSample, sinClasificar: reports.flatMap((r) => r.unclassified ?? []).slice(0, 15), portugues: sum((r) => r.portuguese), antiguas: sum((r) => r.tooOld), muestras: mergeSamples(reports) }
+  return { leidas: sum((r) => r.fetched), prefiltradas: sum((r) => r.prefiltered), invalidas: sum((r) => r.invalid), fueraDeRegion: sum((r) => r.outOfRegion), noTech: sum((r) => r.outOfScope), duplicadas: sum((r) => r.duplicates), nuevas: sum((r) => r.created), actualizadas: sum((r) => r.updated), cerradas: sum((r) => r.closed), ejemploInvalida: reports.find((r) => r.invalidSample)?.invalidSample, sinClasificar: reports.flatMap((r) => r.unclassified ?? []).slice(0, 15), portugues: sum((r) => r.portuguese), antiguas: sum((r) => r.tooOld), pocaCalidad: sum((r) => r.lowQuality), muestras: mergeSamples(reports) }
 }
 
 export type Target = { id: string; label: string; everyHours: number; runner?: "home"; run: (db: Db) => Promise<SyncReport[]> }
@@ -207,6 +208,8 @@ export async function runDaily(db: Db, opts: DailyOptions = {}): Promise<DailySu
         summary.targets.push({ id: t.id, ok, created: sum("created"), updated: sum("updated"), closed: sum("closed"), error: errors[0] })
       }
       summary.expired = await expireStale(db).catch(() => summary.expired)
+      // El puntaje de calidad envejece con la frescura: se recalcula (solo se escribe lo que cambió).
+      await refreshQuality(db).then((r) => log(`Calidad: ${r.checked} puntajes revisados, ${r.changed} actualizados`)).catch(() => {})
       // Lo que se cerró mientras esperaba en la cola de IA ya no se estructura.
       await dropClosedFromQueue(db).then((n) => n > 0 && log(`Cola de IA: ${n} ofertas cerradas sacadas de la cola`)).catch(() => {})
       // Las que se pueden estructurar por reglas (títulos y viñetas) se resuelven aquí, sin modelo: así la IA del Mac atiende solo lo difícil.

@@ -12,6 +12,7 @@ import { employmentValues, LEVEL_FILTERS, SKILL_FILTERS } from "./filters"
 import { fold } from "@/lib/keywords/normalize"
 import { ALL_REGIONS } from "./region"
 import { buildTextQuery } from "./text-query"
+import { QUALITY_ORDER, QUALITY_POOR_BELOW } from "./quality"
 
 /** Una tarjeta tal como la ve quien busca (sin el vector ni datos de administración). */
 export type JobCard = {
@@ -41,6 +42,9 @@ export type JobCard = {
   roleFamily: string | null
   isTech: boolean
   offer: Offer
+  /** puntaje de calidad 0–100 y las señales que más pesaron (`lib/jobs/quality.ts`); null si aún no se calcula */
+  quality?: number | null
+  qualityWhy?: string[] | null
   /** la descripción de la oferta (viene dentro de `offer.description` en la base) */
   description?: string[]
 }
@@ -83,6 +87,8 @@ export const jobCols = {
   roleFamily: jobs.roleFamily,
   isTech: jobs.isTech,
   offer: jobs.offer,
+  quality: jobs.quality,
+  qualityWhy: jobs.qualityWhy,
   /** días desde que se publicó (o entró a Sooosh): insumo del detector de ofertas fantasma */
   ageDays: sql<number | null>`extract(day from now() - coalesce(${jobs.postedAt}, ${jobs.createdAt}))::int`,
   /** copias CERRADAS del mismo cargo, empresa y país (misma `dedupe_key`): señal de que la empresa lo republica */
@@ -121,6 +127,9 @@ const base = (p: SearchParams) =>
     p.createdAfter ? sql`${jobs.createdAt} > ${p.createdAfter.toISOString()}` : undefined,
     p.createdBefore ? sql`${jobs.createdAt} < ${p.createdBefore.toISOString()}` : undefined,
   )
+
+/** Orden por calidad: las de «Poca información» (puntaje bajo) al final de su tramo; las sin puntaje cuentan como normales. Vacío si el interruptor está apagado. */
+const weakLast = (): SQL[] => (QUALITY_ORDER ? [sql`case when coalesce(${jobs.quality}, 100) < ${QUALITY_POOR_BELOW} then 1 else 0 end`] : [])
 
 const countWhere = async (db: Db, where: SQL | undefined): Promise<number> => (await db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(where))[0]?.n ?? 0
 
@@ -168,13 +177,13 @@ export async function searchJobs(db: Db, p: SearchParams): Promise<SearchResult>
     // Paginación real: con `offset` se piden exactamente las filas de esa página (orden estable por fecha y id).
     if (p.offset !== undefined && !byProfile) {
       const [page, total] = await Promise.all([
-        db.select(jobCols).from(jobs).where(base(p)).orderBy(p.createdAfter || p.createdBefore ? sql`${jobs.createdAt} desc` : sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`, jobs.id).limit(limit).offset(p.offset),
+        db.select(jobCols).from(jobs).where(base(p)).orderBy(...weakLast(), p.createdAfter || p.createdBefore ? sql`${jobs.createdAt} desc` : sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`, jobs.id).limit(limit).offset(p.offset),
         countWhere(db, base(p)),
       ])
       return { jobs: collapseSimilar(page.map(toCard)), semantic: false, total, consumed: p.offset + page.length }
     }
     const [rows, total] = await Promise.all([
-      db.select(jobCols).from(jobs).where(base(p)).orderBy(...(p.preferFamilies?.length ? [sql`case when ${inArray(jobs.roleFamily, p.preferFamilies)} then 0 else 1 end`] : []), byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
+      db.select(jobCols).from(jobs).where(base(p)).orderBy(...(p.preferFamilies?.length ? [sql`case when ${inArray(jobs.roleFamily, p.preferFamilies)} then 0 else 1 end`] : []), ...(byProfile ? [] : weakLast()), byProfile ?? sql`coalesce(${jobs.postedAt}, ${jobs.createdAt}) desc`).limit(Math.min(limit * 2, 400)),
       countWhere(db, base(p)),
     ])
     return { jobs: collapseSimilar(rows.map(toCard)).slice(0, limit), semantic: false, total }

@@ -3,11 +3,11 @@ import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import { classifyRole, isTechFamily } from "@/lib/jobs/classify"
 import type { JobDraft } from "@/lib/jobs/draft"
-import { safeScore } from "@/lib/jobs/quality"
+import { isTalentPool, QUALITY_FUNNEL, QUALITY_FUNNEL_BELOW, safeScore } from "@/lib/jobs/quality"
 
 /** Guardado de ofertas por fuente. */
 export type IngestItem = { draft: JobDraft; dedupe: string; externalId: string }
-export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number; /** publicadas hace más de 45 días: no se guardan, con ejemplos */ tooOld?: number; tooOldSample?: string[]; /** repetidas de otra fuente, con ejemplos */ duplicateSample?: string[] }
+export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number; /** publicadas hace más de 45 días: no se guardan, con ejemplos */ tooOld?: number; tooOldSample?: string[]; /** nuevas descartadas por puntaje de calidad bajo, y ejemplos */ lowQuality?: number; lowQualitySample?: string[]; /** repetidas de otra fuente, con ejemplos */ duplicateSample?: string[] }
 
 /** Cierre en masa sospechoso: cerrar al menos {MIN} ofertas y más de esta parte de las activas de la fuente en UNA corrida casi siempre es un fallo nuestro o de la fuente (30-dic-2026). */
 export const MASS_CLOSE_MIN = 10
@@ -70,8 +70,18 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
   const upgrades: { id: string; item: IngestItem }[] = []
   let duplicates = 0
   let tooOld = 0
+  let lowQuality = 0
+  const lowQualitySample: string[] = []
   const tooOldSample: string[] = []
   const duplicateSample: string[] = []
+  /** Puntaje de calidad (se guarda con la oferta y alimenta el embudo). Si el cálculo fallara, la oferta se guarda igual, sin puntaje. */
+  const qualityOf = (d: JobDraft) =>
+    safeScore({ ...d, description: undefined, offer: d.description?.length ? { ...d.offer, description: d.description } : d.offer, sourceKey, origin: "feed", lastSeenAt: startedAt, createdAt: startedAt } as Parameters<typeof safeScore>[0])
+  const qualityCols = (d: JobDraft) => {
+    const q = qualityOf(d)
+    return q ? { quality: q.score, qualityWhy: q.why } : {}
+  }
+
   const label = (d: JobDraft) => `${d.title} · ${d.company ?? "—"}`
   for (const it of items) {
     if (seenUrls.has(it.draft.sourceUrl)) continue
@@ -91,13 +101,17 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       if (duplicateSample.length < 12) duplicateSample.push(label(it.draft))
       continue
     }
+    // Embudo de calidad (etapa 3): una oferta NUEVA con casi nada de contenido no entra (se cuenta y queda un ejemplo). Lo que ya está guardado no se toca, los tableros de las propias empresas (confirmados vivos por la empresa) tampoco, y una bolsa de talento
+    // entra siempre (lleva su marca). Interruptor: `QUALITY_FUNNEL`.
+    if (QUALITY_FUNNEL && !ignoresAgeCap(sourceKey) && !mine.has(it.draft.sourceUrl) && !isTalentPool(it.draft.title)) {
+      const q = qualityOf(it.draft)
+      if (q && q.score < QUALITY_FUNNEL_BELOW) {
+        lowQuality++
+        if (lowQualitySample.length < 12) lowQualitySample.push(`${label(it.draft)} · ${q.score} puntos (${q.why.join(", ")})`)
+        continue
+      }
+    }
     fresh.push(it)
-  }
-
-  /** Puntaje de calidad (etapa sombra: solo se guarda). Si el cálculo fallara, la oferta se guarda igual, sin puntaje. */
-  const qualityCols = (d: JobDraft) => {
-    const q = safeScore({ ...d, description: undefined, offer: d.description?.length ? { ...d.offer, description: d.description } : d.offer, sourceKey, origin: "feed", lastSeenAt: startedAt, createdAt: startedAt } as Parameters<typeof safeScore>[0])
-    return q ? { quality: q.score, qualityWhy: q.why } : {}
   }
 
   const toRow = ({ draft: d, dedupe, externalId }: IngestItem) =>
@@ -193,5 +207,5 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     if (candidates >= MASS_CLOSE_MIN && candidates > active * MASS_CLOSE_SHARE) closeSkipped = candidates
     else closed = (await db.update(jobs).set({ status: "cerrada", embedding: null }).where(stale).returning({ id: jobs.id })).length
   }
-  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}), ...(tooOld ? { tooOld, tooOldSample } : {}), ...(duplicateSample.length ? { duplicateSample } : {}) }
+  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}), ...(tooOld ? { tooOld, tooOldSample } : {}), ...(lowQuality ? { lowQuality, lowQualitySample } : {}), ...(duplicateSample.length ? { duplicateSample } : {}) }
 }

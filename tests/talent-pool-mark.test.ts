@@ -14,3 +14,16 @@ describe("marca «Bolsa de talento»", () => {
     expect(talentPoolMark.detail).toContain("No es un puesto concreto")
   })
 })
+
+import { qualityMark } from "@/components/jobs/tile-marks"
+describe("señal «Completa» / «Poca información»", () => {
+  it("dice por qué con las señales que más pesaron y nunca muestra el número", () => {
+    const a = qualityMark("complete", ["Descripción completa", "Publica salario"])
+    expect(a).toMatchObject({ key: "quality", label: "Completa", tone: "neutral" })
+    expect(a.detail).toContain("Publica salario")
+    expect(a.text).toBeUndefined()
+    const b = qualityMark("poor", null)
+    expect(b).toMatchObject({ label: "Poca información" })
+    expect(b.detail).toContain("revisa el enlace original")
+  })
+})

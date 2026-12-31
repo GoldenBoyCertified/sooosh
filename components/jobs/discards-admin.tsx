@@ -17,6 +17,7 @@ const REASONS: Record<string, { label: string; hint: string; canFix: boolean }> 
   fueraDeRegion: { label: "Fuera de región", hint: "No son de Latinoamérica ni remotas para la región.", canFix: false },
   portugues: { label: "En portugués", hint: "Se descartan por el idioma.", canFix: false },
   antiguas: { label: "Muy antiguas", hint: "Publicadas hace más de 45 días.", canFix: false },
+  pocaCalidad: { label: "Poca información", hint: "Nuevas con casi nada de contenido (puntaje de calidad bajo).", canFix: false },
   duplicadas: { label: "Repetidas", hint: "Ya llegaron de otra fuente.", canFix: false },
   sinTitulo: { label: "Sin cargo", hint: "La fuente no trajo título.", canFix: false },
 }
@@ -102,7 +103,7 @@ export function DiscardsAdmin({ api }: { api: Api }) {
       )}
       {runs.map((run) => {
         const f = run.funnel
-        const counts: Record<string, number> = { noTech: f.noTech, prefiltradas: f.prefiltradas, fueraDeRegion: f.fueraDeRegion - (f.portugues ?? 0), portugues: f.portugues ?? 0, antiguas: f.antiguas ?? 0, duplicadas: f.duplicadas }
+        const counts: Record<string, number> = { noTech: f.noTech, prefiltradas: f.prefiltradas, fueraDeRegion: f.fueraDeRegion - (f.portugues ?? 0), portugues: f.portugues ?? 0, antiguas: f.antiguas ?? 0, pocaCalidad: f.pocaCalidad ?? 0, duplicadas: f.duplicadas }
         return (
           <section key={run.target} className="flex min-w-0 flex-col gap-2">
             <h3 className="truncate text-sm font-medium">{run.target}</h3>

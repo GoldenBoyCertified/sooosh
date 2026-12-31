@@ -52,7 +52,7 @@ export type FetchResult = {
 }
 
 /** Embudo de una lectura: de lo leído a lo guardado, con el motivo de cada descarte. */
-export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string; /** títulos sin clasificar (máx. 15) */ sinClasificar?: string[]; /** de las fueraDeRegion, cuántas eran en portugués */ portugues?: number; /** publicadas hace más de 45 días (no se guardan) */ antiguas?: number; /** hasta 12 ejemplos («título · empresa · lugar») por motivo de descarte, para revisar qué se pierde */ muestras?: Record<string, string[]> }
+export type Funnel = { leidas: number; prefiltradas: number; invalidas: number; fueraDeRegion: number; noTech: number; duplicadas: number; nuevas: number; actualizadas: number; cerradas: number; ejemploInvalida?: string; /** títulos sin clasificar (máx. 15) */ sinClasificar?: string[]; /** de las fueraDeRegion, cuántas eran en portugués */ portugues?: number; /** publicadas hace más de 45 días (no se guardan) */ antiguas?: number; /** nuevas con puntaje de calidad bajo (no se guardan) */ pocaCalidad?: number; /** hasta 12 ejemplos («título · empresa · lugar») por motivo de descarte, para revisar qué se pierde */ muestras?: Record<string, string[]> }
 
 export type SyncReport = {
   source: string
@@ -67,7 +67,7 @@ export type SyncReport = {
   /** cierre en masa sospechoso que se frenó (ver `ingest`) */
   closeSkipped?: number
   /** descartadas por estar en portugués (cuentan también en `outOfRegion`) y por antigüedad */
-  portuguese?: number; tooOld?: number
+  portuguese?: number; tooOld?: number; /** nuevas con casi nada de contenido (puntaje de calidad bajo): no se guardan */ lowQuality?: number
   /** ejemplos de cada descarte (máx. 12 por motivo): «título · empresa · lugar» */
   samples?: Record<string, string[]>
   /** ofertas pobres puestas en la cola de enriquecimiento con IA */

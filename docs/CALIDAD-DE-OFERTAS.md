@@ -100,3 +100,10 @@ Se leyeron 100 ofertas (las 60 de menor puntaje y 40 más de la franja siguiente
 1. Ocultar las bolsas de talento (≈ 60) con motivo «bolsa de talento». Es la regla más limpia: el título lo dice.
 2. Unir duplicados chilenos de «Confidencial» (cambiar la clave de deduplicación para ignorar empresas ocultas y la modalidad).
 3. Revisar el alcance: cargos de salud, oficios y trabajo por encargo entran por el clasificador.
+
+## Etapas 1 a 3 y señal en la tarjeta: hechas (31-dic-2026, Juan aprobó)
+1. **Barrido con datos frescos** y recálculo DIARIO: `refreshQuality` (`lib/jobs/quality-refresh.ts`) corre en la fase `fetch` del cron justo después del vencimiento y escribe solo lo que cambió (`scripts/qa/refresh-quality.mjs` lo ejecuta a mano). El puntaje ya no envejece.
+2. **Orden por calidad** (`weakLast` en `lib/jobs/search.ts`): dentro de cada tramo de fecha, primero los cargos de interés, luego lo normal por fecha y AL FINAL lo de «Poca información» (< 40). Sin puntaje cuenta como normal. Nunca cambia de tramo. Interruptor: `QUALITY_ORDER`.
+3. **Embudo en la entrada** (`ingest`): una oferta NUEVA con menos de 25 puntos no entra; se cuenta como «Poca información» en «Qué descartamos hoy» con 12 ejemplos y su motivo. Lo que ya está guardado se actualiza siempre (nunca se descarta por puntaje), los tableros de las propias empresas (Greenhouse, Lever, Ashby, Workday…, Buk) quedan fuera del embudo porque la empresa los confirma vivos, y las bolsas de talento entran. Así el embudo solo actúa sobre portales y fuentes remotas. Interruptor: `QUALITY_FUNNEL`; umbral: `QUALITY_FUNNEL_BELOW`. Histórico: las 22 ofertas bajo 25 eran bolsas de talento (con su marca): no se ocultó nada.
+4. **Señal en la tarjeta:** «Completa» (≥ 70) y «Poca información» (< 40), sin número, al final de la fila de marcas; el detalle explica por qué.
+Pruebas: `quality`, `quality-refresh`, `quality-funnel`, `quality-order`, `talent-pool-mark`. Para apagar cualquiera: cambiar su interruptor en `lib/jobs/quality.ts` (no hace falta migrar nada).

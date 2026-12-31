@@ -32,6 +32,23 @@ export type QualityInput = {
 
 export type QualityResult = { score: number; why: string[] }
 
+/** Umbrales de la señal que ve la persona (`qualitySignal`) y del orden del buscador. */
+export const QUALITY_COMPLETE_FROM = 70
+export const QUALITY_POOR_BELOW = 40
+/** Interruptor del orden por calidad en el buscador (etapa «orden»): en `false` el orden vuelve a ser solo por fecha. */
+export const QUALITY_ORDER = true
+/** Por debajo de este puntaje (y sin protección) la oferta no entra a la base (etapa «embudo»). Interruptor: `QUALITY_FUNNEL`. */
+export const QUALITY_FUNNEL_BELOW = 25
+export const QUALITY_FUNNEL = true
+
+/** La señal visible de una oferta: «complete» (≥ 70), «poor» (< 40) o null (lo normal, sin marca). Una bolsa de talento no es «poor»: ya lleva su propia marca. */
+export function qualitySignal(quality: number | null | undefined, title: string): "complete" | "poor" | null {
+  if (typeof quality !== "number") return null
+  if (quality >= QUALITY_COMPLETE_FROM) return "complete"
+  if (quality < QUALITY_POOR_BELOW && !isTalentPool(title)) return "poor"
+  return null
+}
+
 const DAY = 86_400_000
 /** Empresas que ocultan su nombre: sin nombre no hay a quién preguntar. */
 const HIDDEN_COMPANY = /^(confidencial|an[oó]nim[oa]|importante empresa|empresa (confidencial|reservada|l[ií]der)|reservad[oa]|n\/?a|-+)$|importante (empresa|compa[ñn][ií]a)|empresa del sector/i

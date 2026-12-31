@@ -107,6 +107,7 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     Object.assign(report, r)
     if (r.duplicateSample?.length) samples.duplicadas = r.duplicateSample
     if (r.tooOldSample?.length) samples.antiguas = r.tooOldSample
+    if (r.lowQualitySample?.length) samples.pocaCalidad = r.lowQualitySample
     if (Object.keys(samples).length) report.samples = samples
     if (REMEMBER_SKIPPED.has(sourceKey)) await rememberSkipped(db, sourceKey, skipped)
     // Las ofertas pobres (sin requisitos ni tareas) se encolan para que la IA las estructure; si la cola falla, la sincronización sigue.
