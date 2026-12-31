@@ -1,4 +1,4 @@
-import { BellIcon, MailIcon, CheckIcon, GhostIcon, CircleXIcon, FlameIcon, HandHelpingIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "@/components/icons"
+import { BellIcon, UsersIcon, MailIcon, CheckIcon, GhostIcon, CircleXIcon, FlameIcon, HandHelpingIcon, HandshakeIcon, PercentIcon, TriangleAlertIcon } from "@/components/icons"
 import type { TileBadge } from "@/components/magic/tile-badges"
 
 /** Las marcas que puede llevar una tarjeta, definidas UNA vez (qué ícono, qué color y qué dice cada una en el detalle). Orden de importancia: lo que pasa con la oferta primero. */
@@ -8,6 +8,8 @@ export const ghostMark = (level: "posible" | "probable"): TileBadge => ({ key: "
 export const curatedMark: TileBadge = { key: "curated", label: "Curated by Sooosh", detail: "Una persona de Sooosh la revisó y la cargó a mano.", icon: HandshakeIcon, tone: "pink" }
 /** La oferta se postula enviando el CV a un correo (uno o varios): las que se revisan y se aplican más rápido. */
 export const mailMark = (emails: string[]): TileBadge => ({ key: "mail", label: "Aplica vía mail", detail: emails.length === 1 ? `Se postula por correo: ${emails[0]}.` : `Se postula por correo (${emails.length} direcciones): ${emails.slice(0, 3).join(", ")}.`, icon: MailIcon, tone: "red" })
+/** Aviso general de una empresa para quedar en su base de candidatos: no es un puesto concreto. No se oculta (puede ser la única puerta de entrada); se avisa. */
+export const talentPoolMark: TileBadge = { key: "talent-pool", label: "Bolsa de talento", detail: "No es un puesto concreto: es un aviso para quedar en la base de candidatos de la empresa.", icon: UsersIcon, tone: "neutral" }
 export const newMark: TileBadge = { key: "new", label: "Nueva", detail: "Entró a Sooosh hace menos de 48 horas.", icon: FlameIcon, tone: "red" }
 export const closedMark: TileBadge = { key: "closed", label: "Cerrada", detail: "El enlace de la oferta ya no está abierto.", icon: CircleXIcon, tone: "danger" }
 export const problemMark: TileBadge = { key: "problem", label: "Con fallos", detail: "La última lectura de esta empresa falló.", icon: TriangleAlertIcon, tone: "danger" }

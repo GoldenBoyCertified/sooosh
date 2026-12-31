@@ -37,6 +37,8 @@ const DAY = 86_400_000
 const HIDDEN_COMPANY = /^(confidencial|an[oó]nim[oa]|importante empresa|empresa (confidencial|reservada|l[ií]der)|reservad[oa]|n\/?a|-+)$|importante (empresa|compa[ñn][ií]a)|empresa del sector/i
 /** Bolsas de talento y «comunidades»: no son un puesto (p. ej. «Duckworks Talent Network», «Data Community», «Não encontrou a sua vaga»). */
 const TALENT_POOL = /talent (network|community|pool|pipeline)|\bcommunity$|n[ãa]o encontrou|banco de talentos?|general application|no encontraste (tu|la) (vacante|oferta)/i
+/** ¿El título es de una bolsa de talento (no un puesto concreto)? Lo usan el puntaje y la marca «Bolsa de talento» de la tarjeta. */
+export const isTalentPool = (title: string): boolean => TALENT_POOL.test(title)
 const PLACEHOLDER = /\bTBD\b|lorem ipsum|texto de relleno|por definir/i
 
 const ms = (d?: string | Date | null) => {
@@ -103,7 +105,7 @@ export function scoreJob(i: QualityInput, now: number = Date.now()): QualityResu
   // Penalizaciones
   if (PLACEHOLDER.test(`${i.title} ${(o.description ?? []).join(" ")}`)) add(-10, "Texto de relleno")
   if (!/\p{L}/u.test(i.title)) add(-10, "Título sin letras")
-  if (TALENT_POOL.test(i.title)) add(-25, "Bolsa de talento, no un puesto")
+  if (isTalentPool(i.title)) add(-25, "Bolsa de talento, no un puesto")
 
   const raw = parts.reduce((s, p) => s + p.pts, 0)
   const score = Math.max(0, Math.min(100, Math.round((raw * 100) / 90)))
