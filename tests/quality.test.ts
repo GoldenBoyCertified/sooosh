@@ -45,6 +45,17 @@ describe("puntaje de calidad (etapa sombra)", () => {
     expect(scoreJob({ ...buena, lastSeenAt: daysAgo(10) }, NOW).score).toBeLessThan(base)
     expect(scoreJob({ ...buena, origin: "manual", sourceKey: null, lastSeenAt: daysAgo(10) }, NOW).score).toBeGreaterThanOrEqual(base - 12)
   })
+  it("una bolsa de talento («Data Community», «Talent Network») queda abajo aunque tenga texto", () => {
+    for (const t of ["Data Community", "Duckworks Talent Network", "Não encontrou a sua vaga em Engenharia"]) expect(scoreJob({ ...buena, title: t }, NOW).score).toBeLessThan(scoreJob(buena, NOW).score - 20)
+  })
+  it("una oferta de portal con empresa confidencial pero muy estructurada no cae en la franja baja", () => {
+    const r = scoreJob({ title: "Software Engineer Full Stack (.NET Core / React)", company: "Empresa Confidencial", country: "CL", workMode: "hibrido", roleFamily: "desarrollo", skills: Array(11).fill("x"), offer: { description: [], requirements: Array(6).fill("a"), responsibilities: Array(6).fill("b") }, postedAt: daysAgo(30), lastSeenAt: daysAgo(0), sourceKey: "portal:trabajando", origin: "feed" }, NOW)
+    expect(r.score).toBeGreaterThanOrEqual(45)
+  })
+  it("en un portal, no volver a verse no penaliza (solo se leen las ofertas nuevas)", () => {
+    const portal = { ...buena, sourceKey: "portal:luk" }
+    expect(scoreJob({ ...portal, lastSeenAt: daysAgo(20) }, NOW).score).toBe(scoreJob({ ...portal, lastSeenAt: daysAgo(0) }, NOW).score)
+  })
   it("nunca lanza con datos rotos o hostiles", () => {
     const raros = [{}, { title: "" }, { title: "x", offer: null }, { title: "x", offer: { description: [null, 5, {}] } }, { title: "x", postedAt: "no es fecha" }, { title: "x", skills: [null] }, { title: "💥".repeat(5000), company: "a".repeat(100000) }] as unknown as QualityInput[]
     for (const r of raros) expect(() => safeScore(r)).not.toThrow()

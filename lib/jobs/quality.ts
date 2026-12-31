@@ -35,6 +35,8 @@ export type QualityResult = { score: number; why: string[] }
 const DAY = 86_400_000
 /** Empresas que ocultan su nombre: sin nombre no hay a quién preguntar. */
 const HIDDEN_COMPANY = /^(confidencial|an[oó]nim[oa]|importante empresa|empresa (confidencial|reservada|l[ií]der)|reservad[oa]|n\/?a|-+)$|importante (empresa|compa[ñn][ií]a)|empresa del sector/i
+/** Bolsas de talento y «comunidades»: no son un puesto (p. ej. «Duckworks Talent Network», «Data Community», «Não encontrou a sua vaga»). */
+const TALENT_POOL = /talent (network|community|pool|pipeline)|\bcommunity$|n[ãa]o encontrou|banco de talentos?|general application|no encontraste (tu|la) (vacante|oferta)/i
 const PLACEHOLDER = /\bTBD\b|lorem ipsum|texto de relleno|por definir/i
 
 const ms = (d?: string | Date | null) => {
@@ -54,9 +56,11 @@ export function scoreJob(i: QualityInput, now: number = Date.now()): QualityResu
   const nsk = size(i.skills)
 
   // Contenido (30): ¿se entiende qué hay que hacer?
+  // Los portales chilenos suelen traer la oferta estructurada (muchos requisitos y responsabilidades) y la descripción vacía: eso también es contenido.
   if (dlen >= 400) add(10, "Descripción completa")
-  else if (dlen >= 200) add(5, "Descripción corta")
+  else if (dlen >= 200 || req + resp >= 5) add(5, dlen >= 200 ? "Descripción corta" : "Oferta estructurada")
   else add(0, "Casi sin descripción")
+  if (dlen < 100 && req + resp === 0) add(-8, "Texto mínimo")
   if (req) add(6, "Trae requisitos")
   if (resp) add(6, "Trae responsabilidades")
   if (nsk) add(4, "Habilidades claras")
@@ -68,6 +72,7 @@ export function scoreJob(i: QualityInput, now: number = Date.now()): QualityResu
   const realCompany = company.length >= 2 && !HIDDEN_COMPANY.test(company)
   if (realCompany) add(8, "Empresa identificada")
   else add(0, "Empresa sin nombre")
+  // Ocultar el nombre es normal en algunos portales (Trabajando.com): resta, pero no hunde una oferta con contenido.
   if (i.salary) add(8, "Publica salario")
   if (i.workMode) add(2, "Modalidad indicada")
   if (i.country || (i.locationText ?? "").trim()) add(3, "Ubicación indicada")
@@ -83,7 +88,8 @@ export function scoreJob(i: QualityInput, now: number = Date.now()): QualityResu
   else if (age <= 90) add(6, "Lleva más de 45 días")
   else add(0, "Lleva más de 90 días")
   const seen = ms(i.lastSeenAt)
-  if (i.origin === "feed" && seen !== null && now - seen > 3 * DAY) add(-10, "Su fuente ya no la lista")
+  // Los portales solo se leen buscando ofertas NUEVAS: nunca vuelven a «verse», así que allí no verse no dice nada. Solo cuenta en fuentes que se releen completas.
+  if (i.origin === "feed" && !(i.sourceKey ?? "").startsWith("portal:") && seen !== null && now - seen > 3 * DAY) add(-10, "Su fuente ya no la lista")
 
   // Confianza (15): ¿es de fiar?
   const key = i.sourceKey ?? ""
@@ -91,12 +97,13 @@ export function scoreJob(i: QualityInput, now: number = Date.now()): QualityResu
   else if (key.startsWith("remote:")) add(2, "De un agregador")
   else if (key.startsWith("portal:") && key !== "portal:buk") add(4, "De un portal")
   else add(8, "Directa de la empresa")
-  if (realCompany && (age === null || age <= 90)) add(4, "Sin señales de oferta fantasma")
+  if (age === null || age <= 90) add(realCompany ? 4 : 2, "Sin señales de oferta fantasma")
   if (i.linkCheckedAt && !(i.linkStrikes ?? 0)) add(3, "Enlace verificado")
 
   // Penalizaciones
   if (PLACEHOLDER.test(`${i.title} ${(o.description ?? []).join(" ")}`)) add(-10, "Texto de relleno")
   if (!/\p{L}/u.test(i.title)) add(-10, "Título sin letras")
+  if (TALENT_POOL.test(i.title)) add(-25, "Bolsa de talento, no un puesto")
 
   const raw = parts.reduce((s, p) => s + p.pts, 0)
   const score = Math.max(0, Math.min(100, Math.round((raw * 100) / 90)))

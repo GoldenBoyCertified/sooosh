@@ -84,3 +84,19 @@ Cambios de código y de base: columnas `quality` y `quality_why`, un módulo pur
 - **Primera lectura** (6.982): 0–24: 1 · 25–39: 60 · 40–69: 4.104 · 70–100: 2.817. Promedios: Get on Board 81, Workday 76, Workable 73, Ashby 72, Greenhouse 67, Lever 65, portales 64, remotas 63, Recruitee 60, Breezy 39.
 - **Frescura:** el puntaje envejece; la ingesta lo recalcula en cada lectura, pero lo no leído se queda con la fecha del último cálculo. Repetir el barrido a mano antes de revisar.
 - **Siguiente (revisión a mano):** leer 100 ofertas de 25–39 y las de menor puntaje por fuente; si más de 3 de cada 100 son valiosas, ajustar pesos antes de la etapa «orden».
+
+## Revisión a mano de la franja baja (31-dic-2026)
+Se leyeron 100 ofertas (las 60 de menor puntaje y 40 más de la franja siguiente). Hallazgos con la primera versión del puntaje:
+- **Falsos negativos (ofertas buenas con puntaje bajo), ≈ 55 de 100:** portales chilenos con «Empresa Confidencial» pero muy estructurados (12 requisitos, 11 habilidades) y la descripción vacía; ofertas de Prosegur, Indra, TalentCross. Causa: ocultar la empresa restaba 12 puntos y «descripción vacía» no contaba la estructura.
+- **Basura real (≈ 20 de 100):** bolsas de talento disfrazadas de puesto («Duckworks Talent Network», «Data Community» de Kruger con 2.085 días, «Não encontrou a sua vaga…», «Talent Pool / Future Opportunity» de Monks, «Talent Community» de Launchpad, «Join Binance's Global Talent Network»), y las 5–7 de Tigo Guatemala con 60–90 caracteres y 130–213 días.
+- **Fuera del sector (no es un problema de calidad, es de alcance), ≈ 8 de 100:** «Psicólogos en Tecate», «Expositores Nutriólogos», «Voice Contributor», «Ads Quality Rater», «Socio de Negocios Comisionista», «Maestro Liniero», «Electromecánico Faena Minera». Pasaron el clasificador de cargo.
+- **Duplicados que el deduplicador no ve (≈ 10 de 100):** la misma oferta chilena repetida con «Confidencial» / «Empresa Confidencial» y con modalidad distinta («Software Engineer Full Stack (.NET Core / React)» ×7, «Analista de Soporte TI» ×4). La clave título+empresa+país no las une porque la empresa y a veces el título cambian.
+- **Error mío en el puntaje:** penalizaba «su fuente ya no la lista» a los portales, que solo se leen buscando ofertas nuevas y nunca vuelven a «verse».
+
+**Ajustes hechos (siguen en sombra):** empresa oculta resta menos (4 en lugar de 12); una oferta con 5 o más requisitos y responsabilidades cuenta como estructurada aunque no tenga descripción; texto mínimo (< 100 caracteres y sin estructura) resta 8; bolsa de talento resta 25; «no se vuelve a ver» solo penaliza fuentes que se releen completas.
+**Resultado:** franja < 40: 70 ofertas (antes 61 en 25–39 más 1 bajo 25). De esas, ≈ 60 son bolsas de talento, 5 son de Tigo (viejas) y 3 son ofertas reales con poco texto. Es decir, ≈ 4 de 100 valiosas en la franja baja, en el borde del umbral acordado (3 de 100).
+
+**Pendiente de decidir (nada de esto está aplicado):**
+1. Ocultar las bolsas de talento (≈ 60) con motivo «bolsa de talento». Es la regla más limpia: el título lo dice.
+2. Unir duplicados chilenos de «Confidencial» (cambiar la clave de deduplicación para ignorar empresas ocultas y la modalidad).
+3. Revisar el alcance: cargos de salud, oficios y trabajo por encargo entran por el clasificador.
