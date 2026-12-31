@@ -93,6 +93,9 @@ export const jobs = pgTable("jobs", {
   /** por qué quedó oculta por calidad (`oculta` sin motivo = la ocultó una persona) y cuándo; se puede devolver cambiando el estado a «activa» */
   hiddenReason: text("hidden_reason"),
   hiddenAt: ts("hidden_at"),
+  /** puntaje de calidad 0–100 y sus 3 señales principales (lib/jobs/quality.ts). ETAPA SOMBRA: nada lo lee todavía */
+  quality: smallint("quality"),
+  qualityWhy: text("quality_why").array(),
   // media precisión (migración 0042): la mitad de espacio con resultados prácticamente iguales
   embedding: halfvec("embedding", { dimensions: 1024 }),
   /** última revisión automática del enlace de la oferta (fase `verify`) y cuántas veces seguidas dio señal de cierre */

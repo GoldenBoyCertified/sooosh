@@ -76,3 +76,11 @@ Cambios de código y de base: columnas `quality` y `quality_why`, un módulo pur
 - ¿Hacemos el puntaje, empezando por la etapa «sombra»?
 - ¿La señal en la tarjeta («Completa» / «Poca información») sí o no? (cada marca extra pesa en una tarjeta ya cargada)
 - ¿Bajamos el tiempo de lo cerrado de 14 a 7 días? (libera ≈ 15 MB y no pierde nada que se use)
+
+## Etapa sombra del puntaje: en marcha (31-dic-2026)
+- **Qué hay:** `lib/jobs/quality.ts` (`scoreJob`, función pura, `tests/quality.test.ts`), columnas `jobs.quality` (0–100) y `jobs.quality_why` (las 3 señales que más pesaron; migración 0062, ya aplicada), cálculo en la ingesta (`qualityCols` en `lib/sources/ingest.ts`, nunca rompe el guardado: si falla, la oferta entra sin puntaje) y barrido de lo ya guardado (`scripts/qa/backfill-quality.mjs [--aplicar]`, 6.982 ofertas).
+- **Qué NO hace:** nada lo lee. No ordena, no oculta, no se muestra. Quitar la columna o ignorarla no cambia nada de la app.
+- **Cuenta 90 puntos** (contenido 30, transparencia 25, frescura 20, confianza 15) escalados a 100; «uso real» (10) espera datos. «Sin ver» solo penaliza lo del feed.
+- **Primera lectura** (6.982): 0–24: 1 · 25–39: 60 · 40–69: 4.104 · 70–100: 2.817. Promedios: Get on Board 81, Workday 76, Workable 73, Ashby 72, Greenhouse 67, Lever 65, portales 64, remotas 63, Recruitee 60, Breezy 39.
+- **Frescura:** el puntaje envejece; la ingesta lo recalcula en cada lectura, pero lo no leído se queda con la fecha del último cálculo. Repetir el barrido a mano antes de revisar.
+- **Siguiente (revisión a mano):** leer 100 ofertas de 25–39 y las de menor puntaje por fuente; si más de 3 de cada 100 son valiosas, ajustar pesos antes de la etapa «orden».

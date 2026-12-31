@@ -3,6 +3,7 @@ import type { Db } from "@/lib/db"
 import { jobs } from "@/lib/db/schema"
 import { classifyRole, isTechFamily } from "@/lib/jobs/classify"
 import type { JobDraft } from "@/lib/jobs/draft"
+import { safeScore } from "@/lib/jobs/quality"
 
 /** Guardado de ofertas por fuente. */
 export type IngestItem = { draft: JobDraft; dedupe: string; externalId: string }
@@ -93,6 +94,12 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     fresh.push(it)
   }
 
+  /** Puntaje de calidad (etapa sombra: solo se guarda). Si el cálculo fallara, la oferta se guarda igual, sin puntaje. */
+  const qualityCols = (d: JobDraft) => {
+    const q = safeScore({ ...d, description: undefined, offer: d.description?.length ? { ...d.offer, description: d.description } : d.offer, sourceKey, origin: "feed", lastSeenAt: startedAt, createdAt: startedAt } as Parameters<typeof safeScore>[0])
+    return q ? { quality: q.score, qualityWhy: q.why } : {}
+  }
+
   const toRow = ({ draft: d, dedupe, externalId }: IngestItem) =>
   ({
 
@@ -121,6 +128,7 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       dedupeKey: dedupe,
       origin: "feed",
       lastSeenAt: startedAt,
+      ...qualityCols(d),
   })
 
   let created = 0
