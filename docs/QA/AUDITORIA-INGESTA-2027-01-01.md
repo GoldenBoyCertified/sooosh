@@ -7,7 +7,7 @@ Alcance: lectura de fuentes (ATS, portales, remotas, Get on Board), alta manual 
 
 ## Hallazgos (por prioridad)
 
-**Estado 1-ene-2027:** I1, I2 e I3 corregidos, con pruebas permanentes en `tests/audit-2027-01-01.test.ts` (`safeIso` + reintento fila a fila en `ingest`; `isPrivateAddress` reescrita para IPv6 escondido/CGNAT/reservadas; `--runner=cloud` en `sync.yml`). Pendientes: I4–I13.
+**Estado 1-ene-2027:** I1, I2 e I3 corregidos, con pruebas permanentes en `tests/audit-2027-01-01.test.ts` (`safeIso` + reintento fila a fila en `ingest`; `isPrivateAddress` reescrita para IPv6 escondido/CGNAT/reservadas; `--runner=cloud` en `sync.yml`). **I4–I9 también corregidos (1-ene-2027)**, cada uno con pruebas (`tests/audit-parte1…4*.test.ts`): I5 portales (un fallo por página ya no pierde lo leído; se detiene tras 5 seguidos), I6 remotas (fechas tolerantes y fallos por categoría/país), I7 (freno de cierre en masa desde 4 ofertas), I8 (las ocultas cuentan como gemelas), I4 (verificación con presupuesto de 12 min y alertas antes), I9 (`anySignal`/`timeoutSignal` con respaldo para Safari antiguo; `toSorted` está en componentes de servidor, no afecta). Pendientes: I10–I13.
 
 | # | Gravedad | Hallazgo | Evidencia | Arreglo propuesto |
 |---|---|---|---|---|

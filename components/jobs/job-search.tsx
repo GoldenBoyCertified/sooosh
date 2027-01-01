@@ -48,6 +48,7 @@ import { useSearchProfile } from "@/lib/profile/search-profile"
 import { ALL_REGIONS, defaultRegion, isRegion } from "@/lib/jobs/region"
 import type { RankedJob } from "@/lib/jobs/rank"
 import { atsBadgeLabel } from "@/lib/ats/badge"
+import { anySignal, timeoutSignal } from "@/lib/util/abort"
 
 // Frases del cargador de resultados: cuentan, sin tecnicismos, lo que hace la plataforma mientras llegan las ofertas.
 
@@ -307,7 +308,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ region, q: q || undefined, fast: fast || undefined, mode: mode || undefined, area, sort: effectiveSort, onlyMatches: !!cv && onlyMatches, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, page: page > 1 ? page : undefined, cv: cv ?? undefined, anonId: anonId ?? undefined, savedIds: onlySaved ? marks.saved : undefined, since: since && !onlySaved && !q ? since : undefined, onlyNew: onlyNew || undefined }),
       // Si el servidor no responde en 20 s se avisa (con «Reintentar») en vez de dejar el cargador para siempre.
-      signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
+      signal: anySignal([ctrl.signal, timeoutSignal(20_000)]),
     })
       .then(async (r) => {
         const d = await r.json()
@@ -347,7 +348,7 @@ export function JobSearch({ settings }: { /** Ajustes ya armado en el servidor (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ region, mode: mode || undefined, area, curated: onlyCurated || undefined, types: types.length ? types : undefined, levels: levels.length ? levels : undefined, skills: skills.length ? skills : undefined, withSalary: withSalary || undefined, cv: cv ?? undefined, ranges: sections.map(({ key, from, to, limit }) => ({ key, from, to, limit })) }),
       cache: "no-store",
-      signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20_000)]),
+      signal: anySignal([ctrl.signal, timeoutSignal(20_000)]),
     })
       .then(async (r) => {
         const d = await r.json()
