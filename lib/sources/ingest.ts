@@ -9,8 +9,8 @@ import { isTalentPool, QUALITY_FUNNEL, QUALITY_FUNNEL_BELOW, safeScore } from "@
 export type IngestItem = { draft: JobDraft; dedupe: string; externalId: string }
 export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number; /** publicadas hace más de 45 días: no se guardan, con ejemplos */ tooOld?: number; tooOldSample?: string[]; /** nuevas descartadas por puntaje de calidad bajo, y ejemplos */ lowQuality?: number; lowQualitySample?: string[]; /** repetidas de otra fuente, con ejemplos */ duplicateSample?: string[]; /** la base las rechazó una a una (dato inválido que se escapó): no tumban a las demás */ rejected?: number; rejectedSample?: string }
 
-/** Cierre en masa sospechoso: cerrar al menos {MIN} ofertas y más de esta parte de las activas de la fuente en UNA corrida casi siempre es un fallo nuestro o de la fuente (30-dic-2026). */
-export const MASS_CLOSE_MIN = 10
+/** Cierre en masa sospechoso (1-ene-2027: el mínimo bajó de 10 a 4; una fuente de 8 ofertas leída a medias cerraba 7 sin freno): cerrar al menos {MIN} ofertas y más de esta parte de las activas de la fuente en UNA corrida casi siempre es un fallo nuestro o de la fuente (30-dic-2026). */
+export const MASS_CLOSE_MIN = 4
 export const MASS_CLOSE_SHARE = 0.8
 
 const ex = (col: string) => sql.raw(`excluded."${col}"`)
@@ -90,7 +90,8 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     const rows = await db
       .select({ k: jobs.dedupeKey, id: jobs.id, sk: jobs.sourceKey, origin: jobs.origin })
       .from(jobs)
-      .where(and(eq(jobs.status, "activa"), inArray(jobs.dedupeKey, keys.slice(i, i + LOOKUP)), or(isNull(jobs.sourceKey), ne(jobs.sourceKey, sourceKey))))
+      // `oculta` cuenta: lo que la persona ocultó no puede reaparecer porque otra fuente traiga la misma oferta (1-ene-2027).
+      .where(and(inArray(jobs.status, ["activa", "oculta"]), inArray(jobs.dedupeKey, keys.slice(i, i + LOOKUP)), or(isNull(jobs.sourceKey), ne(jobs.sourceKey, sourceKey))))
     for (const r of rows) {
       const prev = others.get(r.k as string)
       if (!prev || sourceRank(r.sk) > sourceRank(prev.sourceKey)) others.set(r.k as string, { id: r.id, sourceKey: r.sk, origin: r.origin })
