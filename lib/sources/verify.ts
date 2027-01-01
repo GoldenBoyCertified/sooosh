@@ -23,17 +23,20 @@ export const RECHECK_DAYS = 6
 export const STRIKES_TO_CLOSE = 2
 const SKIP_SITES = new Set(["linkedin.com", "indeed.com", "indeed.es", "co.indeed.com", "himalayas.app"])
 const PAUSE_MS = 1000
+/** Presupuesto de tiempo de una corrida: la tarea de GitHub se corta a los 45 minutos y la verificación (hasta 800 enlaces con pausas) se llevaba el margen de las fases siguientes (2 de 8 corridas canceladas el 1-ene-2027). Lo que falta se revisa en la siguiente: se ordena por más viejo/nunca revisado primero. */
+export const VERIFY_MINUTES = 12
 
 export type VerifySummary = { checked: number; alive: number; dead: number; unknown: number; closed: number; skippedSites: number }
 type Row = { id: string; url: string }
 
 export async function verifyJobs(
   db: Db,
-  opts: { probe?: (url: string) => Promise<Verdict>; now?: Date; log?: (line: string) => void; sleep?: (ms: number) => Promise<void> } = {},
+  opts: { probe?: (url: string) => Promise<Verdict>; now?: Date; /** minutos máximos (por defecto VERIFY_MINUTES) */ minutes?: number; log?: (line: string) => void; sleep?: (ms: number) => Promise<void> } = {},
 ): Promise<VerifySummary> {
   const probe = opts.probe ?? ((u: string) => probeOfferLink(u))
   const log = opts.log ?? (() => {})
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
+  const deadline = Date.now() + (opts.minutes ?? VERIFY_MINUTES) * 60_000
   const out: VerifySummary = { checked: 0, alive: 0, dead: 0, unknown: 0, closed: 0, skippedSites: 0 }
 
   const raw = (await db.execute(sql`
@@ -76,6 +79,7 @@ export async function verifyJobs(
   await Promise.all(
     [...bySite.values()].map(async (list) => {
   for (const r of list) {
+    if (Date.now() >= deadline) break
     const wait = (lastAt.get(r.site) ?? 0) + PAUSE_MS - Date.now()
     if (wait > 0) await sleep(wait)
     const v = await probe(r.url).catch((): Verdict => ({ state: "unknown", reason: "Falló la red." }))

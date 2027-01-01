@@ -39,13 +39,14 @@ jobs:
       - name: Revisar ofertas guardadas
         run: pnpm sync --phase=track
 
-      # Fase 1b-2: verificar las ofertas del buscador sospechosas de fantasma (viejas o con copias cerradas): abre su enlace público y cierra las que ya no existen. Sin IA.
-      - name: Verificar ofertas sospechosas
-        run: pnpm sync --phase=verify
-
+      # (1-ene-2027: las alertas van ANTES de verificar: la verificación es larga y, si la tarea se cortaba a los 45 min, ese ciclo no avisaba a nadie.)
       # Fase 1c: alertas de las personas (ofertas nuevas que cumplen sus condiciones → avisos dentro de la app). Va después de leer las fuentes. Sin IA.
       - name: Evaluar alertas
         run: pnpm sync --phase=alerts
+
+      # Fase 1b-2: verificar las ofertas del buscador sospechosas de fantasma (viejas o con copias cerradas): abre su enlace público y cierra las que ya no existen. Sin IA.
+      - name: Verificar ofertas sospechosas
+        run: pnpm sync --phase=verify
 
       # Fase 2: vectores. Ollama solo se instala si hay ofertas sin vector (lo normal es que haya pocas).
       - name: ¿Hay vectores pendientes?
