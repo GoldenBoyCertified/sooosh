@@ -31,7 +31,12 @@ const EMPLOYMENT: [RegExp, string][] = [
   [/contract|freelance|temporary/i, "Contrato"],
 ]
 const employment = (s?: string) => EMPLOYMENT.find(([re]) => re.test(s ?? ""))?.[1]
-const iso = (v?: string | number) => (typeof v === "number" ? new Date(v * 1000).toISOString() : v ? new Date(v).toISOString() : undefined)
+/** Fecha de la fuente → ISO, o undefined si no se entiende (una fecha rara no puede tumbar la lectura de toda la fuente; 1-ene-2027). */
+const iso = (v?: string | number) => {
+  if (v === undefined || v === null || v === "") return undefined
+  const d = new Date(typeof v === "number" ? v * 1000 : v)
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+}
 
 async function getJson<T>(url: string, opts: { fetchImpl?: typeof fetch; signal?: AbortSignal }): Promise<T> {
   const res = await withRetry(opts.fetchImpl ?? fetch)(url, { headers: SOURCE_HEADERS, signal: opts.signal ?? AbortSignal.timeout(45_000) })
@@ -71,15 +76,22 @@ export function mapRemotiveJob(j: RmJob): ExternalJob | null {
 const REMOTIVE_CATEGORIES = ["software-dev", "devops", "data", "qa", "product", "design"]
 export async function fetchRemotive(opts: Opts = {}): Promise<FetchResult> {
   const out = new Map<string, ExternalJob>()
+  const notes: string[] = []
   for (const cat of REMOTIVE_CATEGORIES) {
-    const d = await getJson<{ jobs?: RmJob[] }>(`https://remotive.com/api/remote-jobs?category=${cat}`, opts)
-    for (const j of d.jobs ?? []) {
-      const m = mapRemotiveJob(j)
-      if (m) out.set(m.externalId, m)
+    try {
+      const d = await getJson<{ jobs?: RmJob[] }>(`https://remotive.com/api/remote-jobs?category=${cat}`, opts)
+      for (const j of d.jobs ?? []) {
+        const m = mapRemotiveJob(j)
+        if (m) out.set(m.externalId, m)
+      }
+    } catch (e) {
+      notes.push(`Remotive (${cat}): ${(e as Error).message}`)
     }
     await sleep(opts.pauseMs ?? 3000)
   }
-  return { jobs: [...out.values()], complete: false }
+  // Si TODAS las categorías fallaron es un fallo de la fuente: se informa como error (una sola categoría caída no pierde las demás).
+  if (!out.size && notes.length === REMOTIVE_CATEGORIES.length) throw new Error(notes[0])
+  return { jobs: [...out.values()], complete: false, notes }
 }
 
 // ── Jobicy
@@ -168,18 +180,26 @@ export function mapHimalayasJob(j: HmJob): ExternalJob | null {
 const HIMALAYAS_COUNTRIES = ["CO", "AR", "CL", "MX", "PE", "UY"]
 export async function fetchHimalayas(opts: Opts & { pages?: number } = {}): Promise<FetchResult> {
   const out = new Map<string, ExternalJob>()
+  const notes: string[] = []
   for (const cc of HIMALAYAS_COUNTRIES) {
-    for (let page = 1; page <= (opts.pages ?? 5); page++) {
-      const d = await getJson<{ jobs?: HmJob[] }>(`https://himalayas.app/jobs/api/search?country=${cc}&page=${page}`, opts)
-      for (const j of d.jobs ?? []) {
-        const m = mapHimalayasJob(j)
-        if (m) out.set(m.externalId, m)
+    try {
+      for (let page = 1; page <= (opts.pages ?? 5); page++) {
+        const d = await getJson<{ jobs?: HmJob[] }>(`https://himalayas.app/jobs/api/search?country=${cc}&page=${page}`, opts)
+        for (const j of d.jobs ?? []) {
+          const m = mapHimalayasJob(j)
+          if (m) out.set(m.externalId, m)
+        }
+        if (!d.jobs?.length || d.jobs.length < 20) break
+        await sleep(opts.pauseMs ?? 3000)
       }
-      if (!d.jobs?.length || d.jobs.length < 20) break
-      await sleep(opts.pauseMs ?? 3000)
+    } catch (e) {
+      notes.push(`Himalayas (${cc}): ${(e as Error).message}`)
+      // Dos países seguidos sin traer nada: es la fuente (p. ej. 403 a todo lo que no sea un navegador), no el país; no se insiste (cada intento espera 40 s).
+      if (!out.size && notes.length >= 2) break
     }
   }
-  return { jobs: [...out.values()], complete: false }
+  if (!out.size && notes.length > 0) throw new Error(notes[0])
+  return { jobs: [...out.values()], complete: false, notes }
 }
 
 export const REMOTE_FETCHERS: Record<RemoteKey, (o?: Opts) => Promise<FetchResult>> = { remotive: fetchRemotive, jobicy: fetchJobicy, himalayas: fetchHimalayas }

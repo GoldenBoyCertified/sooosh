@@ -141,6 +141,8 @@ export const HIRELINE: PortalConfig = {
 
 export const PORTALS: PortalConfig[] = [CHILETRABAJOS, TRABAJANDO, MAGNETO, GALLITO, INFOEMPLEO, LUK, HIRELINE]
 
+/** Fallos seguidos de páginas sueltas tras los cuales un portal se detiene (y devuelve lo que ya leyó). */
+export const PORTAL_MAX_FAILS = 5
 const BLOCK = new Set([401, 403, 429, 500, 502, 503, 504])
 const WORK: Record<string, WorkMode> = { TELECOMMUTE: "remoto" }
 
@@ -258,16 +260,33 @@ export async function fetchPortal(cfg: PortalConfig, opts: PortalOptions = {}): 
 
   // 3) una página por vez, con pausa; ante un bloqueo, se detiene
   const jobs: ExternalJob[] = []
+  // Una página que falla (tiempo agotado, conexión cortada, HTML raro) se anota y se sigue: lanzar aquí perdía TODO lo leído antes, y como el orden es fijo, una dirección que siempre cuelga
+  // bloqueaba al portal entero en cada corrida (1-ene-2027). Tras {MAX_FAILS} fallos seguidos se detiene devolviendo lo leído (es la red o el sitio, no una página).
+  let failed = 0
+  let streak = 0
+  let firstError: string | undefined
   for (const c of candidates) {
     await sleep(opts.pauseMs ?? 1200)
-    const r = await getText(c.loc, f, "text/html")
-    if (BLOCK.has(r.status)) {
-      notes.push(`${cfg.name} respondió ${r.status}: se detuvo (no se reintenta)`)
-      break
+    try {
+      const r = await getText(c.loc, f, "text/html")
+      if (BLOCK.has(r.status)) {
+        notes.push(`${cfg.name} respondió ${r.status}: se detuvo (no se reintenta)`)
+        break
+      }
+      const j = r.text ? jobFromPage(cfg, c.loc, r.text) : null
+      if (j) jobs.push(j)
+      streak = 0
+    } catch (e) {
+      failed++
+      streak++
+      firstError ??= `${c.loc}: ${(e as Error).message}`.slice(0, 200)
+      if (streak >= PORTAL_MAX_FAILS) {
+        notes.push(`${cfg.name}: ${streak} páginas seguidas fallaron: se detuvo (${firstError})`)
+        break
+      }
     }
-    const j = r.text ? jobFromPage(cfg, c.loc, r.text) : null
-    if (j) jobs.push(j)
   }
+  if (failed) notes.push(`${cfg.name}: ${failed} páginas no se pudieron leer (ej.: ${firstError})`)
   // Un sitemap de decenas de miles de avisos no se lee completo en una corrida: no se cierra nada por «no aparecer».
   return { jobs, complete: false, notes, prefiltered: prefiltered || undefined, prefilteredSample }
 }
