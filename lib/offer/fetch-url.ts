@@ -36,14 +36,50 @@ export function parseOfferUrl(raw: string): URL {
   return url
 }
 
+/** IPv6 → sus 8 grupos de 16 bits (acepta `::` y un IPv4 al final). null si no se puede leer. */
+function ipv6Groups(ip: string): number[] | null {
+  let v = ip.toLowerCase().split("%")[0]
+  const tail = v.match(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
+  if (tail) {
+    const [x, y, z, w] = tail.slice(1).map(Number)
+    v = v.slice(0, tail.index) + ((x << 8) | y).toString(16) + ":" + ((z << 8) | w).toString(16)
+  }
+  const [head, rest, extra] = v.split("::")
+  if (extra !== undefined) return null
+  const h = head ? head.split(":") : []
+  const r = rest === undefined ? [] : rest ? rest.split(":") : []
+  const fill = rest === undefined ? 0 : 8 - h.length - r.length
+  if (fill < 0 || (rest === undefined && h.length !== 8)) return null
+  const groups = [...h, ...Array<string>(fill).fill("0"), ...r].map((g) => parseInt(g, 16))
+  return groups.length === 8 && groups.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff) ? groups : null
+}
+
+/**
+ * ¿Es una dirección de la red local, de este mismo equipo o de infraestructura interna? Cubre IPv4 privadas, loopback, enlace local (metadatos de la nube), CGNAT (100.64/10),
+ * pruebas y benchmarks, multidifusión y reservadas; y en IPv6 loopback, ULA, enlace local y «site-local», más las formas que ESCONDEN una IPv4 (`::ffff:127.0.0.1`, que la URL
+ * normaliza a `::ffff:7f00:1`, NAT64 `64:ff9b::/96` y `::/96` compatibles). Lo que no se puede leer se trata como privado (ante la duda, no se entra).
+ */
 export function isPrivateAddress(ip: string): boolean {
   if (isIP(ip) === 6) {
-    const v = ip.toLowerCase()
-    if (v.startsWith("::ffff:")) return isPrivateAddress(v.slice(7))
-    return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80")
+    const g = ipv6Groups(ip)
+    if (!g) return true
+    const embedded = (n: number) => `${g[n] >> 8}.${g[n] & 255}.${g[n + 1] >> 8}.${g[n + 1] & 255}`
+    if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0)) return g.every((x) => x === 0) || (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) || isPrivateAddress(embedded(6)) // ::, ::1, ::ffff:a.b.c.d, ::a.b.c.d
+    if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) return isPrivateAddress(embedded(6)) // NAT64
+    if (g[0] === 0x2002) return isPrivateAddress(embedded(1)) // 6to4
+    return (g[0] & 0xfe00) === 0xfc00 || (g[0] & 0xffc0) === 0xfe80 || (g[0] & 0xffc0) === 0xfec0 || (g[0] & 0xff00) === 0xff00
   }
-  const [a, b] = ip.split(".").map(Number)
-  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
+  const [a, b, c] = ip.split(".").map(Number)
+  if ([a, b, c].some((n) => !Number.isInteger(n))) return true
+  return (
+    a === 0 || a === 10 || a === 127 || a >= 224 || // este equipo, privada, loopback, multidifusión y reservadas
+    (a === 100 && b >= 64 && b <= 127) || // CGNAT
+    (a === 169 && b === 254) || // enlace local y metadatos
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0 && c === 0) || // 192.0.0.0/24
+    (a === 198 && (b === 18 || b === 19)) // pruebas de rendimiento
+  )
 }
 
 export type Lookup = (host: string) => Promise<string[]>

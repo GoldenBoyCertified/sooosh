@@ -48,6 +48,20 @@ const cleanYears = (y: { min?: number; max?: number } | undefined): { min?: numb
   return out.min === undefined && out.max === undefined ? undefined : out
 }
 
+/**
+ * Fecha que trae una fuente → ISO, o `undefined` si no se puede leer. Las fuentes (sobre todo los portales, con JSON-LD de texto libre) mandan «30/12/2026» o «2026-13-45»:
+ * una sola así hacía fallar el bloque de 100 ofertas en la base y dejaba la fuente entera en 0 en cada corrida (1-ene-2027).
+ */
+export function safeIso(v: unknown): string | undefined {
+  if (typeof v !== "string" && typeof v !== "number") return undefined
+  const d = new Date(v)
+  const y = d.getUTCFullYear()
+  if (Number.isNaN(d.getTime()) || y < 1990 || y > 2100) return undefined
+  // Una fecha sin hora («2026-11-19») se conserva tal cual, si es un día que existe.
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return d.toISOString().startsWith(v) ? v : undefined
+  return d.toISOString()
+}
+
 /** Por qué `externalToDraft` devolvió null (para el embudo): sin cargo, en portugués o fuera de la región atendida. */
 export function whyDiscarded(e: ExternalJob): "sin-titulo" | "portugues" | "region" {
   if (typeof e.title !== "string" || !e.title.trim()) return "sin-titulo"
@@ -130,9 +144,9 @@ export function externalToDraft(e: ExternalJob): { draft: JobDraft; dedupe: stri
     roleFamily: classifyRole({ title: offer.title, department: e.department, skills }).family,
     apply: detectApply({ sourceUrl: url, applyUrl: e.applyUrl, text }),
     salary: e.salary ?? detectSalary(text) ?? undefined,
-    postedAt: e.postedAt,
+    postedAt: safeIso(e.postedAt),
     description: extractDescription(text, offer, { hasTitle: false }),
-    validThrough: e.validThrough,
+    validThrough: safeIso(e.validThrough),
   }
   return { draft, dedupe: dedupeKey(offer.title, offer.company, country), text }
 }

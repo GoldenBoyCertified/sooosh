@@ -105,6 +105,10 @@ async function run(db: Db, source: string, sourceKey: string, fetcher: () => Pro
     // Una lectura vacía no cierra nada (podría ser un fallo de la fuente, no que no haya ofertas).
     const r = await ingest(db, sourceKey, items, { closeMissing: complete && jobs.length > 0, startedAt, keepOpen })
     Object.assign(report, r)
+    if (r.rejected) {
+      report.invalid = (report.invalid ?? 0) + r.rejected
+      report.invalidSample ??= r.rejectedSample
+    }
     if (r.duplicateSample?.length) samples.duplicadas = r.duplicateSample
     if (r.tooOldSample?.length) samples.antiguas = r.tooOldSample
     if (r.lowQualitySample?.length) samples.pocaCalidad = r.lowQualitySample

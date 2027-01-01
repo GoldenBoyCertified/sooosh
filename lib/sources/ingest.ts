@@ -7,7 +7,7 @@ import { isTalentPool, QUALITY_FUNNEL, QUALITY_FUNNEL_BELOW, safeScore } from "@
 
 /** Guardado de ofertas por fuente. */
 export type IngestItem = { draft: JobDraft; dedupe: string; externalId: string }
-export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number; /** publicadas hace más de 45 días: no se guardan, con ejemplos */ tooOld?: number; tooOldSample?: string[]; /** nuevas descartadas por puntaje de calidad bajo, y ejemplos */ lowQuality?: number; lowQualitySample?: string[]; /** repetidas de otra fuente, con ejemplos */ duplicateSample?: string[] }
+export type IngestResult = { created: number; updated: number; duplicates: number; closed: number; /** ofertas que NO se cerraron porque eran demasiadas de golpe (casi seguro un fallo de lectura, no que desaparecieran) */ closeSkipped?: number; /** publicadas hace más de 45 días: no se guardan, con ejemplos */ tooOld?: number; tooOldSample?: string[]; /** nuevas descartadas por puntaje de calidad bajo, y ejemplos */ lowQuality?: number; lowQualitySample?: string[]; /** repetidas de otra fuente, con ejemplos */ duplicateSample?: string[]; /** la base las rechazó una a una (dato inválido que se escapó): no tumban a las demás */ rejected?: number; rejectedSample?: string }
 
 /** Cierre en masa sospechoso: cerrar al menos {MIN} ofertas y más de esta parte de las activas de la fuente en UNA corrida casi siempre es un fallo nuestro o de la fuente (30-dic-2026). */
 export const MASS_CLOSE_MIN = 10
@@ -15,6 +15,38 @@ export const MASS_CLOSE_SHARE = 0.8
 
 const ex = (col: string) => sql.raw(`excluded."${col}"`)
 const CHUNK = 100
+
+/** Qué se actualiza cuando la oferta ya estaba guardada (misma dirección). */
+const CONFLICT_SET = {
+  sourceName: ex("source_name"),
+  title: ex("title"),
+  company: ex("company"),
+  locationText: ex("location_text"),
+  country: ex("country"),
+  regions: ex("regions"),
+  workMode: ex("work_mode"),
+  remoteScope: ex("remote_scope"),
+  employmentType: ex("employment_type"),
+  seniority: ex("seniority"),
+  language: ex("language"),
+  // si no cambió se conserva el mismo valor (y su almacenamiento TOAST): reescribirlo en cada corrida llenaba la base de basura (19-dic-2026)
+  offer: sql`case when ${jobs.offer} is distinct from excluded."offer" then excluded."offer" else ${jobs.offer} end`,
+  skills: ex("skills"),
+  apply: ex("apply"),
+  salary: ex("salary"),
+  postedAt: ex("posted_at"),
+  validThrough: ex("valid_through"),
+  roleFamily: ex("role_family"),
+  isTech: ex("is_tech"),
+  sourceKey: ex("source_key"),
+  externalId: ex("external_id"),
+  dedupeKey: ex("dedupe_key"),
+  lastSeenAt: ex("last_seen_at"),
+  // el vector solo se recalcula si cambió el contenido
+  embedding: sql`case when ${jobs.offer} is distinct from excluded."offer" then null else ${jobs.embedding} end`,
+  // lo que Juan ocultó sigue oculto; lo cerrado que reaparece se reactiva
+  status: sql`case when ${jobs.status} = 'oculta' then 'oculta' else 'activa' end`,
+}
 const LOOKUP = 500
 /** Ofertas publicadas hace más de este plazo no se guardan (y las que ya están se cierran): ahorra espacio en la base gratuita. */
 export const MAX_POSTED_DAYS = 45
@@ -152,43 +184,15 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     await db.update(jobs).set({ ...toRow(item), status: sql`case when ${jobs.status} = 'oculta' then 'oculta' else 'activa' end` as unknown as "activa", embedding: null }).where(eq(jobs.id, id))
     updated++
   }
-  for (let i = 0; i < fresh.length; i += CHUNK) {
-    const rows = fresh.slice(i, i + CHUNK).map(toRow)
+  let rejected = 0
+  let rejectedSample: string | undefined
+  const upsert = async (rows: ReturnType<typeof toRow>[]) => {
     const res = await db
       .insert(jobs)
       .values(rows)
       .onConflictDoUpdate({
         target: jobs.sourceUrl,
-        set: {
-          sourceName: ex("source_name"),
-          title: ex("title"),
-          company: ex("company"),
-          locationText: ex("location_text"),
-          country: ex("country"),
-          regions: ex("regions"),
-          workMode: ex("work_mode"),
-          remoteScope: ex("remote_scope"),
-          employmentType: ex("employment_type"),
-          seniority: ex("seniority"),
-          language: ex("language"),
-          // si no cambió se conserva el mismo valor (y su almacenamiento TOAST): reescribirlo en cada corrida llenaba la base de basura (19-dic-2026)
-          offer: sql`case when ${jobs.offer} is distinct from excluded."offer" then excluded."offer" else ${jobs.offer} end`,
-          skills: ex("skills"),
-          apply: ex("apply"),
-          salary: ex("salary"),
-          postedAt: ex("posted_at"),
-          validThrough: ex("valid_through"),
-          roleFamily: ex("role_family"),
-          isTech: ex("is_tech"),
-          sourceKey: ex("source_key"),
-          externalId: ex("external_id"),
-          dedupeKey: ex("dedupe_key"),
-          lastSeenAt: ex("last_seen_at"),
-          // el vector solo se recalcula si cambió el contenido
-          embedding: sql`case when ${jobs.offer} is distinct from excluded."offer" then null else ${jobs.embedding} end`,
-          // lo que Juan ocultó sigue oculto; lo cerrado que reaparece se reactiva
-          status: sql`case when ${jobs.status} = 'oculta' then 'oculta' else 'activa' end`,
-        },
+        set: CONFLICT_SET,
       })
       .returning({ inserted: sql<boolean>`(xmax = 0)` })
     for (const r of res) {
@@ -196,6 +200,25 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
       else updated++
     }
   }
+  for (let i = 0; i < fresh.length; i += CHUNK) {
+    const rows = fresh.slice(i, i + CHUNK).map(toRow)
+    try {
+      await upsert(rows)
+    } catch {
+      // Una oferta con un dato que la base no acepta no puede dejar a las otras 99 sin guardar (ni a la fuente en cero en cada corrida): se reintenta una por una y solo se descarta la mala.
+      for (const row of rows) {
+        try {
+          await upsert([row])
+        } catch (err) {
+          rejected++
+          rejectedSample ??= `${row.sourceUrl}: ${(err as Error).message.replace(/\s+/g, " ").slice(0, 160)}`
+        }
+      }
+    }
+  }
+
+  // Si la base rechazó TODAS las nuevas, no es un dato raro sino una falla (conexión, esquema): se dice como error de la fuente.
+  if (fresh.length > 0 && rejected === fresh.length && created + updated === 0) throw new Error(`La base rechazó todas las ofertas nuevas (${rejectedSample})`)
 
   let closed = 0
   let closeSkipped: number | undefined
@@ -207,5 +230,5 @@ export async function ingest(db: Db, sourceKey: string, items: IngestItem[], opt
     if (candidates >= MASS_CLOSE_MIN && candidates > active * MASS_CLOSE_SHARE) closeSkipped = candidates
     else closed = (await db.update(jobs).set({ status: "cerrada", embedding: null }).where(stale).returning({ id: jobs.id })).length
   }
-  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}), ...(tooOld ? { tooOld, tooOldSample } : {}), ...(lowQuality ? { lowQuality, lowQualitySample } : {}), ...(duplicateSample.length ? { duplicateSample } : {}) }
+  return { created, updated, duplicates, closed, ...(closeSkipped ? { closeSkipped } : {}), ...(tooOld ? { tooOld, tooOldSample } : {}), ...(lowQuality ? { lowQuality, lowQualitySample } : {}), ...(duplicateSample.length ? { duplicateSample } : {}), ...(rejected ? { rejected, rejectedSample } : {}) }
 }

@@ -30,10 +30,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Fase 1: leer fuentes, vencer ofertas y purgar eventos viejos (sin IA). Get on Board responde 403 al cliente de Node desde GitHub:
+      # Fase 1: leer fuentes, vencer ofertas y purgar eventos viejos (sin IA). `--runner=cloud` omite lo que solo se lee desde el Mac (Workday responde 429 a GitHub y ponía en rojo «Revisar salud»; 1-ene-2027). Get on Board responde 403 al cliente de Node desde GitHub:
       # su adaptador reintenta una vez con curl (autorizado por Juan el 20-nov-2026).
       - name: Leer fuentes
-        run: pnpm sync --phase=fetch
+        run: pnpm sync --phase=fetch --runner=cloud
 
       # Fase 1b: revisar si siguen abiertas las ofertas que las personas guardaron en su cuenta («Mis ofertas»). Sin IA.
       - name: Revisar ofertas guardadas
